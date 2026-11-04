@@ -1,0 +1,40 @@
+#!/bin/bash
+#PBS -P inter_iit.spons
+#PBS -q debug
+#PBS -l select=1:ngpus=1:ncpus=8
+#PBS -l walltime=00:29:00
+#PBS -j oe
+# One link of a chain of debug-queue jobs acting as one long run. Continues
+# the newest intact model_N.pt of $RUN, or warm-starts from $WARM if none
+# exists, and stops itself before the 30 min cap. Chain with
+#   qsub -W depend=afterany:<previous job> ...
+# Same variables as train.pbs, plus TOTAL_ITER (target across all links) and
+# CHUNK_SECONDS (trainer time budget, default 1380).
+MINE=${MINE:?set MINE to your cluster run directory}
+module load Apptainer/1.4.5
+nvidia-smi --query-gpu=name,memory.total --format=csv,noheader
+LOG_ROOT="$MINE/repo/logs/him_rsl_rl/mjlab/${LOG_SEG:-it9}/phase1"
+
+best="" bestn=-1
+for f in "$LOG_ROOT"/*_"$RUN"/model_*.pt; do
+  [ -e "$f" ] || continue
+  n=$(basename "$f" .pt); n=${n#model_}
+  [ "$n" -gt "$bestn" ] || continue
+  python3 -c 'import sys,zipfile; sys.exit(zipfile.ZipFile(sys.argv[1]).testzip() is not None)' "$f" 2>/dev/null || continue
+  best=$f bestn=$n
+done
+if [ -n "$best" ]; then
+  left=$((TOTAL_ITER - bestn))
+  [ "$left" -gt 0 ] || { echo "[chunk] $RUN already at model_$bestn"; exit 0; }
+  START="--resume true --load_run $(basename "$(dirname "$best")") --checkpoint $(basename "$best")"
+  echo "[chunk] $RUN: continuing from model_$bestn, $left iterations left"
+else
+  left=$TOTAL_ITER
+  START="--warm_start $WARM"
+  echo "[chunk] $RUN: fresh run, warm start $WARM"
+fi
+echo "[job] iter=$ITER task=$TASK envs=$NUM_ENVS left=$left run=$RUN extra=${EXTRA:-}"
+"$MINE/repo/iterations/hpc/run_container.sh" bash -c "${ENVS:-} timeout --signal=INT --kill-after=60 ${CHUNK_SECONDS:-1380} python -u iterations/train.py $ITER --task $TASK --num_envs $NUM_ENVS --device cuda:0 --max_iterations $left --experiment_name mjlab/dhav1w/$ITER --run_name $RUN $START --logger tensorboard --headless ${EXTRA:-}"
+rc=$?
+echo "[chunk] trainer exit $rc"
+exit 0
