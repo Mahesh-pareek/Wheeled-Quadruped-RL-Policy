@@ -1,19 +1,19 @@
 seed: 42
 num_steps_per_env: 24
-max_iterations: 1200
+max_iterations: 1600
 obs_groups:
   actor: !!python/tuple
   - actor
   critic: !!python/tuple
   - critic
 save_interval: 100
-experiment_name: e2e
-run_name: warm200
+experiment_name: mjlab/dhav1w_minimal_him_velocity
+run_name: legs_v6
 logger: tensorboard
 wandb_project: mjlab
 wandb_tags: !!python/tuple []
 resume: true
-load_run: .*warm200
+load_run: 2026-11-04_18-46-47_legs_v6
 load_checkpoint: model_.*.pt
 clip_actions: 100.0
 upload_model: true
