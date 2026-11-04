@@ -6,7 +6,7 @@ Each stage trains every seed in parallel, tests the newest checkpoints with
 is logged and the campaign carries on. It stops early only on serious failure: every
 seed crashing, or flat speed under 1.5 m/s after S1.
 
-Run inside the team container, on a GPU node. Progress lives in
+Run on a GPU node. Progress lives in
 ``logs/campaign/<id>/`` (``state.json`` and ``report.md``), so resubmitting with the
 same id continues where the last job stopped.
 """
@@ -80,7 +80,7 @@ def train_stage(stage: Stage, args, id_: str, warm_start: Path | None, deadline:
     iters = max(int(round(stage.iters * args.iters_scale)), args.min_iters)
     processes = {}
     for gpu, seed in enumerate(args.seeds):
-        run = f"mahesh_{id_}_{stage.name.lower()}_seed{seed}"
+        run = f"{id_}_{stage.name.lower()}_seed{seed}"
         env = {
             **os.environ,
             "RUN_NAME": run,
@@ -98,7 +98,7 @@ def train_stage(stage: Stage, args, id_: str, warm_start: Path | None, deadline:
         out = open(out_dir / f"{run}.log", "ab")
         processes[run] = (
             subprocess.Popen(
-                ["bash", "scripts/pragya/train_resilient.sh", "--seed", str(seed)],
+                ["bash", "scripts/train_resilient.sh", "--seed", str(seed)],
                 cwd=REPO, env=env, stdout=out, stderr=subprocess.STDOUT, start_new_session=True,
             ),
             out,
@@ -133,7 +133,7 @@ def evaluate_stage(stage: Stage, args, id_: str, out_dir: Path) -> dict | None:
 
     candidates = []
     for seed in args.seeds:
-        run = f"mahesh_{id_}_{stage.name.lower()}_seed{seed}"
+        run = f"{id_}_{stage.name.lower()}_seed{seed}"
         for path in checkpoints(run)[: args.eval_candidates]:
             try:
                 report = eval_dash.evaluate(

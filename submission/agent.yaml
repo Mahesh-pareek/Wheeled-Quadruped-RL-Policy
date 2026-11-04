@@ -8,7 +8,7 @@ obs_groups:
   - critic
 save_interval: 100
 experiment_name: mjlab/dhav1w/sprint
-run_name: mahesh_sprint1_s1_seed3
+run_name: sprint1_s1_seed3
 logger: tensorboard
 wandb_project: mjlab
 wandb_tags: !!python/tuple []

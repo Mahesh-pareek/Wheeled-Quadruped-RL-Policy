@@ -1,9 +1,8 @@
 #!/usr/bin/env bash
-# Crash-tolerant training, adapted from Gyan's legs_only/scripts/train_legs_only.sh.
-# Run INSIDE the team container (run_dhav.sh), on a GPU node.
+# Crash-tolerant training.
 #
-#   RUN_NAME=mahesh_s1 NUM_ENVS=4096 MAX_ITER=1500 scripts/pragya/train_resilient.sh
-#   RUN_NAME=mahesh_s1 ... scripts/pragya/train_resilient.sh --seed 7   # extra args pass through
+#   RUN_NAME=s1 NUM_ENVS=4096 MAX_ITER=1500 scripts/train_resilient.sh
+#   RUN_NAME=s1 ... scripts/train_resilient.sh --seed 7   # extra args pass through
 #
 # mjlab runs occasionally die with NaN in the critic observations. If the trainer
 # exits with an error, this restarts it from the newest readable checkpoint of
@@ -15,14 +14,14 @@
 # Keep NUM_ENVS the same across restarts, or terrain levels cannot be restored.
 set -euo pipefail
 
-REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$REPO"
 
 PY="${PY:-python}"
 TASK="${TASK:-xTerra-Mjlab-Velocity-HighSpeed-Dhav1w-Phase1}"
 NUM_ENVS="${NUM_ENVS:-4096}"
 MAX_ITER="${MAX_ITER:-1500}"
-RUN_NAME="${RUN_NAME:?RUN_NAME not set (use a unique mahesh_... name)}"
+RUN_NAME="${RUN_NAME:?RUN_NAME not set (use a unique name)}"
 EXPERIMENT="${EXPERIMENT:-mjlab/dhav1w/highspeed}"
 DEVICE="${DEVICE:-cuda:0}"
 MAX_RESTARTS="${MAX_RESTARTS:-8}"

@@ -8,7 +8,7 @@ campaign picked as S1's best. It is a first-stage policy with real gaps: see
 ## Overview
 
 - **Task:** `xTerra-Mjlab-Velocity-Sprint-Dhav1w-S1`
-- **Run:** `2026-11-04_12-21-26_mahesh_sprint1_s1_seed3`, checkpoint `model_700.pt`
+- **Run:** `sprint1_s1_seed3`, checkpoint `model_700.pt`
 - **Robot:** DHAV-Hy wheeled quadruped, 16 DoF: 12 leg joints
   (FL/FR/RL/RR × hip/thigh/calf) and 4 driven wheels
 - **Algorithm:** `rsl_rl` PPO with an asymmetric actor-critic; actor and critic
@@ -63,9 +63,8 @@ to 5 m/s. The file is shipped exactly as the trainer wrote it.
   `cross_body_clearance` are not in this policy's training.
 - **Stack, from the training log:** mjlab 1.5.3, mujoco-warp 3.10.0.3, warp-lang 1.15.0,
   rsl-rl-lib 5.4.0
-- **Hardware:** NVIDIA A100 on PARAM Pragya, node `amilan012`, one of three seeds
-  trained in parallel. The full 750-iteration run took about 28 minutes, with no
-  crashes or restarts.
+- **Hardware:** NVIDIA A100, one of three seeds trained in parallel. The full
+  750-iteration run took about 28 minutes, with no crashes or restarts.
 
 ## Artifacts
 
@@ -74,7 +73,7 @@ to 5 m/s. The file is shipped exactly as the trainer wrote it.
 | `final.pt` | TorchScript actor, iteration 700 | `c924097f296332bb5e0bc180ad48b54db9d87d0cdab8a5cbfca2fb19e4a8f6c8` |
 | `final_weights.pt` | Raw checkpoint: unmodified `model_700.pt`, with critic and optimizer state | `bbbbc65d2bf049d2d36fc0fa1cd26d3e1b6cced9ee5396ce6b8526fcfdad5c6e` |
 | `deploy.yaml` | Action/observation/gain contract (schema v2), from the run | `11751284c85db48be28552a188909b3ec36ebf4948e5fa5f5444260ce7f57a57` |
-| `agent.yaml` | Runner config, incl. the activation function, from the run | `71b3bc0ce08ee4fc008e4c7eeac4c7f86abbec805b1219af0b1bf5a4a5227ada` |
+| `agent.yaml` | Runner config, incl. the activation function, from the run (`run_name` shortened) | `01f48be393262a7d1e8d277e3502d5c9ae275112824357caeb1f000a99058e91` |
 
 `final.pt` was made with `scripts/export_final.py`. Its outputs match the checkpoint's
 actor exactly: the maximum difference is 0.0 over 100,000 random observations.
@@ -84,7 +83,7 @@ actor exactly: the maximum difference is 0.0 over 100,000 random observations.
 All results are from MuJoCo simulation, using the robot model this policy trained on
 (see **Known limitations** for the later wheel change).
 
-### Campaign test on the cluster
+### Campaign test
 
 25 flat 100 m dashes at full stick, the test that selected this checkpoint:
 
@@ -165,14 +164,13 @@ local score is a diagnostic, not the official challenge score.
 
 ```bash
 # Retrain S1 seed 3, the settings campaign.py used. About 28 minutes on one A100.
-# On Pragya, run inside run_dhav.sh on a GPU node.
-TASK=xTerra-Mjlab-Velocity-Sprint-Dhav1w-S1 RUN_NAME=mahesh_rebuild_s1_seed3 \
+TASK=xTerra-Mjlab-Velocity-Sprint-Dhav1w-S1 RUN_NAME=rebuild_s1_seed3 \
   NUM_ENVS=4096 MAX_ITER=750 EXPERIMENT=mjlab/dhav1w/sprint DEVICE=cuda:0 \
-  bash scripts/pragya/train_resilient.sh --seed 3
+  bash scripts/train_resilient.sh --seed 3
 
 # Export iteration 700 to a new folder. Never use submission/final.pt as the input.
 python scripts/export_final.py \
-  logs/him_rsl_rl/mjlab/sprint/sprint/<run>_mahesh_rebuild_s1_seed3/model_700.pt \
+  logs/him_rsl_rl/mjlab/sprint/sprint/<run>_rebuild_s1_seed3/model_700.pt \
   --out rebuild_model_700/final.pt
 
 # Evaluate the policy in this folder.
@@ -191,11 +189,12 @@ result. A byte-identical rebuild has not been attempted.
 The run started before its code was committed, so this code was restored from file
 history saved on the development machine:
 
-- **Version:** each file as it stood at the last copy to the cluster, at 10:21:56 on
-  4 Nov 2026. The session log shows no edits or copies between then and the run's start
+- **Version:** each file as it stood at the last copy to the training machine, at
+  10:21:56 on 4 Nov 2026. The session log shows no edits or copies between then and the run's start
   at 12:21:26. The first later copy was at 12:26, after the run had loaded its code.
 - **Config:** the restored code rebuilds the run's saved `env.yaml` (2192 lines) and
-  `agent.yaml` byte for byte.
+  `agent.yaml` byte for byte. The `run_name` in `agent.yaml` has since been shortened,
+  which doesn't affect training.
 - **Function source:** the saved config doesn't cover the source of the reward, event
   and curriculum functions, so those rest on the file history and session log. The
   sprint test suite of that time passed on the restored code.
