@@ -1,154 +1,120 @@
-# Model card — DHAV-Hy legs-only high-speed policy (v6)
+# Model card — DHAV-Hy straight-dash fine-tune of the legs-only donor (it9_d, model_600)
 
-A blind, single-policy velocity tracker for DHAV-Hy that runs a **pure leg gait
-with the wheels commanded to zero velocity**. It is a stage-1 policy: the wheels
-are not used for propulsion.
+A blind, single-policy velocity tracker for DHAV-Hy. It is a PPO fine-tune of the
+legs-only donor `legs_v5lim` model_3999 (a bounding leg gait with braked wheels,
+4–4.7 m/s, which circles with a zero yaw command). The fine-tune keeps the donor's
+gait and env and adds pressure against heading drift and same-side wheel clashes.
 
 ## Overview
 
-- **Task:** `xTerra-Mjlab-Velocity-LegsOnly-Dhav1w-Phase0` (registered by
-  `legs_only/register.py` on top of the shared high-speed recipe; no shared file
-  is edited)
+- **Task:** `xTerra-Mjlab-Velocity-Straight-Dhav1w-Phase1`, registered by
+  `submissions/donor_finetune_history/source/iterations/it9_straight/`
 - **Robot:** DHAV-Hy, 16 DoF (12 leg joints + 4 wheels)
-- **Algorithm:** `rsl_rl` PPO (rsl-rl-lib 5.4.0), stock `MLPModel` actor and
-  critic `[512, 256, 128]`, ELU
-- **Control:** 50 Hz (sim dt 0.005 s, decimation 4). Legs: position targets,
-  scales hip 0.125, thigh/calf 0.25. **Wheels: action scale 0.0**, so the wheel
-  velocity target is always 0 rad/s.
+- **Algorithm:** `rsl_rl` PPO with a mirror-symmetry loss (coefficient 0.2,
+  `iterations.it3_symmetry_yaw.symmetry:mirror`, no data augmentation). Stock
+  `MLPModel` actor and critic `[512, 256, 128]`, ELU, scalar Gaussian std.
+- **Control:** 50 Hz. Legs use position targets; **wheel action scale 0**, so the
+  wheels are held at 0 rad/s, as in the donor.
 
 ## Interfaces
 
-Unchanged from the stock contract; `deploy.yaml` is authoritative.
+`deploy.yaml` is authoritative.
 
-- **Actor observation, 360 dims:** 6-frame history, term-major, oldest first.
-  Per frame (60): velocity command 3, base angular velocity 3 (×0.25),
-  projected gravity 3, joint positions rel. default (wheels zeroed) 16, joint
-  velocities 16 (×0.05), last action 16, base-pose command 3.
-- **Action, 16 dims:** FL, FR, RL, RR × (hip, thigh, calf, wheel). The four
-  wheel outputs have no effect (scale 0).
-- **Critic observation, 414 dims:** privileged; training only.
+- **Actor observation:** 360 dims (6-frame history), same layout as the donor.
+- **Action:** 16 dims, FL, FR, RL, RR × (hip, thigh, calf, wheel). The wheel
+  outputs have no effect.
+- **Command bounds in `deploy.yaml`:** vx [−6, 6], vy [−0.5, 0.5] m/s. The policy
+  was never trained for reverse; see limitations.
 
 ## Training
 
-- **Changes from the shared recipe** (all in `legs_only/`):
-  - `register.py`: wheel action scale 0; wheel armature 20.0 during training
-    (immobilises the wheel so the policy learns stepping); 35% flat / 65% random
-    rough terrain up to 10 cm with a terrain curriculum; joint-limit, self-collision
-    and yaw-stability reward terms.
-  - `acs_command.py`: adaptive command scheduling — the next forward command is
-    sampled within ±1 m/s of the robot's current speed.
-  - `speed_curriculum.py`: forward speed cap raised or lowered from pooled
-    relative tracking error (start 1.0 m/s, ceiling 6.0 m/s; reached 4.75 m/s).
-  - `yaw_rewards.py`: yaw-rate, yaw-hold and hip-abduction-mirror penalties.
-- **Run:** from scratch, 4000 iterations, 4096 envs, seed 42,
-  `num_steps_per_env` 24, LR 1e-3 adaptive-KL (`desired_kl` 0.01), 5 epochs,
-  8 minibatches, γ 0.99, λ 0.95, entropy 0.01, clip 0.2. The trainer was
-  restarted three times from its own latest checkpoint after simulator NaN
-  crashes (iterations 200, 400 and 2400); `scripts/train_legs_only.sh` does this
-  automatically.
-- **Hardware / time:** 1× NVIDIA A100 80 GB, ~2.2 s per iteration, ~2.5 h total.
-- **Stack:** mjlab 1.5.3, mujoco-warp 3.10.0.3, warp-lang 1.15.0, rsl-rl-lib 5.4.0,
-  Python 3.12.
-- **Checkpoint used:** `model_3999.pt` (final iteration).
+Three stages, each warm-started from the previous one:
+
+1. **Donor:** `legs_v5lim` model_3999, trained by a teammate in the `legs_only`
+   env (rebuilt unchanged in `it9_straight/donor_env/`).
+2. **it9_a:** 1,500 iterations from the donor in the donor's own env, plus
+   `heading_hold` −1.0, `yaw_rate_error` −0.5, a command mix with more straight
+   zero-yaw envs (0.2 → 0.4) and the mirror loss.
+3. **it9_d (this policy):** from it9_a model_1499, with
+   `XT_HEADING_LONG=1 XT_W_HEADING=-3.0 XT_W_YAW=-1.5 XT_W_CLEARANCE=-2.0 XT_W_SELFCOLL=-5.0 XT_PUSH_XY=1.1`.
+   - `XT_HEADING_LONG`: the heading reference no longer resets on each vx
+     resample (every ~2.5 s), so the penalty sees long-horizon drift.
+   - `XT_W_CLEARANCE` / `XT_W_SELFCOLL`: same-side front/rear wheel clearance and
+     self-contact penalties.
+   - `XT_PUSH_XY`: pushes up to ±1.1 m/s.
+
+PPO settings (from `agent.yaml`): 4096 envs, seed 62, 24 steps per env, LR 1e-3
+adaptive-KL (`desired_kl` 0.01), 5 epochs, 8 mini-batches, γ 0.99, λ 0.95,
+entropy 0.01, clip 0.2, max grad norm 1.0. Trained in chunks on one A100.
+
+**Checkpoint used:** `model_600.pt`, iteration 600 of the planned 1,500. It is
+the latest checkpoint available when this PR was opened; training continues.
 
 ## Artifacts
 
 | File | Purpose | SHA256 |
 |---|---|---|
-| `final.pt` | TorchScript actor, 360 → 16 | `b68c7a835909410ee2a631b0a9c8f1c1de83f9f1d770256e1e78ac5e8d4cba69` |
-| `final_weights.pt` | raw rsl_rl checkpoint, iteration 3999 | `7c18a41247a825a090fec06c279d0510a250f2b49e99a9f004d33410fd803077` |
-| `deploy.yaml` | action/observation/gain contract | `6b29a6353ae032a3ec5868bf3f5f4f07a30d6726bae029e9fb42796ee6273800` |
-| `agent.yaml` | runner config | `a08d3cd88575fd3b34cd39c68abcf813098fd0f75214fefda0562be7349cbb65` |
+| `final.pt` | TorchScript actor, 360 → 16 | `6e64b0c422d45e0c83aba2215134203ea6661552bd39d3369606cf9edc3a029a` |
+| `final_weights.pt` | raw rsl_rl checkpoint, iteration 600 | `5fbb941e130976a2ea2ddbc0e05adc8ccd91ccfe5bd263693ca287ebbcebad65` |
+| `deploy.yaml` | action/observation/gain contract | `7cf8d6a47fe67951e4e6b583b8fbb77506a1eef92c0f2f12a1007b4a6bdda3d7` |
+| `agent.yaml` | runner config | `62a76edfcaff3784fa18e6e404dd19664c6088bd84ff8f311d819a8986918cc4` |
 
-The full run (`model_3999.pt` + `params/env.yaml`, `agent.yaml`, `deploy.yaml`)
-is in `legs_only/runs/2026-11-04_20-01-37_legs_v6/`.
+The run folder (`model_600.pt` and `params/`) is
+`it9_straight/runs/2026-11-05_00-41-59_it9_d/`; `final_weights.pt` is the same
+file as `model_600.pt`.
 
 ## Evaluation
 
-All numbers below use **stock physics** (stock wheel armature), as the shared
-evaluator and the robot do, unless marked otherwise. Steady-state means after
-the stated transient.
+model_600 has not yet been through the full backtester and scorecard. The
+history of earlier checkpoints, from
+`submissions/donor_finetune_history/README.md` (quick scorecard v3, backtester
+nominal mode, seed 42):
 
-**1. Full command sweep, flat** — `scripts/eval_hs_dhav1w.sh submission/final.pt`
-(8 s per command, 2.5 s transient): 41 runs, **0 falls**.
+| | donor | it9_a model_1000 | it9_d model_300 |
+|---|---|---|---|
+| Quick scorecard total | 0.00 (gate FAIL) | 84.77 (PASS) | 86.29 (PASS) |
+| Nominal 100 m | 24.63 s | 22.08 s | 23.71 s |
+| vxmax unsteered 100 m finishes | 0/15 | 15/15 | 15/15 |
+| Lateral offset at 100 m, mean | DNF (circles) | +36 m | −7 m |
+| Heading change at 100 m, mean | 400–1,000° | +32° | +7° |
 
-| Command vx (m/s) | 0.5 | 1.0 | 1.5 | 2.0 | 2.5 | 3.0 |
-|---|---|---|---|---|---|---|
-| Measured vx (m/s) | 0.56 | 1.10 | 1.66 | 2.29 | 2.86 | 3.46 |
-| CoT | 0.64 | 0.79 | 0.88 | 0.95 | 0.98 | 0.98 |
-
-Zero command: base height 0.453 m (nominal 0.44049 m).
-
-**2. 10 kg payload, flat** —
-`python scripts/eval_policy_dhav1w.py --policy submission/final.pt --terrain flat --axes forward --vx 0 1 2 3 3.5 4 4.5 5 --payload-kg 10 --duration 10 --transient 3`:
-0 falls.
-
-| Command vx (m/s) | 0 | 1 | 2 | 3 | 3.5 | 4 | 4.5 | 5 |
-|---|---|---|---|---|---|---|---|---|
-| Measured vx (m/s) | 0.00 | 1.00 | 1.97 | 2.63 | 2.89 | 3.06 | 3.17 | 3.23 |
-
-Top speed with payload is **~3.2 m/s**. Zero-command base height with payload is
-0.360 m.
-
-**3. Terrain** —
-`python scripts/eval_policy_dhav1w.py --policy submission/final.pt --terrain all --axes forward --vx 0.5 1.0 1.5 2.0 --duration 6 --transient 2`:
-0 falls. Uneven (6 cm bumps): 0.53 / 1.09 / 1.58 / 2.23 m/s. Stairs (8 cm): stalls
-at the first step (~1.2 m progress at every speed).
-
-**4. Turning and lateral while moving** —
-`python legs_only/scripts/eval_yaw_at_speed.py`: 0 falls.
-
-| Command (vx, vy, wz) | Measured (vx, vy, wz) |
-|---|---|
-| (2.5, 0, +0.5) | (2.83, 0.23, +0.26) |
-| (2.5, 0, −0.5) | (2.79, −0.21, −0.24) |
-| (2.5, 0, +1.0) | (2.69, 0.39, +0.42) |
-| (2.5, 0.5, 0) | (2.88, 0.32, 0.08) |
-
-**5. Training physics (wheel armature 20.0), for reference only** —
-`PY=legs_only/scripts/python-locked scripts/eval_hs_dhav1w.sh legs_only/runs/2026-11-04_20-01-37_legs_v6/model_3999.pt`
-(or the same flags with `eval_policy_dhav1w.py`): commands 1 / 2 / 3 / 4 m/s give
-1.41 / 2.74 / 3.75 / 4.45 m/s. The robot does not have this armature; sections
-1–4 are the relevant numbers.
+These scores are local simulator proxies, not official challenge results.
 
 ## Known limitations
 
-- **No reverse, lateral or in-place yaw.** Reverse commands (−0.5 to −2 m/s),
-  pure lateral commands (±0.5 to ±1.5 m/s) and yaw at zero forward speed
-  (±0.5 to ±2 rad/s) produce ~0 motion. Large reverse or yaw commands make the
-  base crouch (0.135 m at vx −2, 0.22 m at vx −1, ~0.25 m at |wz| ≥ 1.5 rad/s).
-  The driver must not command reverse.
-- **Yaw at speed is about half the commanded rate** (section 4).
-- **Overshoot:** forward speed is 10–15% above command without payload.
-- **Wheels unused:** CoT ~0.8–1.0, higher than a rolling gait would be. The gait
-  relies on the wheels being held at 0 rad/s and on ground friction.
-- **Trained with modified wheel armature (20.0 vs stock 0.01).** `deploy.yaml`
-  cannot express armature; the policy is evaluated above under stock physics and
-  still runs without falls, but at lower speed than in training.
-- **Stairs / steps not climbed.**
-- **Payload sag:** with 10 kg the standing height is 0.36 m vs 0.44 m nominal.
-- **Not tested:** 250 N lateral push, payload COM offsets, hardware.
+- **Speed traded for straightness:** at heading weight −3, it9_d model_300 was
+  about 1.6–2 s slower over 100 m than it9_a model_1000 and fell twice in the
+  scorecard's low-speed tracking tests.
+- **Wheels unused** for propulsion; the gait relies on braked wheels.
+- **No reverse.** It inherits the donor's forward-only command range.
+- **Slopes out of scope:** the `XT_SLOPES` run (it9_b) collapsed.
+- **Same-side wheel clashes** can still occur in the bound's gather phase.
+- **Not tested:** hardware.
 
 ## Reproducing
 
-Training (from the repo root, after the setup in `README.md`):
+The training code is in `submissions/donor_finetune_history/source/iterations/`.
+It was developed against a separate fork of this challenge repo (base commit
+`50361b7`), so it is not runnable here as-is. Copy `iterations/` into the repo
+root, then:
 
 ```bash
-LEGS_TERRAIN=mixed LEGS_LIMIT_PEN=1 LEGS_W_POS=-5.0 LEGS_W_VEL=-0.3 LEGS_W_TRQ=-0.15 \
-LEGS_YAW_FIX=1 LEGS_W_YAWRATE=-0.5 LEGS_W_YAWHOLD=-1.5 LEGS_W_ABAD=-0.5 \
-FOREGROUND=1 NUM_ENVS=4096 MAX_ITER=4000 RUN_NAME=legs_v6 \
-legs_only/scripts/train_legs_only.sh --seed 42
-```
-
-Checkpoints land in `legs_only/logs/him_rsl_rl/mjlab/dhav1w/phase0/`. Export:
-
-```bash
-python scripts/export_final.py legs_only/logs/.../model_3999.pt
+XT_HEADING_LONG=1 XT_W_HEADING=-3.0 XT_W_YAW=-1.5 XT_W_CLEARANCE=-2.0 \
+XT_W_SELFCOLL=-5.0 XT_PUSH_XY=1.1 \
+python iterations/train.py it9_straight --task xTerra-Mjlab-Velocity-Straight-Dhav1w-Phase1 \
+  --warm_start it9_straight/warm/it9_a_model_1499.pt --num_envs 4096 --max_iterations 1500 --seed 62 --headless
+python scripts/export_final.py logs/.../model_600.pt
 python scripts/export_final.py --check submission/final.pt
-scripts/eval_hs_dhav1w.sh submission/final.pt
 ```
+
+That fork's `xterra_loco/deploy/mjlab_writer.py` exports the vx bound from the
+speed curriculum's ceiling, which this repo's writer does not. Use the committed
+`deploy.yaml` rather than a regenerated one.
+
+Warm starts are bundled: the donor in `it9_straight/warm/donor_legs_v5lim/` (with `params/`) and it9_a model_1499 in `it9_straight/warm/it9_a_model_1499.pt`.
 
 ## Provenance
 
-Config and code: this repository (`legs_only/` holds all additions). Robot
-description (MJCF/STL/URDF) and evaluator: provided with the challenge.
+The donor's env and code come from the `legs_only/` submission. The fine-tune
+code, CPU gates, evaluation history and earlier checkpoint packages are in
+`submissions/`.

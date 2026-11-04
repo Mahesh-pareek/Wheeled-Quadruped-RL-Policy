@@ -1,0 +1,36 @@
+{
+  "S": [
+    {
+      "cmd_vx": 2.0,
+      "survived": "32/32",
+      "vx": 2.661,
+      "yaw_bias_mean": 0.058,
+      "yaw_bias_abs_mean": 0.077,
+      "new_term_per_step": {
+        "heading_hold": -0.3492,
+        "yaw_rate_error": -0.0453
+      },
+      "corr_abs_bias_vs_penalty": {
+        "heading_hold": 0.887,
+        "yaw_rate_error": 0.916
+      },
+      "mirror_err_rel": 0.226
+    },
+    {
+      "cmd_vx": 4.5,
+      "survived": "32/32",
+      "vx": 4.888,
+      "yaw_bias_mean": 0.078,
+      "yaw_bias_abs_mean": 0.078,
+      "new_term_per_step": {
+        "heading_hold": -0.4205,
+        "yaw_rate_error": -0.0469
+      },
+      "corr_abs_bias_vs_penalty": {
+        "heading_hold": 0.602,
+        "yaw_rate_error": 0.849
+      },
+      "mirror_err_rel": 0.256
+    }
+  ]
+}

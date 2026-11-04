@@ -1,0 +1,12 @@
+#!/bin/bash
+#PBS -P inter_iit.spons
+#PBS -q standard_ext
+#PBS -l select=1:ngpus=1:ncpus=8
+#PBS -j oe
+MINE=${MINE:?set MINE to your cluster run directory}
+module load Apptainer/1.4.5
+nvidia-smi --query-gpu=name,memory.total --format=csv,noheader
+echo "[job] iter=$ITER task=$TASK envs=$NUM_ENVS max_iter=$MAX_ITER run=$RUN warm=${WARM:-none} extra=${EXTRA:-}"
+WS=""
+[ -n "${WARM:-}" ] && WS="--warm_start $WARM"
+"$MINE/repo/iterations/hpc/run_container.sh" bash -c "${ENVS:-} python -u iterations/train.py $ITER --task $TASK --num_envs $NUM_ENVS --device cuda:0 --max_iterations $MAX_ITER --experiment_name mjlab/dhav1w/$ITER --run_name $RUN $WS --logger tensorboard --headless ${EXTRA:-}"

@@ -1,0 +1,2598 @@
+{
+  "name": "DHAV-1W high-speed bad terrain, payload and jerk holdout",
+  "notes": "25 rough-terrain cases at 2-5 m/s on holdout scene seeds, 4 loaded high-speed cases, 7 jerk cases (250 N x 0.1 s base-frame pushes while running, abrupt stop/restart and swerve commands). Surface contact parameters are uncalibrated proxies.",
+  "scenarios": [
+    {
+      "actuator_scale": 1.0,
+      "category": "terrain",
+      "cmd_vel": [
+        2.0,
+        0,
+        0
+      ],
+      "coverage_bounds_m": [
+        -11.5,
+        11.5,
+        -11.5,
+        11.5
+      ],
+      "duration_s": 12.5,
+      "friction_scale": 1.0,
+      "id": "bt_terrain_uneven_holdout_s731_2_0kg",
+      "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_terrain_uneven_holdout_s731.xml",
+      "payload_kg": 0.0,
+      "randomize": {
+        "actuator_scale": [
+          0.85,
+          1.0
+        ],
+        "friction_scale": [
+          0.35,
+          1.25
+        ],
+        "payload_com_x": [
+          -0.07,
+          0.07
+        ],
+        "payload_com_y": [
+          -0.07,
+          0.07
+        ],
+        "payload_com_z": [
+          0.1,
+          0.24
+        ],
+        "payload_kg": [
+          0,
+          5
+        ],
+        "sensor_bias": {
+          "joint_pos_rel": [
+            -0.005,
+            0.005
+          ]
+        },
+        "sensor_std": {
+          "base_ang_vel": [
+            0,
+            0.02
+          ],
+          "joint_vel_rel": [
+            0,
+            0.08
+          ]
+        }
+      },
+      "sim_timestep": 0.005,
+      "spawn_x": -10.0,
+      "surface_types": [
+        "dirt"
+      ],
+      "terminate_on_safety": true,
+      "terrain_family": "uneven",
+      "terrain_profile_evidence": [
+        "engineering_proxy_uncalibrated"
+      ]
+    },
+    {
+      "actuator_scale": 1.0,
+      "category": "terrain",
+      "cmd_vel": [
+        3.5,
+        0,
+        0
+      ],
+      "coverage_bounds_m": [
+        -11.5,
+        11.5,
+        -11.5,
+        11.5
+      ],
+      "duration_s": 8.0,
+      "friction_scale": 1.0,
+      "id": "bt_terrain_uneven_holdout_s731_3.5_5kg",
+      "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_terrain_uneven_holdout_s731.xml",
+      "payload_kg": 5.0,
+      "randomize": {
+        "actuator_scale": [
+          0.85,
+          1.0
+        ],
+        "friction_scale": [
+          0.35,
+          1.25
+        ],
+        "payload_com_x": [
+          -0.07,
+          0.07
+        ],
+        "payload_com_y": [
+          -0.07,
+          0.07
+        ],
+        "payload_com_z": [
+          0.1,
+          0.24
+        ],
+        "payload_kg": [
+          0,
+          5
+        ],
+        "sensor_bias": {
+          "joint_pos_rel": [
+            -0.005,
+            0.005
+          ]
+        },
+        "sensor_std": {
+          "base_ang_vel": [
+            0,
+            0.02
+          ],
+          "joint_vel_rel": [
+            0,
+            0.08
+          ]
+        }
+      },
+      "sim_timestep": 0.005,
+      "spawn_x": -10.0,
+      "surface_types": [
+        "dirt"
+      ],
+      "terminate_on_safety": true,
+      "terrain_family": "uneven",
+      "terrain_profile_evidence": [
+        "engineering_proxy_uncalibrated"
+      ]
+    },
+    {
+      "actuator_scale": 1.0,
+      "category": "terrain",
+      "cmd_vel": [
+        5.0,
+        0,
+        0
+      ],
+      "coverage_bounds_m": [
+        -11.5,
+        11.5,
+        -11.5,
+        11.5
+      ],
+      "duration_s": 6.2,
+      "friction_scale": 1.0,
+      "id": "bt_terrain_uneven_holdout_s731_5_2kg",
+      "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_terrain_uneven_holdout_s731.xml",
+      "payload_kg": 2.0,
+      "randomize": {
+        "actuator_scale": [
+          0.85,
+          1.0
+        ],
+        "friction_scale": [
+          0.35,
+          1.25
+        ],
+        "payload_com_x": [
+          -0.07,
+          0.07
+        ],
+        "payload_com_y": [
+          -0.07,
+          0.07
+        ],
+        "payload_com_z": [
+          0.1,
+          0.24
+        ],
+        "payload_kg": [
+          0,
+          5
+        ],
+        "sensor_bias": {
+          "joint_pos_rel": [
+            -0.005,
+            0.005
+          ]
+        },
+        "sensor_std": {
+          "base_ang_vel": [
+            0,
+            0.02
+          ],
+          "joint_vel_rel": [
+            0,
+            0.08
+          ]
+        }
+      },
+      "sim_timestep": 0.005,
+      "spawn_x": -10.0,
+      "surface_types": [
+        "dirt"
+      ],
+      "terminate_on_safety": true,
+      "terrain_family": "uneven",
+      "terrain_profile_evidence": [
+        "engineering_proxy_uncalibrated"
+      ]
+    },
+    {
+      "actuator_scale": 1.0,
+      "category": "terrain",
+      "cmd_vel": [
+        2.0,
+        0,
+        0
+      ],
+      "coverage_bounds_m": [
+        -8.2,
+        8.2,
+        -8.2,
+        8.2
+      ],
+      "duration_s": 9.5,
+      "friction_scale": 1.0,
+      "id": "bt_competition_rough_long_holdout_2_2kg",
+      "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_competition_rough_long_holdout.xml",
+      "payload_kg": 2.0,
+      "randomize": {
+        "actuator_scale": [
+          0.85,
+          1.0
+        ],
+        "friction_scale": [
+          0.35,
+          1.25
+        ],
+        "payload_com_x": [
+          -0.07,
+          0.07
+        ],
+        "payload_com_y": [
+          -0.07,
+          0.07
+        ],
+        "payload_com_z": [
+          0.1,
+          0.24
+        ],
+        "payload_kg": [
+          0,
+          5
+        ],
+        "sensor_bias": {
+          "joint_pos_rel": [
+            -0.005,
+            0.005
+          ]
+        },
+        "sensor_std": {
+          "base_ang_vel": [
+            0,
+            0.02
+          ],
+          "joint_vel_rel": [
+            0,
+            0.08
+          ]
+        }
+      },
+      "sim_timestep": 0.005,
+      "spawn_x": -7.5,
+      "surface_types": [
+        "dirt"
+      ],
+      "terminate_on_safety": true,
+      "terrain_family": "rough",
+      "terrain_profile_evidence": [
+        "engineering_proxy_uncalibrated"
+      ]
+    },
+    {
+      "actuator_scale": 1.0,
+      "category": "terrain",
+      "cmd_vel": [
+        3.5,
+        0,
+        0
+      ],
+      "coverage_bounds_m": [
+        -8.2,
+        8.2,
+        -8.2,
+        8.2
+      ],
+      "duration_s": 6.3,
+      "friction_scale": 1.0,
+      "id": "bt_competition_rough_long_holdout_3.5_0kg",
+      "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_competition_rough_long_holdout.xml",
+      "payload_kg": 0.0,
+      "randomize": {
+        "actuator_scale": [
+          0.85,
+          1.0
+        ],
+        "friction_scale": [
+          0.35,
+          1.25
+        ],
+        "payload_com_x": [
+          -0.07,
+          0.07
+        ],
+        "payload_com_y": [
+          -0.07,
+          0.07
+        ],
+        "payload_com_z": [
+          0.1,
+          0.24
+        ],
+        "payload_kg": [
+          0,
+          5
+        ],
+        "sensor_bias": {
+          "joint_pos_rel": [
+            -0.005,
+            0.005
+          ]
+        },
+        "sensor_std": {
+          "base_ang_vel": [
+            0,
+            0.02
+          ],
+          "joint_vel_rel": [
+            0,
+            0.08
+          ]
+        }
+      },
+      "sim_timestep": 0.005,
+      "spawn_x": -7.5,
+      "surface_types": [
+        "dirt"
+      ],
+      "terminate_on_safety": true,
+      "terrain_family": "rough",
+      "terrain_profile_evidence": [
+        "engineering_proxy_uncalibrated"
+      ]
+    },
+    {
+      "actuator_scale": 1.0,
+      "category": "terrain",
+      "cmd_vel": [
+        5.0,
+        0,
+        0
+      ],
+      "coverage_bounds_m": [
+        -8.2,
+        8.2,
+        -8.2,
+        8.2
+      ],
+      "duration_s": 5.0,
+      "friction_scale": 1.0,
+      "id": "bt_competition_rough_long_holdout_5_5kg",
+      "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_competition_rough_long_holdout.xml",
+      "payload_kg": 5.0,
+      "randomize": {
+        "actuator_scale": [
+          0.85,
+          1.0
+        ],
+        "friction_scale": [
+          0.35,
+          1.25
+        ],
+        "payload_com_x": [
+          -0.07,
+          0.07
+        ],
+        "payload_com_y": [
+          -0.07,
+          0.07
+        ],
+        "payload_com_z": [
+          0.1,
+          0.24
+        ],
+        "payload_kg": [
+          0,
+          5
+        ],
+        "sensor_bias": {
+          "joint_pos_rel": [
+            -0.005,
+            0.005
+          ]
+        },
+        "sensor_std": {
+          "base_ang_vel": [
+            0,
+            0.02
+          ],
+          "joint_vel_rel": [
+            0,
+            0.08
+          ]
+        }
+      },
+      "sim_timestep": 0.005,
+      "spawn_x": -7.5,
+      "surface_types": [
+        "dirt"
+      ],
+      "terminate_on_safety": true,
+      "terrain_family": "rough",
+      "terrain_profile_evidence": [
+        "engineering_proxy_uncalibrated"
+      ]
+    },
+    {
+      "actuator_scale": 1.0,
+      "category": "terrain",
+      "cmd_vel": [
+        2.0,
+        0,
+        0
+      ],
+      "coverage_bounds_m": [
+        -2.0,
+        10.0,
+        -1.2,
+        1.2
+      ],
+      "duration_s": 7.5,
+      "friction_scale": 1.0,
+      "id": "bt_concave_potholes_h14_2_0kg",
+      "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_concave_potholes_h14.xml",
+      "payload_kg": 0.0,
+      "randomize": {
+        "actuator_scale": [
+          0.85,
+          1.0
+        ],
+        "friction_scale": [
+          0.35,
+          1.25
+        ],
+        "payload_com_x": [
+          -0.07,
+          0.07
+        ],
+        "payload_com_y": [
+          -0.07,
+          0.07
+        ],
+        "payload_com_z": [
+          0.1,
+          0.24
+        ],
+        "payload_kg": [
+          0,
+          5
+        ],
+        "sensor_bias": {
+          "joint_pos_rel": [
+            -0.005,
+            0.005
+          ]
+        },
+        "sensor_std": {
+          "base_ang_vel": [
+            0,
+            0.02
+          ],
+          "joint_vel_rel": [
+            0,
+            0.08
+          ]
+        }
+      },
+      "sim_timestep": 0.005,
+      "spawn_x": -1.5,
+      "surface_types": [
+        "dirt"
+      ],
+      "terminate_on_safety": true,
+      "terrain_family": "potholes",
+      "terrain_profile_evidence": [
+        "engineering_proxy_uncalibrated"
+      ]
+    },
+    {
+      "actuator_scale": 1.0,
+      "category": "terrain",
+      "cmd_vel": [
+        3.5,
+        0,
+        0
+      ],
+      "coverage_bounds_m": [
+        -2.0,
+        10.0,
+        -1.2,
+        1.2
+      ],
+      "duration_s": 5.1,
+      "friction_scale": 1.0,
+      "id": "bt_concave_potholes_h14_3.5_2kg",
+      "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_concave_potholes_h14.xml",
+      "payload_kg": 2.0,
+      "randomize": {
+        "actuator_scale": [
+          0.85,
+          1.0
+        ],
+        "friction_scale": [
+          0.35,
+          1.25
+        ],
+        "payload_com_x": [
+          -0.07,
+          0.07
+        ],
+        "payload_com_y": [
+          -0.07,
+          0.07
+        ],
+        "payload_com_z": [
+          0.1,
+          0.24
+        ],
+        "payload_kg": [
+          0,
+          5
+        ],
+        "sensor_bias": {
+          "joint_pos_rel": [
+            -0.005,
+            0.005
+          ]
+        },
+        "sensor_std": {
+          "base_ang_vel": [
+            0,
+            0.02
+          ],
+          "joint_vel_rel": [
+            0,
+            0.08
+          ]
+        }
+      },
+      "sim_timestep": 0.005,
+      "spawn_x": -1.5,
+      "surface_types": [
+        "dirt"
+      ],
+      "terminate_on_safety": true,
+      "terrain_family": "potholes",
+      "terrain_profile_evidence": [
+        "engineering_proxy_uncalibrated"
+      ]
+    },
+    {
+      "actuator_scale": 1.0,
+      "category": "terrain",
+      "cmd_vel": [
+        5.0,
+        0,
+        0
+      ],
+      "coverage_bounds_m": [
+        -2.0,
+        10.0,
+        -1.2,
+        1.2
+      ],
+      "duration_s": 4.2,
+      "friction_scale": 1.0,
+      "id": "bt_concave_potholes_h14_5_0kg",
+      "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_concave_potholes_h14.xml",
+      "payload_kg": 0.0,
+      "randomize": {
+        "actuator_scale": [
+          0.85,
+          1.0
+        ],
+        "friction_scale": [
+          0.35,
+          1.25
+        ],
+        "payload_com_x": [
+          -0.07,
+          0.07
+        ],
+        "payload_com_y": [
+          -0.07,
+          0.07
+        ],
+        "payload_com_z": [
+          0.1,
+          0.24
+        ],
+        "payload_kg": [
+          0,
+          5
+        ],
+        "sensor_bias": {
+          "joint_pos_rel": [
+            -0.005,
+            0.005
+          ]
+        },
+        "sensor_std": {
+          "base_ang_vel": [
+            0,
+            0.02
+          ],
+          "joint_vel_rel": [
+            0,
+            0.08
+          ]
+        }
+      },
+      "sim_timestep": 0.005,
+      "spawn_x": -1.5,
+      "surface_types": [
+        "dirt"
+      ],
+      "terminate_on_safety": true,
+      "terrain_family": "potholes",
+      "terrain_profile_evidence": [
+        "engineering_proxy_uncalibrated"
+      ]
+    },
+    {
+      "actuator_scale": 1.0,
+      "category": "terrain",
+      "cmd_vel": [
+        2.0,
+        0,
+        0
+      ],
+      "coverage_bounds_m": [
+        -0.5,
+        17.7,
+        -0.9,
+        0.9
+      ],
+      "duration_s": 10.5,
+      "friction_scale": 1.0,
+      "id": "bt_stairs_h10_2_0kg",
+      "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_stairs_h10.xml",
+      "payload_kg": 0.0,
+      "randomize": {
+        "actuator_scale": [
+          0.85,
+          1.0
+        ],
+        "friction_scale": [
+          0.35,
+          1.25
+        ],
+        "payload_com_x": [
+          -0.07,
+          0.07
+        ],
+        "payload_com_y": [
+          -0.07,
+          0.07
+        ],
+        "payload_com_z": [
+          0.1,
+          0.24
+        ],
+        "payload_kg": [
+          0,
+          5
+        ],
+        "sensor_bias": {
+          "joint_pos_rel": [
+            -0.005,
+            0.005
+          ]
+        },
+        "sensor_std": {
+          "base_ang_vel": [
+            0,
+            0.02
+          ],
+          "joint_vel_rel": [
+            0,
+            0.08
+          ]
+        }
+      },
+      "sim_timestep": 0.005,
+      "spawn_x": -0.3,
+      "surface_types": [
+        "wood"
+      ],
+      "terminate_on_safety": true,
+      "terrain_family": "steps",
+      "terrain_profile_evidence": [
+        "engineering_proxy_uncalibrated"
+      ]
+    },
+    {
+      "actuator_scale": 1.0,
+      "category": "terrain",
+      "cmd_vel": [
+        3.0,
+        0,
+        0
+      ],
+      "coverage_bounds_m": [
+        -0.5,
+        17.7,
+        -0.9,
+        0.9
+      ],
+      "duration_s": 7.7,
+      "friction_scale": 1.0,
+      "id": "bt_stairs_h10_3_2kg",
+      "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_stairs_h10.xml",
+      "payload_kg": 2.0,
+      "randomize": {
+        "actuator_scale": [
+          0.85,
+          1.0
+        ],
+        "friction_scale": [
+          0.35,
+          1.25
+        ],
+        "payload_com_x": [
+          -0.07,
+          0.07
+        ],
+        "payload_com_y": [
+          -0.07,
+          0.07
+        ],
+        "payload_com_z": [
+          0.1,
+          0.24
+        ],
+        "payload_kg": [
+          0,
+          5
+        ],
+        "sensor_bias": {
+          "joint_pos_rel": [
+            -0.005,
+            0.005
+          ]
+        },
+        "sensor_std": {
+          "base_ang_vel": [
+            0,
+            0.02
+          ],
+          "joint_vel_rel": [
+            0,
+            0.08
+          ]
+        }
+      },
+      "sim_timestep": 0.005,
+      "spawn_x": -0.3,
+      "surface_types": [
+        "wood"
+      ],
+      "terminate_on_safety": true,
+      "terrain_family": "steps",
+      "terrain_profile_evidence": [
+        "engineering_proxy_uncalibrated"
+      ]
+    },
+    {
+      "actuator_scale": 1.0,
+      "category": "terrain",
+      "cmd_vel": [
+        4.0,
+        0,
+        0
+      ],
+      "coverage_bounds_m": [
+        -0.5,
+        17.7,
+        -0.9,
+        0.9
+      ],
+      "duration_s": 6.2,
+      "friction_scale": 1.0,
+      "id": "bt_stairs_h10_4_0kg",
+      "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_stairs_h10.xml",
+      "payload_kg": 0.0,
+      "randomize": {
+        "actuator_scale": [
+          0.85,
+          1.0
+        ],
+        "friction_scale": [
+          0.35,
+          1.25
+        ],
+        "payload_com_x": [
+          -0.07,
+          0.07
+        ],
+        "payload_com_y": [
+          -0.07,
+          0.07
+        ],
+        "payload_com_z": [
+          0.1,
+          0.24
+        ],
+        "payload_kg": [
+          0,
+          5
+        ],
+        "sensor_bias": {
+          "joint_pos_rel": [
+            -0.005,
+            0.005
+          ]
+        },
+        "sensor_std": {
+          "base_ang_vel": [
+            0,
+            0.02
+          ],
+          "joint_vel_rel": [
+            0,
+            0.08
+          ]
+        }
+      },
+      "sim_timestep": 0.005,
+      "spawn_x": -0.3,
+      "surface_types": [
+        "wood"
+      ],
+      "terminate_on_safety": true,
+      "terrain_family": "steps",
+      "terrain_profile_evidence": [
+        "engineering_proxy_uncalibrated"
+      ]
+    },
+    {
+      "actuator_scale": 1.0,
+      "category": "terrain",
+      "cmd_vel": [
+        4.0,
+        0,
+        0
+      ],
+      "coverage_bounds_m": [
+        -19.5,
+        19.5,
+        -3.5,
+        3.5
+      ],
+      "duration_s": 10.8,
+      "friction_scale": 1.0,
+      "id": "bt_surface_gravel_s735_4_2kg",
+      "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_surface_gravel_s735.xml",
+      "payload_kg": 2.0,
+      "randomize": {
+        "actuator_scale": [
+          0.85,
+          1.0
+        ],
+        "friction_scale": [
+          0.35,
+          1.25
+        ],
+        "payload_com_x": [
+          -0.07,
+          0.07
+        ],
+        "payload_com_y": [
+          -0.07,
+          0.07
+        ],
+        "payload_com_z": [
+          0.1,
+          0.24
+        ],
+        "payload_kg": [
+          0,
+          5
+        ],
+        "sensor_bias": {
+          "joint_pos_rel": [
+            -0.005,
+            0.005
+          ]
+        },
+        "sensor_std": {
+          "base_ang_vel": [
+            0,
+            0.02
+          ],
+          "joint_vel_rel": [
+            0,
+            0.08
+          ]
+        }
+      },
+      "sim_timestep": 0.005,
+      "spawn_x": -17.0,
+      "surface_types": [
+        "gravel"
+      ],
+      "terminate_on_safety": true,
+      "terrain_family": "surface",
+      "terrain_profile_evidence": [
+        "engineering_proxy_uncalibrated"
+      ]
+    },
+    {
+      "actuator_scale": 1.0,
+      "category": "terrain",
+      "cmd_vel": [
+        3.0,
+        0,
+        0
+      ],
+      "coverage_bounds_m": [
+        -19.5,
+        19.5,
+        -3.5,
+        3.5
+      ],
+      "duration_s": 13.7,
+      "friction_scale": 1.0,
+      "id": "bt_surface_sand_s736_3_0kg",
+      "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_surface_sand_s736.xml",
+      "payload_kg": 0.0,
+      "randomize": {
+        "actuator_scale": [
+          0.85,
+          1.0
+        ],
+        "friction_scale": [
+          0.35,
+          1.25
+        ],
+        "payload_com_x": [
+          -0.07,
+          0.07
+        ],
+        "payload_com_y": [
+          -0.07,
+          0.07
+        ],
+        "payload_com_z": [
+          0.1,
+          0.24
+        ],
+        "payload_kg": [
+          0,
+          5
+        ],
+        "sensor_bias": {
+          "joint_pos_rel": [
+            -0.005,
+            0.005
+          ]
+        },
+        "sensor_std": {
+          "base_ang_vel": [
+            0,
+            0.02
+          ],
+          "joint_vel_rel": [
+            0,
+            0.08
+          ]
+        }
+      },
+      "sim_timestep": 0.005,
+      "spawn_x": -17.0,
+      "surface_types": [
+        "sand"
+      ],
+      "terminate_on_safety": true,
+      "terrain_family": "surface",
+      "terrain_profile_evidence": [
+        "engineering_proxy_uncalibrated"
+      ]
+    },
+    {
+      "actuator_scale": 1.0,
+      "category": "terrain",
+      "cmd_vel": [
+        3.0,
+        0,
+        0
+      ],
+      "coverage_bounds_m": [
+        -19.5,
+        19.5,
+        -3.5,
+        3.5
+      ],
+      "duration_s": 13.7,
+      "friction_scale": 1.0,
+      "id": "bt_surface_mud_s737_3_5kg",
+      "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_surface_mud_s737.xml",
+      "payload_kg": 5.0,
+      "randomize": {
+        "actuator_scale": [
+          0.85,
+          1.0
+        ],
+        "friction_scale": [
+          0.35,
+          1.25
+        ],
+        "payload_com_x": [
+          -0.07,
+          0.07
+        ],
+        "payload_com_y": [
+          -0.07,
+          0.07
+        ],
+        "payload_com_z": [
+          0.1,
+          0.24
+        ],
+        "payload_kg": [
+          0,
+          5
+        ],
+        "sensor_bias": {
+          "joint_pos_rel": [
+            -0.005,
+            0.005
+          ]
+        },
+        "sensor_std": {
+          "base_ang_vel": [
+            0,
+            0.02
+          ],
+          "joint_vel_rel": [
+            0,
+            0.08
+          ]
+        }
+      },
+      "sim_timestep": 0.005,
+      "spawn_x": -17.0,
+      "surface_types": [
+        "mud"
+      ],
+      "terminate_on_safety": true,
+      "terrain_family": "surface",
+      "terrain_profile_evidence": [
+        "engineering_proxy_uncalibrated"
+      ]
+    },
+    {
+      "actuator_scale": 1.0,
+      "category": "terrain",
+      "cmd_vel": [
+        5.0,
+        0,
+        0
+      ],
+      "coverage_bounds_m": [
+        -19.5,
+        19.5,
+        -3.5,
+        3.5
+      ],
+      "duration_s": 9.0,
+      "friction_scale": 1.0,
+      "id": "bt_surface_wet_grass_s738_5_0kg",
+      "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_surface_wet_grass_s738.xml",
+      "payload_kg": 0.0,
+      "randomize": {
+        "actuator_scale": [
+          0.85,
+          1.0
+        ],
+        "friction_scale": [
+          0.35,
+          1.25
+        ],
+        "payload_com_x": [
+          -0.07,
+          0.07
+        ],
+        "payload_com_y": [
+          -0.07,
+          0.07
+        ],
+        "payload_com_z": [
+          0.1,
+          0.24
+        ],
+        "payload_kg": [
+          0,
+          5
+        ],
+        "sensor_bias": {
+          "joint_pos_rel": [
+            -0.005,
+            0.005
+          ]
+        },
+        "sensor_std": {
+          "base_ang_vel": [
+            0,
+            0.02
+          ],
+          "joint_vel_rel": [
+            0,
+            0.08
+          ]
+        }
+      },
+      "sim_timestep": 0.005,
+      "spawn_x": -17.0,
+      "surface_types": [
+        "wet_grass"
+      ],
+      "terminate_on_safety": true,
+      "terrain_family": "surface",
+      "terrain_profile_evidence": [
+        "engineering_proxy_uncalibrated"
+      ]
+    },
+    {
+      "actuator_scale": 1.0,
+      "category": "terrain",
+      "cmd_vel": [
+        5.0,
+        0,
+        0
+      ],
+      "coverage_bounds_m": [
+        -19.5,
+        19.5,
+        -3.5,
+        3.5
+      ],
+      "duration_s": 9.0,
+      "friction_scale": 1.0,
+      "id": "bt_surface_dirt_s734_5_2kg",
+      "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_surface_dirt_s734.xml",
+      "payload_kg": 2.0,
+      "randomize": {
+        "actuator_scale": [
+          0.85,
+          1.0
+        ],
+        "friction_scale": [
+          0.35,
+          1.25
+        ],
+        "payload_com_x": [
+          -0.07,
+          0.07
+        ],
+        "payload_com_y": [
+          -0.07,
+          0.07
+        ],
+        "payload_com_z": [
+          0.1,
+          0.24
+        ],
+        "payload_kg": [
+          0,
+          5
+        ],
+        "sensor_bias": {
+          "joint_pos_rel": [
+            -0.005,
+            0.005
+          ]
+        },
+        "sensor_std": {
+          "base_ang_vel": [
+            0,
+            0.02
+          ],
+          "joint_vel_rel": [
+            0,
+            0.08
+          ]
+        }
+      },
+      "sim_timestep": 0.005,
+      "spawn_x": -17.0,
+      "surface_types": [
+        "dirt"
+      ],
+      "terminate_on_safety": true,
+      "terrain_family": "surface",
+      "terrain_profile_evidence": [
+        "engineering_proxy_uncalibrated"
+      ]
+    },
+    {
+      "actuator_scale": 1.0,
+      "category": "terrain",
+      "cmd_vel": [
+        4.5,
+        0,
+        0
+      ],
+      "coverage_bounds_m": [
+        -19.5,
+        19.5,
+        -3.5,
+        3.5
+      ],
+      "duration_s": 9.8,
+      "friction_scale": 1.0,
+      "id": "bt_surface_grass_s733_4.5_5kg",
+      "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_surface_grass_s733.xml",
+      "payload_kg": 5.0,
+      "randomize": {
+        "actuator_scale": [
+          0.85,
+          1.0
+        ],
+        "friction_scale": [
+          0.35,
+          1.25
+        ],
+        "payload_com_x": [
+          -0.07,
+          0.07
+        ],
+        "payload_com_y": [
+          -0.07,
+          0.07
+        ],
+        "payload_com_z": [
+          0.1,
+          0.24
+        ],
+        "payload_kg": [
+          0,
+          5
+        ],
+        "sensor_bias": {
+          "joint_pos_rel": [
+            -0.005,
+            0.005
+          ]
+        },
+        "sensor_std": {
+          "base_ang_vel": [
+            0,
+            0.02
+          ],
+          "joint_vel_rel": [
+            0,
+            0.08
+          ]
+        }
+      },
+      "sim_timestep": 0.005,
+      "spawn_x": -17.0,
+      "surface_types": [
+        "grass"
+      ],
+      "terminate_on_safety": true,
+      "terrain_family": "surface",
+      "terrain_profile_evidence": [
+        "engineering_proxy_uncalibrated"
+      ]
+    },
+    {
+      "actuator_scale": 1.0,
+      "category": "terrain",
+      "cmd_vel": [
+        4.0,
+        0,
+        0
+      ],
+      "coverage_bounds_m": [
+        -11.5,
+        11.5,
+        -3.5,
+        3.5
+      ],
+      "duration_s": 7.2,
+      "friction_scale": 1.0,
+      "id": "bt_surface_wet_marble_s27_4_0kg",
+      "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_surface_wet_marble_s27.xml",
+      "payload_kg": 0.0,
+      "randomize": {
+        "actuator_scale": [
+          0.85,
+          1.0
+        ],
+        "friction_scale": [
+          0.35,
+          1.25
+        ],
+        "payload_com_x": [
+          -0.07,
+          0.07
+        ],
+        "payload_com_y": [
+          -0.07,
+          0.07
+        ],
+        "payload_com_z": [
+          0.1,
+          0.24
+        ],
+        "payload_kg": [
+          0,
+          5
+        ],
+        "sensor_bias": {
+          "joint_pos_rel": [
+            -0.005,
+            0.005
+          ]
+        },
+        "sensor_std": {
+          "base_ang_vel": [
+            0,
+            0.02
+          ],
+          "joint_vel_rel": [
+            0,
+            0.08
+          ]
+        }
+      },
+      "sim_timestep": 0.005,
+      "spawn_x": -10.0,
+      "surface_types": [
+        "wet_marble"
+      ],
+      "terminate_on_safety": true,
+      "terrain_family": "surface",
+      "terrain_profile_evidence": [
+        "engineering_proxy_uncalibrated"
+      ]
+    },
+    {
+      "actuator_scale": 1.0,
+      "category": "terrain",
+      "cmd_vel": [
+        5.0,
+        0,
+        0
+      ],
+      "coverage_bounds_m": [
+        -19.5,
+        19.5,
+        -2.9,
+        2.9
+      ],
+      "duration_s": 9.0,
+      "friction_scale": 1.0,
+      "id": "bt_transition_pavement_gravel_s731_5_0kg",
+      "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_transition_pavement_gravel_s731.xml",
+      "payload_kg": 0.0,
+      "randomize": {
+        "actuator_scale": [
+          0.85,
+          1.0
+        ],
+        "friction_scale": [
+          0.35,
+          1.25
+        ],
+        "payload_com_x": [
+          -0.07,
+          0.07
+        ],
+        "payload_com_y": [
+          -0.07,
+          0.07
+        ],
+        "payload_com_z": [
+          0.1,
+          0.24
+        ],
+        "payload_kg": [
+          0,
+          5
+        ],
+        "sensor_bias": {
+          "joint_pos_rel": [
+            -0.005,
+            0.005
+          ]
+        },
+        "sensor_std": {
+          "base_ang_vel": [
+            0,
+            0.02
+          ],
+          "joint_vel_rel": [
+            0,
+            0.08
+          ]
+        }
+      },
+      "sim_timestep": 0.005,
+      "spawn_x": -17.0,
+      "surface_types": [
+        "pavement",
+        "gravel"
+      ],
+      "terminate_on_safety": true,
+      "terrain_family": "transition",
+      "terrain_profile_evidence": [
+        "engineering_proxy_uncalibrated"
+      ]
+    },
+    {
+      "actuator_scale": 1.0,
+      "category": "terrain",
+      "cmd_vel": [
+        4.0,
+        0,
+        0
+      ],
+      "coverage_bounds_m": [
+        -19.5,
+        19.5,
+        -2.5,
+        2.5
+      ],
+      "duration_s": 8.5,
+      "friction_scale": 1.0,
+      "id": "bt_transition_grass_wet_marble_s22_4_2kg",
+      "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_transition_grass_wet_marble_s22.xml",
+      "payload_kg": 2.0,
+      "randomize": {
+        "actuator_scale": [
+          0.85,
+          1.0
+        ],
+        "friction_scale": [
+          0.35,
+          1.25
+        ],
+        "payload_com_x": [
+          -0.07,
+          0.07
+        ],
+        "payload_com_y": [
+          -0.07,
+          0.07
+        ],
+        "payload_com_z": [
+          0.1,
+          0.24
+        ],
+        "payload_kg": [
+          0,
+          5
+        ],
+        "sensor_bias": {
+          "joint_pos_rel": [
+            -0.005,
+            0.005
+          ]
+        },
+        "sensor_std": {
+          "base_ang_vel": [
+            0,
+            0.02
+          ],
+          "joint_vel_rel": [
+            0,
+            0.08
+          ]
+        }
+      },
+      "sim_timestep": 0.005,
+      "spawn_x": -8.0,
+      "surface_types": [
+        "grass",
+        "wet_marble"
+      ],
+      "terminate_on_safety": true,
+      "terrain_family": "transition",
+      "terrain_profile_evidence": [
+        "engineering_proxy_uncalibrated"
+      ]
+    },
+    {
+      "actuator_scale": 1.0,
+      "category": "terrain",
+      "cmd_vel": [
+        4.5,
+        0,
+        0
+      ],
+      "coverage_bounds_m": [
+        -19.5,
+        19.5,
+        -2.9,
+        2.9
+      ],
+      "duration_s": 9.8,
+      "friction_scale": 1.0,
+      "id": "bt_transition_grass_wet_grass_s733_4.5_5kg",
+      "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_transition_grass_wet_grass_s733.xml",
+      "payload_kg": 5.0,
+      "randomize": {
+        "actuator_scale": [
+          0.85,
+          1.0
+        ],
+        "friction_scale": [
+          0.35,
+          1.25
+        ],
+        "payload_com_x": [
+          -0.07,
+          0.07
+        ],
+        "payload_com_y": [
+          -0.07,
+          0.07
+        ],
+        "payload_com_z": [
+          0.1,
+          0.24
+        ],
+        "payload_kg": [
+          0,
+          5
+        ],
+        "sensor_bias": {
+          "joint_pos_rel": [
+            -0.005,
+            0.005
+          ]
+        },
+        "sensor_std": {
+          "base_ang_vel": [
+            0,
+            0.02
+          ],
+          "joint_vel_rel": [
+            0,
+            0.08
+          ]
+        }
+      },
+      "sim_timestep": 0.005,
+      "spawn_x": -17.0,
+      "surface_types": [
+        "grass",
+        "wet_grass"
+      ],
+      "terminate_on_safety": true,
+      "terrain_family": "transition",
+      "terrain_profile_evidence": [
+        "engineering_proxy_uncalibrated"
+      ]
+    },
+    {
+      "actuator_scale": 1.0,
+      "category": "terrain",
+      "cmd_vel": [
+        3.0,
+        0,
+        0
+      ],
+      "duration_s": 14.0,
+      "friction_scale": 1.0,
+      "id": "bt_competition_slope_up_12_3_2kg",
+      "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_competition_slope_up_12.xml",
+      "payload_kg": 2.0,
+      "randomize": {
+        "actuator_scale": [
+          0.85,
+          1.0
+        ],
+        "friction_scale": [
+          0.35,
+          1.25
+        ],
+        "payload_com_x": [
+          -0.07,
+          0.07
+        ],
+        "payload_com_y": [
+          -0.07,
+          0.07
+        ],
+        "payload_com_z": [
+          0.1,
+          0.24
+        ],
+        "payload_kg": [
+          0,
+          5
+        ],
+        "sensor_bias": {
+          "joint_pos_rel": [
+            -0.005,
+            0.005
+          ]
+        },
+        "sensor_std": {
+          "base_ang_vel": [
+            0,
+            0.02
+          ],
+          "joint_vel_rel": [
+            0,
+            0.08
+          ]
+        }
+      },
+      "sim_timestep": 0.005,
+      "spawn_x": 0.0,
+      "surface_types": [
+        "grass"
+      ],
+      "terminate_on_safety": true,
+      "terrain_family": "slope",
+      "terrain_profile_evidence": [
+        "engineering_proxy_uncalibrated"
+      ]
+    },
+    {
+      "actuator_scale": 1.0,
+      "category": "terrain",
+      "cmd_vel": [
+        4.0,
+        0,
+        0
+      ],
+      "duration_s": 14.0,
+      "friction_scale": 1.0,
+      "id": "bt_competition_slope_down_12_4_0kg",
+      "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_competition_slope_down_12.xml",
+      "payload_kg": 0.0,
+      "randomize": {
+        "actuator_scale": [
+          0.85,
+          1.0
+        ],
+        "friction_scale": [
+          0.35,
+          1.25
+        ],
+        "payload_com_x": [
+          -0.07,
+          0.07
+        ],
+        "payload_com_y": [
+          -0.07,
+          0.07
+        ],
+        "payload_com_z": [
+          0.1,
+          0.24
+        ],
+        "payload_kg": [
+          0,
+          5
+        ],
+        "sensor_bias": {
+          "joint_pos_rel": [
+            -0.005,
+            0.005
+          ]
+        },
+        "sensor_std": {
+          "base_ang_vel": [
+            0,
+            0.02
+          ],
+          "joint_vel_rel": [
+            0,
+            0.08
+          ]
+        }
+      },
+      "sim_timestep": 0.005,
+      "spawn_x": 0.0,
+      "surface_types": [
+        "grass"
+      ],
+      "terminate_on_safety": true,
+      "terrain_family": "slope",
+      "terrain_profile_evidence": [
+        "engineering_proxy_uncalibrated"
+      ]
+    },
+    {
+      "actuator_scale": 1.0,
+      "category": "terrain",
+      "cmd_vel": [
+        2.5,
+        0,
+        0
+      ],
+      "duration_s": 14.0,
+      "friction_scale": 1.0,
+      "id": "bt_slope_grass_up_12p0_2.5_5kg",
+      "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_slope_grass_up_12p0.xml",
+      "payload_kg": 5.0,
+      "randomize": {
+        "actuator_scale": [
+          0.85,
+          1.0
+        ],
+        "friction_scale": [
+          0.35,
+          1.25
+        ],
+        "payload_com_x": [
+          -0.07,
+          0.07
+        ],
+        "payload_com_y": [
+          -0.07,
+          0.07
+        ],
+        "payload_com_z": [
+          0.1,
+          0.24
+        ],
+        "payload_kg": [
+          0,
+          5
+        ],
+        "sensor_bias": {
+          "joint_pos_rel": [
+            -0.005,
+            0.005
+          ]
+        },
+        "sensor_std": {
+          "base_ang_vel": [
+            0,
+            0.02
+          ],
+          "joint_vel_rel": [
+            0,
+            0.08
+          ]
+        }
+      },
+      "sim_timestep": 0.005,
+      "spawn_x": 0.0,
+      "surface_types": [
+        "grass"
+      ],
+      "terminate_on_safety": true,
+      "terrain_family": "slope",
+      "terrain_profile_evidence": [
+        "engineering_proxy_uncalibrated"
+      ]
+    },
+    {
+      "actuator_scale": 1.0,
+      "category": "payload",
+      "cmd_vel": [
+        3.5,
+        0,
+        0
+      ],
+      "duration_s": 16,
+      "friction_scale": 1.0,
+      "id": "bt_payload_5kg_asym_3.5",
+      "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+      "payload_com_x": 0.07,
+      "payload_com_y": 0.05,
+      "payload_kg": 5.0,
+      "randomize": {
+        "actuator_scale": [
+          0.85,
+          1.0
+        ],
+        "friction_scale": [
+          0.35,
+          1.25
+        ],
+        "payload_com_x": [
+          -0.07,
+          0.07
+        ],
+        "payload_com_y": [
+          -0.07,
+          0.07
+        ],
+        "payload_com_z": [
+          0.1,
+          0.24
+        ],
+        "payload_kg": [
+          0,
+          5
+        ],
+        "sensor_bias": {
+          "joint_pos_rel": [
+            -0.005,
+            0.005
+          ]
+        },
+        "sensor_std": {
+          "base_ang_vel": [
+            0,
+            0.02
+          ],
+          "joint_vel_rel": [
+            0,
+            0.08
+          ]
+        }
+      },
+      "sim_timestep": 0.005,
+      "terminate_on_safety": true
+    },
+    {
+      "actuator_scale": 1.0,
+      "category": "payload",
+      "cmd_vel": [
+        5.0,
+        0,
+        0
+      ],
+      "duration_s": 14,
+      "friction_scale": 1.0,
+      "id": "bt_payload_5kg_highcom_5",
+      "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+      "payload_com_z": 0.24,
+      "payload_kg": 5.0,
+      "randomize": {
+        "actuator_scale": [
+          0.85,
+          1.0
+        ],
+        "friction_scale": [
+          0.35,
+          1.25
+        ],
+        "payload_com_x": [
+          -0.07,
+          0.07
+        ],
+        "payload_com_y": [
+          -0.07,
+          0.07
+        ],
+        "payload_com_z": [
+          0.1,
+          0.24
+        ],
+        "payload_kg": [
+          0,
+          5
+        ],
+        "sensor_bias": {
+          "joint_pos_rel": [
+            -0.005,
+            0.005
+          ]
+        },
+        "sensor_std": {
+          "base_ang_vel": [
+            0,
+            0.02
+          ],
+          "joint_vel_rel": [
+            0,
+            0.08
+          ]
+        }
+      },
+      "sim_timestep": 0.005,
+      "terminate_on_safety": true
+    },
+    {
+      "actuator_scale": 1.0,
+      "category": "payload",
+      "cmd_vel": [
+        4.0,
+        0,
+        0
+      ],
+      "duration_s": 16,
+      "friction_scale": 0.45,
+      "id": "bt_payload_5kg_lowgrip_4",
+      "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+      "payload_com_y": -0.05,
+      "payload_kg": 5.0,
+      "randomize": {
+        "actuator_scale": [
+          0.85,
+          1.0
+        ],
+        "friction_scale": [
+          0.35,
+          1.25
+        ],
+        "payload_com_x": [
+          -0.07,
+          0.07
+        ],
+        "payload_com_y": [
+          -0.07,
+          0.07
+        ],
+        "payload_com_z": [
+          0.1,
+          0.24
+        ],
+        "payload_kg": [
+          0,
+          5
+        ],
+        "sensor_bias": {
+          "joint_pos_rel": [
+            -0.005,
+            0.005
+          ]
+        },
+        "sensor_std": {
+          "base_ang_vel": [
+            0,
+            0.02
+          ],
+          "joint_vel_rel": [
+            0,
+            0.08
+          ]
+        }
+      },
+      "sim_timestep": 0.005,
+      "terminate_on_safety": true
+    },
+    {
+      "actuator_scale": 1.0,
+      "category": "payload",
+      "cmd_vel": [
+        4.5,
+        0,
+        0
+      ],
+      "duration_s": 16,
+      "friction_scale": 1.0,
+      "friction_timeline": [
+        {
+          "scale": 1.0,
+          "time_s": 0
+        },
+        {
+          "scale": 0.45,
+          "time_s": 6
+        }
+      ],
+      "id": "bt_payload_5kg_grip_drop_4.5",
+      "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+      "payload_com_x": -0.07,
+      "payload_kg": 5.0,
+      "randomize": {
+        "actuator_scale": [
+          0.85,
+          1.0
+        ],
+        "friction_scale": [
+          0.35,
+          1.25
+        ],
+        "payload_com_x": [
+          -0.07,
+          0.07
+        ],
+        "payload_com_y": [
+          -0.07,
+          0.07
+        ],
+        "payload_com_z": [
+          0.1,
+          0.24
+        ],
+        "payload_kg": [
+          0,
+          5
+        ],
+        "sensor_bias": {
+          "joint_pos_rel": [
+            -0.005,
+            0.005
+          ]
+        },
+        "sensor_std": {
+          "base_ang_vel": [
+            0,
+            0.02
+          ],
+          "joint_vel_rel": [
+            0,
+            0.08
+          ]
+        }
+      },
+      "sim_timestep": 0.005,
+      "terminate_on_safety": true
+    },
+    {
+      "actuator_scale": 1.0,
+      "category": "jerk",
+      "cmd_vel": [
+        3.5,
+        0,
+        0
+      ],
+      "duration_s": 12,
+      "friction_scale": 1.0,
+      "id": "bt_push_lateral_3.5_2kg",
+      "impulses": [
+        {
+          "direction": [
+            0,
+            1,
+            0
+          ],
+          "duration_s": 0.1,
+          "force_n": 250.0,
+          "frame": "base",
+          "start_s": 6.0
+        }
+      ],
+      "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+      "payload_kg": 2.0,
+      "randomize": {
+        "actuator_scale": [
+          0.85,
+          1.0
+        ],
+        "friction_scale": [
+          0.35,
+          1.25
+        ],
+        "payload_com_x": [
+          -0.07,
+          0.07
+        ],
+        "payload_com_y": [
+          -0.07,
+          0.07
+        ],
+        "payload_com_z": [
+          0.1,
+          0.24
+        ],
+        "payload_kg": [
+          0,
+          5
+        ],
+        "sensor_bias": {
+          "joint_pos_rel": [
+            -0.005,
+            0.005
+          ]
+        },
+        "sensor_std": {
+          "base_ang_vel": [
+            0,
+            0.02
+          ],
+          "joint_vel_rel": [
+            0,
+            0.08
+          ]
+        }
+      },
+      "sim_timestep": 0.005,
+      "terminate_on_safety": true
+    },
+    {
+      "actuator_scale": 1.0,
+      "category": "jerk",
+      "cmd_vel": [
+        5.0,
+        0,
+        0
+      ],
+      "duration_s": 12,
+      "friction_scale": 1.0,
+      "id": "bt_push_lateral_5_0kg",
+      "impulses": [
+        {
+          "direction": [
+            0,
+            -1,
+            0
+          ],
+          "duration_s": 0.1,
+          "force_n": 250.0,
+          "frame": "base",
+          "start_s": 6.0
+        }
+      ],
+      "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+      "payload_kg": 0.0,
+      "randomize": {
+        "actuator_scale": [
+          0.85,
+          1.0
+        ],
+        "friction_scale": [
+          0.35,
+          1.25
+        ],
+        "payload_com_x": [
+          -0.07,
+          0.07
+        ],
+        "payload_com_y": [
+          -0.07,
+          0.07
+        ],
+        "payload_com_z": [
+          0.1,
+          0.24
+        ],
+        "payload_kg": [
+          0,
+          5
+        ],
+        "sensor_bias": {
+          "joint_pos_rel": [
+            -0.005,
+            0.005
+          ]
+        },
+        "sensor_std": {
+          "base_ang_vel": [
+            0,
+            0.02
+          ],
+          "joint_vel_rel": [
+            0,
+            0.08
+          ]
+        }
+      },
+      "sim_timestep": 0.005,
+      "terminate_on_safety": true
+    },
+    {
+      "actuator_scale": 1.0,
+      "category": "jerk",
+      "cmd_vel": [
+        4.0,
+        0,
+        0
+      ],
+      "duration_s": 12,
+      "friction_scale": 1.0,
+      "id": "bt_push_frontal_4_0kg",
+      "impulses": [
+        {
+          "direction": [
+            -1,
+            0,
+            0
+          ],
+          "duration_s": 0.1,
+          "force_n": 250.0,
+          "frame": "base",
+          "start_s": 6.0
+        }
+      ],
+      "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+      "payload_kg": 0.0,
+      "randomize": {
+        "actuator_scale": [
+          0.85,
+          1.0
+        ],
+        "friction_scale": [
+          0.35,
+          1.25
+        ],
+        "payload_com_x": [
+          -0.07,
+          0.07
+        ],
+        "payload_com_y": [
+          -0.07,
+          0.07
+        ],
+        "payload_com_z": [
+          0.1,
+          0.24
+        ],
+        "payload_kg": [
+          0,
+          5
+        ],
+        "sensor_bias": {
+          "joint_pos_rel": [
+            -0.005,
+            0.005
+          ]
+        },
+        "sensor_std": {
+          "base_ang_vel": [
+            0,
+            0.02
+          ],
+          "joint_vel_rel": [
+            0,
+            0.08
+          ]
+        }
+      },
+      "sim_timestep": 0.005,
+      "terminate_on_safety": true
+    },
+    {
+      "actuator_scale": 1.0,
+      "category": "jerk",
+      "cmd_vel": [
+        4.0,
+        0,
+        0
+      ],
+      "duration_s": 12,
+      "friction_scale": 1.0,
+      "id": "bt_push_double_4_5kg",
+      "impulses": [
+        {
+          "direction": [
+            0,
+            1,
+            0
+          ],
+          "duration_s": 0.1,
+          "force_n": 250.0,
+          "frame": "base",
+          "start_s": 5.0
+        },
+        {
+          "direction": [
+            0,
+            -1,
+            0
+          ],
+          "duration_s": 0.1,
+          "force_n": 250.0,
+          "frame": "base",
+          "start_s": 7.0
+        }
+      ],
+      "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+      "payload_kg": 5.0,
+      "randomize": {
+        "actuator_scale": [
+          0.85,
+          1.0
+        ],
+        "friction_scale": [
+          0.35,
+          1.25
+        ],
+        "payload_com_x": [
+          -0.07,
+          0.07
+        ],
+        "payload_com_y": [
+          -0.07,
+          0.07
+        ],
+        "payload_com_z": [
+          0.1,
+          0.24
+        ],
+        "payload_kg": [
+          0,
+          5
+        ],
+        "sensor_bias": {
+          "joint_pos_rel": [
+            -0.005,
+            0.005
+          ]
+        },
+        "sensor_std": {
+          "base_ang_vel": [
+            0,
+            0.02
+          ],
+          "joint_vel_rel": [
+            0,
+            0.08
+          ]
+        }
+      },
+      "sim_timestep": 0.005,
+      "terminate_on_safety": true
+    },
+    {
+      "actuator_scale": 1.0,
+      "category": "jerk",
+      "cmd_vel": [
+        3.0,
+        0,
+        0
+      ],
+      "coverage_bounds_m": [
+        -11.5,
+        11.5,
+        -11.5,
+        11.5
+      ],
+      "duration_s": 9,
+      "friction_scale": 1.0,
+      "id": "bt_push_lateral_uneven_3_2kg",
+      "impulses": [
+        {
+          "direction": [
+            0,
+            1,
+            0
+          ],
+          "duration_s": 0.1,
+          "force_n": 250.0,
+          "frame": "base",
+          "start_s": 4.5
+        }
+      ],
+      "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_terrain_uneven_holdout_s731.xml",
+      "payload_kg": 2.0,
+      "randomize": {
+        "actuator_scale": [
+          0.85,
+          1.0
+        ],
+        "friction_scale": [
+          0.35,
+          1.25
+        ],
+        "payload_com_x": [
+          -0.07,
+          0.07
+        ],
+        "payload_com_y": [
+          -0.07,
+          0.07
+        ],
+        "payload_com_z": [
+          0.1,
+          0.24
+        ],
+        "payload_kg": [
+          0,
+          5
+        ],
+        "sensor_bias": {
+          "joint_pos_rel": [
+            -0.005,
+            0.005
+          ]
+        },
+        "sensor_std": {
+          "base_ang_vel": [
+            0,
+            0.02
+          ],
+          "joint_vel_rel": [
+            0,
+            0.08
+          ]
+        }
+      },
+      "sim_timestep": 0.005,
+      "spawn_x": -10.0,
+      "terminate_on_safety": true
+    },
+    {
+      "actuator_scale": 1.0,
+      "category": "jerk",
+      "cmd_vel": [
+        0.0,
+        0,
+        0
+      ],
+      "command_timeline": [
+        {
+          "cmd_vel": [
+            0,
+            0,
+            0
+          ],
+          "time_s": 0
+        },
+        {
+          "cmd_vel": [
+            5.0,
+            0,
+            0
+          ],
+          "time_s": 1
+        },
+        {
+          "cmd_vel": [
+            0,
+            0,
+            0
+          ],
+          "time_s": 7
+        },
+        {
+          "cmd_vel": [
+            5.0,
+            0,
+            0
+          ],
+          "time_s": 9
+        }
+      ],
+      "duration_s": 14,
+      "friction_scale": 1.0,
+      "id": "bt_cmd_sprint_stop_sprint_2kg",
+      "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+      "payload_kg": 2.0,
+      "randomize": {
+        "actuator_scale": [
+          0.85,
+          1.0
+        ],
+        "friction_scale": [
+          0.35,
+          1.25
+        ],
+        "payload_com_x": [
+          -0.07,
+          0.07
+        ],
+        "payload_com_y": [
+          -0.07,
+          0.07
+        ],
+        "payload_com_z": [
+          0.1,
+          0.24
+        ],
+        "payload_kg": [
+          0,
+          5
+        ],
+        "sensor_bias": {
+          "joint_pos_rel": [
+            -0.005,
+            0.005
+          ]
+        },
+        "sensor_std": {
+          "base_ang_vel": [
+            0,
+            0.02
+          ],
+          "joint_vel_rel": [
+            0,
+            0.08
+          ]
+        }
+      },
+      "sim_timestep": 0.005,
+      "terminate_on_safety": true
+    },
+    {
+      "actuator_scale": 1.0,
+      "category": "jerk",
+      "cmd_vel": [
+        4.5,
+        0,
+        0
+      ],
+      "command_timeline": [
+        {
+          "cmd_vel": [
+            4.5,
+            0,
+            0
+          ],
+          "time_s": 0
+        },
+        {
+          "cmd_vel": [
+            4.5,
+            0,
+            1.0
+          ],
+          "time_s": 6
+        },
+        {
+          "cmd_vel": [
+            4.5,
+            0,
+            -1.0
+          ],
+          "time_s": 8
+        },
+        {
+          "cmd_vel": [
+            4.5,
+            0,
+            0
+          ],
+          "time_s": 10
+        }
+      ],
+      "duration_s": 12,
+      "friction_scale": 1.0,
+      "id": "bt_cmd_swerve_4.5_0kg",
+      "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+      "payload_kg": 0.0,
+      "randomize": {
+        "actuator_scale": [
+          0.85,
+          1.0
+        ],
+        "friction_scale": [
+          0.35,
+          1.25
+        ],
+        "payload_com_x": [
+          -0.07,
+          0.07
+        ],
+        "payload_com_y": [
+          -0.07,
+          0.07
+        ],
+        "payload_com_z": [
+          0.1,
+          0.24
+        ],
+        "payload_kg": [
+          0,
+          5
+        ],
+        "sensor_bias": {
+          "joint_pos_rel": [
+            -0.005,
+            0.005
+          ]
+        },
+        "sensor_std": {
+          "base_ang_vel": [
+            0,
+            0.02
+          ],
+          "joint_vel_rel": [
+            0,
+            0.08
+          ]
+        }
+      },
+      "sim_timestep": 0.005,
+      "terminate_on_safety": true
+    }
+  ],
+  "schema_version": 3,
+  "split": "holdout",
+  "terrain_gate_min_pass_rate": 0.9
+}

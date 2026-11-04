@@ -1,0 +1,103 @@
+{
+  "C": {
+    "donor_env": {
+      "reward_per_step": 1.717,
+      "positive_sum": 3.1243,
+      "worst_penalty": [
+        "soft_landing",
+        -0.2148
+      ],
+      "new_terms_share_of_positive": -0.0,
+      "self_collision_per_step": -0.0022,
+      "terminations_per_env_min": {
+        "time_out": 3.875,
+        "base_contact": 0.125,
+        "bad_root_state": 0.0
+      },
+      "terms": {
+        "soft_landing": -0.2148,
+        "limit_torque": -0.1567,
+        "ground_reaction_force_moving": -0.1454,
+        "off_direction": -0.1391,
+        "stand_still": -0.1304,
+        "base_height": -0.1207,
+        "action_rate": -0.0998,
+        "lin_vel_z": -0.0873,
+        "joint_deviation_hip": -0.06,
+        "joint_torques": -0.0579,
+        "limit_joint_vel": -0.0564,
+        "flat_orientation": -0.0534,
+        "smoothness": -0.0309,
+        "ang_vel_xy": -0.0263,
+        "limit_joint_pos": -0.0175,
+        "wheel_action_rate": -0.006,
+        "self_collision_0": -0.0014,
+        "wheel_action_smoothness": -0.0012,
+        "no_command_motion": -0.0009,
+        "self_collision_1": -0.0007,
+        "joint_power": -0.0004,
+        "self_collision_2": -0.0001,
+        "self_collision_3": -0.0,
+        "feet_air_time": 0.0009,
+        "track_lin_vel_y": 0.1126,
+        "track_ang_vel_z": 0.1356,
+        "track_lin_vel_x_lin": 0.2538,
+        "track_avg_lin_vel_xy": 0.2565,
+        "track_lin_vel_y_lin": 0.2722,
+        "track_lin_vel_x": 0.6896,
+        "directional_progress": 1.4032
+      }
+    },
+    "it9_env": {
+      "reward_per_step": 1.0867,
+      "positive_sum": 3.2756,
+      "worst_penalty": [
+        "heading_hold",
+        -0.4777
+      ],
+      "new_terms_share_of_positive": 0.259,
+      "self_collision_per_step": -0.0123,
+      "terminations_per_env_min": {
+        "time_out": 3.5,
+        "base_contact": 0.5,
+        "bad_root_state": 0.0
+      },
+      "terms": {
+        "heading_hold": -0.4777,
+        "yaw_rate_error": -0.3419,
+        "soft_landing": -0.2101,
+        "base_height": -0.1515,
+        "ground_reaction_force_moving": -0.1482,
+        "limit_torque": -0.1435,
+        "off_direction": -0.1093,
+        "action_rate": -0.0921,
+        "stand_still": -0.0908,
+        "lin_vel_z": -0.0864,
+        "joint_deviation_hip": -0.0603,
+        "flat_orientation": -0.0582,
+        "joint_torques": -0.0544,
+        "limit_joint_vel": -0.0488,
+        "smoothness": -0.0285,
+        "wheel_clearance": -0.0279,
+        "ang_vel_xy": -0.0248,
+        "limit_joint_pos": -0.0148,
+        "self_collision_0": -0.0069,
+        "wheel_action_rate": -0.0053,
+        "self_collision_1": -0.0044,
+        "wheel_action_smoothness": -0.0011,
+        "self_collision_3": -0.0006,
+        "self_collision_2": -0.0004,
+        "joint_power": -0.0004,
+        "no_command_motion": -0.0004,
+        "feet_air_time": 0.0011,
+        "track_lin_vel_y": 0.1143,
+        "track_ang_vel_z": 0.1356,
+        "track_lin_vel_x_lin": 0.2604,
+        "track_lin_vel_y_lin": 0.2749,
+        "track_avg_lin_vel_xy": 0.2926,
+        "track_lin_vel_x": 0.719,
+        "directional_progress": 1.4777
+      }
+    }
+  }
+}
