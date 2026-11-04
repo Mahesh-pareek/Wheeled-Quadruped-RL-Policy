@@ -60,7 +60,7 @@ ARGS=(
 
 echo "[hs] task      : $TASK"
 echo "[hs] envs      : $NUM_ENVS on $DEVICE"
-echo "[hs] iterations: $MAX_ITER  (absolute total, not additional)"
+echo "[hs] iterations: $MAX_ITER  (additional when resuming, not a total)"
 echo "[hs] run        : $EXPERIMENT/$RUN_NAME"
 echo "[hs] stdout    : $STDOUT"
 echo "[hs] tensorboard: tensorboard --logdir $LOG_DIR"

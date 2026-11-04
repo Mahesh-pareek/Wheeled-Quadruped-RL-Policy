@@ -314,7 +314,7 @@ def index_model(model) -> ModelIndex:
 # --------------------------------------------------------------------------- #
 def rollout(model, data, rt: PolicyRuntime, idx: ModelIndex, cmd_vel, duration: float,
             viewer=None, probe: ContactProbe | None = None, cmd_pose=None,
-            spawn_dz: float = 0.0) -> dict:
+            spawn_dz: float = 0.0, step_hook=None) -> dict:
     """Roll one command out for ``duration`` s and return the logged time series.
 
     ``viewer``: a live MuJoCo passive viewer; the rollout is synced to it once
@@ -332,6 +332,9 @@ def rollout(model, data, rt: PolicyRuntime, idx: ModelIndex, cmd_vel, duration: 
     ``spawn_dz`` raises the spawn by the height of the surface the robot starts
     on: ``drop`` spawns on a deck ``drop_height`` above z=0, 0 for every
     flat-start terrain.
+
+    ``step_hook(model, data)`` runs after every physics step, and returning True
+    ends the rollout early.
     """
     sim_dt = model.opt.timestep
     decimation = max(1, int(round(rt.policy_dt / sim_dt)))
@@ -528,6 +531,10 @@ def rollout(model, data, rt: PolicyRuntime, idx: ModelIndex, cmd_vel, duration: 
             grf_win_total.append(float(normal.sum()))
             grf_win_foot_max.append(float(normal.max()))
             grf_win_foot_sum += normal
+
+        # Called after every physics step; returning True ends the rollout early.
+        if step_hook is not None and step_hook(model, data):
+            break
 
         # Live viewer: sync once per policy tick and pace to real time.
         if viewer is not None and step % decimation == 0:

@@ -20,6 +20,7 @@ from .rl_cfg import (
     Dhav1wVelocityRunner,
     dhav1w_phase1_ppo_runner_cfg,
 )
+from .sprint_env_cfg import STAGES, sprint_env_cfg
 
 register_mjlab_task(
     task_id="xTerra-Mjlab-Velocity-HighSpeed-Dhav1w-Phase1",
@@ -28,3 +29,12 @@ register_mjlab_task(
     rl_cfg=dhav1w_phase1_ppo_runner_cfg(),
     runner_cls=Dhav1wVelocityRunner,
 )
+
+for _stage in STAGES:
+    register_mjlab_task(
+        task_id=f"xTerra-Mjlab-Velocity-Sprint-Dhav1w-{_stage}",
+        env_cfg=sprint_env_cfg(_stage),
+        play_env_cfg=sprint_env_cfg(_stage, play=True),
+        rl_cfg=dhav1w_phase1_ppo_runner_cfg(),
+        runner_cls=Dhav1wVelocityRunner,
+    )

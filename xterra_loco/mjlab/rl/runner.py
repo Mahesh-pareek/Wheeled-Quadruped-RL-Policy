@@ -14,11 +14,16 @@ Only three things are added on top of the stock runner:
 1. ``params/deploy.yaml`` at construction, so the sim2sim driver and the eval
    suite read this run's true action, obs and gain contract instead of
    guessing it.
-2. The speed curriculum state (the env's ``_xt_speed*`` attributes) is
-   carried through save/load, or a ``--resume`` silently restarts the speed
-   ramp at its floor while keeping a large ``common_step_counter``.
+2. The curriculum state (the env's ``_xt_speed*`` attributes and each env's
+   terrain level and type) is carried through save/load. The speed cap is
+   derived from the fleet's mean terrain level, so without it a ``--resume``
+   silently restarts the speed ramp at its floor while keeping a large
+   ``common_step_counter``.
 3. The organized console log block (``logging.OrganizedLogger``), a
    presentation-only class swap that leaves every TB/W&B tag untouched.
+
+Checkpoints are written to a temporary file and renamed into place, so a job
+killed mid-save never leaves a truncated ``model_N.pt``.
 """
 
 from __future__ import annotations
@@ -116,7 +121,11 @@ class XTerraOnPolicyRunner(MjlabOnPolicyRunner):
 
         print(f"[INFO] warm start from {path}")
         try:
-            self.load(path, load_cfg=dict(_WARM_START_LOAD_CFG), strict=True)
+            # A stage that changes the rewards passes XTERRA_WARM_START_CRITIC=0: a
+            # value function trained on another reward scale gives bad advantages.
+            load_cfg = dict(_WARM_START_LOAD_CFG)
+            load_cfg["critic"] = os.environ.get("XTERRA_WARM_START_CRITIC", "1") != "0"
+            self.load(path, load_cfg=load_cfg, strict=True)
         except (RuntimeError, KeyError) as e:
             raise SystemExit(
                 f"[ERROR] --warm_start: {path} does not fit this task's "
@@ -167,15 +176,15 @@ class XTerraOnPolicyRunner(MjlabOnPolicyRunner):
     def _curriculum_state(self) -> dict:
         """The env's curriculum attributes, CPU-side and JSON/torch-saveable.
 
-        Tensors with ndim > 1 are skipped: nothing the curriculum owns is wider
-        than per-env, so a 2-D attribute is someone else's buffer.
+        Tensors with ndim > 2 are skipped. The widest thing a curriculum owns is
+        the sprint task's per-cell table, which is 2-D.
         """
         uenv = getattr(self.env, "unwrapped", self.env)
         return {
             k: (v.detach().cpu() if torch.is_tensor(v) else v)
             for k, v in vars(uenv).items()
             if k.startswith(_CURRICULUM_PREFIXES)
-            and (not torch.is_tensor(v) or v.ndim <= 1)
+            and (not torch.is_tensor(v) or v.ndim <= 2)
         }
 
     def _restore_curriculum(self, xt: dict) -> None:
@@ -210,15 +219,80 @@ class XTerraOnPolicyRunner(MjlabOnPolicyRunner):
                 f"{skipped}"
             )
 
+    def _terrain_state(self) -> dict:
+        """Each env's terrain level and type, or empty without a terrain curriculum."""
+        uenv = getattr(self.env, "unwrapped", self.env)
+        terrain = uenv.scene.terrain
+        levels = getattr(terrain, "terrain_levels", None)
+        types = getattr(terrain, "terrain_types", None)
+        if levels is None or types is None:
+            return {}
+        return {
+            "terrain_levels": levels.detach().cpu(),
+            "terrain_types": types.detach().cpu(),
+        }
+
+    def _restore_terrain(self, saved: dict) -> None:
+        """Put every env back on its saved tile and re-spawn the fleet there."""
+        uenv = getattr(self.env, "unwrapped", self.env)
+        terrain = uenv.scene.terrain
+        origins = getattr(terrain, "terrain_origins", None)
+        levels, types = saved["terrain_levels"], saved["terrain_types"]
+        if origins is None or levels.shape[0] != uenv.num_envs:
+            print(
+                "[WARN] terrain levels not restored (no terrain curriculum, or "
+                f"num_envs changed: saved {levels.shape[0]}, now {uenv.num_envs})"
+            )
+            return
+        if int(levels.max()) >= origins.shape[0] or int(types.max()) >= origins.shape[1]:
+            print(
+                "[WARN] terrain levels not restored: saved grid does not fit "
+                f"the current {origins.shape[0]} x {origins.shape[1]} grid"
+            )
+            return
+        terrain.terrain_levels[:] = levels.to(terrain.terrain_levels.device)
+        terrain.terrain_types[:] = types.to(terrain.terrain_types.device)
+        terrain.env_origins[:] = origins[terrain.terrain_levels, terrain.terrain_types]
+        # The robots still stand on the tiles of the fresh env, so the next reset
+        # would measure a huge "distance" to the restored origins and promote
+        # every env. terrain_levels_vel freezes levels while the counter is 0, so
+        # reset under that guard. This also re-derives the speed cap right away.
+        step_counter = uenv.common_step_counter
+        uenv.common_step_counter = 0
+        try:
+            uenv.reset()
+        finally:
+            uenv.common_step_counter = step_counter
+        print(
+            "[INFO] restored terrain levels: "
+            f"mean {terrain.terrain_levels.float().mean():.2f}, "
+            f"max {int(terrain.terrain_levels.max())}"
+        )
+
     # ----------------------------------------------------------- checkpoint
     def save(self, path: str, infos=None) -> None:
-        super().save(path, infos)
+        # Starts with ".tmp_" so neither mjlab's checkpoint regex nor a
+        # model_*.pt glob can pick up a partial file left by a killed job.
+        directory, name = os.path.split(path)
+        tmp_path = os.path.join(directory, f".tmp_{name}")
+        # The upload has to see the finished file, so hold it back until the rename.
+        upload = self.cfg["upload_model"]
+        self.cfg["upload_model"] = False
+        try:
+            super().save(tmp_path, infos)
+        finally:
+            self.cfg["upload_model"] = upload
+        ckpt = torch.load(tmp_path, map_location="cpu", weights_only=False)
         xt = self._curriculum_state()
-        if not xt:
-            return
-        ckpt = torch.load(path, map_location="cpu", weights_only=False)
-        ckpt["xt_curriculum"] = xt
-        torch.save(ckpt, path)
+        if xt:
+            ckpt["xt_curriculum"] = xt
+        terrain = self._terrain_state()
+        if terrain:
+            ckpt["xt_terrain"] = terrain
+        torch.save(ckpt, tmp_path)
+        os.replace(tmp_path, path)
+        if upload:
+            self.logger.save_model(path, self.current_learning_iteration)
 
     def load(
         self,
@@ -236,4 +310,7 @@ class XTerraOnPolicyRunner(MjlabOnPolicyRunner):
         xt = loaded.get("xt_curriculum") or {}
         if xt:
             self._restore_curriculum(xt)
+        terrain = loaded.get("xt_terrain")
+        if terrain:
+            self._restore_terrain(terrain)
         return infos
