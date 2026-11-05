@@ -7,7 +7,7 @@ These rules apply to every push to this repo.
 - **Never push directly to `main`.** All changes reach `main` through a PR.
 - **Never merge a PR.** Open it and stop. The user merges.
 - **Use a new branch for each new test, cut from the latest `origin/main`.**
-- **Bring back learnings, not code.** Don't merge, cherry-pick or copy files from another test's branch. You may read an old branch to understand what happened, then write what's needed fresh. A new test only inherits code that is already on `main`.
+- **Bring back learnings, and only the code the final policy used.** Don't merge or cherry-pick another test's branch. If the final policy was built on an earlier iteration, through a warm start, an intermediate stage or an imported module, include that iteration's training code, `params/` and the model used. Name it in `MODEL_CARD.md` and the PR description. Leave out everything the final policy didn't use.
 - **Stage files by explicit path, never with `git add -A` or `git add .`.** This folder holds untracked local work, such as `.claude/` and personal folders, that must stay out of the repo. Check `git status` and add only the files this test needs.
 
 ## Starting a test
@@ -38,6 +38,7 @@ Any difference fails the check. Also confirm the velocity limits in `deploy.yaml
 ### 2. Is everything used for training in this push, along with `final.pt` and `final_weights.pt`?
 
 - All training scripts, task registration, rewards and config are committed.
+- If the policy was built on an earlier iteration, that iteration's training code, `params/` and the model used are committed, and `MODEL_CARD.md` describes the chain.
 - Terrains are included. **`.gitignore` skips `logs/`, `analysis/`, `outputs/` and `xmls/scene_*`**, so a custom terrain or run folder won't be pushed unless you add it deliberately. Commit its generator, or force-add the files with `git add -f <path>`.
 - `final_weights.pt` is the checkpoint the policy came from: `shasum submission/final_weights.pt "$RUN"/model_<iter>.pt`
 - `final.pt` loads as TorchScript: `python scripts/export_final.py --check submission/final.pt`
