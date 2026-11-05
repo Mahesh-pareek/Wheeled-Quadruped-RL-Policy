@@ -50,7 +50,7 @@ actions:
     joint_names:
     - FL_wheel_joint
     scale:
-    - 5.0
+    - 10.0
     use_default_offset: true
     clip:
       FL_wheel_joint:
@@ -72,7 +72,7 @@ actions:
     joint_names:
     - FR_wheel_joint
     scale:
-    - 5.0
+    - 10.0
     use_default_offset: true
     clip:
       FR_wheel_joint:
@@ -94,7 +94,7 @@ actions:
     joint_names:
     - RL_wheel_joint
     scale:
-    - 5.0
+    - 10.0
     use_default_offset: true
     clip:
       RL_wheel_joint:
@@ -116,7 +116,7 @@ actions:
     joint_names:
     - RR_wheel_joint
     scale:
-    - 5.0
+    - 10.0
     use_default_offset: true
     clip:
       RR_wheel_joint:
@@ -327,11 +327,26 @@ pose_command:
   - 0.2
 twist_command:
   lin_vel_x:
-  - -1.0
-  - 0.5
+  - -0.5
+  - 6.0
   lin_vel_y:
   - -0.5
   - 0.5
   ang_vel_z:
-  - -0.5
-  - 0.5
+  - -1.0
+  - 1.0
+policy_state:
+  stateful: true
+  kind: heading_integrator
+  call: exactly once per 50 Hz control step, in order, batch size 1
+  reset: automatic on the first call and whenever the observation history is backfilled
+    (episode start); policy.reset() also resets it
+  state: leaky integral (tau 4 s) and low-pass (tau 0.5 s) of measured yaw rate minus
+    commanded yaw rate, plus their 6-frame history
+  heading_integrator:
+    tau_i_s: 4.0
+    tau_e_s: 0.5
+    speed_gate_v0_v1:
+    - 0.3
+    - 0.8
+    mirror_symmetrized: 0.5
