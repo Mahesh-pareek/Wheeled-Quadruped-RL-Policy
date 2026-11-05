@@ -1,20 +1,20 @@
-seed: 42
+seed: 1201
 num_steps_per_env: 24
-max_iterations: 1200
+max_iterations: 1800
 obs_groups:
   actor: !!python/tuple
   - actor
   critic: !!python/tuple
   - critic
 save_interval: 100
-experiment_name: e2e
-run_name: warm200
+experiment_name: mjlab/dhav1w/it10_heading
+run_name: it11_b
 logger: tensorboard
 wandb_project: mjlab
 wandb_tags: !!python/tuple []
 resume: true
-load_run: .*warm200
-load_checkpoint: model_.*.pt
+load_run: 2026-11-05_05-05-53_it11_b
+load_checkpoint: model_0.pt
 clip_actions: 100.0
 upload_model: true
 class_name: OnPolicyRunner
@@ -32,7 +32,7 @@ actor:
     std_type: scalar
     std_range: !!python/tuple
     - 1.0e-06
-    - 4.0
+    - 1.0
   rnn_type: null
   rnn_hidden_dim: 256
   rnn_num_layers: 1
@@ -57,7 +57,7 @@ algorithm:
   schedule: adaptive
   gamma: 0.99
   lam: 0.95
-  entropy_coef: 0.01
+  entropy_coef: 0.003
   desired_kl: 0.01
   max_grad_norm: 1.0
   value_loss_coef: 1.0
@@ -67,3 +67,8 @@ algorithm:
   optimizer: adam
   share_cnn_encoders: false
   class_name: PPO
+  symmetry_cfg:
+    data_augmentation_func: iterations.it3_symmetry_yaw.symmetry:mirror
+    use_data_augmentation: false
+    use_mirror_loss: true
+    mirror_loss_coeff: 0.5
