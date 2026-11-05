@@ -1,0 +1,42 @@
+#!/bin/bash
+# PBS job for the legs-only stage.  NOT submitted by anything -- review it, then:
+#   submit iterations/legs_v6w5/jobs/legs_only.pbs
+# Smoke test first (free, <=30 min): edit -q debug, walltime 00:25:00, and
+#   submit -v NUM_ENVS=256,MAX_ITER=20,RUN_NAME=legs_smoke iterations/legs_v6w5/jobs/legs_only.pbs
+#PBS -N legs-only
+#PBS -P <project>
+#PBS -q standard_ext
+#PBS -l select=1:ngpus=1:ncpus=8
+#PBS -l walltime=02:30:00
+#PBS -j oe
+#PBS -o <cluster_root>/iterations/legs_v6w5/logs/legs-only.out
+
+# Every path below is derived from BUNDLE and REPO so nothing is written outside iterations/legs_v6w5.
+BUNDLE="${BUNDLE:?set BUNDLE to the folder holding the container launcher}"
+MINE=${REPO:?set REPO to this repo on the cluster}/iterations/legs_v6w5
+
+[ -n "${CONTAINER_MODULE:-}" ] && module load "$CONTAINER_MODULE" 2>/dev/null || true
+
+# The launcher binds $HOME/.claude and uses ISAAC_STATE_DIR/state.  Your real home has no
+# .claude, and the bundle's state/ belongs to its owner, so point both inside iterations/legs_v6w5.
+# (The directories must exist BEFORE submitting: mkdir -p $MINE/.home/.claude $MINE/state $MINE/logs)
+export HOME=$MINE/.home
+export ISAAC_STATE_DIR=$MINE/state
+
+# Proxy (the launcher forwards it).
+export http_proxy="${http_proxy:-}" https_proxy="${https_proxy:-}"  # set your site proxy if the job needs one
+export HTTP_PROXY=$http_proxy HTTPS_PROXY=$https_proxy
+
+nvidia-smi --query-gpu=name,memory.used --format=csv,noheader   # which GPU did we get?
+
+# The launcher runs the container with --cleanenv, which DROPS the host environment, so
+# a job submitted with `-v LEGS_...=x` would never reach register.py inside the container.  Forward
+# the task knobs by putting them INSIDE the bash -c string, the same way NUM_ENVS is.
+LEGS_ENV=""
+for v in LEGS_SELFCOLL_W LEGS_SELF_COLLISION LEGS_WHEEL_ARMATURE LEGS_X_CEIL LEGS_TERRAIN LEGS_LIMIT_PEN LEGS_W_POS LEGS_W_VEL LEGS_W_TRQ LEGS_YAW_FIX LEGS_W_YAWRATE LEGS_W_YAWHOLD LEGS_W_ABAD LEGS_X_MIN WARM_START LEGS_YAW_REL CHUNK_SECONDS; do
+  [ -n "${!v:-}" ] && LEGS_ENV="$LEGS_ENV $v=${!v}"
+done
+echo "[job] task knobs:${LEGS_ENV:- (all default)}"
+
+# Inside the container this folder is <repo>/iterations/legs_v6w5.
+"$BUNDLE/${LAUNCHER:?set LAUNCHER to the container launcher script}" bash -c "$LEGS_ENV FOREGROUND=1 NUM_ENVS=${NUM_ENVS:-4096} MAX_ITER=${MAX_ITER:-3000} RUN_NAME=${RUN_NAME:-legs_pbs} ${REPO_IN_CONTAINER:?set REPO_IN_CONTAINER to this repo inside the container}/iterations/legs_v6w5/scripts/train_legs_only.sh"
