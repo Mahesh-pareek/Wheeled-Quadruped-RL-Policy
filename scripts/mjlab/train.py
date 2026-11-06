@@ -361,7 +361,10 @@ def _launch(task_id: str, cfg) -> None:
         os.environ["CUDA_VISIBLE_DEVICES"] = ""
     else:
         os.environ["CUDA_VISIBLE_DEVICES"] = ",".join(map(str, selected_gpus))
-    os.environ["MUJOCO_GL"] = "egl"
+    if sys.platform == "darwin":
+        os.environ.pop("MUJOCO_GL", None)
+    else:
+        os.environ["MUJOCO_GL"] = "egl"
 
     if num_gpus <= 1:
         run_train(task_id, cfg, log_dir)

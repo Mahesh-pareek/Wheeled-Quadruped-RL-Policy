@@ -1,0 +1,52 @@
+#!/bin/bash
+#PBS -P <your_project>
+#PBS -q standard_ext
+#PBS -l select=1:ngpus=1:ncpus=8
+#PBS -j oe
+# One it16 run with two sidecars: eval_loop.py (packages and backtests every
+# EVAL_EVERY-th checkpoint inside the container) and it15's monitor.py (early
+# exit on the training log and on those evals).
+# qsub -v: RUN, WARM, MAX_ITER, NUM_ENVS, ENVS, TRAIN_SECONDS, EVAL_EVERY.
+WORK="${XT_WORK:?set XT_WORK to your workspace folder}"
+module load Apptainer/1.4.5
+nvidia-smi --query-gpu=name,memory.total --format=csv,noheader
+OUT="$WORK/jobs/it16/$RUN"
+mkdir -p "$OUT"
+[ -e "$OUT/train.log" ] && { echo "[job] $OUT/train.log exists; refusing to overwrite"; exit 1; }
+echo "[job] run=$RUN warm=$WARM max_iter=$MAX_ITER envs=$NUM_ENVS budget=${TRAIN_SECONDS:-13800}s"
+echo "[job] ENVS=$ENVS"
+W="$WORK/repo/iterations/hpc/run_container.sh"
+RUNGLOB="$WORK/repo/logs/him_rsl_rl/mjlab/it16/phase1/*_$RUN"
+
+"$W" bash -c "python -m unittest iterations.it15_cat.test_cat \
+  && grep -q 'next_is_not_terminal = 1.0 - st.dones\[step\].float()' \
+     \$(python -c 'import rsl_rl.algorithms.ppo as m; print(m.__file__)')" > "$OUT/preflight.log" 2>&1 \
+  || { echo "[job] preflight failed"; cat "$OUT/preflight.log"; exit 1; }
+echo "[job] preflight ok"
+
+"$W" bash -c "$ENVS timeout --signal=INT --kill-after=120 ${TRAIN_SECONDS:-13800} \
+  python -u iterations/train.py it16_sprint --task xTerra-Mjlab-Velocity-Sprint-Dhav1w-Phase1 \
+  --num_envs $NUM_ENVS --device cuda:0 --max_iterations $MAX_ITER \
+  --experiment_name mjlab/dhav1w/it16_sprint --run_name $RUN --warm_start $WARM \
+  --logger tensorboard --headless" > "$OUT/train.log" 2>&1 &
+trainer=$!
+
+python3 "$WORK/repo/iterations/it16_sprint/eval_loop.py" --run_glob "$RUNGLOB" --wrapper "$W" \
+  --repo "$WORK/repo" --ref "$WARM" --every "${EVAL_EVERY:-250}" > "$OUT/eval.log" 2>&1 &
+evaler=$!
+
+python3 "$WORK/repo/iterations/it15_cat/monitor.py" --log "$OUT/train.log" \
+  --status "$OUT/status.json" --match "iterations/train.py it16_sprint .*--run_name $RUN " \
+  --ckpt_dir_glob "$RUNGLOB" --eval_dir_glob "$RUNGLOB/eval" --std_max 0.95 > "$OUT/monitor.log" 2>&1 &
+monitor=$!
+
+wait $trainer
+echo "[job] trainer exit $?"
+sleep 20
+kill $monitor $evaler 2>/dev/null
+pkill -f "run_glob $RUNGLOB" 2>/dev/null
+wait 2>/dev/null
+cat "$OUT/monitor.log" "$OUT/eval.log"
+cat "$OUT/status.json" 2>/dev/null
+cat $RUNGLOB/eval/best.json 2>/dev/null | head -30
+exit 0
