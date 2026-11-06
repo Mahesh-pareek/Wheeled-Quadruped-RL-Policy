@@ -1,0 +1,60 @@
+#!/bin/bash
+#PBS -q debug
+#PBS -l select=1:ngpus=1:ncpus=8
+#PBS -l walltime=00:29:00
+#PBS -j oe
+# One link of a chain of debug-queue jobs acting as one long it17 run.
+# Continues the newest intact model_N.pt of $RUN (--resume keeps the iteration
+# counter, so the anchor schedule carries over), or warm-starts from $WARM if
+# none exists. The trainer stops itself before the 30 min cap; eval_loop.py
+# scores any new 250th checkpoint meanwhile and skips ones already scored.
+# Chain with qsub -W depend=afterany:<previous link> (chain_it17.sh).
+# qsub -v: ITER, RUN, WARM, TOTAL_ITER, NUM_ENVS, ENVS, CHUNK_SECONDS, CALF_LIMIT.
+module load Apptainer/1.4.5
+nvidia-smi --query-gpu=name,memory.total --format=csv,noheader
+export XT_EVAL_VX=7.0 XT_EVAL_SUITE=iterations/it17_fastcap/eval_suite.json XT_EVAL_CALF_LIMIT=${CALF_LIMIT:-1.12}
+W="$ITER/scripts/hpc_iter/run.sh"
+LOG_ROOT="$ITER/logs/him_rsl_rl/mjlab/it20/phase1"
+RUNGLOB="$LOG_ROOT/*_$RUN"
+OUT="$ITER/run/jobs/$RUN"
+mkdir -p "$OUT"
+
+best="" bestn=-1
+for f in $RUNGLOB/model_*.pt; do
+  [ -e "$f" ] || continue
+  n=$(basename "$f" .pt); n=${n#model_}
+  [ "$n" -gt "$bestn" ] || continue
+  python3 -c 'import sys,zipfile; sys.exit(zipfile.ZipFile(sys.argv[1]).testzip() is not None)' "$f" 2>/dev/null || continue
+  best=$f bestn=$n
+done
+if [ -n "$best" ]; then
+  left=$((TOTAL_ITER - bestn))
+  [ "$left" -gt 0 ] || { echo "[chunk] $RUN already at model_$bestn"; exit 0; }
+  START="--resume true --load_run $(basename "$(dirname "$best")") --checkpoint $(basename "$best")"
+  echo "[chunk] $RUN: continuing from model_$bestn, $left iterations left"
+else
+  left=$TOTAL_ITER
+  START="--warm_start $WARM"
+  echo "[chunk] $RUN: fresh run, warm start $WARM"
+fi
+link="$OUT/train_$(date +%H%M%S)_${PBS_JOBID%%.*}.log"
+echo "[chunk] iter=$ITER run=$RUN envs=$NUM_ENVS left=$left log=$link"
+
+"$W" bash -c "$ENVS timeout --signal=INT --kill-after=60 ${CHUNK_SECONDS:-1320} \
+  python -u iterations/train.py it20_cheetah --task xTerra-Mjlab-Velocity-Cheetah-Dhav1w-Phase1 \
+  --num_envs $NUM_ENVS --device cuda:0 --max_iterations $left \
+  --experiment_name mjlab/dhav1w/it20_cheetah --run_name $RUN $START \
+  --logger tensorboard --headless" > "$link" 2>&1 &
+trainer=$!
+
+python3 "$ITER/iterations/it16_sprint/eval_loop.py" --run_glob "$RUNGLOB" --wrapper "$W" \
+  --repo "$ITER" --ref "$WARM" --every 100 >> "$OUT/eval.log" 2>&1 &
+evaler=$!
+
+wait $trainer
+echo "[chunk] trainer exit $?"
+kill $evaler 2>/dev/null
+pkill -f "run_glob $RUNGLOB" 2>/dev/null
+wait 2>/dev/null
+grep -a -E "Learning iteration|Traceback" "$link" | tail -2
+exit 0

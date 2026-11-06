@@ -1,0 +1,46 @@
+#!/bin/bash
+#PBS -P <your_project>
+#PBS -q standard_ext
+#PBS -l select=1:ngpus=1:ncpus=8
+#PBS -j oe
+# One it15 training run with the early-exit sidecar (monitor.py) beside it.
+# Variables (qsub -v): RUN, WARM, MAX_ITER, NUM_ENVS, ENVS (task env vars),
+# TRAIN_SECONDS (trainer time budget; set it below the walltime).
+WORK="${XT_WORK:?set XT_WORK to your workspace folder}"
+module load Apptainer/1.4.5
+nvidia-smi --query-gpu=name,memory.total --format=csv,noheader
+OUT="$WORK/jobs/it15/$RUN"
+mkdir -p "$OUT"
+[ -e "$OUT/train.log" ] && { echo "[job] $OUT/train.log exists; refusing to overwrite"; exit 1; }
+echo "[job] run=$RUN warm=$WARM max_iter=$MAX_ITER envs=$NUM_ENVS budget=${TRAIN_SECONDS:-13800}s"
+echo "[job] ENVS=$ENVS"
+
+# Preflight: CaT unit tests, and the container's rsl_rl must build GAE from
+# st.dones (cat.py swaps in float dones around compute_returns).
+"$WORK/repo/iterations/hpc/run_container.sh" bash -c "python -m unittest iterations.it15_cat.test_cat \
+  && grep -q 'next_is_not_terminal = 1.0 - st.dones\[step\].float()' \
+     \$(python -c 'import rsl_rl.algorithms.ppo as m; print(m.__file__)')" > "$OUT/preflight.log" 2>&1 \
+  || { echo "[job] preflight failed"; cat "$OUT/preflight.log"; exit 1; }
+echo "[job] preflight ok"
+
+"$WORK/repo/iterations/hpc/run_container.sh" bash -c "$ENVS timeout --signal=INT --kill-after=120 ${TRAIN_SECONDS:-13800} \
+  python -u iterations/train.py it15_cat --task xTerra-Mjlab-Velocity-Cat-Dhav1w-Phase1 \
+  --num_envs $NUM_ENVS --device cuda:0 --max_iterations $MAX_ITER \
+  --experiment_name mjlab/dhav1w/it15_cat --run_name $RUN --warm_start $WARM \
+  --logger tensorboard --headless" > "$OUT/train.log" 2>&1 &
+trainer=$!
+
+python3 "$WORK/repo/iterations/it15_cat/monitor.py" --log "$OUT/train.log" \
+  --status "$OUT/status.json" --match "iterations/train.py it15_cat .*--run_name $RUN " \
+  --ckpt_dir_glob "$WORK/repo/logs/him_rsl_rl/mjlab/it15/phase1/*_$RUN" > "$OUT/monitor.log" 2>&1 &
+monitor=$!
+
+wait $trainer
+rc=$?
+echo "[job] trainer exit $rc"
+sleep 20
+kill $monitor 2>/dev/null
+wait $monitor 2>/dev/null
+cat "$OUT/monitor.log"
+cat "$OUT/status.json" 2>/dev/null
+exit 0
