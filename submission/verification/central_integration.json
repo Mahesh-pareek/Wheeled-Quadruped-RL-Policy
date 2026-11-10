@@ -208,5 +208,44 @@
     "lost_lane": false,
     "max_abs_y": 1.2492388309103968
   },
-  "packaging_note": "Frozen v2 actors, gate, raw lineage and recorded validation are unchanged. Central integration adds the evaluation harness dependencies; a legacy scene is a dedicated test fixture. Unrelated Mac-baseline registration and a standalone baseline-archive utility are omitted."
+  "packaging_note": "Frozen v2 actors, gate, raw lineage and recorded validation are unchanged. Central integration adds the evaluation harness dependencies; a legacy scene is a dedicated test fixture. Unrelated Mac-baseline registration and a standalone baseline-archive utility are omitted.",
+  "supplemental_stairs12_reproduction": {
+    "records": "iterations/stride_control/benchmarks/v2/stairs12_matched/",
+    "evaluated_runtime_base_commit": "a85e639df6956727096cad93b948eb8f5ff09f2b",
+    "runtime_source_unchanged": true,
+    "frozen_policy_and_weights_unchanged": true,
+    "reference_pr": 12,
+    "reference_head": "e9953e50d63cc2ddca76901eb81b15f4939dc480",
+    "reference_checkpoint": "it21_b model_1600",
+    "base_seed": 42,
+    "scenario_id": "holdout_stairs_12cm",
+    "derived_seed": 3774609991,
+    "reference_failure_s": 1.8049999999999835,
+    "reference_contact_pair": [
+      "FR_wheel_collision",
+      "RR_wheel_collision"
+    ],
+    "candidate_safety_pass": true,
+    "candidate_measured_duration_s": 16.0000000000011,
+    "candidate_useful_progress_m": 1.0225099040352443,
+    "candidate_mission_success": false,
+    "candidate_mission_failure_reasons": [
+      "insufficient_progress",
+      "tracking_tolerance_exceeded"
+    ],
+    "separate_from_original_201_run_collection": true,
+    "repeated_checks": {
+      "unit_tests_passed": 60,
+      "reconstruction_inputs": 1024,
+      "reset_cycles": 16,
+      "max_action_error": 0.0
+    },
+    "prior_standard_wrapper": {
+      "tested_commit": "a85e639df6956727096cad93b948eb8f5ff09f2b",
+      "rollouts": 41,
+      "reported_falls": 0,
+      "policy_and_runtime_unchanged_since": true
+    },
+    "claim_scope": "Specific observed safety improvement on the archived scene; neither policy completes this mission. No general self-collision or stair-climbing guarantee."
+  }
 }

@@ -1,0 +1,107 @@
+{
+  "schema_version": 2,
+  "safety_pass": false,
+  "mission_success": false,
+  "safety_scope": "absolute roll or pitch over 70 degrees, modeled robot self-contact, non-finite states/outputs and execution errors; subjective erratic-motion judging requires review",
+  "failure_reasons": [
+    "self_collision"
+  ],
+  "mission_failure_reasons": [
+    "safety:self_collision"
+  ],
+  "first_failure_s": 1.8049999999999835,
+  "coverage_pass": true,
+  "terrain_exit_s": null,
+  "fell": false,
+  "fell_at_s": null,
+  "measured_duration_s": 1.8049999999999835,
+  "finish_100m_s": null,
+  "finish_time_s": null,
+  "progress_fraction": 1.0,
+  "useful_progress_m": 0.9581736166937315,
+  "path_distance_m": 0.9573277192017285,
+  "vx_rmse_mps": 0.2163920666599602,
+  "vy_rmse_mps": 0.012198291218893357,
+  "yaw_rmse_radps": 0.07719585667159388,
+  "lateral_excursion_m": 0.005354701290722881,
+  "max_tilt_deg": 3.3271200098660407,
+  "max_roll_abs_deg": 2.3236463132489855,
+  "max_pitch_abs_deg": 2.381912369034742,
+  "max_speed_mps": 0.9667014319418066,
+  "max_acceleration_mps2": 5.78243971051871,
+  "max_sustained_forward_2s_mps": 0.0,
+  "mean_vx_body_mps": 0.5308441089716013,
+  "mean_vy_body_mps": -0.0013650855096535633,
+  "mean_yaw_rate_radps": -0.0074306985480126,
+  "max_angular_rate_radps": 1.123857125535776,
+  "joint_limit_violation_max_rad": 0.0,
+  "wheel_over_40_radps_fraction": 0.0,
+  "mechanical_energy_abs_J": 145.53369500656382,
+  "mechanical_energy_positive_J": 104.89678064473915,
+  "mechanical_energy_signed_J": 64.25986628291444,
+  "mass_kg": 22.91382075,
+  "cot_abs": null,
+  "energy_per_progress_Jpm": 151.88656050533052,
+  "cot_positive": null,
+  "cot_signed": null,
+  "organizer_cot_signed": null,
+  "cot_abs_path": null,
+  "finish_cot_abs": null,
+  "finish_cot_signed": null,
+  "responses": [
+    {
+      "command_time_s": 0.005,
+      "command": [
+        0.5,
+        0.0,
+        0.0
+      ],
+      "settled_at_s": 0.8100000000000006,
+      "stopping_distance_m": null,
+      "start": [
+        2.070894564398917e-05,
+        1.1353812965959579e-06
+      ],
+      "settling_time_s": 0.8050000000000006,
+      "duration_s": 1.8049999999999835,
+      "end_time_s": 1.8099999999999834,
+      "end_position_m": [
+        0.9567914818099521,
+        -0.004173133029357728
+      ],
+      "mean_body_twist_vx_vy_yaw": [
+        0.5308441089716013,
+        -0.0013650855096535633,
+        -0.0074306985480126
+      ],
+      "tracking_rmse_vx_vy_yaw": [
+        0.2163920666599602,
+        0.012198291218893357,
+        0.07719585667159388
+      ],
+      "command_aligned_distance_m": 0.9581736166937315,
+      "path_distance_m": 0.9573277192017285,
+      "mechanical_energy_abs_J": 145.53369500656382,
+      "mechanical_energy_signed_J": 64.25986628291444,
+      "cot_abs": 0.6756983039180464,
+      "cot_signed": 0.29835209403160845,
+      "peak_command_aligned_speed_mps": 0.9666941683390844,
+      "max_overspeed_mps": 0.4666941683390844,
+      "time_to_80pct_command_s": 0.13500000000000004
+    }
+  ],
+  "time_to_80pct_command_s": 0.13500000000000004,
+  "max_command_overspeed_mps": 0.4666941683390844,
+  "policy_dt_s": 0.02,
+  "physics_timestep_s": 0.005,
+  "physics_impratio": 10.0,
+  "effective_terrain_contact_geoms": 66,
+  "policy_rate_deadline_ms": 20.0,
+  "sim_to_wall_time_factor": 6.7314106547111345,
+  "inference_latency_p95_ms": 0.3564375001587905,
+  "inference_latency_max_ms": 21.46120798715856,
+  "inference_deadline_miss_fraction": 0.01098901098901099,
+  "inference_latency_window_samples": 91,
+  "raw_action_delta_max": 0.8230932950973511,
+  "payload_motion_model": "rigid"
+}

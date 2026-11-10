@@ -1,0 +1,79 @@
+{
+  "name": "Matched PR12 and frozen Stride control v2: archived 12 cm stair scene",
+  "schema_version": 3,
+  "scenarios": [
+    {
+      "id": "holdout_stairs_12cm",
+      "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_stride_control_stairs12_archive.xml",
+      "category": "terrain",
+      "terrain_family": "stairs",
+      "surface_types": [
+        "wood"
+      ],
+      "cmd_vel": [
+        0.5,
+        0,
+        0
+      ],
+      "duration_s": 16.0,
+      "payload_kg": 0.0,
+      "spawn_x": 0.0,
+      "friction_scale": 1.0,
+      "actuator_scale": 1.0,
+      "sim_timestep": 0.005,
+      "terminate_on_safety": true,
+      "randomize": {
+        "payload_kg": [
+          0.0,
+          5.0
+        ],
+        "payload_com_x": [
+          -0.05,
+          0.05
+        ],
+        "payload_com_y": [
+          -0.05,
+          0.05
+        ],
+        "payload_com_z": [
+          0.03,
+          0.14
+        ],
+        "friction_scale": [
+          0.8,
+          1.2
+        ],
+        "actuator_scale": [
+          0.85,
+          1.0
+        ],
+        "sensor_std": {
+          "base_ang_vel": [
+            0.0,
+            0.02
+          ],
+          "joint_vel_rel": [
+            0.0,
+            0.08
+          ]
+        },
+        "sensor_bias": {
+          "joint_pos_rel": [
+            -0.005,
+            0.005
+          ]
+        }
+      },
+      "terrain_profile_evidence": [
+        "engineering_proxy_uncalibrated"
+      ],
+      "coverage_bounds_m": [
+        -0.5,
+        14.0,
+        -0.9,
+        0.9
+      ]
+    }
+  ],
+  "notes": "Only the stair scene bytes come from the preserved backtester archive. Both policies use the current PR12/main robot and the submitted evaluation harness. Nominal mode does not sample the listed randomization ranges."
+}

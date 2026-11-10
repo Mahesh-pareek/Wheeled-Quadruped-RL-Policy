@@ -1,0 +1,1 @@
+{"time_s": 1.8049999999999835, "event": "self_collision", "severity": "failure", "evidence": "mission.csv", "details": {"geom_pair": ["FR_wheel_collision", "RR_wheel_collision"]}}
