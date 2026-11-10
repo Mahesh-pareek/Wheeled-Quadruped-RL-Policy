@@ -1,0 +1,90 @@
+[
+  {
+    "path": "lineage/stride_control_v2/control_warm/final.pt",
+    "original_sha256": "9bacde0ceaab7d444b0002560d934d42c22ed9f3c85b833b4b64c796da8625e4",
+    "sanitized_sha256": "b45ebae531265369b541f6f233881e7db7d0e13474020756673cebd18aede8f0",
+    "removed_debug_records": 8,
+    "verification_inputs": 1024,
+    "maximum_action_error": 0.0
+  },
+  {
+    "path": "lineage/stride_control_v2/data_generator_policy/final.pt",
+    "original_sha256": "42e70a8433dbf7661bfce09896147c6dc0887d0c75125c073de2c158392dacb2",
+    "sanitized_sha256": "c129e9d43543a6a9952aaa86eb4b6655f9581406030e965e66af9fd442654860",
+    "removed_debug_records": 11,
+    "verification_inputs": 1024,
+    "maximum_action_error": 0.0
+  },
+  {
+    "path": "lineage/stride_control_v2/prior_control/control_warm_export/final.pt",
+    "original_sha256": "da5249efc2bac52ca56002869d2a754d16f9fa70a8b615b1a2913c9c4bdbde2a",
+    "sanitized_sha256": "5daa380e59d2a874aa262eee74e2d68b166cb40a7aea4a498c3298013074a626",
+    "removed_debug_records": 8,
+    "verification_inputs": 1024,
+    "maximum_action_error": 0.0
+  },
+  {
+    "path": "lineage/stride_control_v2/prior_control/warm_start/final.pt",
+    "original_sha256": "d4a00a548883eaa2aaabd5f2fe12ef9f2d3f288e747d99af45f423620e62cbd3",
+    "sanitized_sha256": "9cb0b82e0cf44a8fae4df0b110e5f4353fb8e07fddfe1676c9dc60e3dadb9372",
+    "removed_debug_records": 8,
+    "verification_inputs": 1024,
+    "maximum_action_error": 0.0
+  },
+  {
+    "path": "lineage/stride_control_v2/sprint_warm/final.pt",
+    "original_sha256": "18ab544c8f0043e1ebe65c9bd1602ae47bf7bf3d8be315f1925d4a1db5586051",
+    "sanitized_sha256": "26df16b1fa69c563062f35de45d7670733f97eb14411f5d2cff45b6f4668a43c",
+    "removed_debug_records": 8,
+    "verification_inputs": 1024,
+    "maximum_action_error": 0.0
+  },
+  {
+    "path": "lineage/stride_control_v2/terrain_smoke_export/final.pt",
+    "original_sha256": "da6a22a7c62e45c9958996566c3b052381518522b4627865f55ccf04694aab31",
+    "sanitized_sha256": "56e7d72750c34b51137d32f7204c3a7407c0bdb11d3e3d0e1f427e32e63f3162",
+    "removed_debug_records": 8,
+    "verification_inputs": 1024,
+    "maximum_action_error": 0.0
+  },
+  {
+    "path": "submission/experts/control/final.pt",
+    "original_sha256": "2cf8e642da791287d6d04818921336fac150b289fbe1b3489922580c31bff466",
+    "sanitized_sha256": "41dfd29b851f25e0b3b0030910f590a5abe764e86cd8ed6e9209eb9aa0c59282",
+    "removed_debug_records": 8,
+    "verification_inputs": 1024,
+    "maximum_action_error": 0.0
+  },
+  {
+    "path": "submission/experts/pose/final.pt",
+    "original_sha256": "e1586af7fb69227a3c9f9782f5856120b61b7df80f5b9655be325158a456bfa9",
+    "sanitized_sha256": "0694dc8219075b115d99d2565f2084dab24b1eae817128cad3744a234cdca4e0",
+    "removed_debug_records": 9,
+    "verification_inputs": 1024,
+    "maximum_action_error": 0.0
+  },
+  {
+    "path": "submission/experts/robust/final.pt",
+    "original_sha256": "94501a8578ddd07f2d36f9ae588d8cf1b3a95dd31fb1ee8718d5bad83673a23b",
+    "sanitized_sha256": "ede06bee9012ce5e94241ef10a77dad7acdf06beaf0a9d5905579996754a7b8b",
+    "removed_debug_records": 8,
+    "verification_inputs": 1024,
+    "maximum_action_error": 0.0
+  },
+  {
+    "path": "submission/experts/sprint/final.pt",
+    "original_sha256": "560b8ff69c250f4d57018c0e185cc27c9f350fdfcb245ddeb94bb96e210d44a7",
+    "sanitized_sha256": "e4af6f0b4865437abb13bb2518f099fd818cb4bf6627bbc0fcdd1f9ba946d186",
+    "removed_debug_records": 9,
+    "verification_inputs": 1024,
+    "maximum_action_error": 0.0
+  },
+  {
+    "path": "submission/final.pt",
+    "original_sha256": "2c023407b584cfaf87b9b41583422d464fac85f121d2b98f7462931e362373ee",
+    "sanitized_sha256": "d5cc0b522059fef297b5b3b35db556ec3cda9b3fa4631c58ddb7f86860ae049d",
+    "removed_debug_records": 14,
+    "verification_inputs": 1024,
+    "maximum_action_error": 0.0
+  }
+]

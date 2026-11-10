@@ -1,0 +1,36 @@
+{
+  "experts": [
+    {
+      "expert": "control",
+      "checkpoint": "lineage/stride_control_v2/control_training/model_239.pt",
+      "checkpoint_sha256": "9a06646635f2e49e06b037bdb61fd5799a93a2523d4259f7393a489c3fb6b9af",
+      "integral_gain_added": 8.0,
+      "actor_tensors_identical": true
+    },
+    {
+      "expert": "robust",
+      "checkpoint": "lineage/stride_control_v2/terrain_training/model_100.pt",
+      "checkpoint_sha256": "daf2f23cd04d1f3b70628c5dd219d76f4d04280e51ce4575943f25f5c1badbb2",
+      "integral_gain_added": 0.0,
+      "actor_tensors_identical": true
+    },
+    {
+      "expert": "sprint",
+      "checkpoint": "lineage/stride_control_v2/sprint_training/model_599.pt",
+      "checkpoint_sha256": "b85ab5c0e3ecc02f88d17160c896ef111c7b952d5833b9ccbd9bcdcfbd3c6522",
+      "integral_gain_added": 0.0,
+      "actor_tensors_identical": true
+    },
+    {
+      "expert": "pose",
+      "checkpoint": "lineage/stride_control_v2/prior_control/references/it11/model_600.pt",
+      "checkpoint_sha256": "6f43df6c551e38e5f3c154cccf7791088462e3cedf370a40ed544166f97e2ba0",
+      "integral_gain_added": 12.0,
+      "actor_tensors_identical": true
+    }
+  ],
+  "warm_start_hashes_match": true,
+  "training_source_files_verified": 60,
+  "folded_sprint_actor_tensors_identical": true,
+  "classifier_tensors_identical": true
+}

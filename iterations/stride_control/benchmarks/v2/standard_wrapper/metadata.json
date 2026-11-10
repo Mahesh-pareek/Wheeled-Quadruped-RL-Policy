@@ -1,0 +1,8 @@
+{
+  "command": "PY=python OUT=analysis/reproduce_v2_standard bash scripts/eval_hs_dhav1w.sh submission/final.pt",
+  "rollouts": 41,
+  "reported_falls": 0,
+  "exit_code": 0,
+  "policy_sha256": "d5cc0b522059fef297b5b3b35db556ec3cda9b3fa4631c58ddb7f86860ae049d",
+  "note": "Legacy standard evaluator checks survival/height, not the strict modeled self-contact criterion. These 41 runs are separate from the 201 strict validation cases. Defaults also probe beyond some deployment command bounds."
+}

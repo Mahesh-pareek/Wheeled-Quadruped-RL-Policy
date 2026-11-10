@@ -1,0 +1,22 @@
+{
+  "mode": "pose",
+  "commands": [
+    5.5,
+    6.5
+  ],
+  "seeds": [
+    13103
+  ],
+  "lane_half_m": 5.0,
+  "seed_note": "Nominal deterministic cases do not randomize initial state; seeds vary only explicitly noisy or initial-jitter cases.",
+  "mujoco": "3.10.0",
+  "torch": "2.13.0",
+  "evaluation_source_sha256": {
+    "scripts/stride_control/benchmark.py": "1250a5ba076b7c5778f941690817505691cb250266f0ee4d9dc7c142030bd519",
+    "scripts/scorecard_dhav1w.py": "d10ff5c78d87f504fe1db0a68c6991c5b6eb86a4c34231b989d6b030eb183d70"
+  },
+  "robot_sha256": "bf8c277906ab0d9710fb5b4d85e9466d24ad0eb38d5b3861e52f892baa1e5d40",
+  "policies": {
+    "traction5": "2c023407b584cfaf87b9b41583422d464fac85f121d2b98f7462931e362373ee"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "xml_sha256": "bf8c277906ab0d9710fb5b4d85e9466d24ad0eb38d5b3861e52f892baa1e5d40",
+  "urdf_sha256": "9da58451ad0a30c7cfe598c430fe4e954acfec0af43b88f48061f744d702a5fb",
+  "verified_date": "2026-11-10",
+  "source": "Shared central read-only challenge assets, identical to flying-trot v3 assets",
+  "note": "All comparisons use the same shared central assets. This PR changes no robot asset, motor limit, gain or mass. Earlier working-repository asset differences are not differences against central main.",
+  "central_main_commit": "e63c757b894755e9532cca499ea22a7912133fa2",
+  "central_main_assets_identical": true
+}

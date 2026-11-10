@@ -1,0 +1,212 @@
+{
+  "central_main_commit": "e63c757b894755e9532cca499ea22a7912133fa2",
+  "preserved_v2_source_commit": "ebd2fc1bea8ad2e317829f997c5f66423b7c2832",
+  "policy_and_weight_bytes_unchanged": true,
+  "robot_assets_identical_to_central_main": true,
+  "tests_passed": 60,
+  "policy_tests": 30,
+  "backtester_tests": 30,
+  "reconstruction": {
+    "samples": 1024,
+    "max_action_error": 0.0,
+    "reset_cycles": 16,
+    "finite_outputs": true,
+    "cpu_threads": 1,
+    "local_latency_median_ms": 0.4318749997764826,
+    "local_latency_p99_ms": 0.5262909980956465,
+    "latency_note": "Current host only; target onboard hardware timing has not been measured",
+    "runtime": {
+      "torch": "2.13.0",
+      "python": "3.13.2",
+      "os": "Darwin",
+      "machine": "arm64"
+    },
+    "policy_sha256": "d5cc0b522059fef297b5b3b35db556ec3cda9b3fa4631c58ddb7f86860ae049d",
+    "weights_sha256": "493612a75d3b3ebbe2f7ca8a692f4f365243fe1959ad47ab8f2c06fa13788bc0"
+  },
+  "descriptor_checks": {
+    "control": {
+      "agent_yaml_identical_to_learner": true,
+      "physical_descriptor_keys_identical": [
+        "joint_names",
+        "action_joint_order",
+        "actions",
+        "default_joint_pos",
+        "actuator",
+        "stiffness",
+        "damping",
+        "effort_limit",
+        "policy_dt",
+        "raw_action_clip"
+      ],
+      "learner_command_range": {
+        "lin_vel_x": [
+          -1.0,
+          7.0
+        ],
+        "lin_vel_y": [
+          -0.5,
+          0.5
+        ],
+        "ang_vel_z": [
+          -1.0,
+          1.0
+        ]
+      },
+      "export_command_range": {
+        "lin_vel_x": [
+          -1.0,
+          7.0
+        ],
+        "lin_vel_y": [
+          -0.5,
+          0.5
+        ],
+        "ang_vel_z": [
+          -1.0,
+          1.0
+        ]
+      }
+    },
+    "robust": {
+      "agent_yaml_identical_to_learner": true,
+      "physical_descriptor_keys_identical": [
+        "joint_names",
+        "action_joint_order",
+        "actions",
+        "default_joint_pos",
+        "actuator",
+        "stiffness",
+        "damping",
+        "effort_limit",
+        "policy_dt",
+        "raw_action_clip"
+      ],
+      "learner_command_range": {
+        "lin_vel_x": [
+          -0.5,
+          8.5
+        ],
+        "lin_vel_y": [
+          -0.5,
+          0.5
+        ],
+        "ang_vel_z": [
+          -1.0,
+          1.0
+        ]
+      },
+      "export_command_range": {
+        "lin_vel_x": [
+          -0.5,
+          8.5
+        ],
+        "lin_vel_y": [
+          -0.5,
+          0.5
+        ],
+        "ang_vel_z": [
+          -1.0,
+          1.0
+        ]
+      }
+    },
+    "sprint": {
+      "agent_yaml_identical_to_learner": true,
+      "physical_descriptor_keys_identical": [
+        "joint_names",
+        "action_joint_order",
+        "actions",
+        "default_joint_pos",
+        "actuator",
+        "stiffness",
+        "damping",
+        "effort_limit",
+        "policy_dt",
+        "raw_action_clip"
+      ],
+      "learner_command_range": {
+        "lin_vel_x": [
+          -0.5,
+          8.0
+        ],
+        "lin_vel_y": [
+          -0.5,
+          0.5
+        ],
+        "ang_vel_z": [
+          -1.0,
+          1.0
+        ]
+      },
+      "export_command_range": {
+        "lin_vel_x": [
+          -0.5,
+          9.5
+        ],
+        "lin_vel_y": [
+          -0.5,
+          0.5
+        ],
+        "ang_vel_z": [
+          -1.0,
+          1.0
+        ]
+      }
+    },
+    "pose": {
+      "agent_yaml_identical_to_learner": true,
+      "physical_descriptor_keys_identical": [
+        "joint_names",
+        "action_joint_order",
+        "actions",
+        "default_joint_pos",
+        "actuator",
+        "stiffness",
+        "damping",
+        "effort_limit",
+        "policy_dt",
+        "raw_action_clip"
+      ],
+      "learner_command_range": {
+        "lin_vel_x": [
+          -6.0,
+          6.0
+        ],
+        "lin_vel_y": [
+          -0.5,
+          0.5
+        ],
+        "ang_vel_z": [
+          -1.0,
+          1.0
+        ]
+      },
+      "export_command_range": {
+        "lin_vel_x": [
+          -6.0,
+          6.0
+        ],
+        "lin_vel_y": [
+          -0.5,
+          0.5
+        ],
+        "ang_vel_z": [
+          -1.0,
+          1.0
+        ]
+      }
+    }
+  },
+  "nominal_reproduction": {
+    "steady_forward_world_mps": 7.635319966171737,
+    "steady_vx": 7.61749946774535,
+    "dash_time": 14.733348998907084,
+    "dash_avg_v": 6.787323099956295,
+    "fell": false,
+    "self_collision": false,
+    "lost_lane": false,
+    "max_abs_y": 1.2492388309103968
+  },
+  "packaging_note": "Frozen v2 actors, gate, raw lineage and recorded validation are unchanged. Central integration adds the evaluation harness dependencies; a legacy scene is a dedicated test fixture. Unrelated Mac-baseline registration and a standalone baseline-archive utility are omitted."
+}

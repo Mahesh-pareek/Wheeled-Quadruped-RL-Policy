@@ -1,0 +1,59 @@
+{
+  "strict_cases": 201,
+  "detected_falls": 0,
+  "detected_self_collisions": 0,
+  "batteries": {
+    "traction5_final": {
+      "runs": 57,
+      "falls": 0,
+      "self_collisions": 0
+    },
+    "traction5_control": {
+      "runs": 20,
+      "falls": 0,
+      "self_collisions": 0
+    },
+    "traction5_pose": {
+      "runs": 32,
+      "falls": 0,
+      "self_collisions": 0
+    },
+    "traction5_full55": {
+      "runs": 32,
+      "falls": 0,
+      "self_collisions": 0
+    },
+    "traction5_ice_holdout": {
+      "runs": 14,
+      "safety_passes": 14,
+      "mission_success_rate": 0.0
+    },
+    "traction5_ice_ramp": {
+      "runs": 3,
+      "safety_passes": 3,
+      "mission_success_rate": 0.0
+    },
+    "traction5_terrain_holdout": {
+      "runs": 27,
+      "safety_passes": 27,
+      "mission_success_rate": 0.9629629629629629
+    },
+    "traction5_surfaces": {
+      "runs": 13,
+      "safety_passes": 13,
+      "mission_success_rate": 0.38461538461538464
+    },
+    "traction5_ice55": {
+      "runs": 3,
+      "safety_passes": 3,
+      "mission_success_rate": 0.0
+    }
+  },
+  "standard_wrapper": {
+    "runs": 41,
+    "reported_falls": 0,
+    "note": "Separate legacy survival check; not strict self-contact evidence"
+  },
+  "unit_tests_passed": 30,
+  "note": "Safety passes and mission success are different. Deterministic cases can repeat across batteries; these are not 201 independent statistical trials."
+}

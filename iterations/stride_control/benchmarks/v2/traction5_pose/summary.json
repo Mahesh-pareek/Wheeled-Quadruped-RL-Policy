@@ -1,0 +1,2687 @@
+{
+  "elapsed_s": 67.1702100840048,
+  "runs": [
+    {
+      "name": "pose_v0.0_(-0.1, 0, 0)_s13103",
+      "kind": "track",
+      "cmd_vx": 0.0,
+      "score_included": true,
+      "self_contact_pairs": [],
+      "fell": false,
+      "fall_t": null,
+      "fall_reason": null,
+      "self_collision": false,
+      "peak_tilt_deg": 0.9498126804878072,
+      "max_roll_abs_deg": 0.00016082363692303272,
+      "max_pitch_abs_deg": 0.9498126804878072,
+      "mechanical_energy_abs_J": 26.05909754399752,
+      "mechanical_energy_signed_J": -11.312928684449897,
+      "useful_progress_m": 0.0,
+      "mass_kg": 22.91382075,
+      "cot_abs": null,
+      "cot_signed": null,
+      "cot_abs_100m": null,
+      "cot_signed_100m": null,
+      "x_end": -0.011696816826797712,
+      "max_abs_y": 2.790445951547153e-07,
+      "max_vx": 0.04049227386713028,
+      "steady_vx": 0.0005702860774941598,
+      "steady_forward_world_mps": 0.0005746760479903921,
+      "elapsed_sim_s": 7.999999999998286,
+      "top_forward_1s_mps": 0.005025126394902445,
+      "terminal_lateral_m": 2.1319792767349723e-07,
+      "terminal_yaw_rad": -1.0779575834023968e-07,
+      "sim_dt": 0.0005,
+      "pose_command": [
+        -0.10000000149011612,
+        0.0,
+        0.0
+      ],
+      "mean_pose_z_pitch_roll": [
+        0.3541197990418981,
+        0.002739100728577445,
+        1.400054695091878e-08
+      ],
+      "track_score": 0.9999961585540044,
+      "tracking_mean_velocity_b": [
+        0.0009668135553973797,
+        6.965716122867005e-10,
+        -6.472317800376715e-09
+      ],
+      "tracking_rmse": [
+        0.0013859093758490843,
+        3.748730682089734e-09,
+        7.275831457774653e-09
+      ],
+      "policy": "traction5",
+      "job": {
+        "name": "pose_v0.0_(-0.1, 0, 0)_s13103",
+        "kind": "track",
+        "cmd_vx": 0.0,
+        "duration": 8,
+        "terrain": "flat",
+        "payload_kg": 0.0,
+        "payload_pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mu": 0.8,
+        "score_included": true,
+        "pose": [
+          -0.1,
+          0,
+          0
+        ],
+        "seed": 13103
+      },
+      "lane_contained_5m": true,
+      "within_declared_command_range": true,
+      "command_range_note": "Diagnostic only outside the package's declared command envelope"
+    },
+    {
+      "name": "pose_v0.0_(0.03, 0, 0)_s13103",
+      "kind": "track",
+      "cmd_vx": 0.0,
+      "score_included": true,
+      "self_contact_pairs": [],
+      "fell": false,
+      "fall_t": null,
+      "fall_reason": null,
+      "self_collision": false,
+      "peak_tilt_deg": 0.7622405273112246,
+      "max_roll_abs_deg": 7.19783219363756e-05,
+      "max_pitch_abs_deg": 0.7622405273112246,
+      "mechanical_energy_abs_J": 2.975132485636599,
+      "mechanical_energy_signed_J": 1.550853262288811,
+      "useful_progress_m": 0.0,
+      "mass_kg": 22.91382075,
+      "cot_abs": null,
+      "cot_signed": null,
+      "cot_abs_100m": null,
+      "cot_signed_100m": null,
+      "x_end": -0.015523362911185265,
+      "max_abs_y": 4.6508563304867976e-08,
+      "max_vx": 0.0,
+      "steady_vx": -0.00043741052722907626,
+      "steady_forward_world_mps": -0.0004374885498225578,
+      "elapsed_sim_s": 7.999999999998286,
+      "top_forward_1s_mps": -0.0004048514107677873,
+      "terminal_lateral_m": -4.577871660031598e-08,
+      "terminal_yaw_rad": 1.3918252355828142e-08,
+      "sim_dt": 0.0005,
+      "pose_command": [
+        0.029999999329447746,
+        0.0,
+        0.0
+      ],
+      "mean_pose_z_pitch_roll": [
+        0.452841625092947,
+        -0.013259618565370135,
+        9.867495816354113e-09
+      ],
+      "track_score": 0.9999995619366167,
+      "tracking_mean_velocity_b": [
+        -0.0004638360635144636,
+        -3.2354103450191186e-10,
+        -9.938917592752783e-10
+      ],
+      "tracking_rmse": [
+        0.00046800832821411475,
+        2.0825081125800034e-09,
+        1.1681614272916862e-09
+      ],
+      "policy": "traction5",
+      "job": {
+        "name": "pose_v0.0_(0.03, 0, 0)_s13103",
+        "kind": "track",
+        "cmd_vx": 0.0,
+        "duration": 8,
+        "terrain": "flat",
+        "payload_kg": 0.0,
+        "payload_pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mu": 0.8,
+        "score_included": true,
+        "pose": [
+          0.03,
+          0,
+          0
+        ],
+        "seed": 13103
+      },
+      "lane_contained_5m": true,
+      "within_declared_command_range": true,
+      "command_range_note": "Diagnostic only outside the package's declared command envelope"
+    },
+    {
+      "name": "pose_v0.0_(-0.03, 0, 0)_s13103",
+      "kind": "track",
+      "cmd_vx": 0.0,
+      "score_included": true,
+      "self_contact_pairs": [],
+      "fell": false,
+      "fall_t": null,
+      "fall_reason": null,
+      "self_collision": false,
+      "peak_tilt_deg": 0.12059417151353019,
+      "max_roll_abs_deg": 4.4581418717450814e-05,
+      "max_pitch_abs_deg": 0.12059417151353019,
+      "mechanical_energy_abs_J": 3.652438453785652,
+      "mechanical_energy_signed_J": -0.9090503206537319,
+      "useful_progress_m": 0.0,
+      "mass_kg": 22.91382075,
+      "cot_abs": null,
+      "cot_signed": null,
+      "cot_abs_100m": null,
+      "cot_signed_100m": null,
+      "x_end": -0.01913069384103278,
+      "max_abs_y": 5.703764010402721e-08,
+      "max_vx": 0.0,
+      "steady_vx": -0.00036498445784673096,
+      "steady_forward_world_mps": -0.00036503054852702645,
+      "elapsed_sim_s": 7.999999999998286,
+      "top_forward_1s_mps": -0.0003545760055587398,
+      "terminal_lateral_m": 4.591302527076062e-08,
+      "terminal_yaw_rad": -5.37944769669032e-08,
+      "sim_dt": 0.0005,
+      "pose_command": [
+        -0.029999999329447746,
+        0.0,
+        0.0
+      ],
+      "mean_pose_z_pitch_roll": [
+        0.44008250313550257,
+        -0.000808096306269069,
+        1.7664487365705064e-08
+      ],
+      "track_score": 0.9999997219157961,
+      "tracking_mean_velocity_b": [
+        -0.0003724651769734919,
+        -1.6362117965865174e-09,
+        -3.3280301158788996e-09
+      ],
+      "tracking_rmse": [
+        0.0003728835487785156,
+        2.797661597452272e-09,
+        3.75829846851581e-09
+      ],
+      "policy": "traction5",
+      "job": {
+        "name": "pose_v0.0_(-0.03, 0, 0)_s13103",
+        "kind": "track",
+        "cmd_vx": 0.0,
+        "duration": 8,
+        "terrain": "flat",
+        "payload_kg": 0.0,
+        "payload_pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mu": 0.8,
+        "score_included": true,
+        "pose": [
+          -0.03,
+          0,
+          0
+        ],
+        "seed": 13103
+      },
+      "lane_contained_5m": true,
+      "within_declared_command_range": true,
+      "command_range_note": "Diagnostic only outside the package's declared command envelope"
+    },
+    {
+      "name": "pose_v0.0_(0, 0.04, 0)_s13103",
+      "kind": "track",
+      "cmd_vx": 0.0,
+      "score_included": true,
+      "self_contact_pairs": [],
+      "fell": false,
+      "fall_t": null,
+      "fall_reason": null,
+      "self_collision": false,
+      "peak_tilt_deg": 0.4696064613374032,
+      "max_roll_abs_deg": 7.293213644204253e-05,
+      "max_pitch_abs_deg": 0.4696064613374032,
+      "mechanical_energy_abs_J": 3.1961214422343573,
+      "mechanical_energy_signed_J": -0.3339402868686699,
+      "useful_progress_m": 0.0,
+      "mass_kg": 22.91382075,
+      "cot_abs": null,
+      "cot_signed": null,
+      "cot_abs_100m": null,
+      "cot_signed_100m": null,
+      "x_end": -0.013648686643392242,
+      "max_abs_y": 1.4132950669480209e-07,
+      "max_vx": 0.0,
+      "steady_vx": -0.0001868622533947928,
+      "steady_forward_world_mps": -0.00018641170189892441,
+      "elapsed_sim_s": 7.999999999998286,
+      "top_forward_1s_mps": -0.00015171505334426495,
+      "terminal_lateral_m": 9.28208800058111e-08,
+      "terminal_yaw_rad": -1.0201087563460178e-07,
+      "sim_dt": 0.0005,
+      "pose_command": [
+        0.0,
+        0.03999999910593033,
+        0.0
+      ],
+      "mean_pose_z_pitch_roll": [
+        0.4434865111514752,
+        0.007758444095064538,
+        6.848587954218576e-08
+      ],
+      "track_score": 0.9999999336836578,
+      "tracking_mean_velocity_b": [
+        -0.0001800257500144653,
+        -6.642060484673973e-09,
+        -7.94146043059385e-09
+      ],
+      "tracking_rmse": [
+        0.0001820938587739027,
+        7.527854110662513e-09,
+        8.744962684205178e-09
+      ],
+      "policy": "traction5",
+      "job": {
+        "name": "pose_v0.0_(0, 0.04, 0)_s13103",
+        "kind": "track",
+        "cmd_vx": 0.0,
+        "duration": 8,
+        "terrain": "flat",
+        "payload_kg": 0.0,
+        "payload_pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mu": 0.8,
+        "score_included": true,
+        "pose": [
+          0,
+          0.04,
+          0
+        ],
+        "seed": 13103
+      },
+      "lane_contained_5m": true,
+      "within_declared_command_range": true,
+      "command_range_note": "Diagnostic only outside the package's declared command envelope"
+    },
+    {
+      "name": "pose_v0.0_(0, 0, -0.03)_s13103",
+      "kind": "track",
+      "cmd_vx": 0.0,
+      "score_included": true,
+      "self_contact_pairs": [],
+      "fell": false,
+      "fall_t": null,
+      "fall_reason": null,
+      "self_collision": false,
+      "peak_tilt_deg": 0.8370979387780666,
+      "max_roll_abs_deg": 0.8370979387780666,
+      "max_pitch_abs_deg": 0.2106023482234691,
+      "mechanical_energy_abs_J": 3.5617987102460784,
+      "mechanical_energy_signed_J": -0.1437309942892711,
+      "useful_progress_m": 0.0,
+      "mass_kg": 22.91382075,
+      "cot_abs": null,
+      "cot_signed": null,
+      "cot_abs_100m": null,
+      "cot_signed_100m": null,
+      "x_end": -0.016361526715174084,
+      "max_abs_y": 0.0007034088044769099,
+      "max_vx": 0.0,
+      "steady_vx": -0.00021278287582390476,
+      "steady_forward_world_mps": -0.00021292124245963527,
+      "elapsed_sim_s": 7.999999999998286,
+      "top_forward_1s_mps": -0.00020843747609647703,
+      "terminal_lateral_m": 0.0006482287965991777,
+      "terminal_yaw_rad": -0.0013131330325763507,
+      "sim_dt": 0.0005,
+      "pose_command": [
+        0.0,
+        0.0,
+        -0.029999999329447746
+      ],
+      "mean_pose_z_pitch_roll": [
+        0.444296697610246,
+        -0.0035615871553719234,
+        -0.014360975906054238
+      ],
+      "track_score": 0.9999998595064012,
+      "tracking_mean_velocity_b": [
+        -0.0002199817291693762,
+        -9.765531840415065e-06,
+        -0.00014181773032760249
+      ],
+      "tracking_rmse": [
+        0.0002205801952589441,
+        1.36380305518861e-05,
+        0.00014630511598998238
+      ],
+      "policy": "traction5",
+      "job": {
+        "name": "pose_v0.0_(0, 0, -0.03)_s13103",
+        "kind": "track",
+        "cmd_vx": 0.0,
+        "duration": 8,
+        "terrain": "flat",
+        "payload_kg": 0.0,
+        "payload_pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mu": 0.8,
+        "score_included": true,
+        "pose": [
+          0,
+          0,
+          -0.03
+        ],
+        "seed": 13103
+      },
+      "lane_contained_5m": true,
+      "within_declared_command_range": true,
+      "command_range_note": "Diagnostic only outside the package's declared command envelope"
+    },
+    {
+      "name": "pose_v0.0_(0, -0.12, 0)_s13103",
+      "kind": "track",
+      "cmd_vx": 0.0,
+      "score_included": true,
+      "self_contact_pairs": [],
+      "fell": false,
+      "fall_t": null,
+      "fall_reason": null,
+      "self_collision": false,
+      "peak_tilt_deg": 3.2826134636664523,
+      "max_roll_abs_deg": 0.0003895929359542912,
+      "max_pitch_abs_deg": 3.2826134636664523,
+      "mechanical_energy_abs_J": 11.682115858088391,
+      "mechanical_energy_signed_J": -2.1525157905074095,
+      "useful_progress_m": 0.019004991719574517,
+      "mass_kg": 22.91382075,
+      "cot_abs": null,
+      "cot_signed": null,
+      "cot_abs_100m": null,
+      "cot_signed_100m": null,
+      "x_end": 0.019004991719574517,
+      "max_abs_y": 6.682621824336434e-07,
+      "max_vx": 0.042359352111816406,
+      "steady_vx": 0.0034526899928459896,
+      "steady_forward_world_mps": 0.003491678230201159,
+      "elapsed_sim_s": 7.999999999998286,
+      "top_forward_1s_mps": 0.020355222000898277,
+      "terminal_lateral_m": -2.1950629907873445e-07,
+      "terminal_yaw_rad": 6.026450442167228e-07,
+      "sim_dt": 0.0005,
+      "pose_command": [
+        0.0,
+        -0.11999999731779099,
+        0.0
+      ],
+      "mean_pose_z_pitch_roll": [
+        0.41951261231537484,
+        -0.056388876769837795,
+        -1.7419280012985153e-08
+      ],
+      "track_score": 0.9999634289683381,
+      "tracking_mean_velocity_b": [
+        0.004020358594600111,
+        5.236552559878538e-09,
+        -9.491570697406359e-09
+      ],
+      "tracking_rmse": [
+        0.004276273440385383,
+        6.8375895927352925e-09,
+        9.748477274280083e-09
+      ],
+      "policy": "traction5",
+      "job": {
+        "name": "pose_v0.0_(0, -0.12, 0)_s13103",
+        "kind": "track",
+        "cmd_vx": 0.0,
+        "duration": 8,
+        "terrain": "flat",
+        "payload_kg": 0.0,
+        "payload_pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mu": 0.8,
+        "score_included": true,
+        "pose": [
+          0,
+          -0.12,
+          0
+        ],
+        "seed": 13103
+      },
+      "lane_contained_5m": true,
+      "within_declared_command_range": true,
+      "command_range_note": "Diagnostic only outside the package's declared command envelope"
+    },
+    {
+      "name": "pose_v0.0_(0, 0.12, 0)_s13103",
+      "kind": "track",
+      "cmd_vx": 0.0,
+      "score_included": true,
+      "self_contact_pairs": [],
+      "fell": false,
+      "fall_t": null,
+      "fall_reason": null,
+      "self_collision": false,
+      "peak_tilt_deg": 4.167784266408323,
+      "max_roll_abs_deg": 0.0003290341528282245,
+      "max_pitch_abs_deg": 4.167784266408323,
+      "mechanical_energy_abs_J": 13.621337058680883,
+      "mechanical_energy_signed_J": -3.981673975324562,
+      "useful_progress_m": 0.015971608753233547,
+      "mass_kg": 22.91382075,
+      "cot_abs": null,
+      "cot_signed": null,
+      "cot_abs_100m": null,
+      "cot_signed_100m": null,
+      "x_end": 0.015971608753233547,
+      "max_abs_y": 3.2843331649269725e-07,
+      "max_vx": 0.08740605413913727,
+      "steady_vx": -1.5287779625623443e-05,
+      "steady_forward_world_mps": -3.350041235183553e-05,
+      "elapsed_sim_s": 7.999999999998286,
+      "top_forward_1s_mps": 0.026022545268762614,
+      "terminal_lateral_m": 3.286348529262393e-07,
+      "terminal_yaw_rad": 7.782696934013378e-08,
+      "sim_dt": 0.0005,
+      "pose_command": [
+        0.0,
+        0.11999999731779099,
+        0.0
+      ],
+      "mean_pose_z_pitch_roll": [
+        0.40623431782668284,
+        0.07248615823231379,
+        -2.031040095685818e-07
+      ],
+      "track_score": 0.9999985878144135,
+      "tracking_mean_velocity_b": [
+        0.00031299596167718845,
+        1.8053373105786364e-08,
+        -5.787435914672568e-09
+      ],
+      "tracking_rmse": [
+        0.0008402954821595639,
+        1.9204230126536308e-08,
+        6.97111424883469e-09
+      ],
+      "policy": "traction5",
+      "job": {
+        "name": "pose_v0.0_(0, 0.12, 0)_s13103",
+        "kind": "track",
+        "cmd_vx": 0.0,
+        "duration": 8,
+        "terrain": "flat",
+        "payload_kg": 0.0,
+        "payload_pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mu": 0.8,
+        "score_included": true,
+        "pose": [
+          0,
+          0.12,
+          0
+        ],
+        "seed": 13103
+      },
+      "lane_contained_5m": true,
+      "within_declared_command_range": true,
+      "command_range_note": "Diagnostic only outside the package's declared command envelope"
+    },
+    {
+      "name": "pose_v0.0_(0, 0, -0.1)_s13103",
+      "kind": "track",
+      "cmd_vx": 0.0,
+      "score_included": true,
+      "self_contact_pairs": [],
+      "fell": false,
+      "fall_t": null,
+      "fall_reason": null,
+      "self_collision": false,
+      "peak_tilt_deg": 4.112121849411424,
+      "max_roll_abs_deg": 4.112121849411424,
+      "max_pitch_abs_deg": 0.6535783707897421,
+      "mechanical_energy_abs_J": 12.953658882039742,
+      "mechanical_energy_signed_J": -2.5444696131695244,
+      "useful_progress_m": 0.03322849616141732,
+      "mass_kg": 22.91382075,
+      "cot_abs": null,
+      "cot_signed": null,
+      "cot_abs_100m": null,
+      "cot_signed_100m": null,
+      "x_end": 0.03322849616141732,
+      "max_abs_y": 0.007993924545386612,
+      "max_vx": 0.05748988687992096,
+      "steady_vx": 0.0022648072292213326,
+      "steady_forward_world_mps": 0.0022713624807965496,
+      "elapsed_sim_s": 7.999999999998286,
+      "top_forward_1s_mps": 0.025551552590060856,
+      "terminal_lateral_m": 0.007931153010784618,
+      "terminal_yaw_rad": -0.005595002889496663,
+      "sim_dt": 0.0005,
+      "pose_command": [
+        0.0,
+        0.0,
+        -0.10000000149011612
+      ],
+      "mean_pose_z_pitch_roll": [
+        0.41590406783582423,
+        0.01112279599074398,
+        -0.07153619566331634
+      ],
+      "track_score": 0.9999781923187355,
+      "tracking_mean_velocity_b": [
+        0.0028922396695706992,
+        3.8406967703558336e-05,
+        -0.0002103419430204667
+      ],
+      "tracking_rmse": [
+        0.003294810480359563,
+        6.046466803996476e-05,
+        0.00021185361847845814
+      ],
+      "policy": "traction5",
+      "job": {
+        "name": "pose_v0.0_(0, 0, -0.1)_s13103",
+        "kind": "track",
+        "cmd_vx": 0.0,
+        "duration": 8,
+        "terrain": "flat",
+        "payload_kg": 0.0,
+        "payload_pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mu": 0.8,
+        "score_included": true,
+        "pose": [
+          0,
+          0,
+          -0.1
+        ],
+        "seed": 13103
+      },
+      "lane_contained_5m": true,
+      "within_declared_command_range": true,
+      "command_range_note": "Diagnostic only outside the package's declared command envelope"
+    },
+    {
+      "name": "pose_v0.0_(0, 0, 0.1)_s13103",
+      "kind": "track",
+      "cmd_vx": 0.0,
+      "score_included": true,
+      "self_contact_pairs": [],
+      "fell": false,
+      "fall_t": null,
+      "fall_reason": null,
+      "self_collision": false,
+      "peak_tilt_deg": 4.112122124758905,
+      "max_roll_abs_deg": 4.112122124758905,
+      "max_pitch_abs_deg": 0.6536020813584137,
+      "mechanical_energy_abs_J": 12.95373067091585,
+      "mechanical_energy_signed_J": -2.544486504278126,
+      "useful_progress_m": 0.033227106702126925,
+      "mass_kg": 22.91382075,
+      "cot_abs": null,
+      "cot_signed": null,
+      "cot_abs_100m": null,
+      "cot_signed_100m": null,
+      "x_end": 0.033227106702126925,
+      "max_abs_y": 0.007993917683099436,
+      "max_vx": 0.05749022215604782,
+      "steady_vx": 0.002264725514978636,
+      "steady_forward_world_mps": 0.0022712802181495705,
+      "elapsed_sim_s": 7.999999999998286,
+      "top_forward_1s_mps": 0.025551229496787398,
+      "terminal_lateral_m": -0.007931008309451544,
+      "terminal_yaw_rad": 0.005595183336014203,
+      "sim_dt": 0.0005,
+      "pose_command": [
+        0.0,
+        0.0,
+        0.10000000149011612
+      ],
+      "mean_pose_z_pitch_roll": [
+        0.4159040641720643,
+        0.011123158750802825,
+        0.07153618286187098
+      ],
+      "track_score": 0.9999781932972884,
+      "tracking_mean_velocity_b": [
+        0.0028921445852611214,
+        -3.8358667332161645e-05,
+        0.00021077509509632365
+      ],
+      "tracking_rmse": [
+        0.0032947093283703585,
+        6.042167270608784e-05,
+        0.00021228368829654033
+      ],
+      "policy": "traction5",
+      "job": {
+        "name": "pose_v0.0_(0, 0, 0.1)_s13103",
+        "kind": "track",
+        "cmd_vx": 0.0,
+        "duration": 8,
+        "terrain": "flat",
+        "payload_kg": 0.0,
+        "payload_pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mu": 0.8,
+        "score_included": true,
+        "pose": [
+          0,
+          0,
+          0.1
+        ],
+        "seed": 13103
+      },
+      "lane_contained_5m": true,
+      "within_declared_command_range": true,
+      "command_range_note": "Diagnostic only outside the package's declared command envelope"
+    },
+    {
+      "name": "pose_v0.0_(-0.05, 0.08, -0.05)_s13103",
+      "kind": "track",
+      "cmd_vx": 0.0,
+      "score_included": true,
+      "self_contact_pairs": [],
+      "fell": false,
+      "fall_t": null,
+      "fall_reason": null,
+      "self_collision": false,
+      "peak_tilt_deg": 3.3299187186173556,
+      "max_roll_abs_deg": 2.1029786997170037,
+      "max_pitch_abs_deg": 3.3299187186173556,
+      "mechanical_energy_abs_J": 19.57543436688601,
+      "mechanical_energy_signed_J": -7.651324563067105,
+      "useful_progress_m": 0.0,
+      "mass_kg": 22.91382075,
+      "cot_abs": null,
+      "cot_signed": null,
+      "cot_abs_100m": null,
+      "cot_signed_100m": null,
+      "x_end": -0.004052070355989699,
+      "max_abs_y": 0.005603280343770616,
+      "max_vx": 0.06547477096319199,
+      "steady_vx": 0.0001604884091813119,
+      "steady_forward_world_mps": 0.00013901945768665636,
+      "elapsed_sim_s": 7.999999999998286,
+      "top_forward_1s_mps": 0.013651038756983869,
+      "terminal_lateral_m": 0.0056034691017106415,
+      "terminal_yaw_rad": -0.006702409898068885,
+      "sim_dt": 0.0005,
+      "pose_command": [
+        -0.05000000074505806,
+        0.07999999821186066,
+        -0.05000000074505806
+      ],
+      "mean_pose_z_pitch_roll": [
+        0.379559109638472,
+        0.05219838486922559,
+        -0.03638132342838749
+      ],
+      "track_score": 0.9999985452856284,
+      "tracking_mean_velocity_b": [
+        0.00045070199599877013,
+        4.2286331881769e-05,
+        -6.64004547870718e-05
+      ],
+      "tracking_rmse": [
+        0.000848863325081642,
+        4.778051663146495e-05,
+        6.714581127293946e-05
+      ],
+      "policy": "traction5",
+      "job": {
+        "name": "pose_v0.0_(-0.05, 0.08, -0.05)_s13103",
+        "kind": "track",
+        "cmd_vx": 0.0,
+        "duration": 8,
+        "terrain": "flat",
+        "payload_kg": 0.0,
+        "payload_pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mu": 0.8,
+        "score_included": true,
+        "pose": [
+          -0.05,
+          0.08,
+          -0.05
+        ],
+        "seed": 13103
+      },
+      "lane_contained_5m": true,
+      "within_declared_command_range": true,
+      "command_range_note": "Diagnostic only outside the package's declared command envelope"
+    },
+    {
+      "name": "pose_v2.0_(-0.1, 0, 0)_s13103",
+      "kind": "track",
+      "cmd_vx": 2.0,
+      "score_included": true,
+      "self_contact_pairs": [],
+      "fell": false,
+      "fall_t": null,
+      "fall_reason": null,
+      "self_collision": false,
+      "peak_tilt_deg": 4.258312836237929,
+      "max_roll_abs_deg": 1.4938270122394681,
+      "max_pitch_abs_deg": 4.258312836237929,
+      "mechanical_energy_abs_J": 2068.0314127785596,
+      "mechanical_energy_signed_J": 803.1863605457137,
+      "useful_progress_m": 15.848825545502692,
+      "mass_kg": 22.91382075,
+      "cot_abs": 0.5804883758922491,
+      "cot_signed": 0.22545128816276438,
+      "cot_abs_100m": null,
+      "cot_signed_100m": null,
+      "x_end": 15.848825545502692,
+      "max_abs_y": 0.02225379273606415,
+      "max_vx": 2.4205310344696045,
+      "steady_vx": 2.3776377415657044,
+      "steady_forward_world_mps": 2.3757458761998462,
+      "elapsed_sim_s": 7.999999999998286,
+      "top_forward_1s_mps": 2.3769739498193054,
+      "terminal_lateral_m": -0.01590988849656793,
+      "terminal_yaw_rad": -0.005976063335833691,
+      "sim_dt": 0.0005,
+      "pose_command": [
+        -0.10000000149011612,
+        0.0,
+        0.0
+      ],
+      "mean_pose_z_pitch_roll": [
+        0.40880434494554585,
+        0.014224567423581979,
+        0.00017806285473968248
+      ],
+      "track_score": 0.7398834644789738,
+      "tracking_mean_velocity_b": [
+        2.3770563077926634,
+        -0.002776855196803808,
+        -0.0010705510504776612
+      ],
+      "tracking_rmse": [
+        0.3782131104398606,
+        0.057261715765936076,
+        0.1460570078435441
+      ],
+      "policy": "traction5",
+      "job": {
+        "name": "pose_v2.0_(-0.1, 0, 0)_s13103",
+        "kind": "track",
+        "cmd_vx": 2.0,
+        "duration": 8,
+        "terrain": "flat",
+        "payload_kg": 0.0,
+        "payload_pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mu": 0.8,
+        "score_included": true,
+        "pose": [
+          -0.1,
+          0,
+          0
+        ],
+        "seed": 13103
+      },
+      "lane_contained_5m": true,
+      "within_declared_command_range": true,
+      "command_range_note": "Diagnostic only outside the package's declared command envelope"
+    },
+    {
+      "name": "pose_v2.0_(-0.03, 0, 0)_s13103",
+      "kind": "track",
+      "cmd_vx": 2.0,
+      "score_included": true,
+      "self_contact_pairs": [],
+      "fell": false,
+      "fall_t": null,
+      "fall_reason": null,
+      "self_collision": false,
+      "peak_tilt_deg": 2.666799762362337,
+      "max_roll_abs_deg": 0.9454133458960564,
+      "max_pitch_abs_deg": 2.666799762362337,
+      "mechanical_energy_abs_J": 1600.8496513651014,
+      "mechanical_energy_signed_J": 827.9478401498026,
+      "useful_progress_m": 15.1916889839649,
+      "mass_kg": 22.91382075,
+      "cot_abs": 0.4687895978507277,
+      "cot_signed": 0.242454583223496,
+      "cot_abs_100m": null,
+      "cot_signed_100m": null,
+      "x_end": 15.1916889839649,
+      "max_abs_y": 0.019480340286628997,
+      "max_vx": 2.2731876373291016,
+      "steady_vx": 2.24633482336998,
+      "steady_forward_world_mps": 2.2460756072260297,
+      "elapsed_sim_s": 7.999999999998286,
+      "top_forward_1s_mps": 2.247892328433908,
+      "terminal_lateral_m": 0.017491413388439028,
+      "terminal_yaw_rad": 0.0060673564129338844,
+      "sim_dt": 0.0005,
+      "pose_command": [
+        -0.029999999329447746,
+        0.0,
+        0.0
+      ],
+      "mean_pose_z_pitch_roll": [
+        0.43803350523572737,
+        0.015506614256421681,
+        -6.889600365824524e-05
+      ],
+      "track_score": 0.8656198912153117,
+      "tracking_mean_velocity_b": [
+        2.2459797563552857,
+        -0.00025525437295436857,
+        0.00020205603167414664
+      ],
+      "tracking_rmse": [
+        0.2465420075242031,
+        0.03948257070799848,
+        0.11309700528713429
+      ],
+      "policy": "traction5",
+      "job": {
+        "name": "pose_v2.0_(-0.03, 0, 0)_s13103",
+        "kind": "track",
+        "cmd_vx": 2.0,
+        "duration": 8,
+        "terrain": "flat",
+        "payload_kg": 0.0,
+        "payload_pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mu": 0.8,
+        "score_included": true,
+        "pose": [
+          -0.03,
+          0,
+          0
+        ],
+        "seed": 13103
+      },
+      "lane_contained_5m": true,
+      "within_declared_command_range": true,
+      "command_range_note": "Diagnostic only outside the package's declared command envelope"
+    },
+    {
+      "name": "pose_v2.0_(0.03, 0, 0)_s13103",
+      "kind": "track",
+      "cmd_vx": 2.0,
+      "score_included": true,
+      "self_contact_pairs": [],
+      "fell": false,
+      "fall_t": null,
+      "fall_reason": null,
+      "self_collision": false,
+      "peak_tilt_deg": 2.291256526090771,
+      "max_roll_abs_deg": 0.7563036096640289,
+      "max_pitch_abs_deg": 2.291256526090771,
+      "mechanical_energy_abs_J": 1196.9677147294929,
+      "mechanical_energy_signed_J": 923.0570281579171,
+      "useful_progress_m": 14.4166532963835,
+      "mass_kg": 22.91382075,
+      "cot_abs": 0.36936136241475165,
+      "cot_signed": 0.28483775904011804,
+      "cot_abs_100m": null,
+      "cot_signed_100m": null,
+      "x_end": 14.4166532963835,
+      "max_abs_y": 0.013697129380254672,
+      "max_vx": 2.145875930786133,
+      "steady_vx": 2.1154504442214965,
+      "steady_forward_world_mps": 2.11565172757346,
+      "elapsed_sim_s": 7.999999999998286,
+      "top_forward_1s_mps": 2.1238655415530596,
+      "terminal_lateral_m": 0.0026516745218731763,
+      "terminal_yaw_rad": 0.0008122936562837432,
+      "sim_dt": 0.0005,
+      "pose_command": [
+        0.029999999329447746,
+        0.0,
+        0.0
+      ],
+      "mean_pose_z_pitch_roll": [
+        0.4500632696916715,
+        -0.007464016978833744,
+        -4.2523467458340184e-05
+      ],
+      "track_score": 0.9680112808991594,
+      "tracking_mean_velocity_b": [
+        2.116994870185852,
+        -5.670290894897789e-05,
+        0.0006234746985137462
+      ],
+      "tracking_rmse": [
+        0.11750435155905556,
+        0.011269012622344685,
+        0.04972924370292831
+      ],
+      "policy": "traction5",
+      "job": {
+        "name": "pose_v2.0_(0.03, 0, 0)_s13103",
+        "kind": "track",
+        "cmd_vx": 2.0,
+        "duration": 8,
+        "terrain": "flat",
+        "payload_kg": 0.0,
+        "payload_pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mu": 0.8,
+        "score_included": true,
+        "pose": [
+          0.03,
+          0,
+          0
+        ],
+        "seed": 13103
+      },
+      "lane_contained_5m": true,
+      "within_declared_command_range": true,
+      "command_range_note": "Diagnostic only outside the package's declared command envelope"
+    },
+    {
+      "name": "pose_v2.0_(0, 0.04, 0)_s13103",
+      "kind": "track",
+      "cmd_vx": 2.0,
+      "score_included": true,
+      "self_contact_pairs": [],
+      "fell": false,
+      "fall_t": null,
+      "fall_reason": null,
+      "self_collision": false,
+      "peak_tilt_deg": 3.2425572347445346,
+      "max_roll_abs_deg": 0.9391767833396927,
+      "max_pitch_abs_deg": 3.2425572347445346,
+      "mechanical_energy_abs_J": 1568.0640564777862,
+      "mechanical_energy_signed_J": 796.5165272834795,
+      "useful_progress_m": 14.785145404552091,
+      "mass_kg": 22.91382075,
+      "cot_abs": 0.4718149318970916,
+      "cot_signed": 0.2396639279643399,
+      "cot_abs_100m": null,
+      "cot_signed_100m": null,
+      "x_end": 14.785145404552091,
+      "max_abs_y": 0.02748483816680432,
+      "max_vx": 2.2150778770446777,
+      "steady_vx": 2.1871908712387085,
+      "steady_forward_world_mps": 2.187071609765031,
+      "elapsed_sim_s": 7.999999999998286,
+      "top_forward_1s_mps": 2.189218593243451,
+      "terminal_lateral_m": 0.02524934214114702,
+      "terminal_yaw_rad": 0.007208429413011404,
+      "sim_dt": 0.0005,
+      "pose_command": [
+        0.0,
+        0.03999999910593033,
+        0.0
+      ],
+      "mean_pose_z_pitch_roll": [
+        0.443084974515068,
+        0.027012655196157566,
+        -2.2896281219363482e-05
+      ],
+      "track_score": 0.9023268384366083,
+      "tracking_mean_velocity_b": [
+        2.186387942314148,
+        -6.4945163205266e-05,
+        -0.00035622578114271166
+      ],
+      "tracking_rmse": [
+        0.18709462966938037,
+        0.041656954192098264,
+        0.12499847350445359
+      ],
+      "policy": "traction5",
+      "job": {
+        "name": "pose_v2.0_(0, 0.04, 0)_s13103",
+        "kind": "track",
+        "cmd_vx": 2.0,
+        "duration": 8,
+        "terrain": "flat",
+        "payload_kg": 0.0,
+        "payload_pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mu": 0.8,
+        "score_included": true,
+        "pose": [
+          0,
+          0.04,
+          0
+        ],
+        "seed": 13103
+      },
+      "lane_contained_5m": true,
+      "within_declared_command_range": true,
+      "command_range_note": "Diagnostic only outside the package's declared command envelope"
+    },
+    {
+      "name": "pose_v2.0_(0, 0, -0.03)_s13103",
+      "kind": "track",
+      "cmd_vx": 2.0,
+      "score_included": true,
+      "self_contact_pairs": [],
+      "fell": false,
+      "fall_t": null,
+      "fall_reason": null,
+      "self_collision": false,
+      "peak_tilt_deg": 2.659142033617091,
+      "max_roll_abs_deg": 1.8604700110291361,
+      "max_pitch_abs_deg": 2.659142033617091,
+      "mechanical_energy_abs_J": 1605.924293230558,
+      "mechanical_energy_signed_J": 801.1057040118156,
+      "useful_progress_m": 15.025007183231837,
+      "mass_kg": 22.91382075,
+      "cot_abs": 0.4754927076167844,
+      "cot_signed": 0.23719668597923182,
+      "cot_abs_100m": null,
+      "cot_signed_100m": null,
+      "x_end": 15.025007183231837,
+      "max_abs_y": 0.019512232323486763,
+      "max_vx": 2.2431559562683105,
+      "steady_vx": 2.2156686925888063,
+      "steady_forward_world_mps": 2.2151127689746266,
+      "elapsed_sim_s": 7.999999999998286,
+      "top_forward_1s_mps": 2.216684643871135,
+      "terminal_lateral_m": -0.018814436605773796,
+      "terminal_yaw_rad": 0.0008041277917559599,
+      "sim_dt": 0.0005,
+      "pose_command": [
+        0.0,
+        0.0,
+        -0.029999999329447746
+      ],
+      "mean_pose_z_pitch_roll": [
+        0.4438633216221622,
+        0.015251952440931036,
+        -0.016567299240166006
+      ],
+      "track_score": 0.889979917606555,
+      "tracking_mean_velocity_b": [
+        2.215404703140259,
+        0.0012817776575684548,
+        -0.0004143277369439602
+      ],
+      "tracking_rmse": [
+        0.21609258769275838,
+        0.041086618176699494,
+        0.10824038083257877
+      ],
+      "policy": "traction5",
+      "job": {
+        "name": "pose_v2.0_(0, 0, -0.03)_s13103",
+        "kind": "track",
+        "cmd_vx": 2.0,
+        "duration": 8,
+        "terrain": "flat",
+        "payload_kg": 0.0,
+        "payload_pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mu": 0.8,
+        "score_included": true,
+        "pose": [
+          0,
+          0,
+          -0.03
+        ],
+        "seed": 13103
+      },
+      "lane_contained_5m": true,
+      "within_declared_command_range": true,
+      "command_range_note": "Diagnostic only outside the package's declared command envelope"
+    },
+    {
+      "name": "pose_v2.0_(0, -0.12, 0)_s13103",
+      "kind": "track",
+      "cmd_vx": 2.0,
+      "score_included": true,
+      "self_contact_pairs": [],
+      "fell": false,
+      "fall_t": null,
+      "fall_reason": null,
+      "self_collision": false,
+      "peak_tilt_deg": 3.0831469517656367,
+      "max_roll_abs_deg": 1.7620297207854982,
+      "max_pitch_abs_deg": 3.0831469517656367,
+      "mechanical_energy_abs_J": 2076.2771276079407,
+      "mechanical_energy_signed_J": 782.0450851278217,
+      "useful_progress_m": 15.632767394289852,
+      "mass_kg": 22.91382075,
+      "cot_abs": 0.5908577483321835,
+      "cot_signed": 0.22255092634249193,
+      "cot_abs_100m": null,
+      "cot_signed_100m": null,
+      "x_end": 15.632767394289852,
+      "max_abs_y": 0.03284213495679573,
+      "max_vx": 2.4284446239471436,
+      "steady_vx": 2.380261416435242,
+      "steady_forward_world_mps": 2.378033598548384,
+      "elapsed_sim_s": 7.999999999998286,
+      "top_forward_1s_mps": 2.381962916568794,
+      "terminal_lateral_m": -0.00012636049741339585,
+      "terminal_yaw_rad": 0.0066249089261820725,
+      "sim_dt": 0.0005,
+      "pose_command": [
+        0.0,
+        -0.11999999731779099,
+        0.0
+      ],
+      "mean_pose_z_pitch_roll": [
+        0.44367587254476576,
+        -0.01839992137390398,
+        -0.0001017022175737957
+      ],
+      "track_score": 0.7336838066854166,
+      "tracking_mean_velocity_b": [
+        2.379583188056946,
+        -0.0019906587038422004,
+        -0.0007775854468345642
+      ],
+      "tracking_rmse": [
+        0.3808890563198851,
+        0.05526472609260396,
+        0.15426771750008297
+      ],
+      "policy": "traction5",
+      "job": {
+        "name": "pose_v2.0_(0, -0.12, 0)_s13103",
+        "kind": "track",
+        "cmd_vx": 2.0,
+        "duration": 8,
+        "terrain": "flat",
+        "payload_kg": 0.0,
+        "payload_pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mu": 0.8,
+        "score_included": true,
+        "pose": [
+          0,
+          -0.12,
+          0
+        ],
+        "seed": 13103
+      },
+      "lane_contained_5m": true,
+      "within_declared_command_range": true,
+      "command_range_note": "Diagnostic only outside the package's declared command envelope"
+    },
+    {
+      "name": "pose_v2.0_(0, 0.12, 0)_s13103",
+      "kind": "track",
+      "cmd_vx": 2.0,
+      "score_included": true,
+      "self_contact_pairs": [],
+      "fell": false,
+      "fall_t": null,
+      "fall_reason": null,
+      "self_collision": false,
+      "peak_tilt_deg": 6.552080533700194,
+      "max_roll_abs_deg": 1.1259757812192517,
+      "max_pitch_abs_deg": 6.552080533700194,
+      "mechanical_energy_abs_J": 1954.1467735137114,
+      "mechanical_energy_signed_J": 753.2708496726547,
+      "useful_progress_m": 15.280616515542874,
+      "mass_kg": 22.91382075,
+      "cot_abs": 0.5689181438217423,
+      "cot_signed": 0.21930259251725875,
+      "cot_abs_100m": null,
+      "cot_signed_100m": null,
+      "x_end": 15.280616515542874,
+      "max_abs_y": 0.019285286177396,
+      "max_vx": 2.341174840927124,
+      "steady_vx": 2.3209337997436523,
+      "steady_forward_world_mps": 2.3234934128272484,
+      "elapsed_sim_s": 7.999999999998286,
+      "top_forward_1s_mps": 2.3248600731366142,
+      "terminal_lateral_m": -0.013637021761463827,
+      "terminal_yaw_rad": -0.004208683204821446,
+      "sim_dt": 0.0005,
+      "pose_command": [
+        0.0,
+        0.11999999731779099,
+        0.0
+      ],
+      "mean_pose_z_pitch_roll": [
+        0.43296045871562105,
+        0.06398534120320205,
+        5.729256850287594e-05
+      ],
+      "track_score": 0.753515649097177,
+      "tracking_mean_velocity_b": [
+        2.3200424194335936,
+        0.000919635146856308,
+        0.001254359446465969
+      ],
+      "tracking_rmse": [
+        0.3205747338359091,
+        0.05607658379571767,
+        0.20761592657682987
+      ],
+      "policy": "traction5",
+      "job": {
+        "name": "pose_v2.0_(0, 0.12, 0)_s13103",
+        "kind": "track",
+        "cmd_vx": 2.0,
+        "duration": 8,
+        "terrain": "flat",
+        "payload_kg": 0.0,
+        "payload_pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mu": 0.8,
+        "score_included": true,
+        "pose": [
+          0,
+          0.12,
+          0
+        ],
+        "seed": 13103
+      },
+      "lane_contained_5m": true,
+      "within_declared_command_range": true,
+      "command_range_note": "Diagnostic only outside the package's declared command envelope"
+    },
+    {
+      "name": "pose_v2.0_(0, 0, -0.1)_s13103",
+      "kind": "track",
+      "cmd_vx": 2.0,
+      "score_included": true,
+      "self_contact_pairs": [],
+      "fell": false,
+      "fall_t": null,
+      "fall_reason": null,
+      "self_collision": false,
+      "peak_tilt_deg": 5.0920069838346915,
+      "max_roll_abs_deg": 5.0920069838346915,
+      "max_pitch_abs_deg": 4.189586876595753,
+      "mechanical_energy_abs_J": 2093.1366670052257,
+      "mechanical_energy_signed_J": 779.6891503689931,
+      "useful_progress_m": 15.890028738926455,
+      "mass_kg": 22.91382075,
+      "cot_abs": 0.5860118311366347,
+      "cot_signed": 0.21828821496822012,
+      "cot_abs_100m": null,
+      "cot_signed_100m": null,
+      "x_end": 15.890028738926455,
+      "max_abs_y": 0.028618244933662187,
+      "max_vx": 2.3958847522735596,
+      "steady_vx": 2.3529604732990266,
+      "steady_forward_world_mps": 2.3514144788927727,
+      "elapsed_sim_s": 7.999999999998286,
+      "top_forward_1s_mps": 2.3537558002471055,
+      "terminal_lateral_m": 0.02795956061391124,
+      "terminal_yaw_rad": -0.006090330566396603,
+      "sim_dt": 0.0005,
+      "pose_command": [
+        0.0,
+        0.0,
+        -0.10000000149011612
+      ],
+      "mean_pose_z_pitch_roll": [
+        0.43922283253254013,
+        0.021209857218149778,
+        -0.06552356996404389
+      ],
+      "track_score": 0.7405772161082333,
+      "tracking_mean_velocity_b": [
+        2.3528561868667603,
+        0.013262934617931023,
+        0.0013414962501265108
+      ],
+      "tracking_rmse": [
+        0.3538825599844114,
+        0.05594038763548924,
+        0.18253287070405894
+      ],
+      "policy": "traction5",
+      "job": {
+        "name": "pose_v2.0_(0, 0, -0.1)_s13103",
+        "kind": "track",
+        "cmd_vx": 2.0,
+        "duration": 8,
+        "terrain": "flat",
+        "payload_kg": 0.0,
+        "payload_pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mu": 0.8,
+        "score_included": true,
+        "pose": [
+          0,
+          0,
+          -0.1
+        ],
+        "seed": 13103
+      },
+      "lane_contained_5m": true,
+      "within_declared_command_range": true,
+      "command_range_note": "Diagnostic only outside the package's declared command envelope"
+    },
+    {
+      "name": "pose_v5.5_(-0.1, 0, 0)_s13103",
+      "kind": "track",
+      "cmd_vx": 5.5,
+      "score_included": true,
+      "self_contact_pairs": [],
+      "fell": false,
+      "fall_t": null,
+      "fall_reason": null,
+      "self_collision": false,
+      "peak_tilt_deg": 4.764697403180996,
+      "max_roll_abs_deg": 3.7395334536237277,
+      "max_pitch_abs_deg": 4.764697403180996,
+      "mechanical_energy_abs_J": 6483.416399017308,
+      "mechanical_energy_signed_J": 2111.623160090002,
+      "useful_progress_m": 36.520278548540524,
+      "mass_kg": 22.91382075,
+      "cot_abs": 0.7897748779190165,
+      "cot_signed": 0.2572265640263092,
+      "cot_abs_100m": null,
+      "cot_signed_100m": null,
+      "x_end": 36.520278548540524,
+      "max_abs_y": 0.2574126995884309,
+      "max_vx": 6.369248390197754,
+      "steady_vx": 6.012668738365173,
+      "steady_forward_world_mps": 6.009619980582577,
+      "elapsed_sim_s": 7.999999999998286,
+      "top_forward_1s_mps": 6.2057913886320755,
+      "terminal_lateral_m": -0.2603645393006992,
+      "terminal_yaw_rad": -0.03360698215049988,
+      "sim_dt": 0.0005,
+      "pose_command": [
+        -0.10000000149011612,
+        0.0,
+        0.0
+      ],
+      "mean_pose_z_pitch_roll": [
+        0.4692334320102972,
+        0.02324122072857268,
+        0.003650422834490694
+      ],
+      "track_score": 0.5584696646681725,
+      "tracking_mean_velocity_b": [
+        5.835844093322754,
+        -0.028138186262367526,
+        -0.0026790517829358576
+      ],
+      "tracking_rmse": [
+        0.5365784644930813,
+        0.14687613619515177,
+        0.30848555073731704
+      ],
+      "policy": "traction5",
+      "job": {
+        "name": "pose_v5.5_(-0.1, 0, 0)_s13103",
+        "kind": "track",
+        "cmd_vx": 5.5,
+        "duration": 8,
+        "terrain": "flat",
+        "payload_kg": 0.0,
+        "payload_pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mu": 0.8,
+        "score_included": true,
+        "pose": [
+          -0.1,
+          0,
+          0
+        ],
+        "seed": 13103
+      },
+      "lane_contained_5m": true,
+      "within_declared_command_range": true,
+      "command_range_note": "Diagnostic only outside the package's declared command envelope"
+    },
+    {
+      "name": "pose_v2.0_(0, 0, 0.1)_s13103",
+      "kind": "track",
+      "cmd_vx": 2.0,
+      "score_included": true,
+      "self_contact_pairs": [],
+      "fell": false,
+      "fall_t": null,
+      "fall_reason": null,
+      "self_collision": false,
+      "peak_tilt_deg": 5.0784371120563465,
+      "max_roll_abs_deg": 5.0784371120563465,
+      "max_pitch_abs_deg": 4.16445125224629,
+      "mechanical_energy_abs_J": 2092.1687282833796,
+      "mechanical_energy_signed_J": 779.913188382513,
+      "useful_progress_m": 15.897025739454506,
+      "mass_kg": 22.91382075,
+      "cot_abs": 0.5854830279627378,
+      "cot_signed": 0.21825483237048837,
+      "cot_abs_100m": null,
+      "cot_signed_100m": null,
+      "x_end": 15.897025739454506,
+      "max_abs_y": 0.04287408682279202,
+      "max_vx": 2.396554708480835,
+      "steady_vx": 2.353779752254486,
+      "steady_forward_world_mps": 2.3522386460169495,
+      "elapsed_sim_s": 7.999999999998286,
+      "top_forward_1s_mps": 2.3554852041004875,
+      "terminal_lateral_m": -0.04220313384497201,
+      "terminal_yaw_rad": 0.00560162830231851,
+      "sim_dt": 0.0005,
+      "pose_command": [
+        0.0,
+        0.0,
+        0.10000000149011612
+      ],
+      "mean_pose_z_pitch_roll": [
+        0.4392224991483367,
+        0.021171412690462552,
+        0.06562636533703085
+      ],
+      "track_score": 0.7390849880368129,
+      "tracking_mean_velocity_b": [
+        2.35418482875824,
+        -0.015343129900895291,
+        -0.0012104440536350011
+      ],
+      "tracking_rmse": [
+        0.35521157829968364,
+        0.0563190831537629,
+        0.18311904157145104
+      ],
+      "policy": "traction5",
+      "job": {
+        "name": "pose_v2.0_(0, 0, 0.1)_s13103",
+        "kind": "track",
+        "cmd_vx": 2.0,
+        "duration": 8,
+        "terrain": "flat",
+        "payload_kg": 0.0,
+        "payload_pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mu": 0.8,
+        "score_included": true,
+        "pose": [
+          0,
+          0,
+          0.1
+        ],
+        "seed": 13103
+      },
+      "lane_contained_5m": true,
+      "within_declared_command_range": true,
+      "command_range_note": "Diagnostic only outside the package's declared command envelope"
+    },
+    {
+      "name": "pose_v2.0_(-0.05, 0.08, -0.05)_s13103",
+      "kind": "track",
+      "cmd_vx": 2.0,
+      "score_included": true,
+      "self_contact_pairs": [],
+      "fell": false,
+      "fall_t": null,
+      "fall_reason": null,
+      "self_collision": false,
+      "peak_tilt_deg": 5.512374884017997,
+      "max_roll_abs_deg": 2.763558613820824,
+      "max_pitch_abs_deg": 5.512374884017997,
+      "mechanical_energy_abs_J": 2077.2761452130053,
+      "mechanical_energy_signed_J": 789.7849599799298,
+      "useful_progress_m": 15.885005236824014,
+      "mass_kg": 22.91382075,
+      "cot_abs": 0.5817553056064318,
+      "cot_signed": 0.2211846469306921,
+      "cot_abs_100m": null,
+      "cot_signed_100m": null,
+      "x_end": 15.885005236824014,
+      "max_abs_y": 0.04752657880569792,
+      "max_vx": 2.379991292953491,
+      "steady_vx": 2.3491704082489013,
+      "steady_forward_world_mps": 2.3497331745415773,
+      "elapsed_sim_s": 7.999999999998286,
+      "top_forward_1s_mps": 2.351052925492537,
+      "terminal_lateral_m": 0.041841010310956016,
+      "terminal_yaw_rad": -0.009577945905313329,
+      "sim_dt": 0.0005,
+      "pose_command": [
+        -0.05000000074505806,
+        0.07999999821186066,
+        -0.05000000074505806
+      ],
+      "mean_pose_z_pitch_roll": [
+        0.42188121142718255,
+        0.04707033631877361,
+        -0.032528576077744384
+      ],
+      "track_score": 0.7411659338580252,
+      "tracking_mean_velocity_b": [
+        2.3492022523880003,
+        0.003914071011487976,
+        -0.004076788236317953
+      ],
+      "tracking_rmse": [
+        0.3500445981684234,
+        0.05331415132062615,
+        0.18767093389432182
+      ],
+      "policy": "traction5",
+      "job": {
+        "name": "pose_v2.0_(-0.05, 0.08, -0.05)_s13103",
+        "kind": "track",
+        "cmd_vx": 2.0,
+        "duration": 8,
+        "terrain": "flat",
+        "payload_kg": 0.0,
+        "payload_pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mu": 0.8,
+        "score_included": true,
+        "pose": [
+          -0.05,
+          0.08,
+          -0.05
+        ],
+        "seed": 13103
+      },
+      "lane_contained_5m": true,
+      "within_declared_command_range": true,
+      "command_range_note": "Diagnostic only outside the package's declared command envelope"
+    },
+    {
+      "name": "pose_v5.5_(-0.03, 0, 0)_s13103",
+      "kind": "track",
+      "cmd_vx": 5.5,
+      "score_included": true,
+      "self_contact_pairs": [],
+      "fell": false,
+      "fall_t": null,
+      "fall_reason": null,
+      "self_collision": false,
+      "peak_tilt_deg": 4.382636328210226,
+      "max_roll_abs_deg": 4.382636328210226,
+      "max_pitch_abs_deg": 4.043974308028475,
+      "mechanical_energy_abs_J": 6621.461540244904,
+      "mechanical_energy_signed_J": 2154.158409228325,
+      "useful_progress_m": 36.207922552486416,
+      "mass_kg": 22.91382075,
+      "cot_abs": 0.8135490353053505,
+      "cot_signed": 0.26467170202090956,
+      "cot_abs_100m": null,
+      "cot_signed_100m": null,
+      "x_end": 36.207922552486416,
+      "max_abs_y": 0.07382335362469751,
+      "max_vx": 6.287542343139648,
+      "steady_vx": 6.012455124855041,
+      "steady_forward_world_mps": 6.010181364563421,
+      "elapsed_sim_s": 7.999999999998286,
+      "top_forward_1s_mps": 6.157351717683937,
+      "terminal_lateral_m": 0.07351635455199212,
+      "terminal_yaw_rad": 0.003596334660270805,
+      "sim_dt": 0.0005,
+      "pose_command": [
+        -0.029999999329447746,
+        0.0,
+        0.0
+      ],
+      "mean_pose_z_pitch_roll": [
+        0.484841722150364,
+        0.010350318675026407,
+        0.0006144342213992146
+      ],
+      "track_score": 0.639551754892526,
+      "tracking_mean_velocity_b": [
+        5.844682260513306,
+        -0.00047119296866003423,
+        0.0021165876444429158
+      ],
+      "tracking_rmse": [
+        0.521765550238364,
+        0.10544056199695609,
+        0.1933751803681827
+      ],
+      "policy": "traction5",
+      "job": {
+        "name": "pose_v5.5_(-0.03, 0, 0)_s13103",
+        "kind": "track",
+        "cmd_vx": 5.5,
+        "duration": 8,
+        "terrain": "flat",
+        "payload_kg": 0.0,
+        "payload_pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mu": 0.8,
+        "score_included": true,
+        "pose": [
+          -0.03,
+          0,
+          0
+        ],
+        "seed": 13103
+      },
+      "lane_contained_5m": true,
+      "within_declared_command_range": true,
+      "command_range_note": "Diagnostic only outside the package's declared command envelope"
+    },
+    {
+      "name": "pose_v5.5_(0, 0.04, 0)_s13103",
+      "kind": "track",
+      "cmd_vx": 5.5,
+      "score_included": true,
+      "self_contact_pairs": [],
+      "fell": false,
+      "fall_t": null,
+      "fall_reason": null,
+      "self_collision": false,
+      "peak_tilt_deg": 4.777322236196951,
+      "max_roll_abs_deg": 4.490542813647272,
+      "max_pitch_abs_deg": 4.777322236196951,
+      "mechanical_energy_abs_J": 6533.956310858612,
+      "mechanical_energy_signed_J": 2131.513182008637,
+      "useful_progress_m": 35.87097771710124,
+      "mass_kg": 22.91382075,
+      "cot_abs": 0.8103385375878058,
+      "cot_signed": 0.26434937617925947,
+      "cot_abs_100m": null,
+      "cot_signed_100m": null,
+      "x_end": 35.87097771710124,
+      "max_abs_y": 0.13724737560493183,
+      "max_vx": 6.260157108306885,
+      "steady_vx": 5.99805447101593,
+      "steady_forward_world_mps": 5.996049934514454,
+      "elapsed_sim_s": 7.999999999998286,
+      "top_forward_1s_mps": 6.129927218479839,
+      "terminal_lateral_m": -0.1384106851436146,
+      "terminal_yaw_rad": 0.007364677052176379,
+      "sim_dt": 0.0005,
+      "pose_command": [
+        0.0,
+        0.03999999910593033,
+        0.0
+      ],
+      "mean_pose_z_pitch_roll": [
+        0.48684465363514867,
+        0.013204600788698612,
+        0.00028527001994137837
+      ],
+      "track_score": 0.6414477331006644,
+      "tracking_mean_velocity_b": [
+        5.822381155014038,
+        8.093230292433873e-05,
+        -0.0005423408136703074
+      ],
+      "tracking_rmse": [
+        0.5182440112046108,
+        0.1056045102106207,
+        0.1912906780404046
+      ],
+      "policy": "traction5",
+      "job": {
+        "name": "pose_v5.5_(0, 0.04, 0)_s13103",
+        "kind": "track",
+        "cmd_vx": 5.5,
+        "duration": 8,
+        "terrain": "flat",
+        "payload_kg": 0.0,
+        "payload_pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mu": 0.8,
+        "score_included": true,
+        "pose": [
+          0,
+          0.04,
+          0
+        ],
+        "seed": 13103
+      },
+      "lane_contained_5m": true,
+      "within_declared_command_range": true,
+      "command_range_note": "Diagnostic only outside the package's declared command envelope"
+    },
+    {
+      "name": "pose_v5.5_(0.03, 0, 0)_s13103",
+      "kind": "track",
+      "cmd_vx": 5.5,
+      "score_included": true,
+      "self_contact_pairs": [],
+      "fell": false,
+      "fall_t": null,
+      "fall_reason": null,
+      "self_collision": false,
+      "peak_tilt_deg": 6.95529719997025,
+      "max_roll_abs_deg": 6.95529719997025,
+      "max_pitch_abs_deg": 4.913766132886615,
+      "mechanical_energy_abs_J": 6803.1799653419475,
+      "mechanical_energy_signed_J": 2304.2135924991635,
+      "useful_progress_m": 36.65997512566816,
+      "mass_kg": 22.91382075,
+      "cot_abs": 0.8255688060230895,
+      "cot_signed": 0.2796173075051225,
+      "cot_abs_100m": null,
+      "cot_signed_100m": null,
+      "x_end": 36.65997512566816,
+      "max_abs_y": 0.07741099122305721,
+      "max_vx": 6.422521114349365,
+      "steady_vx": 6.135435521602631,
+      "steady_forward_world_mps": 6.1337682225601675,
+      "elapsed_sim_s": 7.999999999998286,
+      "top_forward_1s_mps": 6.295103444885832,
+      "terminal_lateral_m": 0.06914487909540752,
+      "terminal_yaw_rad": 0.009096203579436043,
+      "sim_dt": 0.0005,
+      "pose_command": [
+        0.029999999329447746,
+        0.0,
+        0.0
+      ],
+      "mean_pose_z_pitch_roll": [
+        0.49315756218066675,
+        -0.00924346431927797,
+        0.00040156950948743277
+      ],
+      "track_score": 0.6076032277623586,
+      "tracking_mean_velocity_b": [
+        5.954380596160889,
+        -0.0017578476271592081,
+        -0.0004055348546244204
+      ],
+      "tracking_rmse": [
+        0.6186819630819437,
+        0.11108482930071802,
+        0.18244485832043814
+      ],
+      "policy": "traction5",
+      "job": {
+        "name": "pose_v5.5_(0.03, 0, 0)_s13103",
+        "kind": "track",
+        "cmd_vx": 5.5,
+        "duration": 8,
+        "terrain": "flat",
+        "payload_kg": 0.0,
+        "payload_pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mu": 0.8,
+        "score_included": true,
+        "pose": [
+          0.03,
+          0,
+          0
+        ],
+        "seed": 13103
+      },
+      "lane_contained_5m": true,
+      "within_declared_command_range": true,
+      "command_range_note": "Diagnostic only outside the package's declared command envelope"
+    },
+    {
+      "name": "pose_v5.5_(0, 0, -0.03)_s13103",
+      "kind": "track",
+      "cmd_vx": 5.5,
+      "score_included": true,
+      "self_contact_pairs": [],
+      "fell": false,
+      "fall_t": null,
+      "fall_reason": null,
+      "self_collision": false,
+      "peak_tilt_deg": 5.11421254458757,
+      "max_roll_abs_deg": 5.11421254458757,
+      "max_pitch_abs_deg": 3.7045529862223447,
+      "mechanical_energy_abs_J": 6782.39216850011,
+      "mechanical_energy_signed_J": 2181.5621852471063,
+      "useful_progress_m": 37.14420867836665,
+      "mass_kg": 22.91382075,
+      "cot_abs": 0.8123164880384763,
+      "cot_signed": 0.261282286357288,
+      "cot_abs_100m": null,
+      "cot_signed_100m": null,
+      "x_end": 37.14420867836665,
+      "max_abs_y": 0.0752210572725274,
+      "max_vx": 6.278806686401367,
+      "steady_vx": 6.047579739093781,
+      "steady_forward_world_mps": 6.045581643115918,
+      "elapsed_sim_s": 7.999999999998286,
+      "top_forward_1s_mps": 6.144123820804818,
+      "terminal_lateral_m": 0.007274785161043325,
+      "terminal_yaw_rad": -0.007072591802690569,
+      "sim_dt": 0.0005,
+      "pose_command": [
+        0.0,
+        0.0,
+        -0.029999999329447746
+      ],
+      "mean_pose_z_pitch_roll": [
+        0.48750761161212536,
+        0.009916157443972088,
+        -0.011696875399212481
+      ],
+      "track_score": 0.6404733459677008,
+      "tracking_mean_velocity_b": [
+        5.904062076568604,
+        -0.016518423796573187,
+        0.002053717874106951
+      ],
+      "tracking_rmse": [
+        0.5241968680334053,
+        0.10812365560903604,
+        0.18383837474651485
+      ],
+      "policy": "traction5",
+      "job": {
+        "name": "pose_v5.5_(0, 0, -0.03)_s13103",
+        "kind": "track",
+        "cmd_vx": 5.5,
+        "duration": 8,
+        "terrain": "flat",
+        "payload_kg": 0.0,
+        "payload_pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mu": 0.8,
+        "score_included": true,
+        "pose": [
+          0,
+          0,
+          -0.03
+        ],
+        "seed": 13103
+      },
+      "lane_contained_5m": true,
+      "within_declared_command_range": true,
+      "command_range_note": "Diagnostic only outside the package's declared command envelope"
+    },
+    {
+      "name": "pose_v5.5_(0, -0.12, 0)_s13103",
+      "kind": "track",
+      "cmd_vx": 5.5,
+      "score_included": true,
+      "self_contact_pairs": [],
+      "fell": false,
+      "fall_t": null,
+      "fall_reason": null,
+      "self_collision": false,
+      "peak_tilt_deg": 4.536065455860166,
+      "max_roll_abs_deg": 4.142899572966175,
+      "max_pitch_abs_deg": 4.536065455860166,
+      "mechanical_energy_abs_J": 6398.962692264026,
+      "mechanical_energy_signed_J": 2044.3031233479098,
+      "useful_progress_m": 35.5988952512613,
+      "mass_kg": 22.91382075,
+      "cot_abs": 0.7996621471954348,
+      "cot_signed": 0.2554713793082499,
+      "cot_abs_100m": null,
+      "cot_signed_100m": null,
+      "x_end": 35.5988952512613,
+      "max_abs_y": 0.9177393050859176,
+      "max_vx": 6.338489055633545,
+      "steady_vx": 5.9094523692131045,
+      "steady_forward_world_mps": 5.901457774172136,
+      "elapsed_sim_s": 7.999999999998286,
+      "top_forward_1s_mps": 6.145515981351281,
+      "terminal_lateral_m": -0.9228129500365193,
+      "terminal_yaw_rad": -0.045464105800768866,
+      "sim_dt": 0.0005,
+      "pose_command": [
+        0.0,
+        -0.11999999731779099,
+        0.0
+      ],
+      "mean_pose_z_pitch_roll": [
+        0.48440713528657253,
+        0.012644927616600894,
+        0.006557548746637966
+      ],
+      "track_score": 0.6077107755130322,
+      "tracking_mean_velocity_b": [
+        5.723112657546997,
+        -0.05236614979570731,
+        -0.0012567468847028067
+      ],
+      "tracking_rmse": [
+        0.5014240619083266,
+        0.14329994531337562,
+        0.26264277094539396
+      ],
+      "policy": "traction5",
+      "job": {
+        "name": "pose_v5.5_(0, -0.12, 0)_s13103",
+        "kind": "track",
+        "cmd_vx": 5.5,
+        "duration": 8,
+        "terrain": "flat",
+        "payload_kg": 0.0,
+        "payload_pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mu": 0.8,
+        "score_included": true,
+        "pose": [
+          0,
+          -0.12,
+          0
+        ],
+        "seed": 13103
+      },
+      "lane_contained_5m": true,
+      "within_declared_command_range": true,
+      "command_range_note": "Diagnostic only outside the package's declared command envelope"
+    },
+    {
+      "name": "pose_v5.5_(0, 0.12, 0)_s13103",
+      "kind": "track",
+      "cmd_vx": 5.5,
+      "score_included": true,
+      "self_contact_pairs": [],
+      "fell": false,
+      "fall_t": null,
+      "fall_reason": null,
+      "self_collision": false,
+      "peak_tilt_deg": 5.821398726934442,
+      "max_roll_abs_deg": 4.527310517130515,
+      "max_pitch_abs_deg": 5.821398726934442,
+      "mechanical_energy_abs_J": 6388.996348831337,
+      "mechanical_energy_signed_J": 2067.120552230117,
+      "useful_progress_m": 35.92489485551826,
+      "mass_kg": 22.91382075,
+      "cot_abs": 0.7911714653529272,
+      "cot_signed": 0.2559786713085548,
+      "cot_abs_100m": null,
+      "cot_signed_100m": null,
+      "x_end": 35.92489485551826,
+      "max_abs_y": 0.49629264578794013,
+      "max_vx": 6.365279197692871,
+      "steady_vx": 5.972646076679229,
+      "steady_forward_world_mps": 5.970684026166623,
+      "elapsed_sim_s": 7.999999999998286,
+      "top_forward_1s_mps": 6.195801021684673,
+      "terminal_lateral_m": -0.4750830090058527,
+      "terminal_yaw_rad": -0.002490256624180059,
+      "sim_dt": 0.0005,
+      "pose_command": [
+        0.0,
+        0.11999999731779099,
+        0.0
+      ],
+      "mean_pose_z_pitch_roll": [
+        0.48065881135334654,
+        0.03221647338325197,
+        -0.00198994399490273
+      ],
+      "track_score": 0.5792435412933405,
+      "tracking_mean_velocity_b": [
+        5.78317954826355,
+        -0.009624656815663912,
+        0.0018034027655958198
+      ],
+      "tracking_rmse": [
+        0.5325400928162102,
+        0.13727704113851177,
+        0.2802604081267031
+      ],
+      "policy": "traction5",
+      "job": {
+        "name": "pose_v5.5_(0, 0.12, 0)_s13103",
+        "kind": "track",
+        "cmd_vx": 5.5,
+        "duration": 8,
+        "terrain": "flat",
+        "payload_kg": 0.0,
+        "payload_pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mu": 0.8,
+        "score_included": true,
+        "pose": [
+          0,
+          0.12,
+          0
+        ],
+        "seed": 13103
+      },
+      "lane_contained_5m": true,
+      "within_declared_command_range": true,
+      "command_range_note": "Diagnostic only outside the package's declared command envelope"
+    },
+    {
+      "name": "pose_v5.5_(0, 0, -0.1)_s13103",
+      "kind": "track",
+      "cmd_vx": 5.5,
+      "score_included": true,
+      "self_contact_pairs": [],
+      "fell": false,
+      "fall_t": null,
+      "fall_reason": null,
+      "self_collision": false,
+      "peak_tilt_deg": 6.6637274103812,
+      "max_roll_abs_deg": 6.6637274103812,
+      "max_pitch_abs_deg": 5.962807653214228,
+      "mechanical_energy_abs_J": 6544.889401593565,
+      "mechanical_energy_signed_J": 2085.49978409394,
+      "useful_progress_m": 36.463339407847116,
+      "mass_kg": 22.91382075,
+      "cot_abs": 0.7985081503554032,
+      "cot_signed": 0.25444105667514816,
+      "cot_abs_100m": null,
+      "cot_signed_100m": null,
+      "x_end": 36.463339407847116,
+      "max_abs_y": 0.2596189617369461,
+      "max_vx": 6.36073637008667,
+      "steady_vx": 5.9788165807724,
+      "steady_forward_world_mps": 5.976172180226997,
+      "elapsed_sim_s": 7.999999999998286,
+      "top_forward_1s_mps": 6.191086288591297,
+      "terminal_lateral_m": -0.09293810717516138,
+      "terminal_yaw_rad": 0.02977305609907437,
+      "sim_dt": 0.0005,
+      "pose_command": [
+        0.0,
+        0.0,
+        -0.10000000149011612
+      ],
+      "mean_pose_z_pitch_roll": [
+        0.48235113462706736,
+        0.02297552347417782,
+        -0.05186036598356121
+      ],
+      "track_score": 0.5830670598152727,
+      "tracking_mean_velocity_b": [
+        5.801543523788452,
+        -0.049914828409673644,
+        0.0012507503679953515
+      ],
+      "tracking_rmse": [
+        0.5223281414388445,
+        0.1416213851218553,
+        0.27905807031444757
+      ],
+      "policy": "traction5",
+      "job": {
+        "name": "pose_v5.5_(0, 0, -0.1)_s13103",
+        "kind": "track",
+        "cmd_vx": 5.5,
+        "duration": 8,
+        "terrain": "flat",
+        "payload_kg": 0.0,
+        "payload_pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mu": 0.8,
+        "score_included": true,
+        "pose": [
+          0,
+          0,
+          -0.1
+        ],
+        "seed": 13103
+      },
+      "lane_contained_5m": true,
+      "within_declared_command_range": true,
+      "command_range_note": "Diagnostic only outside the package's declared command envelope"
+    },
+    {
+      "name": "pose_v5.5_(-0.05, 0.08, -0.05)_s13103",
+      "kind": "track",
+      "cmd_vx": 5.5,
+      "score_included": true,
+      "self_contact_pairs": [],
+      "fell": false,
+      "fall_t": null,
+      "fall_reason": null,
+      "self_collision": false,
+      "peak_tilt_deg": 6.9735906860486345,
+      "max_roll_abs_deg": 4.886043125541732,
+      "max_pitch_abs_deg": 6.9735906860486345,
+      "mechanical_energy_abs_J": 6568.511489564221,
+      "mechanical_energy_signed_J": 2114.0099890264446,
+      "useful_progress_m": 36.86027187387486,
+      "mass_kg": 22.91382075,
+      "cot_abs": 0.7927603322221534,
+      "cot_signed": 0.25514201564299016,
+      "cot_abs_100m": null,
+      "cot_signed_100m": null,
+      "x_end": 36.86027187387486,
+      "max_abs_y": 0.5422860035880522,
+      "max_vx": 6.3792901039123535,
+      "steady_vx": 6.018990716934204,
+      "steady_forward_world_mps": 6.015599391853689,
+      "elapsed_sim_s": 7.999999999998286,
+      "top_forward_1s_mps": 6.2080035919726235,
+      "terminal_lateral_m": -0.5493102584572284,
+      "terminal_yaw_rad": -0.0322569024562794,
+      "sim_dt": 0.0005,
+      "pose_command": [
+        -0.05000000074505806,
+        0.07999999821186066,
+        -0.05000000074505806
+      ],
+      "mean_pose_z_pitch_roll": [
+        0.47479043644090013,
+        0.02977113598621175,
+        -0.020773195246510202
+      ],
+      "track_score": 0.5663207656828426,
+      "tracking_mean_velocity_b": [
+        5.8517110042572025,
+        -0.04141222255671164,
+        -0.001318224662449211
+      ],
+      "tracking_rmse": [
+        0.5340405837340596,
+        0.14706367513435534,
+        0.2999337422528434
+      ],
+      "policy": "traction5",
+      "job": {
+        "name": "pose_v5.5_(-0.05, 0.08, -0.05)_s13103",
+        "kind": "track",
+        "cmd_vx": 5.5,
+        "duration": 8,
+        "terrain": "flat",
+        "payload_kg": 0.0,
+        "payload_pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mu": 0.8,
+        "score_included": true,
+        "pose": [
+          -0.05,
+          0.08,
+          -0.05
+        ],
+        "seed": 13103
+      },
+      "lane_contained_5m": true,
+      "within_declared_command_range": true,
+      "command_range_note": "Diagnostic only outside the package's declared command envelope"
+    },
+    {
+      "name": "pose_v5.5_(0, 0, 0.1)_s13103",
+      "kind": "track",
+      "cmd_vx": 5.5,
+      "score_included": true,
+      "self_contact_pairs": [],
+      "fell": false,
+      "fall_t": null,
+      "fall_reason": null,
+      "self_collision": false,
+      "peak_tilt_deg": 6.826447110066753,
+      "max_roll_abs_deg": 6.826447110066753,
+      "max_pitch_abs_deg": 6.000255805310397,
+      "mechanical_energy_abs_J": 6541.279213385601,
+      "mechanical_energy_signed_J": 2083.0664147565913,
+      "useful_progress_m": 36.416392196039254,
+      "mass_kg": 22.91382075,
+      "cot_abs": 0.799096541251076,
+      "cot_signed": 0.25447181092988863,
+      "cot_abs_100m": null,
+      "cot_signed_100m": null,
+      "x_end": 36.416392196039254,
+      "max_abs_y": 0.26730847672068,
+      "max_vx": 6.34665584564209,
+      "steady_vx": 5.9735851883888245,
+      "steady_forward_world_mps": 5.970951816023436,
+      "elapsed_sim_s": 7.999999999998286,
+      "top_forward_1s_mps": 6.1860751414828385,
+      "terminal_lateral_m": 0.10458769098327722,
+      "terminal_yaw_rad": -0.027340273531023647,
+      "sim_dt": 0.0005,
+      "pose_command": [
+        0.0,
+        0.0,
+        0.10000000149011612
+      ],
+      "mean_pose_z_pitch_roll": [
+        0.48237337929363533,
+        0.022786929367742303,
+        0.05172814098539658
+      ],
+      "track_score": 0.5831691808875029,
+      "tracking_mean_velocity_b": [
+        5.795045925140381,
+        0.05028302272525616,
+        -0.0006109491491224617
+      ],
+      "tracking_rmse": [
+        0.5201339318568305,
+        0.1436347931136351,
+        0.28013269886015196
+      ],
+      "policy": "traction5",
+      "job": {
+        "name": "pose_v5.5_(0, 0, 0.1)_s13103",
+        "kind": "track",
+        "cmd_vx": 5.5,
+        "duration": 8,
+        "terrain": "flat",
+        "payload_kg": 0.0,
+        "payload_pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mu": 0.8,
+        "score_included": true,
+        "pose": [
+          0,
+          0,
+          0.1
+        ],
+        "seed": 13103
+      },
+      "lane_contained_5m": true,
+      "within_declared_command_range": true,
+      "command_range_note": "Diagnostic only outside the package's declared command envelope"
+    },
+    {
+      "name": "pose_transition_v5.5_s13103",
+      "kind": "pose_transition",
+      "cmd_vx": 5.5,
+      "score_included": true,
+      "self_contact_pairs": [],
+      "fell": false,
+      "fall_t": null,
+      "fall_reason": null,
+      "self_collision": false,
+      "peak_tilt_deg": 6.789266511257616,
+      "max_roll_abs_deg": 6.789266511257616,
+      "max_pitch_abs_deg": 4.899684642394881,
+      "mechanical_energy_abs_J": 18752.814348286305,
+      "mechanical_energy_signed_J": 5657.836466271138,
+      "useful_progress_m": 112.27225700656854,
+      "mass_kg": 22.91382075,
+      "cot_abs": 0.7430661574625076,
+      "cot_signed": 0.22418751257608094,
+      "cot_abs_100m": null,
+      "cot_signed_100m": null,
+      "x_end": 112.27225700656854,
+      "max_abs_y": 1.3146975783738464,
+      "max_vx": 6.467375755310059,
+      "steady_vx": 6.310477868834538,
+      "steady_forward_world_mps": 6.3102631662036925,
+      "elapsed_sim_s": 19.99999999999874,
+      "top_forward_1s_mps": 6.334430644465456,
+      "terminal_lateral_m": 1.3164224130107025,
+      "terminal_yaw_rad": 0.014885696791718675,
+      "sim_dt": 0.0005,
+      "pose_segments": [
+        {
+          "start_s": 0,
+          "end_s": 4,
+          "command": [
+            0,
+            0,
+            0
+          ],
+          "mean_pose_z_pitch_roll": [
+            0.4695787951985461,
+            -0.016730582520775007,
+            -0.0005374083628132637
+          ]
+        },
+        {
+          "start_s": 4,
+          "end_s": 8,
+          "command": [
+            -0.1,
+            0,
+            0
+          ],
+          "mean_pose_z_pitch_roll": [
+            0.4697519353316549,
+            0.023974698565417087,
+            0.0017661222144791126
+          ]
+        },
+        {
+          "start_s": 8,
+          "end_s": 12,
+          "command": [
+            0,
+            0,
+            0
+          ],
+          "mean_pose_z_pitch_roll": [
+            0.49168406726457714,
+            -0.009380700386812815,
+            -0.0003753487066499722
+          ]
+        },
+        {
+          "start_s": 12,
+          "end_s": 16,
+          "command": [
+            0,
+            0.12,
+            0
+          ],
+          "mean_pose_z_pitch_roll": [
+            0.481673724124301,
+            0.03210337609282354,
+            0.003968504977325293
+          ]
+        },
+        {
+          "start_s": 16,
+          "end_s": 20,
+          "command": [
+            0,
+            0,
+            0
+          ],
+          "mean_pose_z_pitch_roll": [
+            0.49159268224016645,
+            -0.008678512299293936,
+            -0.0011698880157229618
+          ]
+        }
+      ],
+      "policy": "traction5",
+      "job": {
+        "name": "pose_transition_v5.5_s13103",
+        "kind": "pose_transition",
+        "cmd_vx": 5.5,
+        "duration": 20,
+        "terrain": "flat",
+        "payload_kg": 0.0,
+        "payload_pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mu": 0.8,
+        "score_included": true,
+        "seed": 13103,
+        "pose_events": [
+          [
+            0,
+            4,
+            [
+              0,
+              0,
+              0
+            ]
+          ],
+          [
+            4,
+            8,
+            [
+              -0.1,
+              0,
+              0
+            ]
+          ],
+          [
+            8,
+            12,
+            [
+              0,
+              0,
+              0
+            ]
+          ],
+          [
+            12,
+            16,
+            [
+              0,
+              0.12,
+              0
+            ]
+          ],
+          [
+            16,
+            20,
+            [
+              0,
+              0,
+              0
+            ]
+          ]
+        ]
+      },
+      "lane_contained_5m": true,
+      "within_declared_command_range": true,
+      "command_range_note": "Diagnostic only outside the package's declared command envelope"
+    },
+    {
+      "name": "pose_transition_v1.0_s13103",
+      "kind": "pose_transition",
+      "cmd_vx": 1.0,
+      "score_included": true,
+      "self_contact_pairs": [],
+      "fell": false,
+      "fall_t": null,
+      "fall_reason": null,
+      "self_collision": false,
+      "peak_tilt_deg": 4.898914262214695,
+      "max_roll_abs_deg": 1.0534805071241298,
+      "max_pitch_abs_deg": 4.898914262214695,
+      "mechanical_energy_abs_J": 1513.5980491601317,
+      "mechanical_energy_signed_J": 1082.0408480249455,
+      "useful_progress_m": 21.444158495212505,
+      "mass_kg": 22.91382075,
+      "cot_abs": 0.31400389272837576,
+      "cot_signed": 0.22447507682734874,
+      "cot_abs_100m": null,
+      "cot_signed_100m": null,
+      "x_end": 21.444158495212505,
+      "max_abs_y": 0.032186877359500814,
+      "max_vx": 1.327642798423767,
+      "steady_vx": 1.0627680892374978,
+      "steady_forward_world_mps": 1.0638022726222947,
+      "elapsed_sim_s": 19.99999999999874,
+      "top_forward_1s_mps": 1.3098742529378828,
+      "terminal_lateral_m": 0.024280211265001447,
+      "terminal_yaw_rad": -0.0007445509628675545,
+      "sim_dt": 0.0005,
+      "pose_segments": [
+        {
+          "start_s": 0,
+          "end_s": 4,
+          "command": [
+            0,
+            0,
+            0
+          ],
+          "mean_pose_z_pitch_roll": [
+            0.45150079858387643,
+            -0.008982847495867667,
+            0.0003745981863334061
+          ]
+        },
+        {
+          "start_s": 4,
+          "end_s": 8,
+          "command": [
+            -0.1,
+            0,
+            0
+          ],
+          "mean_pose_z_pitch_roll": [
+            0.37117590524589467,
+            -0.012285727614742626,
+            0.00038204748453328643
+          ]
+        },
+        {
+          "start_s": 8,
+          "end_s": 12,
+          "command": [
+            0,
+            0,
+            0
+          ],
+          "mean_pose_z_pitch_roll": [
+            0.453704354022596,
+            -0.007335079789863895,
+            -6.6536312455162495e-06
+          ]
+        },
+        {
+          "start_s": 12,
+          "end_s": 16,
+          "command": [
+            0,
+            0.12,
+            0
+          ],
+          "mean_pose_z_pitch_roll": [
+            0.4050158075331024,
+            0.0636907342583528,
+            -7.141539903925534e-05
+          ]
+        },
+        {
+          "start_s": 16,
+          "end_s": 20,
+          "command": [
+            0,
+            0,
+            0
+          ],
+          "mean_pose_z_pitch_roll": [
+            0.45363198178000175,
+            -0.007537071092206764,
+            -2.8489464648681338e-05
+          ]
+        }
+      ],
+      "policy": "traction5",
+      "job": {
+        "name": "pose_transition_v1.0_s13103",
+        "kind": "pose_transition",
+        "cmd_vx": 1.0,
+        "duration": 20,
+        "terrain": "flat",
+        "payload_kg": 0.0,
+        "payload_pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mu": 0.8,
+        "score_included": true,
+        "seed": 13103,
+        "pose_events": [
+          [
+            0,
+            4,
+            [
+              0,
+              0,
+              0
+            ]
+          ],
+          [
+            4,
+            8,
+            [
+              -0.1,
+              0,
+              0
+            ]
+          ],
+          [
+            8,
+            12,
+            [
+              0,
+              0,
+              0
+            ]
+          ],
+          [
+            12,
+            16,
+            [
+              0,
+              0.12,
+              0
+            ]
+          ],
+          [
+            16,
+            20,
+            [
+              0,
+              0,
+              0
+            ]
+          ]
+        ]
+      },
+      "lane_contained_5m": true,
+      "within_declared_command_range": true,
+      "command_range_note": "Diagnostic only outside the package's declared command envelope"
+    }
+  ]
+}

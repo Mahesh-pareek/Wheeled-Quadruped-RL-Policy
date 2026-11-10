@@ -1,0 +1,5509 @@
+{
+  "runs": [
+    {
+      "name": "nominal_immediate",
+      "kind": "dash",
+      "cmd_vx": 8.0,
+      "score_included": true,
+      "self_contact_pairs": [],
+      "fell": false,
+      "fall_t": null,
+      "fall_reason": null,
+      "self_collision": false,
+      "peak_tilt_deg": 9.818119644814713,
+      "max_roll_abs_deg": 9.250301299468326,
+      "max_pitch_abs_deg": 9.818119644814713,
+      "mechanical_energy_abs_J": 21585.59541403831,
+      "mechanical_energy_signed_J": 7097.910381927733,
+      "useful_progress_m": 100.0011384135299,
+      "mass_kg": 22.91382075,
+      "cot_abs": 0.9602682503370675,
+      "cot_signed": 0.3157614072146601,
+      "cot_abs_100m": 0.9602684062490257,
+      "cot_signed_100m": 0.3157571406673659,
+      "x_end": 100.0011384135299,
+      "max_abs_y": 1.2492388309103968,
+      "max_vx": 7.787842273712158,
+      "steady_vx": 7.61749946774535,
+      "steady_forward_world_mps": 7.635319966171737,
+      "elapsed_sim_s": 14.733500000006515,
+      "top_forward_1s_mps": 7.645169202808533,
+      "terminal_lateral_m": 1.248759084252135,
+      "terminal_yaw_rad": 0.015723009375179103,
+      "sim_dt": 0.0005,
+      "guard_observation_quantiles": {
+        "columns": [
+          "innovation",
+          "tilt",
+          "angular_rate"
+        ],
+        "quantiles": [
+          0.5,
+          0.9,
+          0.99,
+          1.0
+        ],
+        "values": [
+          [
+            0.05526391416788101,
+            0.11637333035469055,
+            2.3928871154785156
+          ],
+          [
+            0.07107879221439362,
+            0.14362010657787322,
+            5.609952735900878
+          ],
+          [
+            0.07217302173376083,
+            0.16191911995410918,
+            6.815857200622558
+          ],
+          [
+            0.07230985164642334,
+            0.16876670718193054,
+            7.145788192749023
+          ]
+        ]
+      },
+      "gait_diagnostics": {
+        "window": "last four seconds for kinematics and contacts; whole episode for work",
+        "leg_joint_velocity_rms_rad_s": 7.726866722106934,
+        "leg_joint_range_rad": [
+          1.1485658884048462,
+          1.3740215301513672,
+          1.0811728239059448,
+          1.148144006729126,
+          1.3774031400680542,
+          1.0879483222961426,
+          0.6171016693115234,
+          0.8509673476219177,
+          1.1031180620193481,
+          0.618044376373291,
+          0.8561044931411743,
+          1.1056220531463623
+        ],
+        "wheel_joint_velocity_rms_rad_s": 24.945886611938477,
+        "leg_abs_work_J": 16426.001238112163,
+        "wheel_abs_work_J": 5159.594175926104,
+        "leg_signed_work_J": 4511.524125913193,
+        "wheel_signed_work_J": 2586.386256014575,
+        "leg_abs_work_fraction": 0.7609704955106059,
+        "all_wheels_airborne_fraction": 0.527363184079602,
+        "mean_wheels_touching_ground": 0.472636815920398,
+        "work_note": "Mechanical joint work; not electrical energy or a direct measure of propulsive contribution"
+      },
+      "dash_time": 14.733348998907084,
+      "lost_lane": false,
+      "dash_avg_v": 6.787323099956295,
+      "policy": "traction5",
+      "policy_path": "analysis/stride_control/composites/traction5/final.pt",
+      "job": {
+        "name": "nominal_immediate",
+        "kind": "dash",
+        "cmd_vx": 8.0,
+        "duration": 35,
+        "terrain": "flat",
+        "payload_kg": 0.0,
+        "payload_pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mu": 0.8,
+        "score_included": true,
+        "stop_at_x": 100.0,
+        "stand": 0.0,
+        "ramp": 0.0,
+        "steer": false,
+        "gait_diagnostics": true,
+        "guard_diagnostics": true
+      }
+    },
+    {
+      "name": "nominal_driver",
+      "kind": "dash",
+      "cmd_vx": 8.0,
+      "score_included": true,
+      "self_contact_pairs": [],
+      "fell": false,
+      "fall_t": null,
+      "fall_reason": null,
+      "self_collision": false,
+      "peak_tilt_deg": 9.539870480268736,
+      "max_roll_abs_deg": 9.539870480268736,
+      "max_pitch_abs_deg": 6.8457361652780016,
+      "mechanical_energy_abs_J": 21255.27394693529,
+      "mechanical_energy_signed_J": 6972.2131696003,
+      "useful_progress_m": 100.00233824113326,
+      "mass_kg": 22.91382075,
+      "cot_abs": 0.9455620493063343,
+      "cot_signed": 0.3101658529222786,
+      "cot_abs_100m": 0.9455639998208442,
+      "cot_signed_100m": 0.31016342653899587,
+      "x_end": 100.00233824113326,
+      "max_abs_y": 0.055909493601817115,
+      "max_vx": 7.794804573059082,
+      "steady_vx": 7.628138302570552,
+      "steady_forward_world_mps": 7.64745216021364,
+      "elapsed_sim_s": 15.434500000007372,
+      "top_forward_1s_mps": 7.654612649486296,
+      "terminal_lateral_m": 0.02035470639074979,
+      "terminal_yaw_rad": -0.012361781020387479,
+      "sim_dt": 0.0005,
+      "guard_observation_quantiles": {
+        "columns": [
+          "innovation",
+          "tilt",
+          "angular_rate"
+        ],
+        "quantiles": [
+          0.5,
+          0.9,
+          0.99,
+          1.0
+        ],
+        "values": [
+          [
+            0.05354572273790836,
+            0.11116379871964455,
+            2.312520384788513
+          ],
+          [
+            0.07125745713710785,
+            0.1437919482588768,
+            5.410387802124023
+          ],
+          [
+            0.07323925942182541,
+            0.1630887173116207,
+            6.826746144294736
+          ],
+          [
+            0.0732860118150711,
+            0.1696406900882721,
+            7.12115478515625
+          ]
+        ]
+      },
+      "dash_time": 15.434192118695861,
+      "lost_lane": false,
+      "dash_avg_v": 6.479121111811693,
+      "policy": "traction5",
+      "policy_path": "analysis/stride_control/composites/traction5/final.pt",
+      "job": {
+        "name": "nominal_driver",
+        "kind": "dash",
+        "cmd_vx": 8.0,
+        "duration": 35,
+        "terrain": "flat",
+        "payload_kg": 0.0,
+        "payload_pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mu": 0.8,
+        "score_included": true,
+        "stop_at_x": 100.0,
+        "stand": 0.5,
+        "ramp": 1.0,
+        "steer": true,
+        "guard_diagnostics": true
+      }
+    },
+    {
+      "name": "nominal_ramp",
+      "kind": "dash",
+      "cmd_vx": 8.0,
+      "score_included": true,
+      "self_contact_pairs": [],
+      "fell": false,
+      "fall_t": null,
+      "fall_reason": null,
+      "self_collision": false,
+      "peak_tilt_deg": 9.300525638178078,
+      "max_roll_abs_deg": 9.300525638178078,
+      "max_pitch_abs_deg": 6.746846566051108,
+      "mechanical_energy_abs_J": 21288.132386908004,
+      "mechanical_energy_signed_J": 7002.877686727593,
+      "useful_progress_m": 100.00084241982378,
+      "mass_kg": 22.91382075,
+      "cot_abs": 0.9470379554269358,
+      "cot_signed": 0.3115346544266147,
+      "cot_abs_100m": 0.9470394431198287,
+      "cot_signed_100m": 0.31153470749457274,
+      "x_end": 100.00084241982378,
+      "max_abs_y": 0.5287129733832779,
+      "max_vx": 7.788086891174316,
+      "steady_vx": 7.617176373799642,
+      "steady_forward_world_mps": 7.635162250065183,
+      "elapsed_sim_s": 15.450500000007391,
+      "top_forward_1s_mps": 7.644849370870717,
+      "terminal_lateral_m": -0.5249891409615821,
+      "terminal_yaw_rad": -0.01965326543284345,
+      "sim_dt": 0.0005,
+      "guard_observation_quantiles": {
+        "columns": [
+          "innovation",
+          "tilt",
+          "angular_rate"
+        ],
+        "quantiles": [
+          0.5,
+          0.9,
+          0.99,
+          1.0
+        ],
+        "values": [
+          [
+            0.053386140614748,
+            0.10942904651165009,
+            2.293649196624756
+          ],
+          [
+            0.07110034674406052,
+            0.14288173615932467,
+            5.478829574584964
+          ],
+          [
+            0.0722186341881752,
+            0.16044063925743102,
+            6.820230598449707
+          ],
+          [
+            0.07225777208805084,
+            0.16515319049358368,
+            6.99523401260376
+          ]
+        ]
+      },
+      "dash_time": 15.450389343695317,
+      "lost_lane": false,
+      "dash_avg_v": 6.472328805151178,
+      "policy": "traction5",
+      "policy_path": "analysis/stride_control/composites/traction5/final.pt",
+      "job": {
+        "name": "nominal_ramp",
+        "kind": "dash",
+        "cmd_vx": 8.0,
+        "duration": 35,
+        "terrain": "flat",
+        "payload_kg": 0.0,
+        "payload_pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mu": 0.8,
+        "score_included": true,
+        "stop_at_x": 100.0,
+        "stand": 0.5,
+        "ramp": 1.0,
+        "steer": false,
+        "guard_diagnostics": true
+      }
+    },
+    {
+      "name": "gate_speed_6.0",
+      "kind": "dash",
+      "cmd_vx": 6.0,
+      "score_included": true,
+      "self_contact_pairs": [],
+      "fell": false,
+      "fall_t": null,
+      "fall_reason": null,
+      "self_collision": false,
+      "peak_tilt_deg": 8.130363775726105,
+      "max_roll_abs_deg": 8.130363775726105,
+      "max_pitch_abs_deg": 5.102988699721529,
+      "mechanical_energy_abs_J": 17790.486344228902,
+      "mechanical_energy_signed_J": 5267.867402383469,
+      "useful_progress_m": 100.00219103017477,
+      "mass_kg": 22.91382075,
+      "cot_abs": 0.7914286840574287,
+      "cot_signed": 0.23434667751001714,
+      "cot_abs_100m": 0.7914262572374399,
+      "cot_signed_100m": 0.23433903307000997,
+      "x_end": 100.00219103017477,
+      "max_abs_y": 0.07683129807194045,
+      "max_vx": 6.825354099273682,
+      "steady_vx": 6.692316482316202,
+      "steady_forward_world_mps": 6.693837173036805,
+      "elapsed_sim_s": 17.293000000005048,
+      "top_forward_1s_mps": 6.703738494738617,
+      "terminal_lateral_m": 0.07314798273580543,
+      "terminal_yaw_rad": 0.003717106800506687,
+      "sim_dt": 0.0005,
+      "guard_observation_quantiles": {
+        "columns": [
+          "innovation",
+          "tilt",
+          "angular_rate"
+        ],
+        "quantiles": [
+          0.5,
+          0.9,
+          0.99,
+          1.0
+        ],
+        "values": [
+          [
+            0.044621970504522324,
+            0.047895971685647964,
+            1.7353545427322388
+          ],
+          [
+            0.0545288510620594,
+            0.11981642246246338,
+            3.9714603900909426
+          ],
+          [
+            0.05705985799431801,
+            0.14082412123680116,
+            4.889826755523682
+          ],
+          [
+            0.05709002539515495,
+            0.14263206720352173,
+            4.943130016326904
+          ]
+        ]
+      },
+      "dash_time": 17.292668331339453,
+      "lost_lane": false,
+      "dash_avg_v": 5.782797546563146,
+      "policy": "traction5",
+      "policy_path": "analysis/stride_control/composites/traction5/final.pt",
+      "job": {
+        "name": "gate_speed_6.0",
+        "kind": "dash",
+        "cmd_vx": 6.0,
+        "duration": 35,
+        "terrain": "flat",
+        "payload_kg": 0.0,
+        "payload_pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mu": 0.8,
+        "score_included": true,
+        "stop_at_x": 100.0,
+        "stand": 0.5,
+        "ramp": 1.0,
+        "steer": false,
+        "guard_diagnostics": true
+      }
+    },
+    {
+      "name": "gate_speed_6.25",
+      "kind": "dash",
+      "cmd_vx": 6.25,
+      "score_included": true,
+      "self_contact_pairs": [],
+      "fell": false,
+      "fall_t": null,
+      "fall_reason": null,
+      "self_collision": false,
+      "peak_tilt_deg": 8.575853467706615,
+      "max_roll_abs_deg": 8.575853467706615,
+      "max_pitch_abs_deg": 5.215041730316239,
+      "mechanical_energy_abs_J": 18060.07647610693,
+      "mechanical_energy_signed_J": 5283.796074152283,
+      "useful_progress_m": 100.00263146639993,
+      "mass_kg": 22.91382075,
+      "cot_abs": 0.8034181489956234,
+      "cot_signed": 0.2350542461534942,
+      "cot_abs_100m": 0.803422918482407,
+      "cot_signed_100m": 0.23506090194698404,
+      "x_end": 100.00263146639993,
+      "max_abs_y": 0.31550798374241756,
+      "max_vx": 6.929250717163086,
+      "steady_vx": 6.79481251322808,
+      "steady_forward_world_mps": 6.796200453219354,
+      "elapsed_sim_s": 16.994500000005743,
+      "top_forward_1s_mps": 6.803686555482656,
+      "terminal_lateral_m": -0.316607562294527,
+      "terminal_yaw_rad": 0.011691292937581269,
+      "sim_dt": 0.0005,
+      "guard_observation_quantiles": {
+        "columns": [
+          "innovation",
+          "tilt",
+          "angular_rate"
+        ],
+        "quantiles": [
+          0.5,
+          0.9,
+          0.99,
+          1.0
+        ],
+        "values": [
+          [
+            0.045980725437402725,
+            0.051483774557709694,
+            1.8432137370109558
+          ],
+          [
+            0.056400591507554054,
+            0.12791309505701065,
+            4.084891366958618
+          ],
+          [
+            0.058528248220682144,
+            0.14879964917898178,
+            4.972706871032715
+          ],
+          [
+            0.05860181525349617,
+            0.15051628649234772,
+            5.069409370422363
+          ]
+        ]
+      },
+      "dash_time": 16.994114517737465,
+      "lost_lane": false,
+      "dash_avg_v": 5.884390145519252,
+      "policy": "traction5",
+      "policy_path": "analysis/stride_control/composites/traction5/final.pt",
+      "job": {
+        "name": "gate_speed_6.25",
+        "kind": "dash",
+        "cmd_vx": 6.25,
+        "duration": 35,
+        "terrain": "flat",
+        "payload_kg": 0.0,
+        "payload_pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mu": 0.8,
+        "score_included": true,
+        "stop_at_x": 100.0,
+        "stand": 0.5,
+        "ramp": 1.0,
+        "steer": false,
+        "guard_diagnostics": true
+      }
+    },
+    {
+      "name": "gate_speed_6.75",
+      "kind": "dash",
+      "cmd_vx": 6.75,
+      "score_included": true,
+      "self_contact_pairs": [],
+      "fell": false,
+      "fall_t": null,
+      "fall_reason": null,
+      "self_collision": false,
+      "peak_tilt_deg": 9.291276797992815,
+      "max_roll_abs_deg": 9.291276797992815,
+      "max_pitch_abs_deg": 5.39550379206662,
+      "mechanical_energy_abs_J": 18496.025193743815,
+      "mechanical_energy_signed_J": 5366.318671527137,
+      "useful_progress_m": 100.00227024827069,
+      "mass_kg": 22.91382075,
+      "cot_abs": 0.8228146774761422,
+      "cot_signed": 0.23872619769356263,
+      "cot_abs_100m": 0.8228141067472632,
+      "cot_signed_100m": 0.2387297514259812,
+      "x_end": 100.00227024827069,
+      "max_abs_y": 0.0991096199467899,
+      "max_vx": 7.067510604858398,
+      "steady_vx": 6.9237567204148025,
+      "steady_forward_world_mps": 6.925503619733253,
+      "elapsed_sim_s": 16.714000000006397,
+      "top_forward_1s_mps": 6.934116535799561,
+      "terminal_lateral_m": 0.06956841599915912,
+      "terminal_yaw_rad": -0.01109166476274127,
+      "sim_dt": 0.0005,
+      "guard_observation_quantiles": {
+        "columns": [
+          "innovation",
+          "tilt",
+          "angular_rate"
+        ],
+        "quantiles": [
+          0.5,
+          0.9,
+          0.99,
+          1.0
+        ],
+        "values": [
+          [
+            0.04633854329586029,
+            0.056787284091115,
+            2.006340503692627
+          ],
+          [
+            0.05804724991321564,
+            0.14078816771507263,
+            4.1997389793396
+          ],
+          [
+            0.05990638583898544,
+            0.16031598150730134,
+            5.1292832612991335
+          ],
+          [
+            0.05992484092712402,
+            0.16202855110168457,
+            5.278408050537109
+          ]
+        ]
+      },
+      "dash_time": 16.713675567033686,
+      "lost_lane": false,
+      "dash_avg_v": 5.983124394088489,
+      "policy": "traction5",
+      "policy_path": "analysis/stride_control/composites/traction5/final.pt",
+      "job": {
+        "name": "gate_speed_6.75",
+        "kind": "dash",
+        "cmd_vx": 6.75,
+        "duration": 35,
+        "terrain": "flat",
+        "payload_kg": 0.0,
+        "payload_pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mu": 0.8,
+        "score_included": true,
+        "stop_at_x": 100.0,
+        "stand": 0.5,
+        "ramp": 1.0,
+        "steer": false,
+        "guard_diagnostics": true
+      }
+    },
+    {
+      "name": "gate_speed_6.5",
+      "kind": "dash",
+      "cmd_vx": 6.5,
+      "score_included": true,
+      "self_contact_pairs": [],
+      "fell": false,
+      "fall_t": null,
+      "fall_reason": null,
+      "self_collision": false,
+      "peak_tilt_deg": 9.020603807198174,
+      "max_roll_abs_deg": 9.020603807198174,
+      "max_pitch_abs_deg": 5.301695390684394,
+      "mechanical_energy_abs_J": 18305.793121586466,
+      "mechanical_energy_signed_J": 5339.0831524556315,
+      "useful_progress_m": 100.00335445555076,
+      "mass_kg": 22.91382075,
+      "cot_abs": 0.8143431793967677,
+      "cot_signed": 0.23751202259067328,
+      "cot_abs_100m": 0.8143473410303349,
+      "cot_signed_100m": 0.23750522908029023,
+      "x_end": 100.00335445555076,
+      "max_abs_y": 0.06030403344634334,
+      "max_vx": 7.011950969696045,
+      "steady_vx": 6.869057641100528,
+      "steady_forward_world_mps": 6.871132748005329,
+      "elapsed_sim_s": 16.838500000006107,
+      "top_forward_1s_mps": 6.879655947764434,
+      "terminal_lateral_m": -0.011179623488515384,
+      "terminal_yaw_rad": -0.008571936510388803,
+      "sim_dt": 0.0005,
+      "guard_observation_quantiles": {
+        "columns": [
+          "innovation",
+          "tilt",
+          "angular_rate"
+        ],
+        "quantiles": [
+          0.5,
+          0.9,
+          0.99,
+          1.0
+        ],
+        "values": [
+          [
+            0.04643943905830383,
+            0.053033456206321716,
+            1.946515142917633
+          ],
+          [
+            0.057196610048413275,
+            0.13542590737342833,
+            4.1352802276611325
+          ],
+          [
+            0.059490423649549484,
+            0.15546855822205544,
+            5.023926701545716
+          ],
+          [
+            0.05958335101604462,
+            0.15732932090759277,
+            5.193926811218262
+          ]
+        ]
+      },
+      "dash_time": 16.8380122239375,
+      "lost_lane": false,
+      "dash_avg_v": 5.93894330696806,
+      "policy": "traction5",
+      "policy_path": "analysis/stride_control/composites/traction5/final.pt",
+      "job": {
+        "name": "gate_speed_6.5",
+        "kind": "dash",
+        "cmd_vx": 6.5,
+        "duration": 35,
+        "terrain": "flat",
+        "payload_kg": 0.0,
+        "payload_pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mu": 0.8,
+        "score_included": true,
+        "stop_at_x": 100.0,
+        "stand": 0.5,
+        "ramp": 1.0,
+        "steer": false,
+        "guard_diagnostics": true
+      }
+    },
+    {
+      "name": "gate_speed_7.0",
+      "kind": "dash",
+      "cmd_vx": 7.0,
+      "score_included": true,
+      "self_contact_pairs": [],
+      "fell": false,
+      "fall_t": null,
+      "fall_reason": null,
+      "self_collision": false,
+      "peak_tilt_deg": 9.569403695787077,
+      "max_roll_abs_deg": 9.569403695787077,
+      "max_pitch_abs_deg": 5.504490603750414,
+      "mechanical_energy_abs_J": 18643.149336198938,
+      "mechanical_energy_signed_J": 5381.862395427207,
+      "useful_progress_m": 100.0008644539115,
+      "mass_kg": 22.91382075,
+      "cot_abs": 0.8293713050505443,
+      "cot_signed": 0.23942104190685873,
+      "cot_abs_100m": 0.8293707561675093,
+      "cot_signed_100m": 0.2394185189884769,
+      "x_end": 100.0008644539115,
+      "max_abs_y": 0.24425632061613284,
+      "max_vx": 7.10643196105957,
+      "steady_vx": 6.964344605877625,
+      "steady_forward_world_mps": 6.967017482733946,
+      "elapsed_sim_s": 16.650500000006545,
+      "top_forward_1s_mps": 6.971723317468587,
+      "terminal_lateral_m": -0.2374782210161786,
+      "terminal_yaw_rad": 0.003739162219257738,
+      "sim_dt": 0.0005,
+      "guard_observation_quantiles": {
+        "columns": [
+          "innovation",
+          "tilt",
+          "angular_rate"
+        ],
+        "quantiles": [
+          0.5,
+          0.9,
+          0.99,
+          1.0
+        ],
+        "values": [
+          [
+            0.046398311853408813,
+            0.05822891369462013,
+            2.0356101989746094
+          ],
+          [
+            0.0583345890045166,
+            0.146161636710167,
+            4.199349689483642
+          ],
+          [
+            0.06029767543077469,
+            0.16356885075569152,
+            5.1893231010437
+          ],
+          [
+            0.060338858515024185,
+            0.16650934517383575,
+            5.359527111053467
+          ]
+        ]
+      },
+      "dash_time": 16.650374513131418,
+      "lost_lane": false,
+      "dash_avg_v": 6.005870914262884,
+      "policy": "traction5",
+      "policy_path": "analysis/stride_control/composites/traction5/final.pt",
+      "job": {
+        "name": "gate_speed_7.0",
+        "kind": "dash",
+        "cmd_vx": 7.0,
+        "duration": 35,
+        "terrain": "flat",
+        "payload_kg": 0.0,
+        "payload_pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mu": 0.8,
+        "score_included": true,
+        "stop_at_x": 100.0,
+        "stand": 0.5,
+        "ramp": 1.0,
+        "steer": false,
+        "guard_diagnostics": true
+      }
+    },
+    {
+      "name": "jitter_6101",
+      "kind": "dash",
+      "cmd_vx": 8.0,
+      "score_included": true,
+      "self_contact_pairs": [],
+      "fell": false,
+      "fall_t": null,
+      "fall_reason": null,
+      "self_collision": false,
+      "peak_tilt_deg": 9.247178390087429,
+      "max_roll_abs_deg": 9.247178390087429,
+      "max_pitch_abs_deg": 8.240466129216216,
+      "mechanical_energy_abs_J": 21559.424443319866,
+      "mechanical_energy_signed_J": 7098.835090608873,
+      "useful_progress_m": 100.00068548191045,
+      "mass_kg": 22.91382075,
+      "cot_abs": 0.9591083387035367,
+      "cot_signed": 0.3158039746554486,
+      "cot_abs_100m": 0.9591095497162633,
+      "cot_signed_100m": 0.3158050740040505,
+      "x_end": 100.00068548191045,
+      "max_abs_y": 1.0237855868114722,
+      "max_vx": 7.786456108093262,
+      "steady_vx": 7.618973995322611,
+      "steady_forward_world_mps": 7.6366062773224925,
+      "elapsed_sim_s": 14.683500000006454,
+      "top_forward_1s_mps": 7.645292595495533,
+      "terminal_lateral_m": 1.0220271377000527,
+      "terminal_yaw_rad": 0.015247273643309482,
+      "sim_dt": 0.0005,
+      "guard_observation_quantiles": {
+        "columns": [
+          "innovation",
+          "tilt",
+          "angular_rate"
+        ],
+        "quantiles": [
+          0.5,
+          0.9,
+          0.99,
+          1.0
+        ],
+        "values": [
+          [
+            0.05444861575961113,
+            0.11494681984186172,
+            2.400221824645996
+          ],
+          [
+            0.07109006494283676,
+            0.14366036951541902,
+            5.669860458374023
+          ],
+          [
+            0.07218288630247116,
+            0.1604771703481674,
+            6.829314765930175
+          ],
+          [
+            0.07236342877149582,
+            0.17499418556690216,
+            6.968731880187988
+          ]
+        ]
+      },
+      "dash_time": 14.683410812201828,
+      "lost_lane": false,
+      "dash_avg_v": 6.810406742614638,
+      "policy": "traction5",
+      "policy_path": "analysis/stride_control/composites/traction5/final.pt",
+      "job": {
+        "name": "jitter_6101",
+        "kind": "dash",
+        "cmd_vx": 8.0,
+        "duration": 35,
+        "terrain": "flat",
+        "payload_kg": 0.0,
+        "payload_pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mu": 0.8,
+        "score_included": true,
+        "stop_at_x": 100.0,
+        "stand": 0.0,
+        "ramp": 0.0,
+        "steer": false,
+        "seed": 6101,
+        "initial_joint_jitter": 0.01,
+        "guard_diagnostics": true
+      }
+    },
+    {
+      "name": "gate_speed_7.6",
+      "kind": "dash",
+      "cmd_vx": 7.6,
+      "score_included": true,
+      "self_contact_pairs": [],
+      "fell": false,
+      "fall_t": null,
+      "fall_reason": null,
+      "self_collision": false,
+      "peak_tilt_deg": 9.362124998702267,
+      "max_roll_abs_deg": 9.362124998702267,
+      "max_pitch_abs_deg": 6.922993889322011,
+      "mechanical_energy_abs_J": 21253.109871826706,
+      "mechanical_energy_signed_J": 6944.0810420984335,
+      "useful_progress_m": 100.0023129995476,
+      "mass_kg": 22.91382075,
+      "cot_abs": 0.9454660169129604,
+      "cot_signed": 0.3089144451606465,
+      "cot_abs_100m": 0.9454707873772558,
+      "cot_signed_100m": 0.3089180501637171,
+      "x_end": 100.0023129995476,
+      "max_abs_y": 0.09174288568430361,
+      "max_vx": 7.773057460784912,
+      "steady_vx": 7.610228742533062,
+      "steady_forward_world_mps": 7.628129530615519,
+      "elapsed_sim_s": 15.49800000000745,
+      "top_forward_1s_mps": 7.635842004412212,
+      "terminal_lateral_m": -0.03581994614993975,
+      "terminal_yaw_rad": -0.027310037548211347,
+      "sim_dt": 0.0005,
+      "guard_observation_quantiles": {
+        "columns": [
+          "innovation",
+          "tilt",
+          "angular_rate"
+        ],
+        "quantiles": [
+          0.5,
+          0.9,
+          0.99,
+          1.0
+        ],
+        "values": [
+          [
+            0.05290656164288521,
+            0.10889850556850433,
+            2.3033735752105713
+          ],
+          [
+            0.07062821835279465,
+            0.14194937646389008,
+            5.41269359588623
+          ],
+          [
+            0.07236462086439133,
+            0.15899389445781703,
+            6.821433248519897
+          ],
+          [
+            0.07246537506580353,
+            0.16661860048770905,
+            6.986865997314453
+          ]
+        ]
+      },
+      "dash_time": 15.497698608879018,
+      "lost_lane": false,
+      "dash_avg_v": 6.4525709606139525,
+      "policy": "traction5",
+      "policy_path": "analysis/stride_control/composites/traction5/final.pt",
+      "job": {
+        "name": "gate_speed_7.6",
+        "kind": "dash",
+        "cmd_vx": 7.6,
+        "duration": 35,
+        "terrain": "flat",
+        "payload_kg": 0.0,
+        "payload_pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mu": 0.8,
+        "score_included": true,
+        "stop_at_x": 100.0,
+        "stand": 0.5,
+        "ramp": 1.0,
+        "steer": false,
+        "guard_diagnostics": true
+      }
+    },
+    {
+      "name": "jitter_6301",
+      "kind": "dash",
+      "cmd_vx": 8.0,
+      "score_included": true,
+      "self_contact_pairs": [],
+      "fell": false,
+      "fall_t": null,
+      "fall_reason": null,
+      "self_collision": false,
+      "peak_tilt_deg": 9.246014291403945,
+      "max_roll_abs_deg": 9.246014291403945,
+      "max_pitch_abs_deg": 9.18556198028781,
+      "mechanical_energy_abs_J": 21595.87896978555,
+      "mechanical_energy_signed_J": 7065.471748988988,
+      "useful_progress_m": 100.00115282654518,
+      "mass_kg": 22.91382075,
+      "cot_abs": 0.960725591586273,
+      "cot_signed": 0.3143182796764373,
+      "cot_abs_100m": 0.9607259608776356,
+      "cot_signed_100m": 0.31431757664560933,
+      "x_end": 100.00115282654518,
+      "max_abs_y": 0.17201374071180242,
+      "max_vx": 7.7855963706970215,
+      "steady_vx": 7.620150298028443,
+      "steady_forward_world_mps": 7.63868201307966,
+      "elapsed_sim_s": 14.710000000006486,
+      "top_forward_1s_mps": 7.646040973727665,
+      "terminal_lateral_m": 0.17024846919478193,
+      "terminal_yaw_rad": 0.005726552286687296,
+      "sim_dt": 0.0005,
+      "guard_observation_quantiles": {
+        "columns": [
+          "innovation",
+          "tilt",
+          "angular_rate"
+        ],
+        "quantiles": [
+          0.5,
+          0.9,
+          0.99,
+          1.0
+        ],
+        "values": [
+          [
+            0.055621132254600525,
+            0.1157679483294487,
+            2.367374062538147
+          ],
+          [
+            0.07128395140171051,
+            0.14419110864400864,
+            5.568279027938843
+          ],
+          [
+            0.07213336229324341,
+            0.16101150661706923,
+            6.797397470474243
+          ],
+          [
+            0.0723622515797615,
+            0.16395917534828186,
+            6.955000877380371
+          ]
+        ]
+      },
+      "dash_time": 14.709847482300418,
+      "lost_lane": false,
+      "dash_avg_v": 6.798167018408907,
+      "policy": "traction5",
+      "policy_path": "analysis/stride_control/composites/traction5/final.pt",
+      "job": {
+        "name": "jitter_6301",
+        "kind": "dash",
+        "cmd_vx": 8.0,
+        "duration": 35,
+        "terrain": "flat",
+        "payload_kg": 0.0,
+        "payload_pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mu": 0.8,
+        "score_included": true,
+        "stop_at_x": 100.0,
+        "stand": 0.0,
+        "ramp": 0.0,
+        "steer": false,
+        "seed": 6301,
+        "initial_joint_jitter": 0.01,
+        "guard_diagnostics": true
+      }
+    },
+    {
+      "name": "noise_delay_6101",
+      "kind": "dash",
+      "cmd_vx": 8.0,
+      "score_included": true,
+      "self_contact_pairs": [],
+      "fell": false,
+      "fall_t": null,
+      "fall_reason": null,
+      "self_collision": false,
+      "peak_tilt_deg": 6.503412000054944,
+      "max_roll_abs_deg": 3.5670766660628432,
+      "max_pitch_abs_deg": 6.503412000054944,
+      "mechanical_energy_abs_J": 20944.052617886005,
+      "mechanical_energy_signed_J": 5380.053217500865,
+      "useful_progress_m": 100.00234975190024,
+      "mass_kg": 22.91382075,
+      "cot_abs": 0.9317169510052848,
+      "cot_signed": 0.23933700280027445,
+      "cot_abs_100m": 0.9317194291628718,
+      "cot_signed_100m": 0.2393478563846218,
+      "x_end": 100.00234975190024,
+      "max_abs_y": 0.059426793521768634,
+      "max_vx": 5.139426231384277,
+      "steady_vx": 4.827382678416238,
+      "steady_forward_world_mps": 4.829085724042797,
+      "elapsed_sim_s": 22.317499999993338,
+      "top_forward_1s_mps": 4.890488462192231,
+      "terminal_lateral_m": -0.019436355940404715,
+      "terminal_yaw_rad": 0.007747562620620617,
+      "sim_dt": 0.0005,
+      "guard_observation_quantiles": {
+        "columns": [
+          "innovation",
+          "tilt",
+          "angular_rate"
+        ],
+        "quantiles": [
+          0.5,
+          0.9,
+          0.99,
+          1.0
+        ],
+        "values": [
+          [
+            0.09802842140197754,
+            0.045341916382312775,
+            0.9553637802600861
+          ],
+          [
+            0.11780713498592377,
+            0.0749874860048294,
+            1.489617109298706
+          ],
+          [
+            0.1333678811788559,
+            0.10682574175298207,
+            2.337093114852904
+          ],
+          [
+            0.14630775153636932,
+            0.1436714380979538,
+            3.4081294536590576
+          ]
+        ]
+      },
+      "dash_time": 22.31702231757358,
+      "lost_lane": false,
+      "dash_avg_v": 4.480884527379569,
+      "policy": "traction5",
+      "policy_path": "analysis/stride_control/composites/traction5/final.pt",
+      "job": {
+        "name": "noise_delay_6101",
+        "kind": "dash",
+        "cmd_vx": 8.0,
+        "duration": 35,
+        "terrain": "flat",
+        "payload_kg": 0.0,
+        "payload_pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mu": 0.8,
+        "score_included": true,
+        "stop_at_x": 100.0,
+        "stand": 0.5,
+        "ramp": 1.0,
+        "steer": true,
+        "seed": 6101,
+        "noise": true,
+        "delay_ticks": 1,
+        "guard_diagnostics": true
+      }
+    },
+    {
+      "name": "jitter_6503",
+      "kind": "dash",
+      "cmd_vx": 8.0,
+      "score_included": true,
+      "self_contact_pairs": [],
+      "fell": false,
+      "fall_t": null,
+      "fall_reason": null,
+      "self_collision": false,
+      "peak_tilt_deg": 9.485838903191073,
+      "max_roll_abs_deg": 9.267787177238834,
+      "max_pitch_abs_deg": 9.485838903191073,
+      "mechanical_energy_abs_J": 21569.34592632326,
+      "mechanical_energy_signed_J": 7078.526639812608,
+      "useful_progress_m": 100.00268281257733,
+      "mass_kg": 22.91382075,
+      "cot_abs": 0.9595305481930791,
+      "cot_signed": 0.31489422861031974,
+      "cot_abs_100m": 0.9595298719932838,
+      "cot_signed_100m": 0.31489491830960975,
+      "x_end": 100.00268281257733,
+      "max_abs_y": 0.4496708556974323,
+      "max_vx": 7.787788391113281,
+      "steady_vx": 7.619164538027635,
+      "steady_forward_world_mps": 7.637754123186129,
+      "elapsed_sim_s": 14.728500000006509,
+      "top_forward_1s_mps": 7.646809635345278,
+      "terminal_lateral_m": -0.43657278980941777,
+      "terminal_yaw_rad": -0.004556955847897743,
+      "sim_dt": 0.0005,
+      "guard_observation_quantiles": {
+        "columns": [
+          "innovation",
+          "tilt",
+          "angular_rate"
+        ],
+        "quantiles": [
+          0.5,
+          0.9,
+          0.99,
+          1.0
+        ],
+        "values": [
+          [
+            0.05467153340578079,
+            0.11577577888965607,
+            2.387152671813965
+          ],
+          [
+            0.07105632871389389,
+            0.14401260018348694,
+            5.5525463104248045
+          ],
+          [
+            0.0721794068813324,
+            0.16223371803760528,
+            6.809741840362549
+          ],
+          [
+            0.07233577966690063,
+            0.16499808430671692,
+            6.98480749130249
+          ]
+        ]
+      },
+      "dash_time": 14.728146562236631,
+      "lost_lane": false,
+      "dash_avg_v": 6.789720592297929,
+      "policy": "traction5",
+      "policy_path": "analysis/stride_control/composites/traction5/final.pt",
+      "job": {
+        "name": "jitter_6503",
+        "kind": "dash",
+        "cmd_vx": 8.0,
+        "duration": 35,
+        "terrain": "flat",
+        "payload_kg": 0.0,
+        "payload_pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mu": 0.8,
+        "score_included": true,
+        "stop_at_x": 100.0,
+        "stand": 0.0,
+        "ramp": 0.0,
+        "steer": false,
+        "seed": 6503,
+        "initial_joint_jitter": 0.01,
+        "guard_diagnostics": true
+      }
+    },
+    {
+      "name": "noise_delay_6301",
+      "kind": "dash",
+      "cmd_vx": 8.0,
+      "score_included": true,
+      "self_contact_pairs": [],
+      "fell": false,
+      "fall_t": null,
+      "fall_reason": null,
+      "self_collision": false,
+      "peak_tilt_deg": 6.042589551462529,
+      "max_roll_abs_deg": 3.610277602570354,
+      "max_pitch_abs_deg": 6.042589551462529,
+      "mechanical_energy_abs_J": 20893.533762879026,
+      "mechanical_energy_signed_J": 5404.21866696723,
+      "useful_progress_m": 100.00012557513313,
+      "mass_kg": 22.91382075,
+      "cot_abs": 0.9294902426608193,
+      "cot_signed": 0.24041737396648655,
+      "cot_abs_100m": 0.929490034186623,
+      "cot_signed_100m": 0.24041713734280154,
+      "x_end": 100.00012557513313,
+      "max_abs_y": 0.06946927776646822,
+      "max_vx": 5.093533992767334,
+      "steady_vx": 4.815252375246874,
+      "steady_forward_world_mps": 4.816025090826282,
+      "elapsed_sim_s": 22.344999999993274,
+      "top_forward_1s_mps": 4.841615286415562,
+      "terminal_lateral_m": 0.049438981104023054,
+      "terminal_yaw_rad": -0.00485014279973371,
+      "sim_dt": 0.0005,
+      "guard_observation_quantiles": {
+        "columns": [
+          "innovation",
+          "tilt",
+          "angular_rate"
+        ],
+        "quantiles": [
+          0.5,
+          0.9,
+          0.99,
+          1.0
+        ],
+        "values": [
+          [
+            0.09546547383069992,
+            0.044737134128808975,
+            0.9614073932170868
+          ],
+          [
+            0.11983220949769026,
+            0.07506437003612519,
+            1.5512733817100528
+          ],
+          [
+            0.14251671731472015,
+            0.09990848198533042,
+            2.3081278562545764
+          ],
+          [
+            0.1547311544418335,
+            0.1385822594165802,
+            3.1881542205810547
+          ]
+        ]
+      },
+      "dash_time": 22.344974149894917,
+      "lost_lane": false,
+      "dash_avg_v": 4.475279287824564,
+      "policy": "traction5",
+      "policy_path": "analysis/stride_control/composites/traction5/final.pt",
+      "job": {
+        "name": "noise_delay_6301",
+        "kind": "dash",
+        "cmd_vx": 8.0,
+        "duration": 35,
+        "terrain": "flat",
+        "payload_kg": 0.0,
+        "payload_pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mu": 0.8,
+        "score_included": true,
+        "stop_at_x": 100.0,
+        "stand": 0.5,
+        "ramp": 1.0,
+        "steer": true,
+        "seed": 6301,
+        "noise": true,
+        "delay_ticks": 1,
+        "guard_diagnostics": true
+      }
+    },
+    {
+      "name": "jitter_6701",
+      "kind": "dash",
+      "cmd_vx": 8.0,
+      "score_included": true,
+      "self_contact_pairs": [],
+      "fell": false,
+      "fall_t": null,
+      "fall_reason": null,
+      "self_collision": false,
+      "peak_tilt_deg": 9.310184107601653,
+      "max_roll_abs_deg": 9.310184107601653,
+      "max_pitch_abs_deg": 8.780046724295943,
+      "mechanical_energy_abs_J": 21562.354204893913,
+      "mechanical_energy_signed_J": 7095.064696516029,
+      "useful_progress_m": 100.00161235062562,
+      "mass_kg": 22.91382075,
+      "cot_abs": 0.9592297834818728,
+      "cot_signed": 0.3156333166572446,
+      "cot_abs_100m": 0.9592301390016176,
+      "cot_signed_100m": 0.31564233244097134,
+      "x_end": 100.00161235062562,
+      "max_abs_y": 0.9725557170283116,
+      "max_vx": 7.785937309265137,
+      "steady_vx": 7.619043967024011,
+      "steady_forward_world_mps": 7.63667600802661,
+      "elapsed_sim_s": 14.707000000006483,
+      "top_forward_1s_mps": 7.644802499912771,
+      "terminal_lateral_m": -0.9732170806834968,
+      "terminal_yaw_rad": 0.0015287118055624625,
+      "sim_dt": 0.0005,
+      "guard_observation_quantiles": {
+        "columns": [
+          "innovation",
+          "tilt",
+          "angular_rate"
+        ],
+        "quantiles": [
+          0.5,
+          0.9,
+          0.99,
+          1.0
+        ],
+        "values": [
+          [
+            0.05452318489551544,
+            0.11631548032164574,
+            2.3816933631896973
+          ],
+          [
+            0.07103633880615234,
+            0.14461251348257065,
+            5.615084886550903
+          ],
+          [
+            0.07220495492219925,
+            0.16055434718728062,
+            6.856481766700744
+          ],
+          [
+            0.07223819941282272,
+            0.16877223551273346,
+            6.985733509063721
+          ]
+        ]
+      },
+      "dash_time": 14.706792378013535,
+      "lost_lane": false,
+      "dash_avg_v": 6.799579230444479,
+      "policy": "traction5",
+      "policy_path": "analysis/stride_control/composites/traction5/final.pt",
+      "job": {
+        "name": "jitter_6701",
+        "kind": "dash",
+        "cmd_vx": 8.0,
+        "duration": 35,
+        "terrain": "flat",
+        "payload_kg": 0.0,
+        "payload_pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mu": 0.8,
+        "score_included": true,
+        "stop_at_x": 100.0,
+        "stand": 0.0,
+        "ramp": 0.0,
+        "steer": false,
+        "seed": 6701,
+        "initial_joint_jitter": 0.01,
+        "guard_diagnostics": true
+      }
+    },
+    {
+      "name": "noise_delay_6503",
+      "kind": "dash",
+      "cmd_vx": 8.0,
+      "score_included": true,
+      "self_contact_pairs": [],
+      "fell": false,
+      "fall_t": null,
+      "fall_reason": null,
+      "self_collision": false,
+      "peak_tilt_deg": 6.314551324694224,
+      "max_roll_abs_deg": 3.6478444494322155,
+      "max_pitch_abs_deg": 6.314551324694224,
+      "mechanical_energy_abs_J": 20845.03587929223,
+      "mechanical_energy_signed_J": 5383.542605652756,
+      "useful_progress_m": 100.00143430024181,
+      "mass_kg": 22.91382075,
+      "cot_abs": 0.9273205821658338,
+      "cot_signed": 0.23949442409681235,
+      "cot_abs_100m": 0.9273211242008497,
+      "cot_signed_100m": 0.23949474315313218,
+      "x_end": 100.00143430024181,
+      "max_abs_y": 0.07295315732419735,
+      "max_vx": 5.108180522918701,
+      "steady_vx": 4.806392546316878,
+      "steady_forward_world_mps": 4.807580865812866,
+      "elapsed_sim_s": 22.39299999999316,
+      "top_forward_1s_mps": 4.842997812030724,
+      "terminal_lateral_m": 0.03415107368358441,
+      "terminal_yaw_rad": 0.01524648465944717,
+      "sim_dt": 0.0005,
+      "guard_observation_quantiles": {
+        "columns": [
+          "innovation",
+          "tilt",
+          "angular_rate"
+        ],
+        "quantiles": [
+          0.5,
+          0.9,
+          0.99,
+          1.0
+        ],
+        "values": [
+          [
+            0.09509653598070145,
+            0.04735657759010792,
+            0.952390193939209
+          ],
+          [
+            0.1208909183740616,
+            0.07775264903903008,
+            1.5723842382431032
+          ],
+          [
+            0.13900268077850342,
+            0.10498323164880276,
+            2.259805173873901
+          ],
+          [
+            0.14862267673015594,
+            0.15611088275909424,
+            2.906578779220581
+          ]
+        ]
+      },
+      "dash_time": 22.392700809185946,
+      "lost_lane": false,
+      "dash_avg_v": 4.465740906026751,
+      "policy": "traction5",
+      "policy_path": "analysis/stride_control/composites/traction5/final.pt",
+      "job": {
+        "name": "noise_delay_6503",
+        "kind": "dash",
+        "cmd_vx": 8.0,
+        "duration": 35,
+        "terrain": "flat",
+        "payload_kg": 0.0,
+        "payload_pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mu": 0.8,
+        "score_included": true,
+        "stop_at_x": 100.0,
+        "stand": 0.5,
+        "ramp": 1.0,
+        "steer": true,
+        "seed": 6503,
+        "noise": true,
+        "delay_ticks": 1,
+        "guard_diagnostics": true
+      }
+    },
+    {
+      "name": "jitter_6907",
+      "kind": "dash",
+      "cmd_vx": 8.0,
+      "score_included": true,
+      "self_contact_pairs": [],
+      "fell": false,
+      "fall_t": null,
+      "fall_reason": null,
+      "self_collision": false,
+      "peak_tilt_deg": 9.290050552655789,
+      "max_roll_abs_deg": 9.290050552655789,
+      "max_pitch_abs_deg": 8.939540172743827,
+      "mechanical_energy_abs_J": 21586.110958223268,
+      "mechanical_energy_signed_J": 7095.481381602919,
+      "useful_progress_m": 100.00141081501523,
+      "mass_kg": 22.91382075,
+      "cot_abs": 0.9602885692986661,
+      "cot_signed": 0.3156524895851652,
+      "cot_abs_100m": 0.9602892156872119,
+      "cot_signed_100m": 0.3156586723820578,
+      "x_end": 100.00141081501523,
+      "max_abs_y": 0.24470557641062265,
+      "max_vx": 7.7877607345581055,
+      "steady_vx": 7.6207111178345945,
+      "steady_forward_world_mps": 7.638359302201778,
+      "elapsed_sim_s": 14.70550000000648,
+      "top_forward_1s_mps": 7.647317714681791,
+      "terminal_lateral_m": 0.004216335242688659,
+      "terminal_yaw_rad": 0.001427155739318369,
+      "sim_dt": 0.0005,
+      "guard_observation_quantiles": {
+        "columns": [
+          "innovation",
+          "tilt",
+          "angular_rate"
+        ],
+        "quantiles": [
+          0.5,
+          0.9,
+          0.99,
+          1.0
+        ],
+        "values": [
+          [
+            0.055350955575704575,
+            0.11580869928002357,
+            2.387976050376892
+          ],
+          [
+            0.07145486772060394,
+            0.1438068300485611,
+            5.581241607666016
+          ],
+          [
+            0.0722682774066925,
+            0.16017884388566017,
+            6.800640320777893
+          ],
+          [
+            0.07235728949308395,
+            0.16473132371902466,
+            6.940383434295654
+          ]
+        ]
+      },
+      "dash_time": 14.705319360129927,
+      "lost_lane": false,
+      "dash_avg_v": 6.800260337842569,
+      "policy": "traction5",
+      "policy_path": "analysis/stride_control/composites/traction5/final.pt",
+      "job": {
+        "name": "jitter_6907",
+        "kind": "dash",
+        "cmd_vx": 8.0,
+        "duration": 35,
+        "terrain": "flat",
+        "payload_kg": 0.0,
+        "payload_pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mu": 0.8,
+        "score_included": true,
+        "stop_at_x": 100.0,
+        "stand": 0.0,
+        "ramp": 0.0,
+        "steer": false,
+        "seed": 6907,
+        "initial_joint_jitter": 0.01,
+        "guard_diagnostics": true
+      }
+    },
+    {
+      "name": "noise_delay_6701",
+      "kind": "dash",
+      "cmd_vx": 8.0,
+      "score_included": true,
+      "self_contact_pairs": [],
+      "fell": false,
+      "fall_t": null,
+      "fall_reason": null,
+      "self_collision": false,
+      "peak_tilt_deg": 6.718689515287391,
+      "max_roll_abs_deg": 4.508252133157986,
+      "max_pitch_abs_deg": 6.718689515287391,
+      "mechanical_energy_abs_J": 20960.701209194904,
+      "mechanical_energy_signed_J": 5396.135825311672,
+      "useful_progress_m": 100.00059885499033,
+      "mass_kg": 22.91382075,
+      "cot_abs": 0.9324739063733196,
+      "cot_signed": 0.24005665660374445,
+      "cot_abs_100m": 0.9324734893467588,
+      "cot_signed_100m": 0.24005518503694617,
+      "x_end": 100.00059885499033,
+      "max_abs_y": 0.0621587023002858,
+      "max_vx": 5.100520133972168,
+      "steady_vx": 4.804800908956954,
+      "steady_forward_world_mps": 4.806481167680699,
+      "elapsed_sim_s": 22.379499999993193,
+      "top_forward_1s_mps": 4.861905972822129,
+      "terminal_lateral_m": 0.005970749909925146,
+      "terminal_yaw_rad": 0.036242928936556305,
+      "sim_dt": 0.0005,
+      "guard_observation_quantiles": {
+        "columns": [
+          "innovation",
+          "tilt",
+          "angular_rate"
+        ],
+        "quantiles": [
+          0.5,
+          0.9,
+          0.99,
+          1.0
+        ],
+        "values": [
+          [
+            0.09990127384662628,
+            0.04662080109119415,
+            0.9443427920341492
+          ],
+          [
+            0.12194300442934036,
+            0.07829438149929047,
+            1.5524890184402467
+          ],
+          [
+            0.13356703519821167,
+            0.10215546861290929,
+            2.3234218502044666
+          ],
+          [
+            0.1403384804725647,
+            0.15006104111671448,
+            3.1961753368377686
+          ]
+        ]
+      },
+      "dash_time": 22.37937181646779,
+      "lost_lane": false,
+      "dash_avg_v": 4.468400669156197,
+      "policy": "traction5",
+      "policy_path": "analysis/stride_control/composites/traction5/final.pt",
+      "job": {
+        "name": "noise_delay_6701",
+        "kind": "dash",
+        "cmd_vx": 8.0,
+        "duration": 35,
+        "terrain": "flat",
+        "payload_kg": 0.0,
+        "payload_pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mu": 0.8,
+        "score_included": true,
+        "stop_at_x": 100.0,
+        "stand": 0.5,
+        "ramp": 1.0,
+        "steer": true,
+        "seed": 6701,
+        "noise": true,
+        "delay_ticks": 1,
+        "guard_diagnostics": true
+      }
+    },
+    {
+      "name": "jitter_7103",
+      "kind": "dash",
+      "cmd_vx": 8.0,
+      "score_included": true,
+      "self_contact_pairs": [],
+      "fell": false,
+      "fall_t": null,
+      "fall_reason": null,
+      "self_collision": false,
+      "peak_tilt_deg": 9.25697829132157,
+      "max_roll_abs_deg": 9.25697829132157,
+      "max_pitch_abs_deg": 8.749335701506453,
+      "mechanical_energy_abs_J": 21563.824055860186,
+      "mechanical_energy_signed_J": 7092.074983852586,
+      "useful_progress_m": 100.00230614077502,
+      "mass_kg": 22.91382075,
+      "cot_abs": 0.9592885164000035,
+      "cot_signed": 0.3154981264841404,
+      "cot_abs_100m": 0.959288451841551,
+      "cot_signed_100m": 0.3154904832554436,
+      "x_end": 100.00230614077502,
+      "max_abs_y": 0.584765838162355,
+      "max_vx": 7.7871785163879395,
+      "steady_vx": 7.618816314051993,
+      "steady_forward_world_mps": 7.637214072962917,
+      "elapsed_sim_s": 14.686500000006458,
+      "top_forward_1s_mps": 7.646960741073286,
+      "terminal_lateral_m": 0.5727910494292395,
+      "terminal_yaw_rad": -0.0100925157611428,
+      "sim_dt": 0.0005,
+      "guard_observation_quantiles": {
+        "columns": [
+          "innovation",
+          "tilt",
+          "angular_rate"
+        ],
+        "quantiles": [
+          0.5,
+          0.9,
+          0.99,
+          1.0
+        ],
+        "values": [
+          [
+            0.055613256990909576,
+            0.11489202827215195,
+            2.4000332355499268
+          ],
+          [
+            0.07118856906890869,
+            0.14389703571796417,
+            5.565470123291016
+          ],
+          [
+            0.07216566801071167,
+            0.16213071823120115,
+            6.787360038757323
+          ],
+          [
+            0.07242603600025177,
+            0.18299564719200134,
+            6.999884605407715
+          ]
+        ]
+      },
+      "dash_time": 14.686194004350611,
+      "lost_lane": false,
+      "dash_avg_v": 6.8091160970892926,
+      "policy": "traction5",
+      "policy_path": "analysis/stride_control/composites/traction5/final.pt",
+      "job": {
+        "name": "jitter_7103",
+        "kind": "dash",
+        "cmd_vx": 8.0,
+        "duration": 35,
+        "terrain": "flat",
+        "payload_kg": 0.0,
+        "payload_pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mu": 0.8,
+        "score_included": true,
+        "stop_at_x": 100.0,
+        "stand": 0.0,
+        "ramp": 0.0,
+        "steer": false,
+        "seed": 7103,
+        "initial_joint_jitter": 0.01,
+        "guard_diagnostics": true
+      }
+    },
+    {
+      "name": "noise_delay_6907",
+      "kind": "dash",
+      "cmd_vx": 8.0,
+      "score_included": true,
+      "self_contact_pairs": [],
+      "fell": false,
+      "fall_t": null,
+      "fall_reason": null,
+      "self_collision": false,
+      "peak_tilt_deg": 6.468988969641039,
+      "max_roll_abs_deg": 3.5047154759522012,
+      "max_pitch_abs_deg": 6.468988969641039,
+      "mechanical_energy_abs_J": 20824.38626428893,
+      "mechanical_energy_signed_J": 5373.2959838696925,
+      "useful_progress_m": 100.00078647355457,
+      "mass_kg": 22.91382075,
+      "cot_abs": 0.9264079565866165,
+      "cot_signed": 0.2390401373359163,
+      "cot_abs_100m": 0.9264097438020119,
+      "cot_signed_100m": 0.2390437957524209,
+      "x_end": 100.00078647355457,
+      "max_abs_y": 0.06464547772439798,
+      "max_vx": 5.1418538093566895,
+      "steady_vx": 4.8179750798353504,
+      "steady_forward_world_mps": 4.819383436630448,
+      "elapsed_sim_s": 22.310499999993354,
+      "top_forward_1s_mps": 4.862211689498821,
+      "terminal_lateral_m": -0.012752539351668776,
+      "terminal_yaw_rad": -0.0002713238290530111,
+      "sim_dt": 0.0005,
+      "guard_observation_quantiles": {
+        "columns": [
+          "innovation",
+          "tilt",
+          "angular_rate"
+        ],
+        "quantiles": [
+          0.5,
+          0.9,
+          0.99,
+          1.0
+        ],
+        "values": [
+          [
+            0.09614624083042145,
+            0.04605737887322903,
+            0.9454458653926849
+          ],
+          [
+            0.12048996239900589,
+            0.07713271677494049,
+            1.5328205823898315
+          ],
+          [
+            0.13345593214035034,
+            0.10334244407713408,
+            2.4143284320831238
+          ],
+          [
+            0.135348379611969,
+            0.14277255535125732,
+            3.2047784328460693
+          ]
+        ]
+      },
+      "dash_time": 22.310339260141898,
+      "lost_lane": false,
+      "dash_avg_v": 4.482226775397049,
+      "policy": "traction5",
+      "policy_path": "analysis/stride_control/composites/traction5/final.pt",
+      "job": {
+        "name": "noise_delay_6907",
+        "kind": "dash",
+        "cmd_vx": 8.0,
+        "duration": 35,
+        "terrain": "flat",
+        "payload_kg": 0.0,
+        "payload_pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mu": 0.8,
+        "score_included": true,
+        "stop_at_x": 100.0,
+        "stand": 0.5,
+        "ramp": 1.0,
+        "steer": true,
+        "seed": 6907,
+        "noise": true,
+        "delay_ticks": 1,
+        "guard_diagnostics": true
+      }
+    },
+    {
+      "name": "jitter_7307",
+      "kind": "dash",
+      "cmd_vx": 8.0,
+      "score_included": true,
+      "self_contact_pairs": [],
+      "fell": false,
+      "fall_t": null,
+      "fall_reason": null,
+      "self_collision": false,
+      "peak_tilt_deg": 9.372505245263545,
+      "max_roll_abs_deg": 9.233490315196546,
+      "max_pitch_abs_deg": 9.372505245263545,
+      "mechanical_energy_abs_J": 21570.78872807293,
+      "mechanical_energy_signed_J": 7080.956104430763,
+      "useful_progress_m": 100.00102916278775,
+      "mass_kg": 22.91382075,
+      "cot_abs": 0.9596106006189423,
+      "cot_signed": 0.31500751437456653,
+      "cot_abs_100m": 0.959610315894944,
+      "cot_signed_100m": 0.3150058253420244,
+      "x_end": 100.00102916278775,
+      "max_abs_y": 0.7754316979944386,
+      "max_vx": 7.786068439483643,
+      "steady_vx": 7.617692223828824,
+      "steady_forward_world_mps": 7.63601228404701,
+      "elapsed_sim_s": 14.704000000006479,
+      "top_forward_1s_mps": 7.6456044472922855,
+      "terminal_lateral_m": 0.7738907338780671,
+      "terminal_yaw_rad": -0.009046888248520216,
+      "sim_dt": 0.0005,
+      "guard_observation_quantiles": {
+        "columns": [
+          "innovation",
+          "tilt",
+          "angular_rate"
+        ],
+        "quantiles": [
+          0.5,
+          0.9,
+          0.99,
+          1.0
+        ],
+        "values": [
+          [
+            0.05508235841989517,
+            0.11623219773173332,
+            2.3778533935546875
+          ],
+          [
+            0.07116875797510147,
+            0.14381982386112213,
+            5.643977642059326
+          ],
+          [
+            0.07225655764341354,
+            0.1603846728801727,
+            6.782576155662535
+          ],
+          [
+            0.07225682586431503,
+            0.16397574543952942,
+            6.991377353668213
+          ]
+        ]
+      },
+      "dash_time": 14.703863872582106,
+      "lost_lane": false,
+      "dash_avg_v": 6.800933473443485,
+      "policy": "traction5",
+      "policy_path": "analysis/stride_control/composites/traction5/final.pt",
+      "job": {
+        "name": "jitter_7307",
+        "kind": "dash",
+        "cmd_vx": 8.0,
+        "duration": 35,
+        "terrain": "flat",
+        "payload_kg": 0.0,
+        "payload_pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mu": 0.8,
+        "score_included": true,
+        "stop_at_x": 100.0,
+        "stand": 0.0,
+        "ramp": 0.0,
+        "steer": false,
+        "seed": 7307,
+        "initial_joint_jitter": 0.01,
+        "guard_diagnostics": true
+      }
+    },
+    {
+      "name": "noise_delay_7103",
+      "kind": "dash",
+      "cmd_vx": 8.0,
+      "score_included": true,
+      "self_contact_pairs": [],
+      "fell": false,
+      "fall_t": null,
+      "fall_reason": null,
+      "self_collision": false,
+      "peak_tilt_deg": 6.034954386792587,
+      "max_roll_abs_deg": 4.064926654873452,
+      "max_pitch_abs_deg": 6.034954386792587,
+      "mechanical_energy_abs_J": 20886.962017822694,
+      "mechanical_energy_signed_J": 5371.61367822527,
+      "useful_progress_m": 100.00225882898053,
+      "mass_kg": 22.91382075,
+      "cot_abs": 0.9291780638604719,
+      "cot_signed": 0.2389617787919967,
+      "cot_abs_100m": 0.9291803627856992,
+      "cot_signed_100m": 0.23897210316055534,
+      "x_end": 100.00225882898053,
+      "max_abs_y": 0.07291282360050584,
+      "max_vx": 5.125326633453369,
+      "steady_vx": 4.812498379702592,
+      "steady_forward_world_mps": 4.813689548196777,
+      "elapsed_sim_s": 22.360499999993237,
+      "top_forward_1s_mps": 4.8881378348306255,
+      "terminal_lateral_m": -0.021460248415661402,
+      "terminal_yaw_rad": 0.011355243763476084,
+      "sim_dt": 0.0005,
+      "guard_observation_quantiles": {
+        "columns": [
+          "innovation",
+          "tilt",
+          "angular_rate"
+        ],
+        "quantiles": [
+          0.5,
+          0.9,
+          0.99,
+          1.0
+        ],
+        "values": [
+          [
+            0.09812533855438232,
+            0.04609326645731926,
+            0.959660530090332
+          ],
+          [
+            0.11882573366165161,
+            0.07750761061906815,
+            1.5254194974899293
+          ],
+          [
+            0.13335834443569183,
+            0.10812423303723333,
+            2.41004877090454
+          ],
+          [
+            0.13489937782287598,
+            0.15211156010627747,
+            3.0356833934783936
+          ]
+        ]
+      },
+      "dash_time": 22.360034969922353,
+      "lost_lane": false,
+      "dash_avg_v": 4.472264919733587,
+      "policy": "traction5",
+      "policy_path": "analysis/stride_control/composites/traction5/final.pt",
+      "job": {
+        "name": "noise_delay_7103",
+        "kind": "dash",
+        "cmd_vx": 8.0,
+        "duration": 35,
+        "terrain": "flat",
+        "payload_kg": 0.0,
+        "payload_pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mu": 0.8,
+        "score_included": true,
+        "stop_at_x": 100.0,
+        "stand": 0.5,
+        "ramp": 1.0,
+        "steer": true,
+        "seed": 7103,
+        "noise": true,
+        "delay_ticks": 1,
+        "guard_diagnostics": true
+      }
+    },
+    {
+      "name": "jitter_7507",
+      "kind": "dash",
+      "cmd_vx": 8.0,
+      "score_included": true,
+      "self_contact_pairs": [],
+      "fell": false,
+      "fall_t": null,
+      "fall_reason": null,
+      "self_collision": false,
+      "peak_tilt_deg": 9.246313578180812,
+      "max_roll_abs_deg": 9.246313578180812,
+      "max_pitch_abs_deg": 9.228523740405702,
+      "mechanical_energy_abs_J": 21581.269012005145,
+      "mechanical_energy_signed_J": 7093.868732920166,
+      "useful_progress_m": 100.00137996709786,
+      "mass_kg": 22.91382075,
+      "cot_abs": 0.9600734646554369,
+      "cot_signed": 0.3155808459844017,
+      "cot_abs_100m": 0.9600719475431454,
+      "cot_signed_100m": 0.3155914420847123,
+      "x_end": 100.00137996709786,
+      "max_abs_y": 0.6423345042706086,
+      "max_vx": 7.7902092933654785,
+      "steady_vx": 7.619732811676329,
+      "steady_forward_world_mps": 7.637192105562234,
+      "elapsed_sim_s": 14.7215000000065,
+      "top_forward_1s_mps": 7.646063244691007,
+      "terminal_lateral_m": 0.6420754136968568,
+      "terminal_yaw_rad": -0.016561452336378096,
+      "sim_dt": 0.0005,
+      "guard_observation_quantiles": {
+        "columns": [
+          "innovation",
+          "tilt",
+          "angular_rate"
+        ],
+        "quantiles": [
+          0.5,
+          0.9,
+          0.99,
+          1.0
+        ],
+        "values": [
+          [
+            0.05452035367488861,
+            0.11609822511672974,
+            2.3765907287597656
+          ],
+          [
+            0.07098462283611297,
+            0.14439142346382142,
+            5.631282806396484
+          ],
+          [
+            0.07215628772974014,
+            0.16039662957191464,
+            6.803890705108642
+          ],
+          [
+            0.07229631394147873,
+            0.1644144207239151,
+            6.998785495758057
+          ]
+        ]
+      },
+      "dash_time": 14.7213226703746,
+      "lost_lane": false,
+      "dash_avg_v": 6.792867885522368,
+      "policy": "traction5",
+      "policy_path": "analysis/stride_control/composites/traction5/final.pt",
+      "job": {
+        "name": "jitter_7507",
+        "kind": "dash",
+        "cmd_vx": 8.0,
+        "duration": 35,
+        "terrain": "flat",
+        "payload_kg": 0.0,
+        "payload_pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mu": 0.8,
+        "score_included": true,
+        "stop_at_x": 100.0,
+        "stand": 0.0,
+        "ramp": 0.0,
+        "steer": false,
+        "seed": 7507,
+        "initial_joint_jitter": 0.01,
+        "guard_diagnostics": true
+      }
+    },
+    {
+      "name": "noise_delay_7307",
+      "kind": "dash",
+      "cmd_vx": 8.0,
+      "score_included": true,
+      "self_contact_pairs": [],
+      "fell": false,
+      "fall_t": null,
+      "fall_reason": null,
+      "self_collision": false,
+      "peak_tilt_deg": 6.730717484386022,
+      "max_roll_abs_deg": 3.7242771987081666,
+      "max_pitch_abs_deg": 6.730717484386022,
+      "mechanical_energy_abs_J": 20920.70427860598,
+      "mechanical_energy_signed_J": 5413.575550904909,
+      "useful_progress_m": 100.0020244615231,
+      "mass_kg": 22.91382075,
+      "cot_abs": 0.9306813043233635,
+      "cot_signed": 0.2408290604213336,
+      "cot_abs_100m": 0.9306768632873672,
+      "cot_signed_100m": 0.24082560452437987,
+      "x_end": 100.0020244615231,
+      "max_abs_y": 0.06452076902917614,
+      "max_vx": 5.169870376586914,
+      "steady_vx": 4.8286276622791195,
+      "steady_forward_world_mps": 4.829363842347335,
+      "elapsed_sim_s": 22.39349999999316,
+      "top_forward_1s_mps": 4.861075364567723,
+      "terminal_lateral_m": 0.012510702411930287,
+      "terminal_yaw_rad": 0.02591046565702582,
+      "sim_dt": 0.0005,
+      "guard_observation_quantiles": {
+        "columns": [
+          "innovation",
+          "tilt",
+          "angular_rate"
+        ],
+        "quantiles": [
+          0.5,
+          0.9,
+          0.99,
+          1.0
+        ],
+        "values": [
+          [
+            0.09488648176193237,
+            0.04507384076714516,
+            0.9561386406421661
+          ],
+          [
+            0.12118619456887246,
+            0.07512339279055595,
+            1.5480098605155945
+          ],
+          [
+            0.14300984144210815,
+            0.10550713077187517,
+            2.4257171177864074
+          ],
+          [
+            0.15220114588737488,
+            0.1591183841228485,
+            3.286827564239502
+          ]
+        ]
+      },
+      "dash_time": 22.393069931145615,
+      "lost_lane": false,
+      "dash_avg_v": 4.465667293831564,
+      "policy": "traction5",
+      "policy_path": "analysis/stride_control/composites/traction5/final.pt",
+      "job": {
+        "name": "noise_delay_7307",
+        "kind": "dash",
+        "cmd_vx": 8.0,
+        "duration": 35,
+        "terrain": "flat",
+        "payload_kg": 0.0,
+        "payload_pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mu": 0.8,
+        "score_included": true,
+        "stop_at_x": 100.0,
+        "stand": 0.5,
+        "ramp": 1.0,
+        "steer": true,
+        "seed": 7307,
+        "noise": true,
+        "delay_ticks": 1,
+        "guard_diagnostics": true
+      }
+    },
+    {
+      "name": "jitter_8101",
+      "kind": "dash",
+      "cmd_vx": 8.0,
+      "score_included": true,
+      "self_contact_pairs": [],
+      "fell": false,
+      "fall_t": null,
+      "fall_reason": null,
+      "self_collision": false,
+      "peak_tilt_deg": 9.733049984917688,
+      "max_roll_abs_deg": 9.21864690922665,
+      "max_pitch_abs_deg": 9.733049984917688,
+      "mechanical_energy_abs_J": 21591.604584441677,
+      "mechanical_energy_signed_J": 7082.809157623198,
+      "useful_progress_m": 100.00216867127247,
+      "mass_kg": 22.91382075,
+      "cot_abs": 0.9605256817023888,
+      "cot_signed": 0.3150863599732722,
+      "cot_abs_100m": 0.9605218641283334,
+      "cot_signed_100m": 0.31510086505967044,
+      "x_end": 100.00216867127247,
+      "max_abs_y": 0.18347536112542162,
+      "max_vx": 7.784969806671143,
+      "steady_vx": 7.62092876908791,
+      "steady_forward_world_mps": 7.638753514339987,
+      "elapsed_sim_s": 14.722500000006502,
+      "top_forward_1s_mps": 7.6479922002007905,
+      "terminal_lateral_m": 0.04189885844506386,
+      "terminal_yaw_rad": 0.003417971324168516,
+      "sim_dt": 0.0005,
+      "guard_observation_quantiles": {
+        "columns": [
+          "innovation",
+          "tilt",
+          "angular_rate"
+        ],
+        "quantiles": [
+          0.5,
+          0.9,
+          0.99,
+          1.0
+        ],
+        "values": [
+          [
+            0.055635929107666016,
+            0.11513657122850418,
+            2.3662755489349365
+          ],
+          [
+            0.07121787965297699,
+            0.14479025602340698,
+            5.5550515174865716
+          ],
+          [
+            0.07225032150745392,
+            0.16177311956882476,
+            6.794024391174316
+          ],
+          [
+            0.07247491180896759,
+            0.17168499529361725,
+            6.937155723571777
+          ]
+        ]
+      },
+      "dash_time": 14.722219561352576,
+      "lost_lane": false,
+      "dash_avg_v": 6.792454057845385,
+      "policy": "traction5",
+      "policy_path": "analysis/stride_control/composites/traction5/final.pt",
+      "job": {
+        "name": "jitter_8101",
+        "kind": "dash",
+        "cmd_vx": 8.0,
+        "duration": 35,
+        "terrain": "flat",
+        "payload_kg": 0.0,
+        "payload_pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mu": 0.8,
+        "score_included": true,
+        "stop_at_x": 100.0,
+        "stand": 0.0,
+        "ramp": 0.0,
+        "steer": false,
+        "seed": 8101,
+        "initial_joint_jitter": 0.01,
+        "guard_diagnostics": true
+      }
+    },
+    {
+      "name": "noise_delay_7507",
+      "kind": "dash",
+      "cmd_vx": 8.0,
+      "score_included": true,
+      "self_contact_pairs": [],
+      "fell": false,
+      "fall_t": null,
+      "fall_reason": null,
+      "self_collision": false,
+      "peak_tilt_deg": 6.434247108361663,
+      "max_roll_abs_deg": 3.5064838081088427,
+      "max_pitch_abs_deg": 6.434247108361663,
+      "mechanical_energy_abs_J": 20920.287434467744,
+      "mechanical_energy_signed_J": 5397.511066215093,
+      "useful_progress_m": 100.00036076994196,
+      "mass_kg": 22.91382075,
+      "cot_abs": 0.9306782438403052,
+      "cot_signed": 0.24011840831294393,
+      "cot_abs_100m": 0.9306784254853245,
+      "cot_signed_100m": 0.2401209917739648,
+      "x_end": 100.00036076994196,
+      "max_abs_y": 0.08278559895436448,
+      "max_vx": 5.113549709320068,
+      "steady_vx": 4.813151257548166,
+      "steady_forward_world_mps": 4.81536138793431,
+      "elapsed_sim_s": 22.387499999993175,
+      "top_forward_1s_mps": 4.858915863562672,
+      "terminal_lateral_m": -0.04012424866630505,
+      "terminal_yaw_rad": 0.021214274129798608,
+      "sim_dt": 0.0005,
+      "guard_observation_quantiles": {
+        "columns": [
+          "innovation",
+          "tilt",
+          "angular_rate"
+        ],
+        "quantiles": [
+          0.5,
+          0.9,
+          0.99,
+          1.0
+        ],
+        "values": [
+          [
+            0.09703902155160904,
+            0.04608271270990372,
+            0.94157874584198
+          ],
+          [
+            0.11859203204512599,
+            0.0771157167851925,
+            1.5295394301414489
+          ],
+          [
+            0.13977403938770294,
+            0.1069149931520222,
+            2.3363446068763727
+          ],
+          [
+            0.15612217783927917,
+            0.13700883090496063,
+            3.1114819049835205
+          ]
+        ]
+      },
+      "dash_time": 22.38742641177344,
+      "lost_lane": false,
+      "dash_avg_v": 4.466793018576288,
+      "policy": "traction5",
+      "policy_path": "analysis/stride_control/composites/traction5/final.pt",
+      "job": {
+        "name": "noise_delay_7507",
+        "kind": "dash",
+        "cmd_vx": 8.0,
+        "duration": 35,
+        "terrain": "flat",
+        "payload_kg": 0.0,
+        "payload_pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mu": 0.8,
+        "score_included": true,
+        "stop_at_x": 100.0,
+        "stand": 0.5,
+        "ramp": 1.0,
+        "steer": true,
+        "seed": 7507,
+        "noise": true,
+        "delay_ticks": 1,
+        "guard_diagnostics": true
+      }
+    },
+    {
+      "name": "jitter_8303",
+      "kind": "dash",
+      "cmd_vx": 8.0,
+      "score_included": true,
+      "self_contact_pairs": [],
+      "fell": false,
+      "fall_t": null,
+      "fall_reason": null,
+      "self_collision": false,
+      "peak_tilt_deg": 9.332493680602326,
+      "max_roll_abs_deg": 9.332493680602326,
+      "max_pitch_abs_deg": 8.108173201175267,
+      "mechanical_energy_abs_J": 21571.329288274548,
+      "mechanical_energy_signed_J": 7092.297728145841,
+      "useful_progress_m": 100.00220305273588,
+      "mass_kg": 22.91382075,
+      "cot_abs": 0.959623383486645,
+      "cot_signed": 0.3155083607331253,
+      "cot_abs_100m": 0.9596258060709495,
+      "cot_signed_100m": 0.3155195935102531,
+      "x_end": 100.00220305273588,
+      "max_abs_y": 0.31223205574282653,
+      "max_vx": 7.786098003387451,
+      "steady_vx": 7.618369693186746,
+      "steady_forward_world_mps": 7.636040407663598,
+      "elapsed_sim_s": 14.697500000006471,
+      "top_forward_1s_mps": 7.644770952511763,
+      "terminal_lateral_m": 0.1454723119822698,
+      "terminal_yaw_rad": -0.00840398610000921,
+      "sim_dt": 0.0005,
+      "guard_observation_quantiles": {
+        "columns": [
+          "innovation",
+          "tilt",
+          "angular_rate"
+        ],
+        "quantiles": [
+          0.5,
+          0.9,
+          0.99,
+          1.0
+        ],
+        "values": [
+          [
+            0.05488824471831322,
+            0.11496860533952713,
+            2.3821287155151367
+          ],
+          [
+            0.07145874947309494,
+            0.14346915781497954,
+            5.562920093536377
+          ],
+          [
+            0.07236555963754654,
+            0.16039427548646926,
+            6.815728702545165
+          ],
+          [
+            0.07243075966835022,
+            0.1753743588924408,
+            6.981128692626953
+          ]
+        ]
+      },
+      "dash_time": 14.69721556926983,
+      "lost_lane": false,
+      "dash_avg_v": 6.804009883959815,
+      "policy": "traction5",
+      "policy_path": "analysis/stride_control/composites/traction5/final.pt",
+      "job": {
+        "name": "jitter_8303",
+        "kind": "dash",
+        "cmd_vx": 8.0,
+        "duration": 35,
+        "terrain": "flat",
+        "payload_kg": 0.0,
+        "payload_pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mu": 0.8,
+        "score_included": true,
+        "stop_at_x": 100.0,
+        "stand": 0.0,
+        "ramp": 0.0,
+        "steer": false,
+        "seed": 8303,
+        "initial_joint_jitter": 0.01,
+        "guard_diagnostics": true
+      }
+    },
+    {
+      "name": "noise_delay_8101",
+      "kind": "dash",
+      "cmd_vx": 8.0,
+      "score_included": true,
+      "self_contact_pairs": [],
+      "fell": false,
+      "fall_t": null,
+      "fall_reason": null,
+      "self_collision": false,
+      "peak_tilt_deg": 6.21809105038716,
+      "max_roll_abs_deg": 4.054987249490633,
+      "max_pitch_abs_deg": 6.21809105038716,
+      "mechanical_energy_abs_J": 20884.153741439943,
+      "mechanical_energy_signed_J": 5402.978358359075,
+      "useful_progress_m": 100.00078955281319,
+      "mass_kg": 22.91382075,
+      "cot_abs": 0.9290667850355353,
+      "cot_signed": 0.24036060044208116,
+      "cot_abs_100m": 0.929066001405131,
+      "cot_signed_100m": 0.2403652161539342,
+      "x_end": 100.00078955281319,
+      "max_abs_y": 0.08468193374608259,
+      "max_vx": 5.1054863929748535,
+      "steady_vx": 4.801356479303161,
+      "steady_forward_world_mps": 4.802732258889828,
+      "elapsed_sim_s": 22.340999999993283,
+      "top_forward_1s_mps": 4.88246910016548,
+      "terminal_lateral_m": -0.004688193553824713,
+      "terminal_yaw_rad": -0.027713852139370623,
+      "sim_dt": 0.0005,
+      "guard_observation_quantiles": {
+        "columns": [
+          "innovation",
+          "tilt",
+          "angular_rate"
+        ],
+        "quantiles": [
+          0.5,
+          0.9,
+          0.99,
+          1.0
+        ],
+        "values": [
+          [
+            0.09740608930587769,
+            0.046015577390789986,
+            0.9503338932991028
+          ],
+          [
+            0.11870197206735611,
+            0.07676824629306793,
+            1.502745318412781
+          ],
+          [
+            0.1369824856519699,
+            0.09993291243910787,
+            2.400755133628844
+          ],
+          [
+            0.14862491190433502,
+            0.13174690306186676,
+            3.2082905769348145
+          ]
+        ]
+      },
+      "dash_time": 22.340841944244893,
+      "lost_lane": false,
+      "dash_avg_v": 4.476107044200296,
+      "policy": "traction5",
+      "policy_path": "analysis/stride_control/composites/traction5/final.pt",
+      "job": {
+        "name": "noise_delay_8101",
+        "kind": "dash",
+        "cmd_vx": 8.0,
+        "duration": 35,
+        "terrain": "flat",
+        "payload_kg": 0.0,
+        "payload_pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mu": 0.8,
+        "score_included": true,
+        "stop_at_x": 100.0,
+        "stand": 0.5,
+        "ramp": 1.0,
+        "steer": true,
+        "seed": 8101,
+        "noise": true,
+        "delay_ticks": 1,
+        "guard_diagnostics": true
+      }
+    },
+    {
+      "name": "loaded_fast_center",
+      "kind": "dash",
+      "cmd_vx": 8.0,
+      "score_included": true,
+      "self_contact_pairs": [],
+      "fell": false,
+      "fall_t": null,
+      "fall_reason": null,
+      "self_collision": false,
+      "peak_tilt_deg": 7.999616610035102,
+      "max_roll_abs_deg": 6.700963798200219,
+      "max_pitch_abs_deg": 7.999616610035102,
+      "mechanical_energy_abs_J": 23722.706552395102,
+      "mechanical_energy_signed_J": 7590.816477587858,
+      "useful_progress_m": 100.00107745785142,
+      "mass_kg": 27.91382075,
+      "cot_abs": 0.8663058850367845,
+      "cot_signed": 0.27720146401695595,
+      "cot_abs_100m": 0.8663056615825772,
+      "cot_signed_100m": 0.27720400191514,
+      "x_end": 100.00107745785142,
+      "max_abs_y": 0.08458820652842002,
+      "max_vx": 6.962845325469971,
+      "steady_vx": 6.711849026679992,
+      "steady_forward_world_mps": 6.719056136259411,
+      "elapsed_sim_s": 17.741000000004004,
+      "top_forward_1s_mps": 6.8185587979623525,
+      "terminal_lateral_m": 0.06379182039061237,
+      "terminal_yaw_rad": 0.03974208712182898,
+      "sim_dt": 0.0005,
+      "guard_observation_quantiles": {
+        "columns": [
+          "innovation",
+          "tilt",
+          "angular_rate"
+        ],
+        "quantiles": [
+          0.5,
+          0.9,
+          0.99,
+          1.0
+        ],
+        "values": [
+          [
+            0.033171048387885094,
+            0.08569049835205078,
+            1.9136784672737122
+          ],
+          [
+            0.05063674598932266,
+            0.12756202518939974,
+            3.3783867597579955
+          ],
+          [
+            0.05379553511738777,
+            0.14694706201553345,
+            4.59655622959137
+          ],
+          [
+            0.053835753351449966,
+            0.15870164334774017,
+            5.049612998962402
+          ]
+        ]
+      },
+      "dash_time": 17.74084359889644,
+      "lost_lane": false,
+      "dash_avg_v": 5.63671053422851,
+      "policy": "traction5",
+      "policy_path": "analysis/stride_control/composites/traction5/final.pt",
+      "job": {
+        "name": "loaded_fast_center",
+        "kind": "dash",
+        "cmd_vx": 8.0,
+        "duration": 35,
+        "terrain": "flat",
+        "payload_kg": 5.0,
+        "payload_pos": [
+          0,
+          0,
+          0.14
+        ],
+        "mu": 0.8,
+        "score_included": true,
+        "stop_at_x": 100.0,
+        "stand": 0.5,
+        "ramp": 1.0,
+        "steer": true,
+        "guard_diagnostics": true
+      }
+    },
+    {
+      "name": "loaded_fast_front",
+      "kind": "dash",
+      "cmd_vx": 8.0,
+      "score_included": true,
+      "self_contact_pairs": [],
+      "fell": false,
+      "fall_t": null,
+      "fall_reason": null,
+      "self_collision": false,
+      "peak_tilt_deg": 9.998098779987908,
+      "max_roll_abs_deg": 9.998098779987908,
+      "max_pitch_abs_deg": 7.7042715834436954,
+      "mechanical_energy_abs_J": 23478.782243827427,
+      "mechanical_energy_signed_J": 7579.609988329478,
+      "useful_progress_m": 100.00114259121695,
+      "mass_kg": 27.91382075,
+      "cot_abs": 0.8573976977943809,
+      "cot_signed": 0.2767920451190141,
+      "cot_abs_100m": 0.8573971370270809,
+      "cot_signed_100m": 0.27679737527624665,
+      "x_end": 100.00114259121695,
+      "max_abs_y": 0.16946514686504238,
+      "max_vx": 7.227891445159912,
+      "steady_vx": 6.968757024451868,
+      "steady_forward_world_mps": 6.970993922384736,
+      "elapsed_sim_s": 16.642000000006565,
+      "top_forward_1s_mps": 7.077314336792185,
+      "terminal_lateral_m": -0.11503309696426722,
+      "terminal_yaw_rad": -0.011432470475107861,
+      "sim_dt": 0.0005,
+      "guard_observation_quantiles": {
+        "columns": [
+          "innovation",
+          "tilt",
+          "angular_rate"
+        ],
+        "quantiles": [
+          0.5,
+          0.9,
+          0.99,
+          1.0
+        ],
+        "values": [
+          [
+            0.03485824167728424,
+            0.07324030250310898,
+            1.8997020721435547
+          ],
+          [
+            0.04476892203092575,
+            0.13803167045116427,
+            3.528346300125122
+          ],
+          [
+            0.05216694623231888,
+            0.1566582059860229,
+            4.652864227294922
+          ],
+          [
+            0.05516034737229347,
+            0.17962335050106049,
+            4.8978447914123535
+          ]
+        ]
+      },
+      "dash_time": 16.64183711620263,
+      "lost_lane": false,
+      "dash_avg_v": 6.008951974577324,
+      "policy": "traction5",
+      "policy_path": "analysis/stride_control/composites/traction5/final.pt",
+      "job": {
+        "name": "loaded_fast_front",
+        "kind": "dash",
+        "cmd_vx": 8.0,
+        "duration": 35,
+        "terrain": "flat",
+        "payload_kg": 5.0,
+        "payload_pos": [
+          0.07,
+          0.07,
+          0.14
+        ],
+        "mu": 0.8,
+        "score_included": true,
+        "stop_at_x": 100.0,
+        "stand": 0.5,
+        "ramp": 1.0,
+        "steer": true,
+        "guard_diagnostics": true
+      }
+    },
+    {
+      "name": "noise_delay_8303",
+      "kind": "dash",
+      "cmd_vx": 8.0,
+      "score_included": true,
+      "self_contact_pairs": [],
+      "fell": false,
+      "fall_t": null,
+      "fall_reason": null,
+      "self_collision": false,
+      "peak_tilt_deg": 6.467242974000601,
+      "max_roll_abs_deg": 3.51583183513055,
+      "max_pitch_abs_deg": 6.467242974000601,
+      "mechanical_energy_abs_J": 20849.648967830453,
+      "mechanical_energy_signed_J": 5380.792282106598,
+      "useful_progress_m": 100.00220121802448,
+      "mass_kg": 22.91382075,
+      "cot_abs": 0.9275186886591812,
+      "cot_signed": 0.23937023635972896,
+      "cot_abs_100m": 0.9275184025332525,
+      "cot_signed_100m": 0.2393658355953055,
+      "x_end": 100.00220121802448,
+      "max_abs_y": 0.08459851557415549,
+      "max_vx": 5.202582359313965,
+      "steady_vx": 4.832380591340326,
+      "steady_forward_world_mps": 4.8336814134490345,
+      "elapsed_sim_s": 22.314499999993345,
+      "top_forward_1s_mps": 4.864139340799511,
+      "terminal_lateral_m": -0.022484617947428315,
+      "terminal_yaw_rad": -0.010023623166341237,
+      "sim_dt": 0.0005,
+      "guard_observation_quantiles": {
+        "columns": [
+          "innovation",
+          "tilt",
+          "angular_rate"
+        ],
+        "quantiles": [
+          0.5,
+          0.9,
+          0.99,
+          1.0
+        ],
+        "values": [
+          [
+            0.09842817485332489,
+            0.04601351544260979,
+            0.9524554312229156
+          ],
+          [
+            0.12165791541337967,
+            0.07985610887408257,
+            1.5129769444465637
+          ],
+          [
+            0.13508909940719604,
+            0.10759491920471162,
+            2.443698799610137
+          ],
+          [
+            0.1492971032857895,
+            0.13278380036354065,
+            2.8252792358398438
+          ]
+        ]
+      },
+      "dash_time": 22.314031516840718,
+      "lost_lane": false,
+      "dash_avg_v": 4.481485110591897,
+      "policy": "traction5",
+      "policy_path": "analysis/stride_control/composites/traction5/final.pt",
+      "job": {
+        "name": "noise_delay_8303",
+        "kind": "dash",
+        "cmd_vx": 8.0,
+        "duration": 35,
+        "terrain": "flat",
+        "payload_kg": 0.0,
+        "payload_pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mu": 0.8,
+        "score_included": true,
+        "stop_at_x": 100.0,
+        "stand": 0.5,
+        "ramp": 1.0,
+        "steer": true,
+        "seed": 8303,
+        "noise": true,
+        "delay_ticks": 1,
+        "guard_diagnostics": true
+      }
+    },
+    {
+      "name": "loaded_fast_rear",
+      "kind": "dash",
+      "cmd_vx": 8.0,
+      "score_included": true,
+      "self_contact_pairs": [],
+      "fell": false,
+      "fall_t": null,
+      "fall_reason": null,
+      "self_collision": false,
+      "peak_tilt_deg": 8.836346159946766,
+      "max_roll_abs_deg": 8.836346159946766,
+      "max_pitch_abs_deg": 8.544593108743415,
+      "mechanical_energy_abs_J": 24493.224185129908,
+      "mechanical_energy_signed_J": 7681.222189637982,
+      "useful_progress_m": 100.00059955209484,
+      "mass_kg": 27.91382075,
+      "cot_abs": 0.894447925351918,
+      "cot_signed": 0.2805042406732199,
+      "cot_abs_100m": 0.8944476164090526,
+      "cot_signed_100m": 0.2805030045050691,
+      "x_end": 100.00059955209484,
+      "max_abs_y": 0.2005264111858905,
+      "max_vx": 6.284293174743652,
+      "steady_vx": 5.965171410669734,
+      "steady_forward_world_mps": 5.98478841044763,
+      "elapsed_sim_s": 18.66950000000184,
+      "top_forward_1s_mps": 6.0346337645157035,
+      "terminal_lateral_m": 0.13642363076972278,
+      "terminal_yaw_rad": -0.05688190674977425,
+      "sim_dt": 0.0005,
+      "guard_observation_quantiles": {
+        "columns": [
+          "innovation",
+          "tilt",
+          "angular_rate"
+        ],
+        "quantiles": [
+          0.5,
+          0.9,
+          0.99,
+          1.0
+        ],
+        "values": [
+          [
+            0.022570615634322166,
+            0.10115674510598183,
+            1.7666123509407043
+          ],
+          [
+            0.042808763682842255,
+            0.1512319952249527,
+            2.605550241470337
+          ],
+          [
+            0.04838939022272824,
+            0.1722881558537483,
+            3.7977917528152463
+          ],
+          [
+            0.05243457853794098,
+            0.1856895238161087,
+            4.011192321777344
+          ]
+        ]
+      },
+      "dash_time": 18.669398371070578,
+      "lost_lane": false,
+      "dash_avg_v": 5.3563590005640656,
+      "policy": "traction5",
+      "policy_path": "analysis/stride_control/composites/traction5/final.pt",
+      "job": {
+        "name": "loaded_fast_rear",
+        "kind": "dash",
+        "cmd_vx": 8.0,
+        "duration": 35,
+        "terrain": "flat",
+        "payload_kg": 5.0,
+        "payload_pos": [
+          -0.07,
+          -0.07,
+          0.14
+        ],
+        "mu": 0.8,
+        "score_included": true,
+        "stop_at_x": 100.0,
+        "stand": 0.5,
+        "ramp": 1.0,
+        "steer": true,
+        "guard_diagnostics": true
+      }
+    },
+    {
+      "name": "low_friction_fast",
+      "kind": "dash",
+      "cmd_vx": 8.0,
+      "score_included": true,
+      "self_contact_pairs": [],
+      "fell": false,
+      "fall_t": null,
+      "fall_reason": null,
+      "self_collision": false,
+      "peak_tilt_deg": 10.44595208676209,
+      "max_roll_abs_deg": 10.44595208676209,
+      "max_pitch_abs_deg": 8.102039616340798,
+      "mechanical_energy_abs_J": 22183.512392206332,
+      "mechanical_energy_signed_J": 7105.2667555445505,
+      "useful_progress_m": 100.00112521263758,
+      "mass_kg": 22.91382075,
+      "cot_abs": 0.9868676325406945,
+      "cot_signed": 0.3160887084805309,
+      "cot_abs_100m": 0.9868688611472903,
+      "cot_signed_100m": 0.3160875117000729,
+      "x_end": 100.00112521263758,
+      "max_abs_y": 0.10789375188736591,
+      "max_vx": 7.340273857116699,
+      "steady_vx": 7.035237483978271,
+      "steady_forward_world_mps": 7.047228261454863,
+      "elapsed_sim_s": 16.58900000000669,
+      "top_forward_1s_mps": 7.0893175819602305,
+      "terminal_lateral_m": 0.07724663378567397,
+      "terminal_yaw_rad": -0.0035973689247852515,
+      "sim_dt": 0.0005,
+      "guard_observation_quantiles": {
+        "columns": [
+          "innovation",
+          "tilt",
+          "angular_rate"
+        ],
+        "quantiles": [
+          0.5,
+          0.9,
+          0.99,
+          1.0
+        ],
+        "values": [
+          [
+            0.056010663509368896,
+            0.09468115121126175,
+            2.288941264152527
+          ],
+          [
+            0.06862369179725647,
+            0.14666007012128832,
+            5.551533842086792
+          ],
+          [
+            0.07351098954677582,
+            0.17197439089417457,
+            7.648276925086977
+          ],
+          [
+            0.07400672882795334,
+            0.1917867362499237,
+            8.035847663879395
+          ]
+        ]
+      },
+      "dash_time": 16.58883791382357,
+      "lost_lane": false,
+      "dash_avg_v": 6.0281498028665075,
+      "policy": "traction5",
+      "policy_path": "analysis/stride_control/composites/traction5/final.pt",
+      "job": {
+        "name": "low_friction_fast",
+        "kind": "dash",
+        "cmd_vx": 8.0,
+        "duration": 35,
+        "terrain": "flat",
+        "payload_kg": 0.0,
+        "payload_pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mu": 0.4,
+        "score_included": true,
+        "stop_at_x": 100.0,
+        "stand": 0.5,
+        "ramp": 1.0,
+        "steer": true,
+        "guard_diagnostics": true
+      }
+    },
+    {
+      "name": "robust_load_front_6101",
+      "kind": "dash",
+      "cmd_vx": 5.5,
+      "score_included": true,
+      "self_contact_pairs": [],
+      "fell": false,
+      "fall_t": null,
+      "fall_reason": null,
+      "self_collision": false,
+      "peak_tilt_deg": 7.857939886626744,
+      "max_roll_abs_deg": 7.857939886626744,
+      "max_pitch_abs_deg": 6.043093821325813,
+      "mechanical_energy_abs_J": 19475.719044097754,
+      "mechanical_energy_signed_J": 5742.934800132186,
+      "useful_progress_m": 100.00293257202543,
+      "mass_kg": 27.91382075,
+      "cot_abs": 0.7112011861536375,
+      "cot_signed": 0.20971662368968158,
+      "cot_abs_100m": 0.7112054679346455,
+      "cot_signed_100m": 0.20971653063324017,
+      "x_end": 100.00293257202543,
+      "max_abs_y": 0.5708545987911677,
+      "max_vx": 6.017876625061035,
+      "steady_vx": 5.954993977546692,
+      "steady_forward_world_mps": 5.954319549133789,
+      "elapsed_sim_s": 18.761000000001626,
+      "top_forward_1s_mps": 5.961215499448556,
+      "terminal_lateral_m": 0.5705012612317996,
+      "terminal_yaw_rad": 0.04460819238384544,
+      "sim_dt": 0.0005,
+      "guard_observation_quantiles": {
+        "columns": [
+          "innovation",
+          "tilt",
+          "angular_rate"
+        ],
+        "quantiles": [
+          0.5,
+          0.9,
+          0.99,
+          1.0
+        ],
+        "values": [
+          [
+            0.029154255986213684,
+            0.05182075873017311,
+            1.6489375829696655
+          ],
+          [
+            0.040198858827352524,
+            0.12548154294490818,
+            2.564315223693848
+          ],
+          [
+            0.042689197063446045,
+            0.14086559504270554,
+            3.4238161993026734
+          ],
+          [
+            0.04277960956096649,
+            0.14366832375526428,
+            3.4968819618225098
+          ]
+        ]
+      },
+      "dash_time": 18.760503967368365,
+      "lost_lane": false,
+      "dash_avg_v": 5.330347211031108,
+      "policy": "traction5",
+      "policy_path": "analysis/stride_control/composites/traction5/final.pt",
+      "job": {
+        "name": "robust_load_front_6101",
+        "kind": "dash",
+        "cmd_vx": 5.5,
+        "duration": 35,
+        "terrain": "flat",
+        "payload_kg": 5.0,
+        "payload_pos": [
+          0.07,
+          0.07,
+          0.14
+        ],
+        "mu": 0.8,
+        "score_included": true,
+        "stop_at_x": 100.0,
+        "stand": 0.5,
+        "ramp": 1.0,
+        "steer": false,
+        "seed": 6101,
+        "initial_joint_jitter": 0.01,
+        "guard_diagnostics": true
+      }
+    },
+    {
+      "name": "rough_fast",
+      "kind": "dash",
+      "cmd_vx": 8.0,
+      "score_included": true,
+      "self_contact_pairs": [],
+      "fell": false,
+      "fall_t": null,
+      "fall_reason": null,
+      "self_collision": false,
+      "peak_tilt_deg": 37.71390373145189,
+      "max_roll_abs_deg": 37.71390373145189,
+      "max_pitch_abs_deg": 17.78226015946699,
+      "mechanical_energy_abs_J": 26980.213079226265,
+      "mechanical_energy_signed_J": 9154.307301729204,
+      "useful_progress_m": 100.00134800239252,
+      "mass_kg": 22.91382075,
+      "cot_abs": 1.200253558463463,
+      "cot_signed": 0.40724251813372403,
+      "cot_abs_100m": 1.2002545800843534,
+      "cot_signed_100m": 0.4072407739656598,
+      "x_end": 100.00134800239252,
+      "max_abs_y": 0.6249427004156957,
+      "max_vx": 6.311113357543945,
+      "steady_vx": 5.240977130719085,
+      "steady_forward_world_mps": 5.2594260123686,
+      "elapsed_sim_s": 20.470499999997642,
+      "top_forward_1s_mps": 6.0413239084337285,
+      "terminal_lateral_m": -0.05693703922557966,
+      "terminal_yaw_rad": -0.04498405756019775,
+      "sim_dt": 0.0005,
+      "guard_observation_quantiles": {
+        "columns": [
+          "innovation",
+          "tilt",
+          "angular_rate"
+        ],
+        "quantiles": [
+          0.5,
+          0.9,
+          0.99,
+          1.0
+        ],
+        "values": [
+          [
+            0.04394865781068802,
+            0.09630949795246124,
+            2.1374223232269287
+          ],
+          [
+            0.06146763637661934,
+            0.20932614803314215,
+            5.015675020217896
+          ],
+          [
+            0.07635828852653503,
+            0.42546976894140237,
+            7.525151963233947
+          ],
+          [
+            0.07853808254003525,
+            0.6062334179878235,
+            8.441855430603027
+          ]
+        ]
+      },
+      "dash_time": 20.47025713645165,
+      "lost_lane": false,
+      "dash_avg_v": 4.8851364852632315,
+      "policy": "traction5",
+      "policy_path": "analysis/stride_control/composites/traction5/final.pt",
+      "job": {
+        "name": "rough_fast",
+        "kind": "dash",
+        "cmd_vx": 8.0,
+        "duration": 45,
+        "terrain": "lane:0.1",
+        "payload_kg": 0.0,
+        "payload_pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mu": 0.8,
+        "score_included": true,
+        "stop_at_x": 100.0,
+        "stand": 0.5,
+        "ramp": 1.0,
+        "steer": true,
+        "guard_diagnostics": true
+      }
+    },
+    {
+      "name": "stop_restart_load0.0",
+      "kind": "transition",
+      "cmd_vx": 0.0,
+      "score_included": true,
+      "self_contact_pairs": [],
+      "fell": false,
+      "fall_t": null,
+      "fall_reason": null,
+      "self_collision": false,
+      "peak_tilt_deg": 18.14510804341521,
+      "max_roll_abs_deg": 18.14510804341521,
+      "max_pitch_abs_deg": 11.949783700721758,
+      "mechanical_energy_abs_J": 15079.721341004137,
+      "mechanical_energy_signed_J": 5157.094827184316,
+      "useful_progress_m": 65.6485163368012,
+      "mass_kg": 22.91382075,
+      "cot_abs": 1.021884665331,
+      "cot_signed": 0.3494730441223497,
+      "cot_abs_100m": null,
+      "cot_signed_100m": null,
+      "x_end": 65.6485163368012,
+      "max_abs_y": 0.4496886509214812,
+      "max_vx": 7.467159271240234,
+      "steady_vx": -0.36047205922022385,
+      "steady_forward_world_mps": -0.3602965843266992,
+      "elapsed_sim_s": 27.999999999980094,
+      "top_forward_1s_mps": 7.214751375024237,
+      "terminal_lateral_m": -0.44977448448451696,
+      "terminal_yaw_rad": 0.03146997363305562,
+      "sim_dt": 0.0005,
+      "guard_observation_quantiles": {
+        "columns": [
+          "innovation",
+          "tilt",
+          "angular_rate"
+        ],
+        "quantiles": [
+          0.5,
+          0.9,
+          0.99,
+          1.0
+        ],
+        "values": [
+          [
+            0.0002428059233352542,
+            0.030539250932633877,
+            0.04300687462091446
+          ],
+          [
+            0.05962411314249039,
+            0.12045737877488139,
+            2.9377002954483036
+          ],
+          [
+            0.0700840950012207,
+            0.1609579648077488,
+            5.890333533287048
+          ],
+          [
+            0.14840678870677948,
+            0.3667603135108948,
+            10.631053924560547
+          ]
+        ]
+      },
+      "transition_segments": [
+        {
+          "start_s": 0,
+          "end_s": 3,
+          "command_mps": 0.0,
+          "vx_rmse": 0.0009920797134725936,
+          "vy_rms": 9.104541720146004e-09
+        },
+        {
+          "start_s": 3,
+          "end_s": 8,
+          "command_mps": 8.0,
+          "vx_rmse": 2.228174716835664,
+          "vy_rms": 0.21430113632389927
+        },
+        {
+          "start_s": 8,
+          "end_s": 12,
+          "command_mps": 2.0,
+          "vx_rmse": 0.4342196002419465,
+          "vy_rms": 0.005465897216355226
+        },
+        {
+          "start_s": 12,
+          "end_s": 17,
+          "command_mps": 8.0,
+          "vx_rmse": 1.8863697247834175,
+          "vy_rms": 0.2265570551687229
+        },
+        {
+          "start_s": 17,
+          "end_s": 22,
+          "command_mps": 0.0,
+          "vx_rmse": 0.018494929687320447,
+          "vy_rms": 0.011249344816426636
+        },
+        {
+          "start_s": 22,
+          "end_s": 28,
+          "command_mps": -0.5,
+          "vx_rmse": 0.1380328753234166,
+          "vy_rms": 0.008881023880627694
+        }
+      ],
+      "policy": "traction5",
+      "policy_path": "analysis/stride_control/composites/traction5/final.pt",
+      "job": {
+        "name": "stop_restart_load0.0",
+        "kind": "transition",
+        "cmd_vx": 0.0,
+        "duration": 28,
+        "terrain": "flat",
+        "payload_kg": 0.0,
+        "payload_pos": [
+          0.07,
+          0.07,
+          0.14
+        ],
+        "mu": 0.8,
+        "score_included": true,
+        "stand": 0.0,
+        "ramp": 0.0,
+        "vx_events": [
+          [
+            0,
+            3,
+            0.0
+          ],
+          [
+            3,
+            8,
+            8.0
+          ],
+          [
+            8,
+            12,
+            2.0
+          ],
+          [
+            12,
+            17,
+            8.0
+          ],
+          [
+            17,
+            22,
+            0.0
+          ],
+          [
+            22,
+            28,
+            -0.5
+          ]
+        ],
+        "guard_diagnostics": true
+      }
+    },
+    {
+      "name": "stop_restart_load5.0",
+      "kind": "transition",
+      "cmd_vx": 0.0,
+      "score_included": true,
+      "self_contact_pairs": [],
+      "fell": false,
+      "fall_t": null,
+      "fall_reason": null,
+      "self_collision": false,
+      "peak_tilt_deg": 13.571659435893194,
+      "max_roll_abs_deg": 13.571659435893194,
+      "max_pitch_abs_deg": 12.881629369013652,
+      "mechanical_energy_abs_J": 15114.905262657663,
+      "mechanical_energy_signed_J": 5146.409131971521,
+      "useful_progress_m": 59.81595375679235,
+      "mass_kg": 27.91382075,
+      "cot_abs": 0.9227841043218264,
+      "cot_signed": 0.3141947937346836,
+      "cot_abs_100m": null,
+      "cot_signed_100m": null,
+      "x_end": 59.81595375679235,
+      "max_abs_y": 0.6654942270340584,
+      "max_vx": 6.677840709686279,
+      "steady_vx": -0.372159310389514,
+      "steady_forward_world_mps": -0.36753322527400045,
+      "elapsed_sim_s": 27.999999999980094,
+      "top_forward_1s_mps": 6.407657071331876,
+      "terminal_lateral_m": -0.2971418903315865,
+      "terminal_yaw_rad": -0.1580935340279821,
+      "sim_dt": 0.0005,
+      "guard_observation_quantiles": {
+        "columns": [
+          "innovation",
+          "tilt",
+          "angular_rate"
+        ],
+        "quantiles": [
+          0.5,
+          0.9,
+          0.99,
+          1.0
+        ],
+        "values": [
+          [
+            0.0002461783878970891,
+            0.03413517773151398,
+            0.06598742678761482
+          ],
+          [
+            0.03692527115345001,
+            0.12442477867007262,
+            2.3316485404968263
+          ],
+          [
+            0.04237870126962662,
+            0.16919300749897956,
+            3.9939244699478147
+          ],
+          [
+            0.04338782653212547,
+            0.29872623085975647,
+            5.263739585876465
+          ]
+        ]
+      },
+      "transition_segments": [
+        {
+          "start_s": 0,
+          "end_s": 3,
+          "command_mps": 0.0,
+          "vx_rmse": 0.003180164344873733,
+          "vy_rms": 0.00014090119575214675
+        },
+        {
+          "start_s": 3,
+          "end_s": 8,
+          "command_mps": 8.0,
+          "vx_rmse": 2.6265939662299433,
+          "vy_rms": 0.13253943327117723
+        },
+        {
+          "start_s": 8,
+          "end_s": 12,
+          "command_mps": 2.0,
+          "vx_rmse": 0.32836058663370926,
+          "vy_rms": 0.007737319571098673
+        },
+        {
+          "start_s": 12,
+          "end_s": 17,
+          "command_mps": 8.0,
+          "vx_rmse": 2.444263804934622,
+          "vy_rms": 0.13715372900104353
+        },
+        {
+          "start_s": 17,
+          "end_s": 22,
+          "command_mps": 0.0,
+          "vx_rmse": 0.050789602135826,
+          "vy_rms": 0.011662391557967725
+        },
+        {
+          "start_s": 22,
+          "end_s": 28,
+          "command_mps": -0.5,
+          "vx_rmse": 0.12620147045818955,
+          "vy_rms": 0.007610177124716293
+        }
+      ],
+      "policy": "traction5",
+      "policy_path": "analysis/stride_control/composites/traction5/final.pt",
+      "job": {
+        "name": "stop_restart_load5.0",
+        "kind": "transition",
+        "cmd_vx": 0.0,
+        "duration": 28,
+        "terrain": "flat",
+        "payload_kg": 5.0,
+        "payload_pos": [
+          0.07,
+          0.07,
+          0.14
+        ],
+        "mu": 0.8,
+        "score_included": true,
+        "stand": 0.0,
+        "ramp": 0.0,
+        "vx_events": [
+          [
+            0,
+            3,
+            0.0
+          ],
+          [
+            3,
+            8,
+            8.0
+          ],
+          [
+            8,
+            12,
+            2.0
+          ],
+          [
+            12,
+            17,
+            8.0
+          ],
+          [
+            17,
+            22,
+            0.0
+          ],
+          [
+            22,
+            28,
+            -0.5
+          ]
+        ],
+        "guard_diagnostics": true
+      }
+    },
+    {
+      "name": "robust_load_rear_6101",
+      "kind": "dash",
+      "cmd_vx": 5.5,
+      "score_included": true,
+      "self_contact_pairs": [],
+      "fell": false,
+      "fall_t": null,
+      "fall_reason": null,
+      "self_collision": false,
+      "peak_tilt_deg": 7.090322513991783,
+      "max_roll_abs_deg": 6.7347926041553245,
+      "max_pitch_abs_deg": 7.090322513991783,
+      "mechanical_energy_abs_J": 18964.274658071234,
+      "mechanical_energy_signed_J": 5566.013757501595,
+      "useful_progress_m": 100.00015971714491,
+      "mass_kg": 27.91382075,
+      "cot_abs": 0.6925438073254983,
+      "cot_signed": 0.20326157623991623,
+      "cot_abs_100m": 0.6925436636896918,
+      "cot_signed_100m": 0.20326117731752244,
+      "x_end": 100.00015971714491,
+      "max_abs_y": 3.5690180025415814,
+      "max_vx": 6.051668643951416,
+      "steady_vx": 5.956341648101807,
+      "steady_forward_world_mps": 5.952232712654629,
+      "elapsed_sim_s": 19.12000000000079,
+      "top_forward_1s_mps": 5.959219173720626,
+      "terminal_lateral_m": 3.573457087265088,
+      "terminal_yaw_rad": 0.016920688116658346,
+      "sim_dt": 0.0005,
+      "guard_observation_quantiles": {
+        "columns": [
+          "innovation",
+          "tilt",
+          "angular_rate"
+        ],
+        "quantiles": [
+          0.5,
+          0.9,
+          0.99,
+          1.0
+        ],
+        "values": [
+          [
+            0.02850663661956787,
+            0.04952662251889706,
+            1.320843756198883
+          ],
+          [
+            0.038106732070446014,
+            0.10034456476569176,
+            2.25520396232605
+          ],
+          [
+            0.040137239173054694,
+            0.11607803739607334,
+            3.1300687670707705
+          ],
+          [
+            0.04016553983092308,
+            0.1242881715297699,
+            3.2009997367858887
+          ]
+        ]
+      },
+      "dash_time": 19.11997297866191,
+      "lost_lane": false,
+      "dash_avg_v": 5.230132914497371,
+      "policy": "traction5",
+      "policy_path": "analysis/stride_control/composites/traction5/final.pt",
+      "job": {
+        "name": "robust_load_rear_6101",
+        "kind": "dash",
+        "cmd_vx": 5.5,
+        "duration": 35,
+        "terrain": "flat",
+        "payload_kg": 5.0,
+        "payload_pos": [
+          -0.07,
+          -0.07,
+          0.14
+        ],
+        "mu": 0.8,
+        "score_included": true,
+        "stop_at_x": 100.0,
+        "stand": 0.5,
+        "ramp": 1.0,
+        "steer": false,
+        "seed": 6101,
+        "initial_joint_jitter": 0.01,
+        "guard_diagnostics": true
+      }
+    },
+    {
+      "name": "robust_load_front_6301",
+      "kind": "dash",
+      "cmd_vx": 5.5,
+      "score_included": true,
+      "self_contact_pairs": [],
+      "fell": false,
+      "fall_t": null,
+      "fall_reason": null,
+      "self_collision": false,
+      "peak_tilt_deg": 7.881802623108889,
+      "max_roll_abs_deg": 7.881802623108889,
+      "max_pitch_abs_deg": 6.123134949427827,
+      "mechanical_energy_abs_J": 19500.9023908131,
+      "mechanical_energy_signed_J": 5748.996011132198,
+      "useful_progress_m": 100.00125445107143,
+      "mass_kg": 27.91382075,
+      "cot_abs": 0.7121327647402368,
+      "cot_signed": 0.20994148587794978,
+      "cot_abs_100m": 0.7121330772939262,
+      "cot_signed_100m": 0.20994352514465311,
+      "x_end": 100.00125445107143,
+      "max_abs_y": 0.4698757701630767,
+      "max_vx": 6.017063617706299,
+      "steady_vx": 5.95511674643749,
+      "steady_forward_world_mps": 5.954559154344703,
+      "elapsed_sim_s": 18.78150000000158,
+      "top_forward_1s_mps": 5.960989390119252,
+      "terminal_lateral_m": 0.4701113781994472,
+      "terminal_yaw_rad": 0.054883571996151216,
+      "sim_dt": 0.0005,
+      "guard_observation_quantiles": {
+        "columns": [
+          "innovation",
+          "tilt",
+          "angular_rate"
+        ],
+        "quantiles": [
+          0.5,
+          0.9,
+          0.99,
+          1.0
+        ],
+        "values": [
+          [
+            0.029073644429445267,
+            0.05182756669819355,
+            1.6381882429122925
+          ],
+          [
+            0.040156763046979904,
+            0.12417602539062501,
+            2.5878142595291145
+          ],
+          [
+            0.04275047235190868,
+            0.1407769413292408,
+            3.3957579255104067
+          ],
+          [
+            0.04276503622531891,
+            0.144010528922081,
+            3.5028553009033203
+          ]
+        ]
+      },
+      "dash_time": 18.781288374034506,
+      "lost_lane": false,
+      "dash_avg_v": 5.324448355643797,
+      "policy": "traction5",
+      "policy_path": "analysis/stride_control/composites/traction5/final.pt",
+      "job": {
+        "name": "robust_load_front_6301",
+        "kind": "dash",
+        "cmd_vx": 5.5,
+        "duration": 35,
+        "terrain": "flat",
+        "payload_kg": 5.0,
+        "payload_pos": [
+          0.07,
+          0.07,
+          0.14
+        ],
+        "mu": 0.8,
+        "score_included": true,
+        "stop_at_x": 100.0,
+        "stand": 0.5,
+        "ramp": 1.0,
+        "steer": false,
+        "seed": 6301,
+        "initial_joint_jitter": 0.01,
+        "guard_diagnostics": true
+      }
+    },
+    {
+      "name": "robust_load_rear_6301",
+      "kind": "dash",
+      "cmd_vx": 5.5,
+      "score_included": true,
+      "self_contact_pairs": [],
+      "fell": false,
+      "fall_t": null,
+      "fall_reason": null,
+      "self_collision": false,
+      "peak_tilt_deg": 7.151402676543798,
+      "max_roll_abs_deg": 6.629821413859862,
+      "max_pitch_abs_deg": 7.151402676543798,
+      "mechanical_energy_abs_J": 18952.09757253096,
+      "mechanical_energy_signed_J": 5569.088621952542,
+      "useful_progress_m": 100.00064454541126,
+      "mass_kg": 27.91382075,
+      "cot_abs": 0.692095764919432,
+      "cot_signed": 0.20337287917411356,
+      "cot_abs_100m": 0.692095355949505,
+      "cot_signed_100m": 0.20337118207652,
+      "x_end": 100.00064454541126,
+      "max_abs_y": 3.511737894568957,
+      "max_vx": 6.04857063293457,
+      "steady_vx": 5.95394907951355,
+      "steady_forward_world_mps": 5.949980450528046,
+      "elapsed_sim_s": 19.106000000000822,
+      "top_forward_1s_mps": 5.958330365642041,
+      "terminal_lateral_m": 3.5129420803909706,
+      "terminal_yaw_rad": 0.019818306026952524,
+      "sim_dt": 0.0005,
+      "guard_observation_quantiles": {
+        "columns": [
+          "innovation",
+          "tilt",
+          "angular_rate"
+        ],
+        "quantiles": [
+          0.5,
+          0.9,
+          0.99,
+          1.0
+        ],
+        "values": [
+          [
+            0.02849213033914566,
+            0.049243390560150146,
+            1.3205490112304688
+          ],
+          [
+            0.0379355363547802,
+            0.1006116233766079,
+            2.228295922279358
+          ],
+          [
+            0.04004961438477039,
+            0.11664431132376196,
+            3.10311998128891
+          ],
+          [
+            0.040241263806819916,
+            0.12548162043094635,
+            3.2061638832092285
+          ]
+        ]
+      },
+      "dash_time": 19.105891350188003,
+      "lost_lane": false,
+      "dash_avg_v": 5.233987683019876,
+      "policy": "traction5",
+      "policy_path": "analysis/stride_control/composites/traction5/final.pt",
+      "job": {
+        "name": "robust_load_rear_6301",
+        "kind": "dash",
+        "cmd_vx": 5.5,
+        "duration": 35,
+        "terrain": "flat",
+        "payload_kg": 5.0,
+        "payload_pos": [
+          -0.07,
+          -0.07,
+          0.14
+        ],
+        "mu": 0.8,
+        "score_included": true,
+        "stop_at_x": 100.0,
+        "stand": 0.5,
+        "ramp": 1.0,
+        "steer": false,
+        "seed": 6301,
+        "initial_joint_jitter": 0.01,
+        "guard_diagnostics": true
+      }
+    },
+    {
+      "name": "robust_load_front_6503",
+      "kind": "dash",
+      "cmd_vx": 5.5,
+      "score_included": true,
+      "self_contact_pairs": [],
+      "fell": false,
+      "fall_t": null,
+      "fall_reason": null,
+      "self_collision": false,
+      "peak_tilt_deg": 7.89665901621227,
+      "max_roll_abs_deg": 7.89665901621227,
+      "max_pitch_abs_deg": 6.173813171655961,
+      "mechanical_energy_abs_J": 19500.148280080233,
+      "mechanical_energy_signed_J": 5742.524750177533,
+      "useful_progress_m": 100.00146568126796,
+      "mass_kg": 27.91382075,
+      "cot_abs": 0.7121037220112417,
+      "cot_signed": 0.20970472581074506,
+      "cot_abs_100m": 0.7121045351286379,
+      "cot_signed_100m": 0.20970124226465808,
+      "x_end": 100.00146568126796,
+      "max_abs_y": 0.28359761283914275,
+      "max_vx": 6.016946792602539,
+      "steady_vx": 5.9528319454193115,
+      "steady_forward_world_mps": 5.952528026664913,
+      "elapsed_sim_s": 18.771000000001603,
+      "top_forward_1s_mps": 5.958750541871069,
+      "terminal_lateral_m": 0.22606312974287793,
+      "terminal_yaw_rad": 0.03566815886610228,
+      "sim_dt": 0.0005,
+      "guard_observation_quantiles": {
+        "columns": [
+          "innovation",
+          "tilt",
+          "angular_rate"
+        ],
+        "quantiles": [
+          0.5,
+          0.9,
+          0.99,
+          1.0
+        ],
+        "values": [
+          [
+            0.029030779376626015,
+            0.051297739148139954,
+            1.6443684101104736
+          ],
+          [
+            0.04016264155507088,
+            0.12389081269502643,
+            2.5640608310699466
+          ],
+          [
+            0.042716956064105034,
+            0.1406454312801361,
+            3.4082376337051397
+          ],
+          [
+            0.04277006536722183,
+            0.14412404596805573,
+            3.487900495529175
+          ]
+        ]
+      },
+      "dash_time": 18.770751770484445,
+      "lost_lane": false,
+      "dash_avg_v": 5.327437133191557,
+      "policy": "traction5",
+      "policy_path": "analysis/stride_control/composites/traction5/final.pt",
+      "job": {
+        "name": "robust_load_front_6503",
+        "kind": "dash",
+        "cmd_vx": 5.5,
+        "duration": 35,
+        "terrain": "flat",
+        "payload_kg": 5.0,
+        "payload_pos": [
+          0.07,
+          0.07,
+          0.14
+        ],
+        "mu": 0.8,
+        "score_included": true,
+        "stop_at_x": 100.0,
+        "stand": 0.5,
+        "ramp": 1.0,
+        "steer": false,
+        "seed": 6503,
+        "initial_joint_jitter": 0.01,
+        "guard_diagnostics": true
+      }
+    },
+    {
+      "name": "robust_load_rear_6503",
+      "kind": "dash",
+      "cmd_vx": 5.5,
+      "score_included": true,
+      "self_contact_pairs": [],
+      "fell": false,
+      "fall_t": null,
+      "fall_reason": null,
+      "self_collision": false,
+      "peak_tilt_deg": 7.2361820087014905,
+      "max_roll_abs_deg": 6.651967922453611,
+      "max_pitch_abs_deg": 7.2361820087014905,
+      "mechanical_energy_abs_J": 18975.61536073049,
+      "mechanical_energy_signed_J": 5562.685636699059,
+      "useful_progress_m": 100.00019033576496,
+      "mass_kg": 27.91382075,
+      "cot_abs": 0.6929577387738398,
+      "cot_signed": 0.20313997659827698,
+      "cot_abs_100m": 0.6929575960962802,
+      "cot_signed_100m": 0.20314005345777958,
+      "x_end": 100.00019033576496,
+      "max_abs_y": 3.415034131313217,
+      "max_vx": 6.047553062438965,
+      "steady_vx": 5.954566566944123,
+      "steady_forward_world_mps": 5.950965393862448,
+      "elapsed_sim_s": 19.104000000000827,
+      "top_forward_1s_mps": 5.957873190345715,
+      "terminal_lateral_m": 3.415780084851968,
+      "terminal_yaw_rad": 0.006741585377581625,
+      "sim_dt": 0.0005,
+      "guard_observation_quantiles": {
+        "columns": [
+          "innovation",
+          "tilt",
+          "angular_rate"
+        ],
+        "quantiles": [
+          0.5,
+          0.9,
+          0.99,
+          1.0
+        ],
+        "values": [
+          [
+            0.02847142703831196,
+            0.04926561750471592,
+            1.3276978135108948
+          ],
+          [
+            0.038267284631729126,
+            0.10045723617076874,
+            2.2635453939437866
+          ],
+          [
+            0.04011878725141287,
+            0.11643745079636575,
+            3.130359756946564
+          ],
+          [
+            0.04018886014819145,
+            0.1268496811389923,
+            3.207955837249756
+          ]
+        ]
+      },
+      "dash_time": 19.10396770216252,
+      "lost_lane": false,
+      "dash_avg_v": 5.234514712285671,
+      "policy": "traction5",
+      "policy_path": "analysis/stride_control/composites/traction5/final.pt",
+      "job": {
+        "name": "robust_load_rear_6503",
+        "kind": "dash",
+        "cmd_vx": 5.5,
+        "duration": 35,
+        "terrain": "flat",
+        "payload_kg": 5.0,
+        "payload_pos": [
+          -0.07,
+          -0.07,
+          0.14
+        ],
+        "mu": 0.8,
+        "score_included": true,
+        "stop_at_x": 100.0,
+        "stand": 0.5,
+        "ramp": 1.0,
+        "steer": false,
+        "seed": 6503,
+        "initial_joint_jitter": 0.01,
+        "guard_diagnostics": true
+      }
+    },
+    {
+      "name": "robust_load_front_6701",
+      "kind": "dash",
+      "cmd_vx": 5.5,
+      "score_included": true,
+      "self_contact_pairs": [],
+      "fell": false,
+      "fall_t": null,
+      "fall_reason": null,
+      "self_collision": false,
+      "peak_tilt_deg": 7.908700992628434,
+      "max_roll_abs_deg": 7.908700992628434,
+      "max_pitch_abs_deg": 6.208021483967621,
+      "mechanical_energy_abs_J": 19487.53928138042,
+      "mechanical_energy_signed_J": 5737.213019499589,
+      "useful_progress_m": 100.00139438928666,
+      "mass_kg": 27.91382075,
+      "cot_abs": 0.7116437756754782,
+      "cot_signed": 0.20951090212565746,
+      "cot_abs_100m": 0.7116437357042933,
+      "cot_signed_100m": 0.2095082159008774,
+      "x_end": 100.00139438928666,
+      "max_abs_y": 0.7180212097083146,
+      "max_vx": 6.015411853790283,
+      "steady_vx": 5.951100578308106,
+      "steady_forward_world_mps": 5.950328356713073,
+      "elapsed_sim_s": 18.758500000001632,
+      "top_forward_1s_mps": 5.957425463954166,
+      "terminal_lateral_m": 0.7185291695702565,
+      "terminal_yaw_rad": 0.03711695973376695,
+      "sim_dt": 0.0005,
+      "guard_observation_quantiles": {
+        "columns": [
+          "innovation",
+          "tilt",
+          "angular_rate"
+        ],
+        "quantiles": [
+          0.5,
+          0.9,
+          0.99,
+          1.0
+        ],
+        "values": [
+          [
+            0.029167216271162033,
+            0.05164195969700813,
+            1.6519342064857483
+          ],
+          [
+            0.04026331007480621,
+            0.1247938580811024,
+            2.555190086364746
+          ],
+          [
+            0.04267618261277675,
+            0.14023080080747605,
+            3.4278243684768674
+          ],
+          [
+            0.04277028888463974,
+            0.14470770955085754,
+            3.5032782554626465
+          ]
+        ]
+      },
+      "dash_time": 18.758263258445712,
+      "lost_lane": false,
+      "dash_avg_v": 5.330983930773871,
+      "policy": "traction5",
+      "policy_path": "analysis/stride_control/composites/traction5/final.pt",
+      "job": {
+        "name": "robust_load_front_6701",
+        "kind": "dash",
+        "cmd_vx": 5.5,
+        "duration": 35,
+        "terrain": "flat",
+        "payload_kg": 5.0,
+        "payload_pos": [
+          0.07,
+          0.07,
+          0.14
+        ],
+        "mu": 0.8,
+        "score_included": true,
+        "stop_at_x": 100.0,
+        "stand": 0.5,
+        "ramp": 1.0,
+        "steer": false,
+        "seed": 6701,
+        "initial_joint_jitter": 0.01,
+        "guard_diagnostics": true
+      }
+    },
+    {
+      "name": "robust_load_rear_6701",
+      "kind": "dash",
+      "cmd_vx": 5.5,
+      "score_included": true,
+      "self_contact_pairs": [],
+      "fell": false,
+      "fall_t": null,
+      "fall_reason": null,
+      "self_collision": false,
+      "peak_tilt_deg": 7.247786760942933,
+      "max_roll_abs_deg": 6.597638586844176,
+      "max_pitch_abs_deg": 7.247786760942933,
+      "mechanical_energy_abs_J": 18974.342781527677,
+      "mechanical_energy_signed_J": 5562.539089767607,
+      "useful_progress_m": 100.00065626125927,
+      "mass_kg": 27.91382075,
+      "cot_abs": 0.6929080378805172,
+      "cot_signed": 0.20313367849962644,
+      "cot_abs_100m": 0.692908703978076,
+      "cot_signed_100m": 0.20313439394195296,
+      "x_end": 100.00065626125927,
+      "max_abs_y": 3.3442182826666067,
+      "max_vx": 6.050725936889648,
+      "steady_vx": 5.959904816150665,
+      "steady_forward_world_mps": 5.956475667233467,
+      "elapsed_sim_s": 19.09400000000085,
+      "top_forward_1s_mps": 5.965126724378209,
+      "terminal_lateral_m": 3.346614314040152,
+      "terminal_yaw_rad": 0.0029285181753266353,
+      "sim_dt": 0.0005,
+      "guard_observation_quantiles": {
+        "columns": [
+          "innovation",
+          "tilt",
+          "angular_rate"
+        ],
+        "quantiles": [
+          0.5,
+          0.9,
+          0.99,
+          1.0
+        ],
+        "values": [
+          [
+            0.028545860201120377,
+            0.04927048832178116,
+            1.326540231704712
+          ],
+          [
+            0.037742774933576584,
+            0.10060342997312546,
+            2.276509237289429
+          ],
+          [
+            0.04012171380221844,
+            0.11664055988192559,
+            3.1404761266708383
+          ],
+          [
+            0.04028495401144028,
+            0.12711268663406372,
+            3.20532488822937
+          ]
+        ]
+      },
+      "dash_time": 19.093888799449562,
+      "lost_lane": false,
+      "dash_avg_v": 5.237277803926605,
+      "policy": "traction5",
+      "policy_path": "analysis/stride_control/composites/traction5/final.pt",
+      "job": {
+        "name": "robust_load_rear_6701",
+        "kind": "dash",
+        "cmd_vx": 5.5,
+        "duration": 35,
+        "terrain": "flat",
+        "payload_kg": 5.0,
+        "payload_pos": [
+          -0.07,
+          -0.07,
+          0.14
+        ],
+        "mu": 0.8,
+        "score_included": true,
+        "stop_at_x": 100.0,
+        "stand": 0.5,
+        "ramp": 1.0,
+        "steer": false,
+        "seed": 6701,
+        "initial_joint_jitter": 0.01,
+        "guard_diagnostics": true
+      }
+    },
+    {
+      "name": "robust_load_front_6907",
+      "kind": "dash",
+      "cmd_vx": 5.5,
+      "score_included": true,
+      "self_contact_pairs": [],
+      "fell": false,
+      "fall_t": null,
+      "fall_reason": null,
+      "self_collision": false,
+      "peak_tilt_deg": 7.878584948028033,
+      "max_roll_abs_deg": 7.878584948028033,
+      "max_pitch_abs_deg": 6.407707146692571,
+      "mechanical_energy_abs_J": 19483.01917615468,
+      "mechanical_energy_signed_J": 5739.367909037016,
+      "useful_progress_m": 100.00257697613958,
+      "mass_kg": 27.91382075,
+      "cot_abs": 0.7114702973424943,
+      "cot_signed": 0.20958711562519053,
+      "cot_abs_100m": 0.7114691372543178,
+      "cot_signed_100m": 0.2095847316084486,
+      "x_end": 100.00257697613958,
+      "max_abs_y": 0.8752955962371796,
+      "max_vx": 6.021451473236084,
+      "steady_vx": 5.9511444687843325,
+      "steady_forward_world_mps": 5.95007934845873,
+      "elapsed_sim_s": 18.753500000001644,
+      "top_forward_1s_mps": 5.9607736593304566,
+      "terminal_lateral_m": 0.8760809233161914,
+      "terminal_yaw_rad": 0.03802250025487006,
+      "sim_dt": 0.0005,
+      "guard_observation_quantiles": {
+        "columns": [
+          "innovation",
+          "tilt",
+          "angular_rate"
+        ],
+        "quantiles": [
+          0.5,
+          0.9,
+          0.99,
+          1.0
+        ],
+        "values": [
+          [
+            0.02911956049501896,
+            0.05160044878721237,
+            1.6492896676063538
+          ],
+          [
+            0.04021547734737396,
+            0.12443433627486233,
+            2.5567111015319828
+          ],
+          [
+            0.04267151281237602,
+            0.14104278907179832,
+            3.4177246284484863
+          ],
+          [
+            0.04277487471699715,
+            0.14378222823143005,
+            3.4891059398651123
+          ]
+        ]
+      },
+      "dash_time": 18.75306316649035,
+      "lost_lane": false,
+      "dash_avg_v": 5.332462174962912,
+      "policy": "traction5",
+      "policy_path": "analysis/stride_control/composites/traction5/final.pt",
+      "job": {
+        "name": "robust_load_front_6907",
+        "kind": "dash",
+        "cmd_vx": 5.5,
+        "duration": 35,
+        "terrain": "flat",
+        "payload_kg": 5.0,
+        "payload_pos": [
+          0.07,
+          0.07,
+          0.14
+        ],
+        "mu": 0.8,
+        "score_included": true,
+        "stop_at_x": 100.0,
+        "stand": 0.5,
+        "ramp": 1.0,
+        "steer": false,
+        "seed": 6907,
+        "initial_joint_jitter": 0.01,
+        "guard_diagnostics": true
+      }
+    },
+    {
+      "name": "robust_load_front_7103",
+      "kind": "dash",
+      "cmd_vx": 5.5,
+      "score_included": true,
+      "self_contact_pairs": [],
+      "fell": false,
+      "fall_t": null,
+      "fall_reason": null,
+      "self_collision": false,
+      "peak_tilt_deg": 7.905354714991617,
+      "max_roll_abs_deg": 7.905354714991617,
+      "max_pitch_abs_deg": 6.160632487690487,
+      "mechanical_energy_abs_J": 19488.375367263438,
+      "mechanical_energy_signed_J": 5745.086377828616,
+      "useful_progress_m": 100.00244566864316,
+      "mass_kg": 27.91382075,
+      "cot_abs": 0.7116668262639508,
+      "cot_signed": 0.20979621502927098,
+      "cot_abs_100m": 0.7116701723216597,
+      "cot_signed_100m": 0.20979373907274823,
+      "x_end": 100.00244566864316,
+      "max_abs_y": 0.2909285350947267,
+      "max_vx": 6.017237663269043,
+      "steady_vx": 5.9508904409408565,
+      "steady_forward_world_mps": 5.9506855511416585,
+      "elapsed_sim_s": 18.771000000001603,
+      "top_forward_1s_mps": 5.95893483509208,
+      "terminal_lateral_m": 0.19349700171120066,
+      "terminal_yaw_rad": 0.04735828226513468,
+      "sim_dt": 0.0005,
+      "guard_observation_quantiles": {
+        "columns": [
+          "innovation",
+          "tilt",
+          "angular_rate"
+        ],
+        "quantiles": [
+          0.5,
+          0.9,
+          0.99,
+          1.0
+        ],
+        "values": [
+          [
+            0.029055433347821236,
+            0.05188039317727089,
+            1.6396154165267944
+          ],
+          [
+            0.04049423336982727,
+            0.12470198571681981,
+            2.57013201713562
+          ],
+          [
+            0.04271163195371628,
+            0.14106235533952713,
+            3.417972040176392
+          ],
+          [
+            0.04285632073879242,
+            0.14446192979812622,
+            3.499436378479004
+          ]
+        ]
+      },
+      "dash_time": 18.77058669557083,
+      "lost_lane": false,
+      "dash_avg_v": 5.327483984482825,
+      "policy": "traction5",
+      "policy_path": "analysis/stride_control/composites/traction5/final.pt",
+      "job": {
+        "name": "robust_load_front_7103",
+        "kind": "dash",
+        "cmd_vx": 5.5,
+        "duration": 35,
+        "terrain": "flat",
+        "payload_kg": 5.0,
+        "payload_pos": [
+          0.07,
+          0.07,
+          0.14
+        ],
+        "mu": 0.8,
+        "score_included": true,
+        "stop_at_x": 100.0,
+        "stand": 0.5,
+        "ramp": 1.0,
+        "steer": false,
+        "seed": 7103,
+        "initial_joint_jitter": 0.01,
+        "guard_diagnostics": true
+      }
+    },
+    {
+      "name": "robust_load_rear_6907",
+      "kind": "dash",
+      "cmd_vx": 5.5,
+      "score_included": true,
+      "self_contact_pairs": [],
+      "fell": false,
+      "fall_t": null,
+      "fall_reason": null,
+      "self_collision": false,
+      "peak_tilt_deg": 7.271914235548276,
+      "max_roll_abs_deg": 6.624769591665295,
+      "max_pitch_abs_deg": 7.271914235548276,
+      "mechanical_energy_abs_J": 18983.44021325061,
+      "mechanical_energy_signed_J": 5576.164959479091,
+      "useful_progress_m": 100.0012505781172,
+      "mass_kg": 27.91382075,
+      "cot_abs": 0.6932361393326859,
+      "cot_signed": 0.20363005995579583,
+      "cot_abs_100m": 0.6932356522976749,
+      "cot_signed_100m": 0.2036250565552373,
+      "x_end": 100.0012505781172,
+      "max_abs_y": 3.686441863229516,
+      "max_vx": 6.052238941192627,
+      "steady_vx": 5.95383866071701,
+      "steady_forward_world_mps": 5.948965494397546,
+      "elapsed_sim_s": 19.118000000000794,
+      "top_forward_1s_mps": 5.961855308823004,
+      "terminal_lateral_m": 3.690369945165804,
+      "terminal_yaw_rad": 0.02865272419314108,
+      "sim_dt": 0.0005,
+      "guard_observation_quantiles": {
+        "columns": [
+          "innovation",
+          "tilt",
+          "angular_rate"
+        ],
+        "quantiles": [
+          0.5,
+          0.9,
+          0.99,
+          1.0
+        ],
+        "values": [
+          [
+            0.028380684554576874,
+            0.04911385476589203,
+            1.3220646381378174
+          ],
+          [
+            0.037877343595027924,
+            0.10059085488319397,
+            2.2422008514404297
+          ],
+          [
+            0.04006152767688036,
+            0.1161578729748726,
+            3.101877784729004
+          ],
+          [
+            0.040116842836141586,
+            0.12761734426021576,
+            3.1991727352142334
+          ]
+        ]
+      },
+      "dash_time": 19.117790373931044,
+      "lost_lane": false,
+      "dash_avg_v": 5.230730018692938,
+      "policy": "traction5",
+      "policy_path": "analysis/stride_control/composites/traction5/final.pt",
+      "job": {
+        "name": "robust_load_rear_6907",
+        "kind": "dash",
+        "cmd_vx": 5.5,
+        "duration": 35,
+        "terrain": "flat",
+        "payload_kg": 5.0,
+        "payload_pos": [
+          -0.07,
+          -0.07,
+          0.14
+        ],
+        "mu": 0.8,
+        "score_included": true,
+        "stop_at_x": 100.0,
+        "stand": 0.5,
+        "ramp": 1.0,
+        "steer": false,
+        "seed": 6907,
+        "initial_joint_jitter": 0.01,
+        "guard_diagnostics": true
+      }
+    },
+    {
+      "name": "robust_load_rear_7103",
+      "kind": "dash",
+      "cmd_vx": 5.5,
+      "score_included": true,
+      "self_contact_pairs": [],
+      "fell": false,
+      "fall_t": null,
+      "fall_reason": null,
+      "self_collision": false,
+      "peak_tilt_deg": 7.203122899811351,
+      "max_roll_abs_deg": 6.611042319495745,
+      "max_pitch_abs_deg": 7.203122899811351,
+      "mechanical_energy_abs_J": 18972.831709409027,
+      "mechanical_energy_signed_J": 5585.710883678509,
+      "useful_progress_m": 100.00225588872469,
+      "mass_kg": 27.91382075,
+      "cot_abs": 0.6928417734963478,
+      "cot_signed": 0.2039766068744735,
+      "cot_abs_100m": 0.6928456223908626,
+      "cot_signed_100m": 0.20397371746407553,
+      "x_end": 100.00225588872469,
+      "max_abs_y": 3.3112225628083993,
+      "max_vx": 6.051586627960205,
+      "steady_vx": 5.955286042690277,
+      "steady_forward_world_mps": 5.951523188941619,
+      "elapsed_sim_s": 19.116500000000798,
+      "top_forward_1s_mps": 5.960131678784464,
+      "terminal_lateral_m": 3.3150450903875694,
+      "terminal_yaw_rad": 0.025053211860502363,
+      "sim_dt": 0.0005,
+      "guard_observation_quantiles": {
+        "columns": [
+          "innovation",
+          "tilt",
+          "angular_rate"
+        ],
+        "quantiles": [
+          0.5,
+          0.9,
+          0.99,
+          1.0
+        ],
+        "values": [
+          [
+            0.0284727755934,
+            0.05007452704012394,
+            1.326775848865509
+          ],
+          [
+            0.037954991683363914,
+            0.10063053667545319,
+            2.2639706134796143
+          ],
+          [
+            0.040155946277081966,
+            0.11656759046018125,
+            3.121142399311066
+          ],
+          [
+            0.04017728194594383,
+            0.1262441724538803,
+            3.2031893730163574
+          ]
+        ]
+      },
+      "dash_time": 19.11612396683552,
+      "lost_lane": false,
+      "dash_avg_v": 5.2311859963604315,
+      "policy": "traction5",
+      "policy_path": "analysis/stride_control/composites/traction5/final.pt",
+      "job": {
+        "name": "robust_load_rear_7103",
+        "kind": "dash",
+        "cmd_vx": 5.5,
+        "duration": 35,
+        "terrain": "flat",
+        "payload_kg": 5.0,
+        "payload_pos": [
+          -0.07,
+          -0.07,
+          0.14
+        ],
+        "mu": 0.8,
+        "score_included": true,
+        "stop_at_x": 100.0,
+        "stand": 0.5,
+        "ramp": 1.0,
+        "steer": false,
+        "seed": 7103,
+        "initial_joint_jitter": 0.01,
+        "guard_diagnostics": true
+      }
+    },
+    {
+      "name": "robust_load_front_7307",
+      "kind": "dash",
+      "cmd_vx": 5.5,
+      "score_included": true,
+      "self_contact_pairs": [],
+      "fell": false,
+      "fall_t": null,
+      "fall_reason": null,
+      "self_collision": false,
+      "peak_tilt_deg": 7.842942366441172,
+      "max_roll_abs_deg": 7.842942366441172,
+      "max_pitch_abs_deg": 6.484447808263746,
+      "mechanical_energy_abs_J": 19496.820507125205,
+      "mechanical_energy_signed_J": 5740.470943980155,
+      "useful_progress_m": 100.00144182163913,
+      "mass_kg": 27.91382075,
+      "cot_abs": 0.7119823687318808,
+      "cot_signed": 0.20962977521580362,
+      "cot_abs_100m": 0.7119816615930337,
+      "cot_signed_100m": 0.20962819444355674,
+      "x_end": 100.00144182163913,
+      "max_abs_y": 0.5431492982879876,
+      "max_vx": 6.016019344329834,
+      "steady_vx": 5.950981645584107,
+      "steady_forward_world_mps": 5.950356692401256,
+      "elapsed_sim_s": 18.753000000001645,
+      "top_forward_1s_mps": 5.957680705657403,
+      "terminal_lateral_m": 0.5435344617254488,
+      "terminal_yaw_rad": 0.035088926747502094,
+      "sim_dt": 0.0005,
+      "guard_observation_quantiles": {
+        "columns": [
+          "innovation",
+          "tilt",
+          "angular_rate"
+        ],
+        "quantiles": [
+          0.5,
+          0.9,
+          0.99,
+          1.0
+        ],
+        "values": [
+          [
+            0.02912399172782898,
+            0.051799140870571136,
+            1.6511556506156921
+          ],
+          [
+            0.04039022698998451,
+            0.124758929759264,
+            2.5594255208969114
+          ],
+          [
+            0.04264741275459528,
+            0.14059922635555266,
+            3.412699625492096
+          ],
+          [
+            0.042793139815330505,
+            0.14343348145484924,
+            3.5050623416900635
+          ]
+        ]
+      },
+      "dash_time": 18.75275533797374,
+      "lost_lane": false,
+      "dash_avg_v": 5.332549707908957,
+      "policy": "traction5",
+      "policy_path": "analysis/stride_control/composites/traction5/final.pt",
+      "job": {
+        "name": "robust_load_front_7307",
+        "kind": "dash",
+        "cmd_vx": 5.5,
+        "duration": 35,
+        "terrain": "flat",
+        "payload_kg": 5.0,
+        "payload_pos": [
+          0.07,
+          0.07,
+          0.14
+        ],
+        "mu": 0.8,
+        "score_included": true,
+        "stop_at_x": 100.0,
+        "stand": 0.5,
+        "ramp": 1.0,
+        "steer": false,
+        "seed": 7307,
+        "initial_joint_jitter": 0.01,
+        "guard_diagnostics": true
+      }
+    },
+    {
+      "name": "robust_load_front_7507",
+      "kind": "dash",
+      "cmd_vx": 5.5,
+      "score_included": true,
+      "self_contact_pairs": [],
+      "fell": false,
+      "fall_t": null,
+      "fall_reason": null,
+      "self_collision": false,
+      "peak_tilt_deg": 7.8645062753710056,
+      "max_roll_abs_deg": 7.8645062753710056,
+      "max_pitch_abs_deg": 6.000735335825167,
+      "mechanical_energy_abs_J": 19499.281171013914,
+      "mechanical_energy_signed_J": 5746.49777298274,
+      "useful_progress_m": 100.00002335856881,
+      "mass_kg": 27.91382075,
+      "cot_abs": 0.7120823274166157,
+      "cot_signed": 0.2098528388196566,
+      "cot_abs_100m": 0.7120823619956907,
+      "cot_signed_100m": 0.20985281219300567,
+      "x_end": 100.00002335856881,
+      "max_abs_y": 0.5247888252180497,
+      "max_vx": 6.018442153930664,
+      "steady_vx": 5.952169561386109,
+      "steady_forward_world_mps": 5.9515349059752705,
+      "elapsed_sim_s": 18.771500000001602,
+      "top_forward_1s_mps": 5.959989182415185,
+      "terminal_lateral_m": 0.5250248070133391,
+      "terminal_yaw_rad": 0.05158984202870547,
+      "sim_dt": 0.0005,
+      "guard_observation_quantiles": {
+        "columns": [
+          "innovation",
+          "tilt",
+          "angular_rate"
+        ],
+        "quantiles": [
+          0.5,
+          0.9,
+          0.99,
+          1.0
+        ],
+        "values": [
+          [
+            0.029080651700496674,
+            0.05176142603158951,
+            1.6486577987670898
+          ],
+          [
+            0.04024631157517433,
+            0.12528284192085268,
+            2.637790632247925
+          ],
+          [
+            0.04264822170138359,
+            0.13995237827301024,
+            3.419901418685913
+          ],
+          [
+            0.04273802042007446,
+            0.14395771920681,
+            3.504704713821411
+          ]
+        ]
+      },
+      "dash_time": 18.77149605620038,
+      "lost_lane": false,
+      "dash_avg_v": 5.327225901473589,
+      "policy": "traction5",
+      "policy_path": "analysis/stride_control/composites/traction5/final.pt",
+      "job": {
+        "name": "robust_load_front_7507",
+        "kind": "dash",
+        "cmd_vx": 5.5,
+        "duration": 35,
+        "terrain": "flat",
+        "payload_kg": 5.0,
+        "payload_pos": [
+          0.07,
+          0.07,
+          0.14
+        ],
+        "mu": 0.8,
+        "score_included": true,
+        "stop_at_x": 100.0,
+        "stand": 0.5,
+        "ramp": 1.0,
+        "steer": false,
+        "seed": 7507,
+        "initial_joint_jitter": 0.01,
+        "guard_diagnostics": true
+      }
+    },
+    {
+      "name": "robust_load_rear_7307",
+      "kind": "dash",
+      "cmd_vx": 5.5,
+      "score_included": true,
+      "self_contact_pairs": [],
+      "fell": false,
+      "fall_t": null,
+      "fall_reason": null,
+      "self_collision": false,
+      "peak_tilt_deg": 7.324292595237396,
+      "max_roll_abs_deg": 6.6101033511863125,
+      "max_pitch_abs_deg": 7.324292595237396,
+      "mechanical_energy_abs_J": 18997.918446547912,
+      "mechanical_energy_signed_J": 5586.542778882628,
+      "useful_progress_m": 100.00144908453832,
+      "mass_kg": 27.91382075,
+      "cot_abs": 0.693763477446298,
+      "cot_signed": 0.20400863158165483,
+      "cot_abs_100m": 0.6937647779608057,
+      "cot_signed_100m": 0.20400609053456142,
+      "x_end": 100.00144908453832,
+      "max_abs_y": 3.575117302711267,
+      "max_vx": 6.051398754119873,
+      "steady_vx": 5.953765273687258,
+      "steady_forward_world_mps": 5.948982049485001,
+      "elapsed_sim_s": 19.129500000000768,
+      "top_forward_1s_mps": 5.957267109674618,
+      "terminal_lateral_m": 3.5774538265189837,
+      "terminal_yaw_rad": 0.030069144246760857,
+      "sim_dt": 0.0005,
+      "guard_observation_quantiles": {
+        "columns": [
+          "innovation",
+          "tilt",
+          "angular_rate"
+        ],
+        "quantiles": [
+          0.5,
+          0.9,
+          0.99,
+          1.0
+        ],
+        "values": [
+          [
+            0.028465621173381805,
+            0.048978764563798904,
+            1.3209909200668335
+          ],
+          [
+            0.03805152624845504,
+            0.1008453518152237,
+            2.252105951309204
+          ],
+          [
+            0.040134080648422235,
+            0.11670578509569167,
+            3.1120513343811034
+          ],
+          [
+            0.04020153358578682,
+            0.1284455806016922,
+            3.194169282913208
+          ]
+        ]
+      },
+      "dash_time": 19.129258429464787,
+      "lost_lane": false,
+      "dash_avg_v": 5.2275941782442565,
+      "policy": "traction5",
+      "policy_path": "analysis/stride_control/composites/traction5/final.pt",
+      "job": {
+        "name": "robust_load_rear_7307",
+        "kind": "dash",
+        "cmd_vx": 5.5,
+        "duration": 35,
+        "terrain": "flat",
+        "payload_kg": 5.0,
+        "payload_pos": [
+          -0.07,
+          -0.07,
+          0.14
+        ],
+        "mu": 0.8,
+        "score_included": true,
+        "stop_at_x": 100.0,
+        "stand": 0.5,
+        "ramp": 1.0,
+        "steer": false,
+        "seed": 7307,
+        "initial_joint_jitter": 0.01,
+        "guard_diagnostics": true
+      }
+    },
+    {
+      "name": "robust_load_rear_7507",
+      "kind": "dash",
+      "cmd_vx": 5.5,
+      "score_included": true,
+      "self_contact_pairs": [],
+      "fell": false,
+      "fall_t": null,
+      "fall_reason": null,
+      "self_collision": false,
+      "peak_tilt_deg": 6.963411071501244,
+      "max_roll_abs_deg": 6.669154048781686,
+      "max_pitch_abs_deg": 6.963411071501244,
+      "mechanical_energy_abs_J": 18943.793045183484,
+      "mechanical_energy_signed_J": 5577.3587137163895,
+      "useful_progress_m": 100.00091555187493,
+      "mass_kg": 27.91382075,
+      "cot_abs": 0.6917906240611615,
+      "cot_signed": 0.20367433575589125,
+      "cot_abs_100m": 0.6917904096020314,
+      "cot_signed_100m": 0.2036708577785535,
+      "x_end": 100.00091555187493,
+      "max_abs_y": 3.7225072845446365,
+      "max_vx": 6.0565505027771,
+      "steady_vx": 5.959650423526764,
+      "steady_forward_world_mps": 5.95492481204999,
+      "elapsed_sim_s": 19.1155000000008,
+      "top_forward_1s_mps": 5.965040186195082,
+      "terminal_lateral_m": 3.725929300341235,
+      "terminal_yaw_rad": 0.02703040726785608,
+      "sim_dt": 0.0005,
+      "guard_observation_quantiles": {
+        "columns": [
+          "innovation",
+          "tilt",
+          "angular_rate"
+        ],
+        "quantiles": [
+          0.5,
+          0.9,
+          0.99,
+          1.0
+        ],
+        "values": [
+          [
+            0.02854116167873144,
+            0.05040735565125942,
+            1.3183903694152832
+          ],
+          [
+            0.03751843795180321,
+            0.10100599378347397,
+            2.267725944519043
+          ],
+          [
+            0.04008855763822795,
+            0.11592218987643718,
+            3.132246577739716
+          ],
+          [
+            0.04021112620830536,
+            0.12220949679613113,
+            3.201789617538452
+          ]
+        ]
+      },
+      "dash_time": 19.115346404210232,
+      "lost_lane": false,
+      "dash_avg_v": 5.231398787414839,
+      "policy": "traction5",
+      "policy_path": "analysis/stride_control/composites/traction5/final.pt",
+      "job": {
+        "name": "robust_load_rear_7507",
+        "kind": "dash",
+        "cmd_vx": 5.5,
+        "duration": 35,
+        "terrain": "flat",
+        "payload_kg": 5.0,
+        "payload_pos": [
+          -0.07,
+          -0.07,
+          0.14
+        ],
+        "mu": 0.8,
+        "score_included": true,
+        "stop_at_x": 100.0,
+        "stand": 0.5,
+        "ramp": 1.0,
+        "steer": false,
+        "seed": 7507,
+        "initial_joint_jitter": 0.01,
+        "guard_diagnostics": true
+      }
+    },
+    {
+      "name": "robust_load_front_8101",
+      "kind": "dash",
+      "cmd_vx": 5.5,
+      "score_included": true,
+      "self_contact_pairs": [],
+      "fell": false,
+      "fall_t": null,
+      "fall_reason": null,
+      "self_collision": false,
+      "peak_tilt_deg": 7.902890293772715,
+      "max_roll_abs_deg": 7.902890293772715,
+      "max_pitch_abs_deg": 6.10686181246788,
+      "mechanical_energy_abs_J": 19488.959605566553,
+      "mechanical_energy_signed_J": 5737.618766549654,
+      "useful_progress_m": 100.00097280580944,
+      "mass_kg": 27.91382075,
+      "cot_abs": 0.7116986432769947,
+      "cot_signed": 0.2095266024681826,
+      "cot_abs_100m": 0.7116986435419643,
+      "cot_signed_100m": 0.209524612406457,
+      "x_end": 100.00097280580944,
+      "max_abs_y": 0.37166623809464744,
+      "max_vx": 6.0147929191589355,
+      "steady_vx": 5.951557281017304,
+      "steady_forward_world_mps": 5.951442701853905,
+      "elapsed_sim_s": 18.76000000000163,
+      "top_forward_1s_mps": 5.958325597170486,
+      "terminal_lateral_m": 0.02668771843467465,
+      "terminal_yaw_rad": 0.02961102162684335,
+      "sim_dt": 0.0005,
+      "guard_observation_quantiles": {
+        "columns": [
+          "innovation",
+          "tilt",
+          "angular_rate"
+        ],
+        "quantiles": [
+          0.5,
+          0.9,
+          0.99,
+          1.0
+        ],
+        "values": [
+          [
+            0.029138371348381042,
+            0.051490722224116325,
+            1.6465824842453003
+          ],
+          [
+            0.04020032659173012,
+            0.12472465783357622,
+            2.564144802093506
+          ],
+          [
+            0.042606964372098446,
+            0.14022333830595016,
+            3.4053014659881593
+          ],
+          [
+            0.042815737426280975,
+            0.14411471784114838,
+            3.476130247116089
+          ]
+        ]
+      },
+      "dash_time": 18.759834809177875,
+      "lost_lane": false,
+      "dash_avg_v": 5.330537343062157,
+      "policy": "traction5",
+      "policy_path": "analysis/stride_control/composites/traction5/final.pt",
+      "job": {
+        "name": "robust_load_front_8101",
+        "kind": "dash",
+        "cmd_vx": 5.5,
+        "duration": 35,
+        "terrain": "flat",
+        "payload_kg": 5.0,
+        "payload_pos": [
+          0.07,
+          0.07,
+          0.14
+        ],
+        "mu": 0.8,
+        "score_included": true,
+        "stop_at_x": 100.0,
+        "stand": 0.5,
+        "ramp": 1.0,
+        "steer": false,
+        "seed": 8101,
+        "initial_joint_jitter": 0.01,
+        "guard_diagnostics": true
+      }
+    },
+    {
+      "name": "robust_load_rear_8101",
+      "kind": "dash",
+      "cmd_vx": 5.5,
+      "score_included": true,
+      "self_contact_pairs": [],
+      "fell": false,
+      "fall_t": null,
+      "fall_reason": null,
+      "self_collision": false,
+      "peak_tilt_deg": 7.026401496788578,
+      "max_roll_abs_deg": 6.643085613970162,
+      "max_pitch_abs_deg": 7.026401496788578,
+      "mechanical_energy_abs_J": 18952.17098140962,
+      "mechanical_energy_signed_J": 5575.983738317369,
+      "useful_progress_m": 100.00232999488159,
+      "mass_kg": 27.91382075,
+      "cot_abs": 0.6920867809789379,
+      "cot_signed": 0.20362124423784317,
+      "cot_abs_100m": 0.6920861861898039,
+      "cot_signed_100m": 0.20361325236149735,
+      "x_end": 100.00232999488159,
+      "max_abs_y": 3.6637877971764374,
+      "max_vx": 6.05311393737793,
+      "steady_vx": 5.957682418823242,
+      "steady_forward_world_mps": 5.953414706518317,
+      "elapsed_sim_s": 19.112500000000807,
+      "top_forward_1s_mps": 5.962162010862073,
+      "terminal_lateral_m": 3.666304338181863,
+      "terminal_yaw_rad": 0.022730002274798065,
+      "sim_dt": 0.0005,
+      "guard_observation_quantiles": {
+        "columns": [
+          "innovation",
+          "tilt",
+          "angular_rate"
+        ],
+        "quantiles": [
+          0.5,
+          0.9,
+          0.99,
+          1.0
+        ],
+        "values": [
+          [
+            0.028401966206729412,
+            0.049967674538493156,
+            1.3238701820373535
+          ],
+          [
+            0.03817589208483696,
+            0.10079208388924599,
+            2.264686346054077
+          ],
+          [
+            0.04011282566934824,
+            0.11571071296930313,
+            3.1277010321617125
+          ],
+          [
+            0.04011614993214607,
+            0.12321589142084122,
+            3.2067580223083496
+          ]
+        ]
+      },
+      "dash_time": 19.11210879012975,
+      "lost_lane": false,
+      "dash_avg_v": 5.2322849926243595,
+      "policy": "traction5",
+      "policy_path": "analysis/stride_control/composites/traction5/final.pt",
+      "job": {
+        "name": "robust_load_rear_8101",
+        "kind": "dash",
+        "cmd_vx": 5.5,
+        "duration": 35,
+        "terrain": "flat",
+        "payload_kg": 5.0,
+        "payload_pos": [
+          -0.07,
+          -0.07,
+          0.14
+        ],
+        "mu": 0.8,
+        "score_included": true,
+        "stop_at_x": 100.0,
+        "stand": 0.5,
+        "ramp": 1.0,
+        "steer": false,
+        "seed": 8101,
+        "initial_joint_jitter": 0.01,
+        "guard_diagnostics": true
+      }
+    },
+    {
+      "name": "robust_load_front_8303",
+      "kind": "dash",
+      "cmd_vx": 5.5,
+      "score_included": true,
+      "self_contact_pairs": [],
+      "fell": false,
+      "fall_t": null,
+      "fall_reason": null,
+      "self_collision": false,
+      "peak_tilt_deg": 7.905883781975797,
+      "max_roll_abs_deg": 7.905883781975797,
+      "max_pitch_abs_deg": 6.1689945974395375,
+      "mechanical_energy_abs_J": 19482.664792660526,
+      "mechanical_energy_signed_J": 5750.270711460006,
+      "useful_progress_m": 100.00211109106883,
+      "mass_kg": 27.91382075,
+      "cot_abs": 0.711460670662441,
+      "cot_signed": 0.20998623650328962,
+      "cot_abs_100m": 0.7114624242260743,
+      "cot_signed_100m": 0.20998469245892543,
+      "x_end": 100.00211109106883,
+      "max_abs_y": 0.6477013326470593,
+      "max_vx": 6.017711639404297,
+      "steady_vx": 5.9521630764007565,
+      "steady_forward_world_mps": 5.951537582317145,
+      "elapsed_sim_s": 18.777500000001588,
+      "top_forward_1s_mps": 5.957554850504934,
+      "terminal_lateral_m": 0.651259341810423,
+      "terminal_yaw_rad": 0.058852428804153485,
+      "sim_dt": 0.0005,
+      "guard_observation_quantiles": {
+        "columns": [
+          "innovation",
+          "tilt",
+          "angular_rate"
+        ],
+        "quantiles": [
+          0.5,
+          0.9,
+          0.99,
+          1.0
+        ],
+        "values": [
+          [
+            0.029032381251454353,
+            0.05158853158354759,
+            1.6371115446090698
+          ],
+          [
+            0.04037192463874817,
+            0.12496121823787691,
+            2.557247447967529
+          ],
+          [
+            0.04275662057101726,
+            0.14055379301309587,
+            3.3943154907226565
+          ],
+          [
+            0.04279400408267975,
+            0.14458432793617249,
+            3.4919514656066895
+          ]
+        ]
+      },
+      "dash_time": 18.77714391356628,
+      "lost_lane": false,
+      "dash_avg_v": 5.325623559169246,
+      "policy": "traction5",
+      "policy_path": "analysis/stride_control/composites/traction5/final.pt",
+      "job": {
+        "name": "robust_load_front_8303",
+        "kind": "dash",
+        "cmd_vx": 5.5,
+        "duration": 35,
+        "terrain": "flat",
+        "payload_kg": 5.0,
+        "payload_pos": [
+          0.07,
+          0.07,
+          0.14
+        ],
+        "mu": 0.8,
+        "score_included": true,
+        "stop_at_x": 100.0,
+        "stand": 0.5,
+        "ramp": 1.0,
+        "steer": false,
+        "seed": 8303,
+        "initial_joint_jitter": 0.01,
+        "guard_diagnostics": true
+      }
+    },
+    {
+      "name": "robust_load_rear_8303",
+      "kind": "dash",
+      "cmd_vx": 5.5,
+      "score_included": true,
+      "self_contact_pairs": [],
+      "fell": false,
+      "fall_t": null,
+      "fall_reason": null,
+      "self_collision": false,
+      "peak_tilt_deg": 7.163410299705637,
+      "max_roll_abs_deg": 6.608786554511534,
+      "max_pitch_abs_deg": 7.163410299705637,
+      "mechanical_energy_abs_J": 18953.39073102887,
+      "mechanical_energy_signed_J": 5568.287609208849,
+      "useful_progress_m": 100.00103104331416,
+      "mass_kg": 27.91382075,
+      "cot_abs": 0.6921403136000901,
+      "cot_signed": 0.20334284175041092,
+      "cot_abs_100m": 0.6921395052688841,
+      "cot_signed_100m": 0.20334045869187267,
+      "x_end": 100.00103104331416,
+      "max_abs_y": 3.5944443190527497,
+      "max_vx": 6.0516791343688965,
+      "steady_vx": 5.9524156498908996,
+      "steady_forward_world_mps": 5.94808253474587,
+      "elapsed_sim_s": 19.10300000000083,
+      "top_forward_1s_mps": 5.959237350072129,
+      "terminal_lateral_m": 3.595078133016145,
+      "terminal_yaw_rad": 0.019188624614244188,
+      "sim_dt": 0.0005,
+      "guard_observation_quantiles": {
+        "columns": [
+          "innovation",
+          "tilt",
+          "angular_rate"
+        ],
+        "quantiles": [
+          0.5,
+          0.9,
+          0.99,
+          1.0
+        ],
+        "values": [
+          [
+            0.028491303324699402,
+            0.04933159425854683,
+            1.317886769771576
+          ],
+          [
+            0.037843868136405945,
+            0.10030553489923477,
+            2.241312623023987
+          ],
+          [
+            0.0401061961427331,
+            0.11633287258446216,
+            3.122780823707581
+          ],
+          [
+            0.04013240337371826,
+            0.12566512823104858,
+            3.197338819503784
+          ]
+        ]
+      },
+      "dash_time": 19.10282600337002,
+      "lost_lane": false,
+      "dash_avg_v": 5.234827558098395,
+      "policy": "traction5",
+      "policy_path": "analysis/stride_control/composites/traction5/final.pt",
+      "job": {
+        "name": "robust_load_rear_8303",
+        "kind": "dash",
+        "cmd_vx": 5.5,
+        "duration": 35,
+        "terrain": "flat",
+        "payload_kg": 5.0,
+        "payload_pos": [
+          -0.07,
+          -0.07,
+          0.14
+        ],
+        "mu": 0.8,
+        "score_included": true,
+        "stop_at_x": 100.0,
+        "stand": 0.5,
+        "ramp": 1.0,
+        "steer": false,
+        "seed": 8303,
+        "initial_joint_jitter": 0.01,
+        "guard_diagnostics": true
+      }
+    },
+    {
+      "name": "sustained_30s",
+      "kind": "dash",
+      "cmd_vx": 8.0,
+      "score_included": true,
+      "self_contact_pairs": [],
+      "fell": false,
+      "fall_t": null,
+      "fall_reason": null,
+      "self_collision": false,
+      "peak_tilt_deg": 9.818119644814713,
+      "max_roll_abs_deg": 9.284805570813264,
+      "max_pitch_abs_deg": 9.818119644814713,
+      "mechanical_energy_abs_J": 44820.40608404646,
+      "mechanical_energy_signed_J": 14122.304005001915,
+      "useful_progress_m": 216.66850429063533,
+      "mass_kg": 22.91382075,
+      "cot_abs": 0.9202662246580244,
+      "cot_signed": 0.28996344579711325,
+      "cot_abs_100m": null,
+      "cot_signed_100m": null,
+      "x_end": 216.66850429063533,
+      "max_abs_y": 2.6920385293066404,
+      "max_vx": 7.790564060211182,
+      "steady_vx": 7.62450508573162,
+      "steady_forward_world_mps": 7.6420411974917455,
+      "elapsed_sim_s": 29.999999999975433,
+      "top_forward_1s_mps": 7.64940398152487,
+      "terminal_lateral_m": 2.6903689314912933,
+      "terminal_yaw_rad": 0.004204376873198624,
+      "sim_dt": 0.0005,
+      "guard_observation_quantiles": {
+        "columns": [
+          "innovation",
+          "tilt",
+          "angular_rate"
+        ],
+        "quantiles": [
+          0.5,
+          0.9,
+          0.99,
+          1.0
+        ],
+        "values": [
+          [
+            0.05629801005125046,
+            0.12156445533037186,
+            2.447880506515503
+          ],
+          [
+            0.07153504341840744,
+            0.14557056725025178,
+            5.837384986877442
+          ],
+          [
+            0.07224540457129479,
+            0.16299744755029677,
+            6.894090938568115
+          ],
+          [
+            0.07251009345054626,
+            0.16876670718193054,
+            7.145788192749023
+          ]
+        ]
+      },
+      "dash_time": null,
+      "lost_lane": false,
+      "dash_avg_v": 0.0,
+      "policy": "traction5",
+      "policy_path": "analysis/stride_control/composites/traction5/final.pt",
+      "job": {
+        "name": "sustained_30s",
+        "kind": "dash",
+        "cmd_vx": 8.0,
+        "duration": 30.0,
+        "terrain": "flat",
+        "payload_kg": 0.0,
+        "payload_pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mu": 0.8,
+        "score_included": true,
+        "stand": 0.0,
+        "ramp": 0.0,
+        "steer": false,
+        "stop_at_x": 1000.0,
+        "guard_diagnostics": true
+      }
+    }
+  ],
+  "elapsed_s": 154.58564375000424
+}

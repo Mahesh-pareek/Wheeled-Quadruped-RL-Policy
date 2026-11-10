@@ -1,0 +1,11 @@
+{
+  "source_sha256": "b6ef77a589f16a637074a257c13a5b05824eb5f941676df818e6bb6096fa3cfd",
+  "parameters": {
+    "wheel_gain": 1.45,
+    "calf_gain": 1.2,
+    "thigh_gain": 1.1
+  },
+  "symmetry": 0.5,
+  "policy_sha256": "e4af6f0b4865437abb13bb2518f099fd818cb4bf6627bbc0fcdd1f9ba946d186",
+  "original_policy_sha256": "560b8ff69c250f4d57018c0e185cc27c9f350fdfcb245ddeb94bb96e210d44a7"
+}

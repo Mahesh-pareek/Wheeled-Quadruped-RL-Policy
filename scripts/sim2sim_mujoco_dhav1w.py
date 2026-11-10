@@ -58,21 +58,27 @@ from types import SimpleNamespace
 # Offscreen rendering (--video-out) needs an OpenGL context; a headless session
 # has no DISPLAY for the default GLFW backend, so fall back to EGL (GPU) before
 # importing mujoco. An explicit MUJOCO_GL wins.
-if "MUJOCO_GL" not in os.environ and not os.environ.get("DISPLAY"):
+if (sys.platform.startswith("linux") and "MUJOCO_GL" not in os.environ
+        and not os.environ.get("DISPLAY")):
     os.environ["MUJOCO_GL"] = "egl"
 
 import mujoco
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from _actuator import ActuatorModel, add_actuator_args  # noqa: E402
+_REPO_ROOT = Path(__file__).resolve().parents[1]
+if str(_REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(_REPO_ROOT))
+from _actuator import ActuatorModel, MotorResponseNoise, add_actuator_args  # noqa: E402
 from _analytics import Analytics, add_analytics_args  # noqa: E402
 from _analytics import default_dir as default_analysis_dir  # noqa: E402
 from _rewards import RewardRecomputer  # noqa: E402
-from _scene_load import add_scene_args, load_model, set_spawn_yaw  # noqa: E402
+from _scene_load import (add_scene_args, load_model, prioritize_terrain_contacts,
+                         set_spawn_yaw)  # noqa: E402
 from _chase_cam import AutoChaseCam, add_auto_cam_args  # noqa: E402
 from _contacts import ContactProbe, SelfContactProbe  # noqa: E402
 from _replay_recorder import ReplayRecorder  # noqa: E402
+from backtester.noise_model import ObservationNoiseModel  # noqa: E402
 
 
 # --- Joint / actuator naming (must match the training cfg) --------------
@@ -200,6 +206,16 @@ def root_link_lin_vel_b(data, base_id, rot):
     offset = data.subtree_com[base_id] - data.xpos[base_id]
     lin_w = cvel[3:6] - np.cross(cvel[0:3], offset)
     return (rot.T @ lin_w).astype(np.float32)
+
+
+def _read_sensor_vector(model, data, name):
+    """Return the first three channels of a named MuJoCo vector sensor."""
+    sensor_id = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_SENSOR, name)
+    if sensor_id < 0 or int(model.sensor_dim[sensor_id]) < 3:
+        return None
+    address = int(model.sensor_adr[sensor_id])
+    values = np.asarray(data.sensordata[address:address + 3], dtype=np.float64)
+    return values if np.isfinite(values).all() else None
 
 
 def _rpy_from_rot(rot):
@@ -347,10 +363,11 @@ def _detect_legacy_jvel_split(
     wheel_names: list[str] | None = None
     source: str | None = None
 
-    for env_path in (
+    env_paths = (
         Path(policy_path).parent / "params" / "env.yaml",
         Path(policy_path).parent.parent / "params" / "env.yaml",
-    ):
+    ) if not deploy_cfg or deploy_cfg.get("schema_version") != 2 else ()
+    for env_path in env_paths:
         if not env_path.exists():
             continue
         import yaml
@@ -657,6 +674,7 @@ def _actor_activation_from_run(policy_path: str) -> str:
     keeps every weight and changes the function. Defaults to ``elu``.
     """
     for cand in (
+        Path(policy_path).parent / "agent.yaml",
         Path(policy_path).parent / "params" / "agent.yaml",
         Path(policy_path).parent.parent / "params" / "agent.yaml",
     ):
@@ -669,7 +687,10 @@ def _actor_activation_from_run(policy_path: str) -> str:
         except Exception as exc:  # noqa: BLE001
             print(f"[WARN] could not parse {cand} for the actor activation: {exc}")
             return "elu"
-        act = ((agent.get("actor") or {}) or {}).get("activation")
+        actor_cfg = agent.get("actor") or {}
+        if actor_cfg.get("obs_normalization") or actor_cfg.get("rnn_type"):
+            raise ValueError("This deployment loader requires an unnormalized MLP actor; export other architectures explicitly")
+        act = actor_cfg.get("activation")
         if act:
             return str(act)
         return "elu"
@@ -826,6 +847,7 @@ def _build_parser():
     from a synthesised argv instead of a command line.
     """
     parser = argparse.ArgumentParser()
+    parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--model", "-m", required=True,
                         help="Path to MJCF .xml for DHAV-1W.")
     parser.add_argument("--policy", "-p", required=True,
@@ -862,6 +884,20 @@ def _build_parser():
     )
     parser.add_argument("--duration", type=float, default=None,
                         help="Run for this many seconds, then exit. Required for --video-out.")
+    parser.add_argument("--teleop", action="store_true",
+                        help="Serve a loopback browser joystick for live policy velocity/yaw control.")
+    parser.add_argument("--teleop-port", type=int, default=8765,
+                        help="Local browser-control port (default 8765).")
+    parser.add_argument("--teleop-width", type=int, default=640,
+                        help="Live browser camera width (default 640).")
+    parser.add_argument("--teleop-height", type=int, default=360,
+                        help="Live browser camera height (default 360).")
+    parser.add_argument("--teleop-max-vx", type=float, default=5.0,
+                        help="Set the symmetric forward/backward joystick command limit in m/s (default: 5).")
+    parser.add_argument("--teleop-max-vy", type=float, default=5.0,
+                        help="Set the symmetric lateral joystick command limit in m/s (default: 5).")
+    parser.add_argument("--teleop-max-wz", type=float, default=None,
+                        help="Override the policy's symmetric yaw-rate bound in rad/s.")
     parser.add_argument("--push-force-n", type=float, default=None,
                         help="Apply a literal external force (Newtons, world frame) "
                              "to the base body via MuJoCo xfrc_applied, held for "
@@ -905,6 +941,18 @@ def _build_parser():
                              "until encode, so 960x540 is ~660 MB for a 17 s "
                              "rollout -- drop it for batch video runs.")
     parser.add_argument("--video-height", type=int, default=540)
+    parser.add_argument(
+        "--friction-scale", type=float, default=1.0,
+        help="Scale terrain/world geom friction coefficients (backtester robustness hook).",
+    )
+    parser.add_argument(
+        "--actuator-scale", type=float, default=1.0,
+        help="Scale torque capacity while preserving motor no-load speed.",
+    )
+    parser.add_argument(
+        "--sensor-noise-json", type=str, default=None,
+        help="JSON sensor model with per-channel physical-unit std/bias values.",
+    )
     parser.add_argument("--viewer", action="store_true",
                         help="Open the interactive MuJoCo passive viewer.")
     parser.add_argument("--track-cam", action=argparse.BooleanOptionalAction, default=True,
@@ -931,7 +979,32 @@ def _build_parser():
     return parser
 
 
-def build_context(args):
+_TELEOP_TERRAIN_PRESETS = {
+    "pavement": ("Pavement plane", "iterations/xterra_baseline_package/scenes/scene_pavement_plane.xml"),
+    "uneven_8cm": ("Uneven ground · 8 cm", "xterra_loco/mjlab/assets/dhav1w/xmls/scene_terrain_uneven_holdout_s731.xml"),
+    "bumpstrip_6cm": ("Bump strip · 6 cm", "iterations/xterra_baseline_package/scenes/scene_bumpstrip_h06.xml"),
+    "bumpstrip_10cm": ("Bump strip · 10 cm", "iterations/xterra_baseline_package/scenes/scene_bumpstrip_h10.xml"),
+}
+
+
+def _teleop_terrain_options(current_model: str) -> tuple[dict, str]:
+    options = {}
+    for key, (label, relative_path) in _TELEOP_TERRAIN_PRESETS.items():
+        model_path = (_REPO_ROOT / relative_path).resolve()
+        if model_path.is_file():
+            options[key] = {"label": label, "path": str(model_path)}
+    current_path = Path(current_model).expanduser()
+    if not current_path.is_absolute():
+        current_path = Path.cwd() / current_path
+    current_path = current_path.resolve()
+    for key, option in options.items():
+        if Path(option["path"]).resolve() == current_path:
+            return options, key
+    options["current"] = {"label": "Current terrain", "path": str(current_path)}
+    return options, "current"
+
+
+def build_context(args, existing_teleop_server=None):
     """Everything from parsed args up to the first physics step.
 
     Split out of main() so single and batched rollouts share one setup:
@@ -939,7 +1012,26 @@ def build_context(args):
     and payload all live here, and a second copy of them would drift.
     """
 
+    if args.teleop:
+        if args.scenario_json:
+            raise ValueError("--teleop cannot be combined with a fixed --scenario-json command schedule")
+        if args.duration is not None and args.duration <= 0:
+            raise ValueError("--duration must be positive when used with --teleop")
+        args.analyze = True
+        # Interactive sessions can run indefinitely. Keep their score/action
+        # diagnostics, but skip the very large physics-rate CSV and plots so a
+        # session restart does not exhaust the user's disk while finalizing.
+        args.no_csv = True
+        args.plot_format = "none"
+
     deploy_cfg = _resolve_deploy_cfg(args.policy, args.deploy_cfg)
+    sensor_noise_model = ObservationNoiseModel.from_file(args.sensor_noise_json)
+    scenario = None
+    if args.scenario_json:
+        scenario_doc = json.loads(args.scenario_json)
+        scenario = scenario_doc.get("scenario", scenario_doc)
+        from backtester.scenario import validate_scenario
+        validate_scenario(scenario)
     # Pre-``d5d634a`` runs trained against a split joint_vel obs layout;
     # ``None`` for current-layout runs.
     legacy_jvel_perm = _detect_legacy_jvel_split(args.policy, deploy_cfg)
@@ -1100,11 +1192,25 @@ def build_context(args):
         print("[INFO] --cmd-pose ignored: 57-d policy has no pose command input.")
 
     # ----- Load MuJoCo model + index joints/actuators in POLICY order -----
-    model = load_model(args.model, args.payload_kg, args.payload_com_z)
+    if not np.isfinite(args.friction_scale) or args.friction_scale <= 0.0:
+        raise ValueError(f"--friction-scale must be positive, got {args.friction_scale!r}")
+    np.random.seed(args.seed)
+    model = load_model(args.model, args.payload_kg, args.payload_com_z,
+                       args.payload_com_x, args.payload_com_y,
+                       spring_mass=scenario.get("spring_mass") if scenario else None,
+                       dynamic_payload=scenario.get("dynamic_payload") if scenario else None)
+    terrain_contact_geom_count = prioritize_terrain_contacts(model, tuple(FOOT_GEOM_NAMES))
+    if scenario is not None:
+        scenario["effective_terrain_contact_geoms"] = terrain_contact_geom_count
+    terrain_geoms = model.geom_bodyid == 0
+    model.geom_friction[terrain_geoms] *= float(args.friction_scale)
     if args.sim_timestep:
         # Set before the decimation is derived below, so the policy rate is
         # preserved and only the solver substep changes.
         model.opt.timestep = float(args.sim_timestep)
+    if not np.isfinite(args.impratio) or args.impratio <= 0:
+        raise ValueError(f"--impratio must be positive, got {args.impratio!r}")
+    model.opt.impratio = float(args.impratio)
     data = mujoco.MjData(model)
 
     qpos_idx = []
@@ -1128,7 +1234,17 @@ def build_context(args):
         [k == "position" for k in per_joint_kind], dtype=bool)
 
     actuator = ActuatorModel(POLICY_JOINT_NAMES, effort_arr, deploy_cfg, args)
+    actuator.scale_capacity(args.actuator_scale)
     print(actuator.describe())
+    motor_noise = MotorResponseNoise(
+        NUM_JOINTS, std_fraction=args.motor_noise_std,
+        correlation_s=args.motor_noise_correlation_s, seed=args.seed)
+    if motor_noise.std_fraction:
+        print(f"[INFO] Motor response noise: correlated Gaussian torque, "
+              f"{100 * motor_noise.std_fraction:.2f}% RMS of torque capacity, "
+              f"tau={motor_noise.correlation_s * 1000:.0f} ms, seed={args.seed}.")
+    else:
+        print("[INFO] Motor response noise: disabled.")
     if args.actuator_report:
         return
 
@@ -1188,6 +1304,18 @@ def build_context(args):
                   "pose_nominal_height": pose_nominal_height,
                   "pose_height_is_deviation": pose_height_is_deviation,
                   "actuator_model": args.actuator_model,
+                  "actuator_scale": float(args.actuator_scale),
+                  "motor_noise": {
+                      "model": "first-order-correlated Gaussian torque disturbance",
+                      "std_fraction_of_torque_capacity": motor_noise.std_fraction,
+                      "correlation_s": motor_noise.correlation_s,
+                      "seed": int(args.seed),
+                  },
+                  "friction_scale": float(args.friction_scale),
+                  "physics_timestep_s": float(model.opt.timestep),
+                  "impratio": float(model.opt.impratio),
+                  "effective_terrain_contact_geoms": terrain_contact_geom_count,
+                  "sensor_noise": sensor_noise_model.metadata(),
                   "raw_action_clip": raw_action_clip,
                   "body_mass": body_mass,
                   "robot_mass": robot_mass})
@@ -1279,16 +1407,25 @@ def build_context(args):
         raise ValueError("--video-out requires --duration to bound the recording.")
 
     renderer = None
-    frames = []
+    video_hud = None
+    frames = None
     chase_cam = None
     auto_cam = None
-    if args.video_out:
+    if args.teleop and (args.teleop_width < 64 or args.teleop_height < 64):
+        raise ValueError("--teleop-width and --teleop-height must be at least 64 pixels")
+    if args.video_out or args.teleop:
         # Enlarge the offscreen framebuffer (MuJoCo default 640x480; asking the
         # renderer for more than the framebuffer fails at GL-context init).
-        model.vis.global_.offwidth = 960
-        model.vis.global_.offheight = 540
-        renderer = mujoco.Renderer(model, width=args.video_width,
-                                   height=args.video_height)
+        render_width = args.video_width if args.video_out else args.teleop_width
+        render_height = args.video_height if args.video_out else args.teleop_height
+        model.vis.global_.offwidth = render_width
+        model.vis.global_.offheight = render_height
+        renderer = mujoco.Renderer(model, width=render_width,
+                                   height=render_height)
+        if args.video_out:
+            import imageio
+            os.makedirs(os.path.dirname(args.video_out) or ".", exist_ok=True)
+            frames = imageio.get_writer(args.video_out, fps=25, macro_block_size=2)
         if args.track_cam and args.cam_mode == "auto":
             # Side-switching chase cam: behind-right-above while climbing, in
             # front while descending, so stairs never occlude the robot.
@@ -1309,6 +1446,14 @@ def build_context(args):
             chase_cam.distance = args.cam_distance
             chase_cam.elevation = args.cam_elevation
             chase_cam.azimuth = args.cam_azimuth
+        if args.video_out:
+            from _video_hud import VideoHUD
+            video_hud = VideoHUD(
+                width=args.video_width, height=args.video_height,
+                model_path=args.model, scenario_json=args.scenario_json,
+                actuator_model="DC MOTOR" if actuator.any_dc else "IDEAL",
+                timestep_s=model.opt.timestep,
+            )
 
     viewer = None
     if args.viewer:
@@ -1325,6 +1470,52 @@ def build_context(args):
                 viewer.cam.distance = 2.5
                 viewer.cam.elevation = -20.0
                 viewer.cam.azimuth = 90.0
+
+    teleop_server = existing_teleop_server
+    if args.teleop:
+        from _teleop_server import TeleopServer
+        command_cfg = (deploy_cfg or {}).get("twist_command", {})
+
+        def _axis_bounds(name, override_name, fallback):
+            override = getattr(args, override_name)
+            if override is not None:
+                if not np.isfinite(override) or override <= 0.0:
+                    raise ValueError(f"--{override_name.replace('_', '-')} must be finite and positive")
+                return -float(override), float(override)
+            bounds = command_cfg.get(name) if isinstance(command_cfg, dict) else None
+            if (isinstance(bounds, (list, tuple)) and len(bounds) == 2 and
+                    all(np.isfinite(float(v)) for v in bounds) and
+                    float(bounds[0]) <= float(bounds[1])):
+                return float(bounds[0]), float(bounds[1])
+            return fallback
+
+        command_bounds = {
+            "vx": _axis_bounds("lin_vel_x", "teleop_max_vx", (-5.0, 5.0)),
+            "vy": _axis_bounds("lin_vel_y", "teleop_max_vy", (-5.0, 5.0)),
+            "wz": _axis_bounds("ang_vel_z", "teleop_max_wz", (-1.0, 1.0)),
+        }
+        terrain_options, active_terrain = _teleop_terrain_options(args.model)
+        if teleop_server is None:
+            teleop_server = TeleopServer(
+                args.teleop_port, command_bounds, terrain_options, active_terrain,
+                payload_kg=args.payload_kg, payload_com_z_m=args.payload_com_z)
+            teleop_server.start()
+            print(f"[INFO] Browser joystick ready at http://127.0.0.1:{teleop_server.port}/")
+        else:
+            teleop_server.configure_session(
+                command_bounds, terrain_options, active_terrain,
+                payload_kg=args.payload_kg, payload_com_z_m=args.payload_com_z)
+            print(f"[INFO] Browser controls reconnected to {teleop_server.port}; "
+                  "new rollout is live.")
+        print(f"[INFO] Teleop terrain={active_terrain}, payload={args.payload_kg:.2f} kg")
+        print("[INFO] Teleop analytics keep metrics and action judgements; "
+              "physics-rate CSVs and plots are disabled.")
+        if analytics is not None:
+            analytics.meta["teleop_session"] = {
+                "terrain": active_terrain,
+                "payload_kg": float(args.payload_kg),
+                "payload_com_z_m": float(args.payload_com_z),
+            }
 
     import time as _time
     wall_start = _time.perf_counter()
@@ -1377,6 +1568,22 @@ def build_context(args):
         print(f"[INFO] velocity kick: {args.push_vel_mps:.2f} m/s along "
               f"{push_vel_dir.tolist()} at t={args.push_vel_start_s:.2f}s")
 
+    mission_monitor = None
+    scenario_runtime = None
+    if scenario is not None and analytics is not None:
+        from backtester.scenario import ScenarioRuntime
+        from backtester.telemetry import MissionMonitor
+        scenario_runtime = ScenarioRuntime(model, data, scenario)
+        if scenario_runtime.impulses and analytics is not None:
+            analytics.meta["impulses"] = [
+                {"start_s": event["start_s"],
+                 "duration_s": event["end_s"] - event["start_s"],
+                 "force_n": float(np.linalg.norm(event["force"])),
+                 "direction": event["direction"], "frame": event["frame"]}
+                for event in scenario_runtime.impulses
+            ]
+        mission_monitor = MissionMonitor(model, data, base_id, base_dof_adr,
+                                         dof_idx, qpos_idx, scenario, analytics.dir)
     return SimpleNamespace(**locals())
 
 
@@ -1389,9 +1596,9 @@ def _rollout(*, _NAN_SLIP, _WHEEL_BODY_IDS, _act_hist, _is_position_joint,
         legacy_jvel_perm, max_steps, model, num_obs_history, num_one_step_obs,
         obs_history, per_joint_kind, per_joint_scale, push_vec, push_vel_applied,
         push_vel_vec, qpos_idx, raw_action_clip, recorder, renderer, self_probe,
-        sim_anchor, target_hi, target_lo, targets, term_clips, torch_policy,
-        torch_policy_kind, trace_rows, viewer, wall_start, history_layout,
-        **_unused):
+        motor_noise, sensor_noise_model, sim_anchor, target_hi, target_lo, targets, term_clips, torch_policy,
+        torch_policy_kind, trace_rows, video_hud, viewer, wall_start, history_layout,
+        mission_monitor=None, scenario_runtime=None, teleop_server=None, **_unused):
     """The serial rollout loop.
 
     Keywords are build_context's locals; **_unused swallows the setup-only ones.
@@ -1399,11 +1606,20 @@ def _rollout(*, _NAN_SLIP, _WHEEL_BODY_IDS, _act_hist, _is_position_joint,
     ps = 0
     step = 0
     debug_dump_remaining = 5
+    active_teleop_pushes = []
     while True:
         if max_steps is not None and step >= max_steps:
             break
+        if teleop_server is not None and teleop_server.should_stop():
+            break
+        if mission_monitor is not None and mission_monitor.done:
+            break
+        if scenario_runtime is not None:
+            scenario_runtime.update(data, cmd_vel)
 
         if data.time + 1e-6 < last_sim_time:
+            if mission_monitor is not None:
+                raise RuntimeError("Unexpected simulator reset during a backtest")
             print(f"[INFO] Reset detected (sim time jumped {last_sim_time:.2f}s → {data.time:.2f}s). "
                   "Re-anchoring wall clock and clearing policy history.")
             wall_start = _time.perf_counter()
@@ -1419,6 +1635,8 @@ def _rollout(*, _NAN_SLIP, _WHEEL_BODY_IDS, _act_hist, _is_position_joint,
         last_sim_time = data.time
 
         if step % decimation == 0:
+            if teleop_server is not None:
+                cmd_vel[:] = teleop_server.command()
             jpos = np.array([data.qpos[qpos_idx[i]] for i in range(NUM_JOINTS)], dtype=np.float32)
             jvel = np.array([data.qvel[dof_idx[i]] for i in range(NUM_JOINTS)], dtype=np.float32)
             rot = _rot_from_quat(data.xquat[base_id])
@@ -1432,6 +1650,10 @@ def _rollout(*, _NAN_SLIP, _WHEEL_BODY_IDS, _act_hist, _is_position_joint,
                 joint_pos_rel[j] = 0.0
 
             jvel_for_obs = jvel[legacy_jvel_perm] if legacy_jvel_perm is not None else jvel
+            ang_vel = sensor_noise_model.apply("base_ang_vel", ang_vel)
+            proj_grav = sensor_noise_model.apply("projected_gravity", proj_grav)
+            joint_pos_rel = sensor_noise_model.apply("joint_pos_rel", joint_pos_rel)
+            jvel_for_obs = sensor_noise_model.apply("joint_vel_rel", jvel_for_obs)
 
             # Per-term processing mirrors the training obs manager:
             # raw -> clip (per-term, from deploy.yaml) -> scale.
@@ -1503,6 +1725,7 @@ def _rollout(*, _NAN_SLIP, _WHEEL_BODY_IDS, _act_hist, _is_position_joint,
             net_in = _policy_input(
                 obs_history, history_layout, num_one_step_obs, has_pose_cmd)
             import torch
+            inference_start = _time.perf_counter()
             with torch.no_grad():
                 obs_t = torch.from_numpy(net_in).unsqueeze(0)
                 if torch_policy_kind == "mlp":
@@ -1512,7 +1735,11 @@ def _rollout(*, _NAN_SLIP, _WHEEL_BODY_IDS, _act_hist, _is_position_joint,
                 actions = a.squeeze(0).cpu().numpy().astype(np.float32)
 
             if not np.all(np.isfinite(actions)):
-                actions = np.zeros(NUM_JOINTS, dtype=np.float32)
+                if mission_monitor is not None:
+                    mission_monitor.fail("non_finite_policy_output", float(data.time))
+                raise FloatingPointError("Policy produced non-finite actions")
+            if mission_monitor is not None:
+                mission_monitor.record_inference(_time.perf_counter() - inference_start, actions)
 
             if debug_dump_remaining > 0:
                 # MuJoCo xquat is [w,x,y,z]; print [x,y,z,w] so the rl_runner
@@ -1596,6 +1823,34 @@ def _rollout(*, _NAN_SLIP, _WHEEL_BODY_IDS, _act_hist, _is_position_joint,
                     analytics.log_reward(data.time, _rv)
                 _act_hist.append(np.asarray(_ac, dtype=np.float32).copy())
 
+            if teleop_server is not None:
+                live_judgement = (analytics.take_live_action_judgement()
+                                   if analytics is not None else None)
+                if live_judgement is not None:
+                    teleop_server.publish_action_judgement(live_judgement)
+                body_velocity = root_link_lin_vel_b(data, base_id, rot)
+                body_angular = rot.T @ data.cvel[base_id][:3]
+                gyro = (_read_sensor_vector(model, data, "imu_ang_vel")
+                        if analytics is not None else None)
+                if gyro is None:
+                    gyro = _read_sensor_vector(model, data, "angular_velocity")
+                if gyro is None:
+                    gyro = body_angular
+                accel = _read_sensor_vector(model, data, "imu_lin_acc")
+                if accel is None:
+                    accel = _read_sensor_vector(model, data, "linear_acceleration")
+                up_z = float(rot[2, 2])
+                tilt_deg = (float(np.degrees(np.arccos(np.clip(up_z, -1.0, 1.0))))
+                            if np.isfinite(up_z) else float("inf"))
+                teleop_server.update_state(
+                    sim_time_s=data.time, body_velocity=body_velocity,
+                    angular_velocity=body_angular, tilt_deg=tilt_deg,
+                    base_z_m=data.xpos[base_id][2],
+                    com_velocity_world=data.cvel[base_id][3:6],
+                    com_velocity_body=rot.T @ data.cvel[base_id][3:6],
+                    command_velocity=cmd_vel,
+                    imu_gyro=gyro, imu_accel=accel,
+                    orientation_rpy_deg=np.degrees(_rpy_from_rot(rot)))
 
             ps += 1
             if args.trace_out is not None:
@@ -1634,7 +1889,11 @@ def _rollout(*, _NAN_SLIP, _WHEEL_BODY_IDS, _act_hist, _is_position_joint,
             kp_arr * (targets - _q) + kd_arr * (-_dq),
             kd_arr * (targets - _dq),
         )
-        tau_app, _tau_lo, _tau_hi = actuator.clip(tau_des, _dq)
+        _tau_lo, _tau_hi = actuator.limits(_dq)
+        torque_capacity = np.maximum(np.abs(_tau_lo), np.abs(_tau_hi))
+        tau_noisy = motor_noise.apply(
+            tau_des, torque_capacity, model.opt.timestep)
+        tau_app = np.clip(tau_noisy, _tau_lo, _tau_hi)
         _sim_row_recorded = False
         if analytics is not None:
             _cn, _ct, _cw = contact_probe.read(model, data)
@@ -1653,15 +1912,78 @@ def _rollout(*, _NAN_SLIP, _WHEEL_BODY_IDS, _act_hist, _is_position_joint,
             if act_idx[i] >= 0 and np.isfinite(tau_app[i]):
                 data.ctrl[act_idx[i]] = float(tau_app[i])
 
+        applied_force = np.zeros(3, dtype=np.float64)
+        applied_torque = np.zeros(3, dtype=np.float64)
         if push_vec is not None:
             in_window = args.push_start_s <= data.time < args.push_start_s + args.push_dur_s
-            data.xfrc_applied[base_id, :3] = push_vec if in_window else 0.0
+            if in_window:
+                applied_force += push_vec
+        if scenario_runtime is not None and scenario_runtime.impulses:
+            impulse_force, impulse_torque = scenario_runtime.external_wrench(
+                data, _rot_from_quat(data.xquat[base_id]))
+            applied_force += impulse_force
+            applied_torque += impulse_torque
+        if teleop_server is not None:
+            for request in teleop_server.pop_push_requests():
+                record = {
+                    "start_sim_time_s": float(data.time),
+                    "direction": "left" if request["direction"] > 0 else "right",
+                    "force_n": float(request["force_n"]),
+                    "duration_s": float(request["duration_s"]),
+                    "frame": "base_lateral",
+                }
+                active_teleop_pushes.append({
+                    **request,
+                    "end_time_s": float(data.time + request["duration_s"]),
+                    "record": record,
+                })
+                if analytics is not None:
+                    analytics.meta.setdefault("teleop_pushes", []).append(record)
+            live_pushes = []
+            body_rot = _rot_from_quat(data.xquat[base_id])
+            for push in active_teleop_pushes:
+                if data.time < push["end_time_s"]:
+                    lateral_force = np.array(
+                        [0.0, push["direction"] * push["force_n"], 0.0],
+                        dtype=np.float64)
+                    applied_force += body_rot @ lateral_force
+                    live_pushes.append(push)
+                elif not push["record"].get("complete"):
+                    push["record"]["end_sim_time_s"] = float(data.time)
+                    push["record"]["complete"] = True
+            active_teleop_pushes = live_pushes
+        if (push_vec is not None or teleop_server is not None or
+                (scenario_runtime is not None and scenario_runtime.impulses)):
+            data.xfrc_applied[base_id, :3] = applied_force
+            data.xfrc_applied[base_id, 3:] = applied_torque
 
         if push_vel_vec is not None and not push_vel_applied and data.time >= args.push_vel_start_s:
             data.qvel[base_dof_adr:base_dof_adr + 3] += push_vel_vec
             push_vel_applied = True
 
         mujoco.mj_step(model, data)
+        if mission_monitor is not None:
+            mission_monitor.observe(data, cmd_vel,
+                                    friction_scale=scenario_runtime.current_friction_scale,
+                                    payload_com_y=scenario_runtime.current_payload_y)
+            if analytics is not None and "self_collision" in mission_monitor.failure_reasons:
+                contacts = self_probe.read(model, data)
+                analytics.meta["terminal_self_contact"] = {
+                    "time_s": float(data.time),
+                    "count": int(contacts[0]),
+                    "max_force_N": float(contacts[1]),
+                }
+        if analytics is not None:
+            base_rotation = data.xmat[base_id].reshape(3, 3)
+            roll_deg = float(np.degrees(np.arctan2(base_rotation[2, 1], base_rotation[2, 2])))
+            pitch_deg = float(np.degrees(np.arcsin(np.clip(-base_rotation[2, 0], -1.0, 1.0))))
+            self_contact_count = sum(
+                contact.dist <= 0 and
+                model.geom_bodyid[contact.geom1] != 0 and
+                model.geom_bodyid[contact.geom2] != 0
+                for contact in data.contact
+            )
+            analytics.log_safety_state(data.time, roll_deg, pitch_deg, self_contact_count)
 
         # What MuJoCo really applied this step. Read after mj_step so it
         # reflects the ctrl just written, and only when the matching sim row was
@@ -1669,7 +1991,8 @@ def _rollout(*, _NAN_SLIP, _WHEEL_BODY_IDS, _act_hist, _is_position_joint,
         if _sim_row_recorded:
             analytics.log_applied_actual(data.qfrc_actuator[dof_idx])
 
-        if renderer and step % (decimation * 2) == 0:
+        render_stride = decimation * (2 if frames is not None else 5)
+        if renderer and step % render_stride == 0:
             if auto_cam is not None:
                 renderer.update_scene(data, camera=auto_cam.update(data))
             elif chase_cam is not None:
@@ -1678,13 +2001,34 @@ def _rollout(*, _NAN_SLIP, _WHEEL_BODY_IDS, _act_hist, _is_position_joint,
                 renderer.update_scene(data, camera="tracking")
             else:
                 renderer.update_scene(data)
-            frames.append(renderer.render().copy())
+            frame = renderer.render().copy()
+            if video_hud is not None:
+                if scenario_runtime is not None:
+                    video_hud.friction_scale = scenario_runtime.current_friction_scale
+                frame_rot = _rot_from_quat(data.xquat[base_id])
+                frame = video_hud.draw(
+                    frame, time_s=float(data.time),
+                    duration_s=float(args.duration), cmd_vel=cmd_vel,
+                    body_vel=root_link_lin_vel_b(data, base_id, frame_rot),
+                    body_ang_vel=frame_rot.T @ data.cvel[base_id][:3],
+                    rpy_rad=_rpy_from_rot(frame_rot),
+                    base_z_m=float(data.xpos[base_id][2]),
+                    tau_actual=data.qfrc_actuator[dof_idx],
+                    tau_desired=tau_des, tau_commanded=tau_app,
+                    tau_low=_tau_lo, tau_high=_tau_hi,
+                    joint_speed=data.qvel[dof_idx],
+                )
+            if frames is not None:
+                frames.append_data(frame)
+            if teleop_server is not None:
+                teleop_server.publish_frame(frame)
 
         if viewer is not None:
             if step % decimation == 0:
                 viewer.sync()
                 if not viewer.is_running():
                     break
+        if viewer is not None or teleop_server is not None:
             target_wall = wall_start + (data.time - sim_anchor)
             now = _time.perf_counter()
             if now < target_wall:
@@ -1703,11 +2047,11 @@ def _rollout(*, _NAN_SLIP, _WHEEL_BODY_IDS, _act_hist, _is_position_joint,
                    delimiter=",", header=header, comments="")
         print(f"[INFO] Trace written: {args.trace_out} ({len(trace_rows)} rows)")
 
-    if frames and args.video_out:
-        import imageio
-        os.makedirs(os.path.dirname(args.video_out) or ".", exist_ok=True)
-        imageio.mimwrite(args.video_out, frames, fps=25)
-        print(f"[INFO] Video written: {args.video_out} ({len(frames)} frames)")
+    if frames is not None:
+        frames.close()
+        print(f"[INFO] Video written: {args.video_out}")
+    if mission_monitor is not None:
+        mission_monitor.write()
 
     mean_v = data.xpos[base_id][:2] / max(data.time, 1e-6)
     if analytics is not None:
@@ -1717,8 +2061,12 @@ def _rollout(*, _NAN_SLIP, _WHEEL_BODY_IDS, _act_hist, _is_position_joint,
             self_probe.pair_counts.items(), key=lambda kv: -kv[1])[:8])
         analytics.meta["self_clearance_pair"] = self_probe.min_clearance_pair
         out = analytics.write()
-        print(f"[INFO] Analysis written: {out}/  "
-              f"(summary.md, metrics.json, report.pdf, plots/)")
+        outputs = ["summary.md", "metrics.json", "action_judgements.csv"]
+        if not analytics.no_csv:
+            outputs.append("timeseries CSVs")
+        if analytics.fmt != "none":
+            outputs.append("plots/report.pdf")
+        print(f"[INFO] Analysis written: {out}/  ({', '.join(outputs)})")
 
     print(f"[INFO] Final: t={data.time:.2f}s, base_height={data.xpos[base_id][2]:.3f}m, "
           f"displacement=({data.xpos[base_id][0]:.2f}, {data.xpos[base_id][1]:.2f})m, "
@@ -1728,7 +2076,45 @@ def _rollout(*, _NAN_SLIP, _WHEEL_BODY_IDS, _act_hist, _is_position_joint,
 
 def main():
     args = _build_parser().parse_args()
-    _rollout(**vars(build_context(args)))
+    teleop_analysis_base = None
+    if args.teleop:
+        teleop_analysis_base = args.analyze_dir or default_analysis_dir(
+            "dhav1w", args.model, args.policy)
+        args.analyze_dir = teleop_analysis_base
+    restart_count = 0
+    teleop_server = None
+    while True:
+        context = build_context(args, existing_teleop_server=teleop_server)
+        teleop_server = context.teleop_server
+        restart_request = None
+        try:
+            _rollout(**vars(context))
+        except BaseException:
+            if context.mission_monitor is not None:
+                context.mission_monitor.fail(
+                    "interrupted_or_execution_error", float(context.data.time))
+            raise
+        finally:
+            if context.teleop_server is not None:
+                restart_request = context.teleop_server.take_restart_request()
+                if restart_request is None:
+                    context.teleop_server.shutdown()
+                    teleop_server = None
+            if context.frames is not None:
+                context.frames.close()
+            if context.renderer is not None:
+                context.renderer.close()
+            if context.mission_monitor is not None and not context.mission_monitor.file.closed:
+                context.mission_monitor.write()
+        if restart_request is None:
+            break
+        args.model = restart_request["model"]
+        args.payload_kg = restart_request["payload_kg"]
+        args.payload_com_z = restart_request["payload_com_z_m"]
+        restart_count += 1
+        args.analyze_dir = f"{teleop_analysis_base}-session-{restart_count:02d}"
+        print(f"[INFO] Restarting teleop session on {restart_request['terrain']} "
+              f"with {args.payload_kg:.2f} kg payload.")
 
 if __name__ == "__main__":
     try:

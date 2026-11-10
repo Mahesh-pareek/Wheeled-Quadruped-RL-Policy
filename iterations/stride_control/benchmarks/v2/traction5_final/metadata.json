@@ -1,0 +1,1304 @@
+{
+  "torch": "2.13.0",
+  "mujoco": "3.10.0",
+  "lane_half_m": 5.0,
+  "policies": {
+    "analysis/stride_control/composites/traction5/final.pt": "2c023407b584cfaf87b9b41583422d464fac85f121d2b98f7462931e362373ee"
+  },
+  "evaluation_sha256": "d10ff5c78d87f504fe1db0a68c6991c5b6eb86a4c34231b989d6b030eb183d70",
+  "robot_sha256": "bf8c277906ab0d9710fb5b4d85e9466d24ad0eb38d5b3861e52f892baa1e5d40",
+  "jobs": [
+    {
+      "name": "nominal_immediate",
+      "kind": "dash",
+      "cmd_vx": 8.0,
+      "duration": 35,
+      "terrain": "flat",
+      "payload_kg": 0.0,
+      "payload_pos": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "mu": 0.8,
+      "score_included": true,
+      "stop_at_x": 100.0,
+      "stand": 0.0,
+      "ramp": 0.0,
+      "steer": false,
+      "gait_diagnostics": true,
+      "guard_diagnostics": true
+    },
+    {
+      "name": "nominal_ramp",
+      "kind": "dash",
+      "cmd_vx": 8.0,
+      "duration": 35,
+      "terrain": "flat",
+      "payload_kg": 0.0,
+      "payload_pos": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "mu": 0.8,
+      "score_included": true,
+      "stop_at_x": 100.0,
+      "stand": 0.5,
+      "ramp": 1.0,
+      "steer": false,
+      "guard_diagnostics": true
+    },
+    {
+      "name": "nominal_driver",
+      "kind": "dash",
+      "cmd_vx": 8.0,
+      "duration": 35,
+      "terrain": "flat",
+      "payload_kg": 0.0,
+      "payload_pos": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "mu": 0.8,
+      "score_included": true,
+      "stop_at_x": 100.0,
+      "stand": 0.5,
+      "ramp": 1.0,
+      "steer": true,
+      "guard_diagnostics": true
+    },
+    {
+      "name": "gate_speed_6.0",
+      "kind": "dash",
+      "cmd_vx": 6.0,
+      "duration": 35,
+      "terrain": "flat",
+      "payload_kg": 0.0,
+      "payload_pos": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "mu": 0.8,
+      "score_included": true,
+      "stop_at_x": 100.0,
+      "stand": 0.5,
+      "ramp": 1.0,
+      "steer": false,
+      "guard_diagnostics": true
+    },
+    {
+      "name": "gate_speed_6.25",
+      "kind": "dash",
+      "cmd_vx": 6.25,
+      "duration": 35,
+      "terrain": "flat",
+      "payload_kg": 0.0,
+      "payload_pos": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "mu": 0.8,
+      "score_included": true,
+      "stop_at_x": 100.0,
+      "stand": 0.5,
+      "ramp": 1.0,
+      "steer": false,
+      "guard_diagnostics": true
+    },
+    {
+      "name": "gate_speed_6.5",
+      "kind": "dash",
+      "cmd_vx": 6.5,
+      "duration": 35,
+      "terrain": "flat",
+      "payload_kg": 0.0,
+      "payload_pos": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "mu": 0.8,
+      "score_included": true,
+      "stop_at_x": 100.0,
+      "stand": 0.5,
+      "ramp": 1.0,
+      "steer": false,
+      "guard_diagnostics": true
+    },
+    {
+      "name": "gate_speed_6.75",
+      "kind": "dash",
+      "cmd_vx": 6.75,
+      "duration": 35,
+      "terrain": "flat",
+      "payload_kg": 0.0,
+      "payload_pos": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "mu": 0.8,
+      "score_included": true,
+      "stop_at_x": 100.0,
+      "stand": 0.5,
+      "ramp": 1.0,
+      "steer": false,
+      "guard_diagnostics": true
+    },
+    {
+      "name": "gate_speed_7.0",
+      "kind": "dash",
+      "cmd_vx": 7.0,
+      "duration": 35,
+      "terrain": "flat",
+      "payload_kg": 0.0,
+      "payload_pos": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "mu": 0.8,
+      "score_included": true,
+      "stop_at_x": 100.0,
+      "stand": 0.5,
+      "ramp": 1.0,
+      "steer": false,
+      "guard_diagnostics": true
+    },
+    {
+      "name": "gate_speed_7.6",
+      "kind": "dash",
+      "cmd_vx": 7.6,
+      "duration": 35,
+      "terrain": "flat",
+      "payload_kg": 0.0,
+      "payload_pos": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "mu": 0.8,
+      "score_included": true,
+      "stop_at_x": 100.0,
+      "stand": 0.5,
+      "ramp": 1.0,
+      "steer": false,
+      "guard_diagnostics": true
+    },
+    {
+      "name": "jitter_6101",
+      "kind": "dash",
+      "cmd_vx": 8.0,
+      "duration": 35,
+      "terrain": "flat",
+      "payload_kg": 0.0,
+      "payload_pos": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "mu": 0.8,
+      "score_included": true,
+      "stop_at_x": 100.0,
+      "stand": 0.0,
+      "ramp": 0.0,
+      "steer": false,
+      "seed": 6101,
+      "initial_joint_jitter": 0.01,
+      "guard_diagnostics": true
+    },
+    {
+      "name": "noise_delay_6101",
+      "kind": "dash",
+      "cmd_vx": 8.0,
+      "duration": 35,
+      "terrain": "flat",
+      "payload_kg": 0.0,
+      "payload_pos": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "mu": 0.8,
+      "score_included": true,
+      "stop_at_x": 100.0,
+      "stand": 0.5,
+      "ramp": 1.0,
+      "steer": true,
+      "seed": 6101,
+      "noise": true,
+      "delay_ticks": 1,
+      "guard_diagnostics": true
+    },
+    {
+      "name": "jitter_6301",
+      "kind": "dash",
+      "cmd_vx": 8.0,
+      "duration": 35,
+      "terrain": "flat",
+      "payload_kg": 0.0,
+      "payload_pos": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "mu": 0.8,
+      "score_included": true,
+      "stop_at_x": 100.0,
+      "stand": 0.0,
+      "ramp": 0.0,
+      "steer": false,
+      "seed": 6301,
+      "initial_joint_jitter": 0.01,
+      "guard_diagnostics": true
+    },
+    {
+      "name": "noise_delay_6301",
+      "kind": "dash",
+      "cmd_vx": 8.0,
+      "duration": 35,
+      "terrain": "flat",
+      "payload_kg": 0.0,
+      "payload_pos": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "mu": 0.8,
+      "score_included": true,
+      "stop_at_x": 100.0,
+      "stand": 0.5,
+      "ramp": 1.0,
+      "steer": true,
+      "seed": 6301,
+      "noise": true,
+      "delay_ticks": 1,
+      "guard_diagnostics": true
+    },
+    {
+      "name": "jitter_6503",
+      "kind": "dash",
+      "cmd_vx": 8.0,
+      "duration": 35,
+      "terrain": "flat",
+      "payload_kg": 0.0,
+      "payload_pos": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "mu": 0.8,
+      "score_included": true,
+      "stop_at_x": 100.0,
+      "stand": 0.0,
+      "ramp": 0.0,
+      "steer": false,
+      "seed": 6503,
+      "initial_joint_jitter": 0.01,
+      "guard_diagnostics": true
+    },
+    {
+      "name": "noise_delay_6503",
+      "kind": "dash",
+      "cmd_vx": 8.0,
+      "duration": 35,
+      "terrain": "flat",
+      "payload_kg": 0.0,
+      "payload_pos": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "mu": 0.8,
+      "score_included": true,
+      "stop_at_x": 100.0,
+      "stand": 0.5,
+      "ramp": 1.0,
+      "steer": true,
+      "seed": 6503,
+      "noise": true,
+      "delay_ticks": 1,
+      "guard_diagnostics": true
+    },
+    {
+      "name": "jitter_6701",
+      "kind": "dash",
+      "cmd_vx": 8.0,
+      "duration": 35,
+      "terrain": "flat",
+      "payload_kg": 0.0,
+      "payload_pos": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "mu": 0.8,
+      "score_included": true,
+      "stop_at_x": 100.0,
+      "stand": 0.0,
+      "ramp": 0.0,
+      "steer": false,
+      "seed": 6701,
+      "initial_joint_jitter": 0.01,
+      "guard_diagnostics": true
+    },
+    {
+      "name": "noise_delay_6701",
+      "kind": "dash",
+      "cmd_vx": 8.0,
+      "duration": 35,
+      "terrain": "flat",
+      "payload_kg": 0.0,
+      "payload_pos": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "mu": 0.8,
+      "score_included": true,
+      "stop_at_x": 100.0,
+      "stand": 0.5,
+      "ramp": 1.0,
+      "steer": true,
+      "seed": 6701,
+      "noise": true,
+      "delay_ticks": 1,
+      "guard_diagnostics": true
+    },
+    {
+      "name": "jitter_6907",
+      "kind": "dash",
+      "cmd_vx": 8.0,
+      "duration": 35,
+      "terrain": "flat",
+      "payload_kg": 0.0,
+      "payload_pos": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "mu": 0.8,
+      "score_included": true,
+      "stop_at_x": 100.0,
+      "stand": 0.0,
+      "ramp": 0.0,
+      "steer": false,
+      "seed": 6907,
+      "initial_joint_jitter": 0.01,
+      "guard_diagnostics": true
+    },
+    {
+      "name": "noise_delay_6907",
+      "kind": "dash",
+      "cmd_vx": 8.0,
+      "duration": 35,
+      "terrain": "flat",
+      "payload_kg": 0.0,
+      "payload_pos": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "mu": 0.8,
+      "score_included": true,
+      "stop_at_x": 100.0,
+      "stand": 0.5,
+      "ramp": 1.0,
+      "steer": true,
+      "seed": 6907,
+      "noise": true,
+      "delay_ticks": 1,
+      "guard_diagnostics": true
+    },
+    {
+      "name": "jitter_7103",
+      "kind": "dash",
+      "cmd_vx": 8.0,
+      "duration": 35,
+      "terrain": "flat",
+      "payload_kg": 0.0,
+      "payload_pos": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "mu": 0.8,
+      "score_included": true,
+      "stop_at_x": 100.0,
+      "stand": 0.0,
+      "ramp": 0.0,
+      "steer": false,
+      "seed": 7103,
+      "initial_joint_jitter": 0.01,
+      "guard_diagnostics": true
+    },
+    {
+      "name": "noise_delay_7103",
+      "kind": "dash",
+      "cmd_vx": 8.0,
+      "duration": 35,
+      "terrain": "flat",
+      "payload_kg": 0.0,
+      "payload_pos": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "mu": 0.8,
+      "score_included": true,
+      "stop_at_x": 100.0,
+      "stand": 0.5,
+      "ramp": 1.0,
+      "steer": true,
+      "seed": 7103,
+      "noise": true,
+      "delay_ticks": 1,
+      "guard_diagnostics": true
+    },
+    {
+      "name": "jitter_7307",
+      "kind": "dash",
+      "cmd_vx": 8.0,
+      "duration": 35,
+      "terrain": "flat",
+      "payload_kg": 0.0,
+      "payload_pos": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "mu": 0.8,
+      "score_included": true,
+      "stop_at_x": 100.0,
+      "stand": 0.0,
+      "ramp": 0.0,
+      "steer": false,
+      "seed": 7307,
+      "initial_joint_jitter": 0.01,
+      "guard_diagnostics": true
+    },
+    {
+      "name": "noise_delay_7307",
+      "kind": "dash",
+      "cmd_vx": 8.0,
+      "duration": 35,
+      "terrain": "flat",
+      "payload_kg": 0.0,
+      "payload_pos": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "mu": 0.8,
+      "score_included": true,
+      "stop_at_x": 100.0,
+      "stand": 0.5,
+      "ramp": 1.0,
+      "steer": true,
+      "seed": 7307,
+      "noise": true,
+      "delay_ticks": 1,
+      "guard_diagnostics": true
+    },
+    {
+      "name": "jitter_7507",
+      "kind": "dash",
+      "cmd_vx": 8.0,
+      "duration": 35,
+      "terrain": "flat",
+      "payload_kg": 0.0,
+      "payload_pos": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "mu": 0.8,
+      "score_included": true,
+      "stop_at_x": 100.0,
+      "stand": 0.0,
+      "ramp": 0.0,
+      "steer": false,
+      "seed": 7507,
+      "initial_joint_jitter": 0.01,
+      "guard_diagnostics": true
+    },
+    {
+      "name": "noise_delay_7507",
+      "kind": "dash",
+      "cmd_vx": 8.0,
+      "duration": 35,
+      "terrain": "flat",
+      "payload_kg": 0.0,
+      "payload_pos": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "mu": 0.8,
+      "score_included": true,
+      "stop_at_x": 100.0,
+      "stand": 0.5,
+      "ramp": 1.0,
+      "steer": true,
+      "seed": 7507,
+      "noise": true,
+      "delay_ticks": 1,
+      "guard_diagnostics": true
+    },
+    {
+      "name": "jitter_8101",
+      "kind": "dash",
+      "cmd_vx": 8.0,
+      "duration": 35,
+      "terrain": "flat",
+      "payload_kg": 0.0,
+      "payload_pos": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "mu": 0.8,
+      "score_included": true,
+      "stop_at_x": 100.0,
+      "stand": 0.0,
+      "ramp": 0.0,
+      "steer": false,
+      "seed": 8101,
+      "initial_joint_jitter": 0.01,
+      "guard_diagnostics": true
+    },
+    {
+      "name": "noise_delay_8101",
+      "kind": "dash",
+      "cmd_vx": 8.0,
+      "duration": 35,
+      "terrain": "flat",
+      "payload_kg": 0.0,
+      "payload_pos": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "mu": 0.8,
+      "score_included": true,
+      "stop_at_x": 100.0,
+      "stand": 0.5,
+      "ramp": 1.0,
+      "steer": true,
+      "seed": 8101,
+      "noise": true,
+      "delay_ticks": 1,
+      "guard_diagnostics": true
+    },
+    {
+      "name": "jitter_8303",
+      "kind": "dash",
+      "cmd_vx": 8.0,
+      "duration": 35,
+      "terrain": "flat",
+      "payload_kg": 0.0,
+      "payload_pos": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "mu": 0.8,
+      "score_included": true,
+      "stop_at_x": 100.0,
+      "stand": 0.0,
+      "ramp": 0.0,
+      "steer": false,
+      "seed": 8303,
+      "initial_joint_jitter": 0.01,
+      "guard_diagnostics": true
+    },
+    {
+      "name": "noise_delay_8303",
+      "kind": "dash",
+      "cmd_vx": 8.0,
+      "duration": 35,
+      "terrain": "flat",
+      "payload_kg": 0.0,
+      "payload_pos": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "mu": 0.8,
+      "score_included": true,
+      "stop_at_x": 100.0,
+      "stand": 0.5,
+      "ramp": 1.0,
+      "steer": true,
+      "seed": 8303,
+      "noise": true,
+      "delay_ticks": 1,
+      "guard_diagnostics": true
+    },
+    {
+      "name": "loaded_fast_center",
+      "kind": "dash",
+      "cmd_vx": 8.0,
+      "duration": 35,
+      "terrain": "flat",
+      "payload_kg": 5.0,
+      "payload_pos": [
+        0,
+        0,
+        0.14
+      ],
+      "mu": 0.8,
+      "score_included": true,
+      "stop_at_x": 100.0,
+      "stand": 0.5,
+      "ramp": 1.0,
+      "steer": true,
+      "guard_diagnostics": true
+    },
+    {
+      "name": "loaded_fast_front",
+      "kind": "dash",
+      "cmd_vx": 8.0,
+      "duration": 35,
+      "terrain": "flat",
+      "payload_kg": 5.0,
+      "payload_pos": [
+        0.07,
+        0.07,
+        0.14
+      ],
+      "mu": 0.8,
+      "score_included": true,
+      "stop_at_x": 100.0,
+      "stand": 0.5,
+      "ramp": 1.0,
+      "steer": true,
+      "guard_diagnostics": true
+    },
+    {
+      "name": "loaded_fast_rear",
+      "kind": "dash",
+      "cmd_vx": 8.0,
+      "duration": 35,
+      "terrain": "flat",
+      "payload_kg": 5.0,
+      "payload_pos": [
+        -0.07,
+        -0.07,
+        0.14
+      ],
+      "mu": 0.8,
+      "score_included": true,
+      "stop_at_x": 100.0,
+      "stand": 0.5,
+      "ramp": 1.0,
+      "steer": true,
+      "guard_diagnostics": true
+    },
+    {
+      "name": "low_friction_fast",
+      "kind": "dash",
+      "cmd_vx": 8.0,
+      "duration": 35,
+      "terrain": "flat",
+      "payload_kg": 0.0,
+      "payload_pos": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "mu": 0.4,
+      "score_included": true,
+      "stop_at_x": 100.0,
+      "stand": 0.5,
+      "ramp": 1.0,
+      "steer": true,
+      "guard_diagnostics": true
+    },
+    {
+      "name": "rough_fast",
+      "kind": "dash",
+      "cmd_vx": 8.0,
+      "duration": 45,
+      "terrain": "lane:0.1",
+      "payload_kg": 0.0,
+      "payload_pos": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "mu": 0.8,
+      "score_included": true,
+      "stop_at_x": 100.0,
+      "stand": 0.5,
+      "ramp": 1.0,
+      "steer": true,
+      "guard_diagnostics": true
+    },
+    {
+      "name": "stop_restart_load0.0",
+      "kind": "transition",
+      "cmd_vx": 0.0,
+      "duration": 28,
+      "terrain": "flat",
+      "payload_kg": 0.0,
+      "payload_pos": [
+        0.07,
+        0.07,
+        0.14
+      ],
+      "mu": 0.8,
+      "score_included": true,
+      "stand": 0.0,
+      "ramp": 0.0,
+      "vx_events": [
+        [
+          0,
+          3,
+          0.0
+        ],
+        [
+          3,
+          8,
+          8.0
+        ],
+        [
+          8,
+          12,
+          2.0
+        ],
+        [
+          12,
+          17,
+          8.0
+        ],
+        [
+          17,
+          22,
+          0.0
+        ],
+        [
+          22,
+          28,
+          -0.5
+        ]
+      ],
+      "guard_diagnostics": true
+    },
+    {
+      "name": "stop_restart_load5.0",
+      "kind": "transition",
+      "cmd_vx": 0.0,
+      "duration": 28,
+      "terrain": "flat",
+      "payload_kg": 5.0,
+      "payload_pos": [
+        0.07,
+        0.07,
+        0.14
+      ],
+      "mu": 0.8,
+      "score_included": true,
+      "stand": 0.0,
+      "ramp": 0.0,
+      "vx_events": [
+        [
+          0,
+          3,
+          0.0
+        ],
+        [
+          3,
+          8,
+          8.0
+        ],
+        [
+          8,
+          12,
+          2.0
+        ],
+        [
+          12,
+          17,
+          8.0
+        ],
+        [
+          17,
+          22,
+          0.0
+        ],
+        [
+          22,
+          28,
+          -0.5
+        ]
+      ],
+      "guard_diagnostics": true
+    },
+    {
+      "name": "robust_load_front_6101",
+      "kind": "dash",
+      "cmd_vx": 5.5,
+      "duration": 35,
+      "terrain": "flat",
+      "payload_kg": 5.0,
+      "payload_pos": [
+        0.07,
+        0.07,
+        0.14
+      ],
+      "mu": 0.8,
+      "score_included": true,
+      "stop_at_x": 100.0,
+      "stand": 0.5,
+      "ramp": 1.0,
+      "steer": false,
+      "seed": 6101,
+      "initial_joint_jitter": 0.01,
+      "guard_diagnostics": true
+    },
+    {
+      "name": "robust_load_rear_6101",
+      "kind": "dash",
+      "cmd_vx": 5.5,
+      "duration": 35,
+      "terrain": "flat",
+      "payload_kg": 5.0,
+      "payload_pos": [
+        -0.07,
+        -0.07,
+        0.14
+      ],
+      "mu": 0.8,
+      "score_included": true,
+      "stop_at_x": 100.0,
+      "stand": 0.5,
+      "ramp": 1.0,
+      "steer": false,
+      "seed": 6101,
+      "initial_joint_jitter": 0.01,
+      "guard_diagnostics": true
+    },
+    {
+      "name": "robust_load_front_6301",
+      "kind": "dash",
+      "cmd_vx": 5.5,
+      "duration": 35,
+      "terrain": "flat",
+      "payload_kg": 5.0,
+      "payload_pos": [
+        0.07,
+        0.07,
+        0.14
+      ],
+      "mu": 0.8,
+      "score_included": true,
+      "stop_at_x": 100.0,
+      "stand": 0.5,
+      "ramp": 1.0,
+      "steer": false,
+      "seed": 6301,
+      "initial_joint_jitter": 0.01,
+      "guard_diagnostics": true
+    },
+    {
+      "name": "robust_load_rear_6301",
+      "kind": "dash",
+      "cmd_vx": 5.5,
+      "duration": 35,
+      "terrain": "flat",
+      "payload_kg": 5.0,
+      "payload_pos": [
+        -0.07,
+        -0.07,
+        0.14
+      ],
+      "mu": 0.8,
+      "score_included": true,
+      "stop_at_x": 100.0,
+      "stand": 0.5,
+      "ramp": 1.0,
+      "steer": false,
+      "seed": 6301,
+      "initial_joint_jitter": 0.01,
+      "guard_diagnostics": true
+    },
+    {
+      "name": "robust_load_front_6503",
+      "kind": "dash",
+      "cmd_vx": 5.5,
+      "duration": 35,
+      "terrain": "flat",
+      "payload_kg": 5.0,
+      "payload_pos": [
+        0.07,
+        0.07,
+        0.14
+      ],
+      "mu": 0.8,
+      "score_included": true,
+      "stop_at_x": 100.0,
+      "stand": 0.5,
+      "ramp": 1.0,
+      "steer": false,
+      "seed": 6503,
+      "initial_joint_jitter": 0.01,
+      "guard_diagnostics": true
+    },
+    {
+      "name": "robust_load_rear_6503",
+      "kind": "dash",
+      "cmd_vx": 5.5,
+      "duration": 35,
+      "terrain": "flat",
+      "payload_kg": 5.0,
+      "payload_pos": [
+        -0.07,
+        -0.07,
+        0.14
+      ],
+      "mu": 0.8,
+      "score_included": true,
+      "stop_at_x": 100.0,
+      "stand": 0.5,
+      "ramp": 1.0,
+      "steer": false,
+      "seed": 6503,
+      "initial_joint_jitter": 0.01,
+      "guard_diagnostics": true
+    },
+    {
+      "name": "robust_load_front_6701",
+      "kind": "dash",
+      "cmd_vx": 5.5,
+      "duration": 35,
+      "terrain": "flat",
+      "payload_kg": 5.0,
+      "payload_pos": [
+        0.07,
+        0.07,
+        0.14
+      ],
+      "mu": 0.8,
+      "score_included": true,
+      "stop_at_x": 100.0,
+      "stand": 0.5,
+      "ramp": 1.0,
+      "steer": false,
+      "seed": 6701,
+      "initial_joint_jitter": 0.01,
+      "guard_diagnostics": true
+    },
+    {
+      "name": "robust_load_rear_6701",
+      "kind": "dash",
+      "cmd_vx": 5.5,
+      "duration": 35,
+      "terrain": "flat",
+      "payload_kg": 5.0,
+      "payload_pos": [
+        -0.07,
+        -0.07,
+        0.14
+      ],
+      "mu": 0.8,
+      "score_included": true,
+      "stop_at_x": 100.0,
+      "stand": 0.5,
+      "ramp": 1.0,
+      "steer": false,
+      "seed": 6701,
+      "initial_joint_jitter": 0.01,
+      "guard_diagnostics": true
+    },
+    {
+      "name": "robust_load_front_6907",
+      "kind": "dash",
+      "cmd_vx": 5.5,
+      "duration": 35,
+      "terrain": "flat",
+      "payload_kg": 5.0,
+      "payload_pos": [
+        0.07,
+        0.07,
+        0.14
+      ],
+      "mu": 0.8,
+      "score_included": true,
+      "stop_at_x": 100.0,
+      "stand": 0.5,
+      "ramp": 1.0,
+      "steer": false,
+      "seed": 6907,
+      "initial_joint_jitter": 0.01,
+      "guard_diagnostics": true
+    },
+    {
+      "name": "robust_load_rear_6907",
+      "kind": "dash",
+      "cmd_vx": 5.5,
+      "duration": 35,
+      "terrain": "flat",
+      "payload_kg": 5.0,
+      "payload_pos": [
+        -0.07,
+        -0.07,
+        0.14
+      ],
+      "mu": 0.8,
+      "score_included": true,
+      "stop_at_x": 100.0,
+      "stand": 0.5,
+      "ramp": 1.0,
+      "steer": false,
+      "seed": 6907,
+      "initial_joint_jitter": 0.01,
+      "guard_diagnostics": true
+    },
+    {
+      "name": "robust_load_front_7103",
+      "kind": "dash",
+      "cmd_vx": 5.5,
+      "duration": 35,
+      "terrain": "flat",
+      "payload_kg": 5.0,
+      "payload_pos": [
+        0.07,
+        0.07,
+        0.14
+      ],
+      "mu": 0.8,
+      "score_included": true,
+      "stop_at_x": 100.0,
+      "stand": 0.5,
+      "ramp": 1.0,
+      "steer": false,
+      "seed": 7103,
+      "initial_joint_jitter": 0.01,
+      "guard_diagnostics": true
+    },
+    {
+      "name": "robust_load_rear_7103",
+      "kind": "dash",
+      "cmd_vx": 5.5,
+      "duration": 35,
+      "terrain": "flat",
+      "payload_kg": 5.0,
+      "payload_pos": [
+        -0.07,
+        -0.07,
+        0.14
+      ],
+      "mu": 0.8,
+      "score_included": true,
+      "stop_at_x": 100.0,
+      "stand": 0.5,
+      "ramp": 1.0,
+      "steer": false,
+      "seed": 7103,
+      "initial_joint_jitter": 0.01,
+      "guard_diagnostics": true
+    },
+    {
+      "name": "robust_load_front_7307",
+      "kind": "dash",
+      "cmd_vx": 5.5,
+      "duration": 35,
+      "terrain": "flat",
+      "payload_kg": 5.0,
+      "payload_pos": [
+        0.07,
+        0.07,
+        0.14
+      ],
+      "mu": 0.8,
+      "score_included": true,
+      "stop_at_x": 100.0,
+      "stand": 0.5,
+      "ramp": 1.0,
+      "steer": false,
+      "seed": 7307,
+      "initial_joint_jitter": 0.01,
+      "guard_diagnostics": true
+    },
+    {
+      "name": "robust_load_rear_7307",
+      "kind": "dash",
+      "cmd_vx": 5.5,
+      "duration": 35,
+      "terrain": "flat",
+      "payload_kg": 5.0,
+      "payload_pos": [
+        -0.07,
+        -0.07,
+        0.14
+      ],
+      "mu": 0.8,
+      "score_included": true,
+      "stop_at_x": 100.0,
+      "stand": 0.5,
+      "ramp": 1.0,
+      "steer": false,
+      "seed": 7307,
+      "initial_joint_jitter": 0.01,
+      "guard_diagnostics": true
+    },
+    {
+      "name": "robust_load_front_7507",
+      "kind": "dash",
+      "cmd_vx": 5.5,
+      "duration": 35,
+      "terrain": "flat",
+      "payload_kg": 5.0,
+      "payload_pos": [
+        0.07,
+        0.07,
+        0.14
+      ],
+      "mu": 0.8,
+      "score_included": true,
+      "stop_at_x": 100.0,
+      "stand": 0.5,
+      "ramp": 1.0,
+      "steer": false,
+      "seed": 7507,
+      "initial_joint_jitter": 0.01,
+      "guard_diagnostics": true
+    },
+    {
+      "name": "robust_load_rear_7507",
+      "kind": "dash",
+      "cmd_vx": 5.5,
+      "duration": 35,
+      "terrain": "flat",
+      "payload_kg": 5.0,
+      "payload_pos": [
+        -0.07,
+        -0.07,
+        0.14
+      ],
+      "mu": 0.8,
+      "score_included": true,
+      "stop_at_x": 100.0,
+      "stand": 0.5,
+      "ramp": 1.0,
+      "steer": false,
+      "seed": 7507,
+      "initial_joint_jitter": 0.01,
+      "guard_diagnostics": true
+    },
+    {
+      "name": "robust_load_front_8101",
+      "kind": "dash",
+      "cmd_vx": 5.5,
+      "duration": 35,
+      "terrain": "flat",
+      "payload_kg": 5.0,
+      "payload_pos": [
+        0.07,
+        0.07,
+        0.14
+      ],
+      "mu": 0.8,
+      "score_included": true,
+      "stop_at_x": 100.0,
+      "stand": 0.5,
+      "ramp": 1.0,
+      "steer": false,
+      "seed": 8101,
+      "initial_joint_jitter": 0.01,
+      "guard_diagnostics": true
+    },
+    {
+      "name": "robust_load_rear_8101",
+      "kind": "dash",
+      "cmd_vx": 5.5,
+      "duration": 35,
+      "terrain": "flat",
+      "payload_kg": 5.0,
+      "payload_pos": [
+        -0.07,
+        -0.07,
+        0.14
+      ],
+      "mu": 0.8,
+      "score_included": true,
+      "stop_at_x": 100.0,
+      "stand": 0.5,
+      "ramp": 1.0,
+      "steer": false,
+      "seed": 8101,
+      "initial_joint_jitter": 0.01,
+      "guard_diagnostics": true
+    },
+    {
+      "name": "robust_load_front_8303",
+      "kind": "dash",
+      "cmd_vx": 5.5,
+      "duration": 35,
+      "terrain": "flat",
+      "payload_kg": 5.0,
+      "payload_pos": [
+        0.07,
+        0.07,
+        0.14
+      ],
+      "mu": 0.8,
+      "score_included": true,
+      "stop_at_x": 100.0,
+      "stand": 0.5,
+      "ramp": 1.0,
+      "steer": false,
+      "seed": 8303,
+      "initial_joint_jitter": 0.01,
+      "guard_diagnostics": true
+    },
+    {
+      "name": "robust_load_rear_8303",
+      "kind": "dash",
+      "cmd_vx": 5.5,
+      "duration": 35,
+      "terrain": "flat",
+      "payload_kg": 5.0,
+      "payload_pos": [
+        -0.07,
+        -0.07,
+        0.14
+      ],
+      "mu": 0.8,
+      "score_included": true,
+      "stop_at_x": 100.0,
+      "stand": 0.5,
+      "ramp": 1.0,
+      "steer": false,
+      "seed": 8303,
+      "initial_joint_jitter": 0.01,
+      "guard_diagnostics": true
+    },
+    {
+      "name": "sustained_30s",
+      "kind": "dash",
+      "cmd_vx": 8.0,
+      "duration": 30.0,
+      "terrain": "flat",
+      "payload_kg": 0.0,
+      "payload_pos": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "mu": 0.8,
+      "score_included": true,
+      "stand": 0.0,
+      "ramp": 0.0,
+      "steer": false,
+      "stop_at_x": 1000.0,
+      "guard_diagnostics": true
+    }
+  ],
+  "selection_target": "at least 7.6 m/s sustained world-forward speed; report body speed separately"
+}
