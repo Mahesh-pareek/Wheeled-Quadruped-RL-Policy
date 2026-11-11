@@ -278,10 +278,24 @@ def dump_deploy_descriptor(
             and all(hasattr(ranges, a)
                     for a in ("lin_vel_x", "lin_vel_y", "ang_vel_z"))
         ):
+            velocity_bounds = {
+                axis: [float(getattr(ranges, axis)[0]), float(getattr(ranges, axis)[1])]
+                for axis in ("lin_vel_x", "lin_vel_y", "ang_vel_z")
+            }
+            # The x range is rewritten during training by speed_levels. Export
+            # its final configured ceiling instead of the narrow initialization
+            # interval, so the deployment contract describes the curriculum's
+            # reachable command envelope.
+            curriculum = getattr(cfg, "curriculum", None) or {}
+            terms = curriculum.items() if hasattr(curriculum, "items") else ()
+            for _name, term in terms:
+                params = getattr(term, "params", None) or {}
+                if params.get("command_name") != _cname or "x_max" not in params:
+                    continue
+                x_max = abs(float(params["x_max"]))
+                velocity_bounds["lin_vel_x"] = [-x_max, x_max]
             twist_command = {
-                "lin_vel_x": [float(ranges.lin_vel_x[0]), float(ranges.lin_vel_x[1])],
-                "lin_vel_y": [float(ranges.lin_vel_y[0]), float(ranges.lin_vel_y[1])],
-                "ang_vel_z": [float(ranges.ang_vel_z[0]), float(ranges.ang_vel_z[1])],
+                **velocity_bounds,
             }
 
     deploy = {
