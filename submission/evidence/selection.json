@@ -1,0 +1,15 @@
+{
+  "selected": "world_plane200",
+  "report_key": "checkpoint200_full",
+  "policy_sha256": "b11ef97888b70e2faf825e1c497c80110c0cded45781feb3b04ae92e9921aacd",
+  "criterion": "Full440/440strictsafetypass first; then greatest arithmetic mean world-x speed after5s across220command7cases",
+  "eligible_scores": {
+    "world_heading_baseline": 5.022717102119523,
+    "checkpoint200_full": 5.383025441531174,
+    "checkpoint399_full": 5.340176819763445
+  },
+  "source": "submission_candidates/world_plane200",
+  "previous_submission_backup": "submission_backups/before_terrain_selection_20261111_014408",
+  "full_goal_achieved": false,
+  "limitations": "Finite flat material-proxy safety matrix only; speed, drift, hardware and broader operating envelope remain separate."
+}

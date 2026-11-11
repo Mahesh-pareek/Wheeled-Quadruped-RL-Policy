@@ -1,0 +1,34 @@
+{
+  "checkpoint": "logs/him_rsl_rl/mjlab/dhav1w/agent/payload10_gpu/2026-11-11_01-09-27_world_launch_plane400_resumed/model_200.pt",
+  "add_heading_gain": 0.0,
+  "mirror": 0.5,
+  "tau_i": 20.0,
+  "world_yaw": true,
+  "checkpoint_sha256": "a14700d086cbb01034d60b7ab1132bafe602789e1adeb1957954504bbb9ec57f",
+  "policy_sha256": "b11ef97888b70e2faf825e1c497c80110c0cded45781feb3b04ae92e9921aacd",
+  "status": "Selected after completing the stated finite terrain safety matrix",
+  "qualification_directory": "results/world_plane_resumed_200_terrain440",
+  "raw_actor_matches_torchscript_exactly": true,
+  "files_sha256": {
+    "final.pt": "b11ef97888b70e2faf825e1c497c80110c0cded45781feb3b04ae92e9921aacd",
+    "final_weights.pt": "145cf6f4e8934ea0ef8c71e327ba43bfb93e4e78cba4616eb2ed988e6ac7f47c",
+    "deploy.yaml": "bf914a90a9708dedc811ef1e577ffd865fc251b92554300d7f76cb9ed539f454",
+    "agent.yaml": "0c5e476fbd5917a37a493bc164e125e19db3ca484608e69026daf30633e89b70"
+  },
+  "selection": {
+    "selected": "world_plane200",
+    "report_key": "checkpoint200_full",
+    "policy_sha256": "b11ef97888b70e2faf825e1c497c80110c0cded45781feb3b04ae92e9921aacd",
+    "criterion": "Full440/440strictsafetypass first; then greatest arithmetic mean world-x speed after5s across220command7cases",
+    "eligible_scores": {
+      "world_heading_baseline": 5.022717102119523,
+      "checkpoint200_full": 5.383025441531174,
+      "checkpoint399_full": 5.340176819763445
+    },
+    "source": "submission_candidates/world_plane200",
+    "previous_submission_backup": "submission_backups/before_terrain_selection_20261111_014408",
+    "full_goal_achieved": false,
+    "limitations": "Finite flat material-proxy safety matrix only; speed, drift, hardware and broader operating envelope remain separate."
+  },
+  "qualification": "evidence/terrain_qualification.json"
+}

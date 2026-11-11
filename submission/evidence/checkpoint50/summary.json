@@ -1,0 +1,20 @@
+{
+  "planned": 24,
+  "completed": 24,
+  "errors": 0,
+  "strict_passes": 14,
+  "all_cases_safety_pass": false,
+  "failed_cases": [
+    "case_0004",
+    "case_0008",
+    "case_0013",
+    "case_0021",
+    "case_0014",
+    "case_0018",
+    "case_0012",
+    "case_0016",
+    "case_0020",
+    "case_0022"
+  ],
+  "qualification_scope": "Finite flat material-proxy coverage only; no hardware, slopes, roughness, fluid or granular-soil qualification. Speed and lateral drift reported separately."
+}

@@ -1,0 +1,11 @@
+{
+  "raw_actor_parity": "exact",
+  "policy_shape": [
+    1,
+    360,
+    16
+  ],
+  "sequential_samples": 40,
+  "candidate_policy_hash": "b11ef97888b70e2faf825e1c497c80110c0cded45781feb3b04ae92e9921aacd",
+  "checks": "Archive CRC and SHA256; extracted TorchScript load; finite outputs; exact candidate action parity; reset reproducibility"
+}

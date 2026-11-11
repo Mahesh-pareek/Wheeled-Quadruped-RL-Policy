@@ -1,0 +1,26 @@
+{
+  "world_forward107_terrain440": {
+    "cases_match_manifest": 440,
+    "physics_steps_per_case": 120000,
+    "safety_samples_per_case": 120001,
+    "policy_hash_matches": true
+  },
+  "world_heading_base_terrain440": {
+    "cases_match_manifest": 440,
+    "physics_steps_per_case": 120000,
+    "safety_samples_per_case": 120001,
+    "policy_hash_matches": true
+  },
+  "world_plane_resumed_200_terrain440": {
+    "cases_match_manifest": 440,
+    "physics_steps_per_case": 120000,
+    "safety_samples_per_case": 120001,
+    "policy_hash_matches": true
+  },
+  "world_plane_resumed_399_terrain440": {
+    "cases_match_manifest": 440,
+    "physics_steps_per_case": 120000,
+    "safety_samples_per_case": 120001,
+    "policy_hash_matches": true
+  }
+}

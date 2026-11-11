@@ -1,0 +1,4045 @@
+{
+  "suite": "full",
+  "duration": 60,
+  "policy_sha256": "804cf54875f4902610e51b3b0c4d5c85f6201f98ab37cfb7748ede8d7cdee214",
+  "deploy_sha256": "3f8754174c80c292acb0c5d62338ad76e00b61f32a60707ee3101477d72df645",
+  "cases": [
+    {
+      "terrain": "flat",
+      "payload_kg": 0.0,
+      "offset_x": 0.0,
+      "offset_y": 0.0,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "flat",
+      "payload_kg": 0.0,
+      "offset_x": 0.0,
+      "offset_y": 0.0,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "sand",
+      "payload_kg": 0.0,
+      "offset_x": 0.0,
+      "offset_y": 0.0,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "sand",
+      "payload_kg": 0.0,
+      "offset_x": 0.0,
+      "offset_y": 0.0,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "ice",
+      "payload_kg": 0.0,
+      "offset_x": 0.0,
+      "offset_y": 0.0,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "ice",
+      "payload_kg": 0.0,
+      "offset_x": 0.0,
+      "offset_y": 0.0,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "mud_layer3cm",
+      "payload_kg": 0.0,
+      "offset_x": 0.0,
+      "offset_y": 0.0,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "mud_layer3cm",
+      "payload_kg": 0.0,
+      "offset_x": 0.0,
+      "offset_y": 0.0,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "flat",
+      "payload_kg": 2.5,
+      "offset_x": -0.07,
+      "offset_y": -0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "flat",
+      "payload_kg": 2.5,
+      "offset_x": -0.07,
+      "offset_y": -0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "sand",
+      "payload_kg": 2.5,
+      "offset_x": -0.07,
+      "offset_y": -0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "sand",
+      "payload_kg": 2.5,
+      "offset_x": -0.07,
+      "offset_y": -0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "ice",
+      "payload_kg": 2.5,
+      "offset_x": -0.07,
+      "offset_y": -0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "ice",
+      "payload_kg": 2.5,
+      "offset_x": -0.07,
+      "offset_y": -0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "mud_layer3cm",
+      "payload_kg": 2.5,
+      "offset_x": -0.07,
+      "offset_y": -0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "mud_layer3cm",
+      "payload_kg": 2.5,
+      "offset_x": -0.07,
+      "offset_y": -0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "flat",
+      "payload_kg": 2.5,
+      "offset_x": -0.07,
+      "offset_y": 0.0,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "flat",
+      "payload_kg": 2.5,
+      "offset_x": -0.07,
+      "offset_y": 0.0,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "sand",
+      "payload_kg": 2.5,
+      "offset_x": -0.07,
+      "offset_y": 0.0,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "sand",
+      "payload_kg": 2.5,
+      "offset_x": -0.07,
+      "offset_y": 0.0,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "ice",
+      "payload_kg": 2.5,
+      "offset_x": -0.07,
+      "offset_y": 0.0,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "ice",
+      "payload_kg": 2.5,
+      "offset_x": -0.07,
+      "offset_y": 0.0,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "mud_layer3cm",
+      "payload_kg": 2.5,
+      "offset_x": -0.07,
+      "offset_y": 0.0,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "mud_layer3cm",
+      "payload_kg": 2.5,
+      "offset_x": -0.07,
+      "offset_y": 0.0,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "flat",
+      "payload_kg": 2.5,
+      "offset_x": -0.07,
+      "offset_y": 0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "flat",
+      "payload_kg": 2.5,
+      "offset_x": -0.07,
+      "offset_y": 0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "sand",
+      "payload_kg": 2.5,
+      "offset_x": -0.07,
+      "offset_y": 0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "sand",
+      "payload_kg": 2.5,
+      "offset_x": -0.07,
+      "offset_y": 0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "ice",
+      "payload_kg": 2.5,
+      "offset_x": -0.07,
+      "offset_y": 0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "ice",
+      "payload_kg": 2.5,
+      "offset_x": -0.07,
+      "offset_y": 0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "mud_layer3cm",
+      "payload_kg": 2.5,
+      "offset_x": -0.07,
+      "offset_y": 0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "mud_layer3cm",
+      "payload_kg": 2.5,
+      "offset_x": -0.07,
+      "offset_y": 0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "flat",
+      "payload_kg": 2.5,
+      "offset_x": 0.0,
+      "offset_y": -0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "flat",
+      "payload_kg": 2.5,
+      "offset_x": 0.0,
+      "offset_y": -0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "sand",
+      "payload_kg": 2.5,
+      "offset_x": 0.0,
+      "offset_y": -0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "sand",
+      "payload_kg": 2.5,
+      "offset_x": 0.0,
+      "offset_y": -0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "ice",
+      "payload_kg": 2.5,
+      "offset_x": 0.0,
+      "offset_y": -0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "ice",
+      "payload_kg": 2.5,
+      "offset_x": 0.0,
+      "offset_y": -0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "mud_layer3cm",
+      "payload_kg": 2.5,
+      "offset_x": 0.0,
+      "offset_y": -0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "mud_layer3cm",
+      "payload_kg": 2.5,
+      "offset_x": 0.0,
+      "offset_y": -0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "flat",
+      "payload_kg": 2.5,
+      "offset_x": 0.0,
+      "offset_y": 0.0,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "flat",
+      "payload_kg": 2.5,
+      "offset_x": 0.0,
+      "offset_y": 0.0,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "sand",
+      "payload_kg": 2.5,
+      "offset_x": 0.0,
+      "offset_y": 0.0,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "sand",
+      "payload_kg": 2.5,
+      "offset_x": 0.0,
+      "offset_y": 0.0,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "ice",
+      "payload_kg": 2.5,
+      "offset_x": 0.0,
+      "offset_y": 0.0,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "ice",
+      "payload_kg": 2.5,
+      "offset_x": 0.0,
+      "offset_y": 0.0,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "mud_layer3cm",
+      "payload_kg": 2.5,
+      "offset_x": 0.0,
+      "offset_y": 0.0,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "mud_layer3cm",
+      "payload_kg": 2.5,
+      "offset_x": 0.0,
+      "offset_y": 0.0,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "flat",
+      "payload_kg": 2.5,
+      "offset_x": 0.0,
+      "offset_y": 0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "flat",
+      "payload_kg": 2.5,
+      "offset_x": 0.0,
+      "offset_y": 0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "sand",
+      "payload_kg": 2.5,
+      "offset_x": 0.0,
+      "offset_y": 0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "sand",
+      "payload_kg": 2.5,
+      "offset_x": 0.0,
+      "offset_y": 0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "ice",
+      "payload_kg": 2.5,
+      "offset_x": 0.0,
+      "offset_y": 0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "ice",
+      "payload_kg": 2.5,
+      "offset_x": 0.0,
+      "offset_y": 0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "mud_layer3cm",
+      "payload_kg": 2.5,
+      "offset_x": 0.0,
+      "offset_y": 0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "mud_layer3cm",
+      "payload_kg": 2.5,
+      "offset_x": 0.0,
+      "offset_y": 0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "flat",
+      "payload_kg": 2.5,
+      "offset_x": 0.07,
+      "offset_y": -0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "flat",
+      "payload_kg": 2.5,
+      "offset_x": 0.07,
+      "offset_y": -0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "sand",
+      "payload_kg": 2.5,
+      "offset_x": 0.07,
+      "offset_y": -0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "sand",
+      "payload_kg": 2.5,
+      "offset_x": 0.07,
+      "offset_y": -0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "ice",
+      "payload_kg": 2.5,
+      "offset_x": 0.07,
+      "offset_y": -0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "ice",
+      "payload_kg": 2.5,
+      "offset_x": 0.07,
+      "offset_y": -0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "mud_layer3cm",
+      "payload_kg": 2.5,
+      "offset_x": 0.07,
+      "offset_y": -0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "mud_layer3cm",
+      "payload_kg": 2.5,
+      "offset_x": 0.07,
+      "offset_y": -0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "flat",
+      "payload_kg": 2.5,
+      "offset_x": 0.07,
+      "offset_y": 0.0,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "flat",
+      "payload_kg": 2.5,
+      "offset_x": 0.07,
+      "offset_y": 0.0,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "sand",
+      "payload_kg": 2.5,
+      "offset_x": 0.07,
+      "offset_y": 0.0,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "sand",
+      "payload_kg": 2.5,
+      "offset_x": 0.07,
+      "offset_y": 0.0,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "ice",
+      "payload_kg": 2.5,
+      "offset_x": 0.07,
+      "offset_y": 0.0,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "ice",
+      "payload_kg": 2.5,
+      "offset_x": 0.07,
+      "offset_y": 0.0,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "mud_layer3cm",
+      "payload_kg": 2.5,
+      "offset_x": 0.07,
+      "offset_y": 0.0,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "mud_layer3cm",
+      "payload_kg": 2.5,
+      "offset_x": 0.07,
+      "offset_y": 0.0,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "flat",
+      "payload_kg": 2.5,
+      "offset_x": 0.07,
+      "offset_y": 0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "flat",
+      "payload_kg": 2.5,
+      "offset_x": 0.07,
+      "offset_y": 0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "sand",
+      "payload_kg": 2.5,
+      "offset_x": 0.07,
+      "offset_y": 0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "sand",
+      "payload_kg": 2.5,
+      "offset_x": 0.07,
+      "offset_y": 0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "ice",
+      "payload_kg": 2.5,
+      "offset_x": 0.07,
+      "offset_y": 0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "ice",
+      "payload_kg": 2.5,
+      "offset_x": 0.07,
+      "offset_y": 0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "mud_layer3cm",
+      "payload_kg": 2.5,
+      "offset_x": 0.07,
+      "offset_y": 0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "mud_layer3cm",
+      "payload_kg": 2.5,
+      "offset_x": 0.07,
+      "offset_y": 0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "flat",
+      "payload_kg": 5.0,
+      "offset_x": -0.07,
+      "offset_y": -0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "flat",
+      "payload_kg": 5.0,
+      "offset_x": -0.07,
+      "offset_y": -0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "sand",
+      "payload_kg": 5.0,
+      "offset_x": -0.07,
+      "offset_y": -0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "sand",
+      "payload_kg": 5.0,
+      "offset_x": -0.07,
+      "offset_y": -0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "ice",
+      "payload_kg": 5.0,
+      "offset_x": -0.07,
+      "offset_y": -0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "ice",
+      "payload_kg": 5.0,
+      "offset_x": -0.07,
+      "offset_y": -0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "mud_layer3cm",
+      "payload_kg": 5.0,
+      "offset_x": -0.07,
+      "offset_y": -0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "mud_layer3cm",
+      "payload_kg": 5.0,
+      "offset_x": -0.07,
+      "offset_y": -0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "flat",
+      "payload_kg": 5.0,
+      "offset_x": -0.07,
+      "offset_y": 0.0,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "flat",
+      "payload_kg": 5.0,
+      "offset_x": -0.07,
+      "offset_y": 0.0,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "sand",
+      "payload_kg": 5.0,
+      "offset_x": -0.07,
+      "offset_y": 0.0,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "sand",
+      "payload_kg": 5.0,
+      "offset_x": -0.07,
+      "offset_y": 0.0,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "ice",
+      "payload_kg": 5.0,
+      "offset_x": -0.07,
+      "offset_y": 0.0,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "ice",
+      "payload_kg": 5.0,
+      "offset_x": -0.07,
+      "offset_y": 0.0,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "mud_layer3cm",
+      "payload_kg": 5.0,
+      "offset_x": -0.07,
+      "offset_y": 0.0,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "mud_layer3cm",
+      "payload_kg": 5.0,
+      "offset_x": -0.07,
+      "offset_y": 0.0,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "flat",
+      "payload_kg": 5.0,
+      "offset_x": -0.07,
+      "offset_y": 0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "flat",
+      "payload_kg": 5.0,
+      "offset_x": -0.07,
+      "offset_y": 0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "sand",
+      "payload_kg": 5.0,
+      "offset_x": -0.07,
+      "offset_y": 0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "sand",
+      "payload_kg": 5.0,
+      "offset_x": -0.07,
+      "offset_y": 0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "ice",
+      "payload_kg": 5.0,
+      "offset_x": -0.07,
+      "offset_y": 0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "ice",
+      "payload_kg": 5.0,
+      "offset_x": -0.07,
+      "offset_y": 0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "mud_layer3cm",
+      "payload_kg": 5.0,
+      "offset_x": -0.07,
+      "offset_y": 0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "mud_layer3cm",
+      "payload_kg": 5.0,
+      "offset_x": -0.07,
+      "offset_y": 0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "flat",
+      "payload_kg": 5.0,
+      "offset_x": 0.0,
+      "offset_y": -0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "flat",
+      "payload_kg": 5.0,
+      "offset_x": 0.0,
+      "offset_y": -0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "sand",
+      "payload_kg": 5.0,
+      "offset_x": 0.0,
+      "offset_y": -0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "sand",
+      "payload_kg": 5.0,
+      "offset_x": 0.0,
+      "offset_y": -0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "ice",
+      "payload_kg": 5.0,
+      "offset_x": 0.0,
+      "offset_y": -0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "ice",
+      "payload_kg": 5.0,
+      "offset_x": 0.0,
+      "offset_y": -0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "mud_layer3cm",
+      "payload_kg": 5.0,
+      "offset_x": 0.0,
+      "offset_y": -0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "mud_layer3cm",
+      "payload_kg": 5.0,
+      "offset_x": 0.0,
+      "offset_y": -0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "flat",
+      "payload_kg": 5.0,
+      "offset_x": 0.0,
+      "offset_y": 0.0,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "flat",
+      "payload_kg": 5.0,
+      "offset_x": 0.0,
+      "offset_y": 0.0,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "sand",
+      "payload_kg": 5.0,
+      "offset_x": 0.0,
+      "offset_y": 0.0,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "sand",
+      "payload_kg": 5.0,
+      "offset_x": 0.0,
+      "offset_y": 0.0,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "ice",
+      "payload_kg": 5.0,
+      "offset_x": 0.0,
+      "offset_y": 0.0,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "ice",
+      "payload_kg": 5.0,
+      "offset_x": 0.0,
+      "offset_y": 0.0,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "mud_layer3cm",
+      "payload_kg": 5.0,
+      "offset_x": 0.0,
+      "offset_y": 0.0,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "mud_layer3cm",
+      "payload_kg": 5.0,
+      "offset_x": 0.0,
+      "offset_y": 0.0,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "flat",
+      "payload_kg": 5.0,
+      "offset_x": 0.0,
+      "offset_y": 0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "flat",
+      "payload_kg": 5.0,
+      "offset_x": 0.0,
+      "offset_y": 0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "sand",
+      "payload_kg": 5.0,
+      "offset_x": 0.0,
+      "offset_y": 0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "sand",
+      "payload_kg": 5.0,
+      "offset_x": 0.0,
+      "offset_y": 0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "ice",
+      "payload_kg": 5.0,
+      "offset_x": 0.0,
+      "offset_y": 0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "ice",
+      "payload_kg": 5.0,
+      "offset_x": 0.0,
+      "offset_y": 0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "mud_layer3cm",
+      "payload_kg": 5.0,
+      "offset_x": 0.0,
+      "offset_y": 0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "mud_layer3cm",
+      "payload_kg": 5.0,
+      "offset_x": 0.0,
+      "offset_y": 0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "flat",
+      "payload_kg": 5.0,
+      "offset_x": 0.07,
+      "offset_y": -0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "flat",
+      "payload_kg": 5.0,
+      "offset_x": 0.07,
+      "offset_y": -0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "sand",
+      "payload_kg": 5.0,
+      "offset_x": 0.07,
+      "offset_y": -0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "sand",
+      "payload_kg": 5.0,
+      "offset_x": 0.07,
+      "offset_y": -0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "ice",
+      "payload_kg": 5.0,
+      "offset_x": 0.07,
+      "offset_y": -0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "ice",
+      "payload_kg": 5.0,
+      "offset_x": 0.07,
+      "offset_y": -0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "mud_layer3cm",
+      "payload_kg": 5.0,
+      "offset_x": 0.07,
+      "offset_y": -0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "mud_layer3cm",
+      "payload_kg": 5.0,
+      "offset_x": 0.07,
+      "offset_y": -0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "flat",
+      "payload_kg": 5.0,
+      "offset_x": 0.07,
+      "offset_y": 0.0,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "flat",
+      "payload_kg": 5.0,
+      "offset_x": 0.07,
+      "offset_y": 0.0,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "sand",
+      "payload_kg": 5.0,
+      "offset_x": 0.07,
+      "offset_y": 0.0,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "sand",
+      "payload_kg": 5.0,
+      "offset_x": 0.07,
+      "offset_y": 0.0,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "ice",
+      "payload_kg": 5.0,
+      "offset_x": 0.07,
+      "offset_y": 0.0,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "ice",
+      "payload_kg": 5.0,
+      "offset_x": 0.07,
+      "offset_y": 0.0,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "mud_layer3cm",
+      "payload_kg": 5.0,
+      "offset_x": 0.07,
+      "offset_y": 0.0,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "mud_layer3cm",
+      "payload_kg": 5.0,
+      "offset_x": 0.07,
+      "offset_y": 0.0,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "flat",
+      "payload_kg": 5.0,
+      "offset_x": 0.07,
+      "offset_y": 0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "flat",
+      "payload_kg": 5.0,
+      "offset_x": 0.07,
+      "offset_y": 0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "sand",
+      "payload_kg": 5.0,
+      "offset_x": 0.07,
+      "offset_y": 0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "sand",
+      "payload_kg": 5.0,
+      "offset_x": 0.07,
+      "offset_y": 0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "ice",
+      "payload_kg": 5.0,
+      "offset_x": 0.07,
+      "offset_y": 0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "ice",
+      "payload_kg": 5.0,
+      "offset_x": 0.07,
+      "offset_y": 0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "mud_layer3cm",
+      "payload_kg": 5.0,
+      "offset_x": 0.07,
+      "offset_y": 0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "mud_layer3cm",
+      "payload_kg": 5.0,
+      "offset_x": 0.07,
+      "offset_y": 0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "flat",
+      "payload_kg": 7.5,
+      "offset_x": -0.07,
+      "offset_y": -0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "flat",
+      "payload_kg": 7.5,
+      "offset_x": -0.07,
+      "offset_y": -0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "sand",
+      "payload_kg": 7.5,
+      "offset_x": -0.07,
+      "offset_y": -0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "sand",
+      "payload_kg": 7.5,
+      "offset_x": -0.07,
+      "offset_y": -0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "ice",
+      "payload_kg": 7.5,
+      "offset_x": -0.07,
+      "offset_y": -0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "ice",
+      "payload_kg": 7.5,
+      "offset_x": -0.07,
+      "offset_y": -0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "mud_layer3cm",
+      "payload_kg": 7.5,
+      "offset_x": -0.07,
+      "offset_y": -0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "mud_layer3cm",
+      "payload_kg": 7.5,
+      "offset_x": -0.07,
+      "offset_y": -0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "flat",
+      "payload_kg": 7.5,
+      "offset_x": -0.07,
+      "offset_y": 0.0,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "flat",
+      "payload_kg": 7.5,
+      "offset_x": -0.07,
+      "offset_y": 0.0,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "sand",
+      "payload_kg": 7.5,
+      "offset_x": -0.07,
+      "offset_y": 0.0,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "sand",
+      "payload_kg": 7.5,
+      "offset_x": -0.07,
+      "offset_y": 0.0,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "ice",
+      "payload_kg": 7.5,
+      "offset_x": -0.07,
+      "offset_y": 0.0,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "ice",
+      "payload_kg": 7.5,
+      "offset_x": -0.07,
+      "offset_y": 0.0,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "mud_layer3cm",
+      "payload_kg": 7.5,
+      "offset_x": -0.07,
+      "offset_y": 0.0,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "mud_layer3cm",
+      "payload_kg": 7.5,
+      "offset_x": -0.07,
+      "offset_y": 0.0,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "flat",
+      "payload_kg": 7.5,
+      "offset_x": -0.07,
+      "offset_y": 0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "flat",
+      "payload_kg": 7.5,
+      "offset_x": -0.07,
+      "offset_y": 0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "sand",
+      "payload_kg": 7.5,
+      "offset_x": -0.07,
+      "offset_y": 0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "sand",
+      "payload_kg": 7.5,
+      "offset_x": -0.07,
+      "offset_y": 0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "ice",
+      "payload_kg": 7.5,
+      "offset_x": -0.07,
+      "offset_y": 0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "ice",
+      "payload_kg": 7.5,
+      "offset_x": -0.07,
+      "offset_y": 0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "mud_layer3cm",
+      "payload_kg": 7.5,
+      "offset_x": -0.07,
+      "offset_y": 0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "mud_layer3cm",
+      "payload_kg": 7.5,
+      "offset_x": -0.07,
+      "offset_y": 0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "flat",
+      "payload_kg": 7.5,
+      "offset_x": 0.0,
+      "offset_y": -0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "flat",
+      "payload_kg": 7.5,
+      "offset_x": 0.0,
+      "offset_y": -0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "sand",
+      "payload_kg": 7.5,
+      "offset_x": 0.0,
+      "offset_y": -0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "sand",
+      "payload_kg": 7.5,
+      "offset_x": 0.0,
+      "offset_y": -0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "ice",
+      "payload_kg": 7.5,
+      "offset_x": 0.0,
+      "offset_y": -0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "ice",
+      "payload_kg": 7.5,
+      "offset_x": 0.0,
+      "offset_y": -0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "mud_layer3cm",
+      "payload_kg": 7.5,
+      "offset_x": 0.0,
+      "offset_y": -0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "mud_layer3cm",
+      "payload_kg": 7.5,
+      "offset_x": 0.0,
+      "offset_y": -0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "flat",
+      "payload_kg": 7.5,
+      "offset_x": 0.0,
+      "offset_y": 0.0,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "flat",
+      "payload_kg": 7.5,
+      "offset_x": 0.0,
+      "offset_y": 0.0,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "sand",
+      "payload_kg": 7.5,
+      "offset_x": 0.0,
+      "offset_y": 0.0,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "sand",
+      "payload_kg": 7.5,
+      "offset_x": 0.0,
+      "offset_y": 0.0,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "ice",
+      "payload_kg": 7.5,
+      "offset_x": 0.0,
+      "offset_y": 0.0,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "ice",
+      "payload_kg": 7.5,
+      "offset_x": 0.0,
+      "offset_y": 0.0,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "mud_layer3cm",
+      "payload_kg": 7.5,
+      "offset_x": 0.0,
+      "offset_y": 0.0,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "mud_layer3cm",
+      "payload_kg": 7.5,
+      "offset_x": 0.0,
+      "offset_y": 0.0,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "flat",
+      "payload_kg": 7.5,
+      "offset_x": 0.0,
+      "offset_y": 0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "flat",
+      "payload_kg": 7.5,
+      "offset_x": 0.0,
+      "offset_y": 0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "sand",
+      "payload_kg": 7.5,
+      "offset_x": 0.0,
+      "offset_y": 0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "sand",
+      "payload_kg": 7.5,
+      "offset_x": 0.0,
+      "offset_y": 0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "ice",
+      "payload_kg": 7.5,
+      "offset_x": 0.0,
+      "offset_y": 0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "ice",
+      "payload_kg": 7.5,
+      "offset_x": 0.0,
+      "offset_y": 0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "mud_layer3cm",
+      "payload_kg": 7.5,
+      "offset_x": 0.0,
+      "offset_y": 0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "mud_layer3cm",
+      "payload_kg": 7.5,
+      "offset_x": 0.0,
+      "offset_y": 0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "flat",
+      "payload_kg": 7.5,
+      "offset_x": 0.07,
+      "offset_y": -0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "flat",
+      "payload_kg": 7.5,
+      "offset_x": 0.07,
+      "offset_y": -0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "sand",
+      "payload_kg": 7.5,
+      "offset_x": 0.07,
+      "offset_y": -0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "sand",
+      "payload_kg": 7.5,
+      "offset_x": 0.07,
+      "offset_y": -0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "ice",
+      "payload_kg": 7.5,
+      "offset_x": 0.07,
+      "offset_y": -0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "ice",
+      "payload_kg": 7.5,
+      "offset_x": 0.07,
+      "offset_y": -0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "mud_layer3cm",
+      "payload_kg": 7.5,
+      "offset_x": 0.07,
+      "offset_y": -0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "mud_layer3cm",
+      "payload_kg": 7.5,
+      "offset_x": 0.07,
+      "offset_y": -0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "flat",
+      "payload_kg": 7.5,
+      "offset_x": 0.07,
+      "offset_y": 0.0,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "flat",
+      "payload_kg": 7.5,
+      "offset_x": 0.07,
+      "offset_y": 0.0,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "sand",
+      "payload_kg": 7.5,
+      "offset_x": 0.07,
+      "offset_y": 0.0,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "sand",
+      "payload_kg": 7.5,
+      "offset_x": 0.07,
+      "offset_y": 0.0,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "ice",
+      "payload_kg": 7.5,
+      "offset_x": 0.07,
+      "offset_y": 0.0,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "ice",
+      "payload_kg": 7.5,
+      "offset_x": 0.07,
+      "offset_y": 0.0,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "mud_layer3cm",
+      "payload_kg": 7.5,
+      "offset_x": 0.07,
+      "offset_y": 0.0,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "mud_layer3cm",
+      "payload_kg": 7.5,
+      "offset_x": 0.07,
+      "offset_y": 0.0,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "flat",
+      "payload_kg": 7.5,
+      "offset_x": 0.07,
+      "offset_y": 0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "flat",
+      "payload_kg": 7.5,
+      "offset_x": 0.07,
+      "offset_y": 0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "sand",
+      "payload_kg": 7.5,
+      "offset_x": 0.07,
+      "offset_y": 0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "sand",
+      "payload_kg": 7.5,
+      "offset_x": 0.07,
+      "offset_y": 0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "ice",
+      "payload_kg": 7.5,
+      "offset_x": 0.07,
+      "offset_y": 0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "ice",
+      "payload_kg": 7.5,
+      "offset_x": 0.07,
+      "offset_y": 0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "mud_layer3cm",
+      "payload_kg": 7.5,
+      "offset_x": 0.07,
+      "offset_y": 0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "mud_layer3cm",
+      "payload_kg": 7.5,
+      "offset_x": 0.07,
+      "offset_y": 0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "flat",
+      "payload_kg": 10.0,
+      "offset_x": -0.07,
+      "offset_y": -0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "flat",
+      "payload_kg": 10.0,
+      "offset_x": -0.07,
+      "offset_y": -0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "sand",
+      "payload_kg": 10.0,
+      "offset_x": -0.07,
+      "offset_y": -0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "sand",
+      "payload_kg": 10.0,
+      "offset_x": -0.07,
+      "offset_y": -0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "ice",
+      "payload_kg": 10.0,
+      "offset_x": -0.07,
+      "offset_y": -0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "ice",
+      "payload_kg": 10.0,
+      "offset_x": -0.07,
+      "offset_y": -0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "mud_layer3cm",
+      "payload_kg": 10.0,
+      "offset_x": -0.07,
+      "offset_y": -0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "mud_layer3cm",
+      "payload_kg": 10.0,
+      "offset_x": -0.07,
+      "offset_y": -0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "flat",
+      "payload_kg": 10.0,
+      "offset_x": -0.07,
+      "offset_y": 0.0,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "flat",
+      "payload_kg": 10.0,
+      "offset_x": -0.07,
+      "offset_y": 0.0,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "sand",
+      "payload_kg": 10.0,
+      "offset_x": -0.07,
+      "offset_y": 0.0,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "sand",
+      "payload_kg": 10.0,
+      "offset_x": -0.07,
+      "offset_y": 0.0,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "ice",
+      "payload_kg": 10.0,
+      "offset_x": -0.07,
+      "offset_y": 0.0,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "ice",
+      "payload_kg": 10.0,
+      "offset_x": -0.07,
+      "offset_y": 0.0,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "mud_layer3cm",
+      "payload_kg": 10.0,
+      "offset_x": -0.07,
+      "offset_y": 0.0,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "mud_layer3cm",
+      "payload_kg": 10.0,
+      "offset_x": -0.07,
+      "offset_y": 0.0,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "flat",
+      "payload_kg": 10.0,
+      "offset_x": -0.07,
+      "offset_y": 0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "flat",
+      "payload_kg": 10.0,
+      "offset_x": -0.07,
+      "offset_y": 0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "sand",
+      "payload_kg": 10.0,
+      "offset_x": -0.07,
+      "offset_y": 0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "sand",
+      "payload_kg": 10.0,
+      "offset_x": -0.07,
+      "offset_y": 0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "ice",
+      "payload_kg": 10.0,
+      "offset_x": -0.07,
+      "offset_y": 0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "ice",
+      "payload_kg": 10.0,
+      "offset_x": -0.07,
+      "offset_y": 0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "mud_layer3cm",
+      "payload_kg": 10.0,
+      "offset_x": -0.07,
+      "offset_y": 0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "mud_layer3cm",
+      "payload_kg": 10.0,
+      "offset_x": -0.07,
+      "offset_y": 0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "flat",
+      "payload_kg": 10.0,
+      "offset_x": 0.0,
+      "offset_y": -0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "flat",
+      "payload_kg": 10.0,
+      "offset_x": 0.0,
+      "offset_y": -0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "sand",
+      "payload_kg": 10.0,
+      "offset_x": 0.0,
+      "offset_y": -0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "sand",
+      "payload_kg": 10.0,
+      "offset_x": 0.0,
+      "offset_y": -0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "ice",
+      "payload_kg": 10.0,
+      "offset_x": 0.0,
+      "offset_y": -0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "ice",
+      "payload_kg": 10.0,
+      "offset_x": 0.0,
+      "offset_y": -0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "mud_layer3cm",
+      "payload_kg": 10.0,
+      "offset_x": 0.0,
+      "offset_y": -0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "mud_layer3cm",
+      "payload_kg": 10.0,
+      "offset_x": 0.0,
+      "offset_y": -0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "flat",
+      "payload_kg": 10.0,
+      "offset_x": 0.0,
+      "offset_y": 0.0,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "flat",
+      "payload_kg": 10.0,
+      "offset_x": 0.0,
+      "offset_y": 0.0,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "sand",
+      "payload_kg": 10.0,
+      "offset_x": 0.0,
+      "offset_y": 0.0,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "sand",
+      "payload_kg": 10.0,
+      "offset_x": 0.0,
+      "offset_y": 0.0,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "ice",
+      "payload_kg": 10.0,
+      "offset_x": 0.0,
+      "offset_y": 0.0,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "ice",
+      "payload_kg": 10.0,
+      "offset_x": 0.0,
+      "offset_y": 0.0,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "mud_layer3cm",
+      "payload_kg": 10.0,
+      "offset_x": 0.0,
+      "offset_y": 0.0,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "mud_layer3cm",
+      "payload_kg": 10.0,
+      "offset_x": 0.0,
+      "offset_y": 0.0,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "flat",
+      "payload_kg": 10.0,
+      "offset_x": 0.0,
+      "offset_y": 0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "flat",
+      "payload_kg": 10.0,
+      "offset_x": 0.0,
+      "offset_y": 0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "sand",
+      "payload_kg": 10.0,
+      "offset_x": 0.0,
+      "offset_y": 0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "sand",
+      "payload_kg": 10.0,
+      "offset_x": 0.0,
+      "offset_y": 0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "ice",
+      "payload_kg": 10.0,
+      "offset_x": 0.0,
+      "offset_y": 0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "ice",
+      "payload_kg": 10.0,
+      "offset_x": 0.0,
+      "offset_y": 0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "mud_layer3cm",
+      "payload_kg": 10.0,
+      "offset_x": 0.0,
+      "offset_y": 0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "mud_layer3cm",
+      "payload_kg": 10.0,
+      "offset_x": 0.0,
+      "offset_y": 0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "flat",
+      "payload_kg": 10.0,
+      "offset_x": 0.07,
+      "offset_y": -0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "flat",
+      "payload_kg": 10.0,
+      "offset_x": 0.07,
+      "offset_y": -0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "sand",
+      "payload_kg": 10.0,
+      "offset_x": 0.07,
+      "offset_y": -0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "sand",
+      "payload_kg": 10.0,
+      "offset_x": 0.07,
+      "offset_y": -0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "ice",
+      "payload_kg": 10.0,
+      "offset_x": 0.07,
+      "offset_y": -0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "ice",
+      "payload_kg": 10.0,
+      "offset_x": 0.07,
+      "offset_y": -0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "mud_layer3cm",
+      "payload_kg": 10.0,
+      "offset_x": 0.07,
+      "offset_y": -0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "mud_layer3cm",
+      "payload_kg": 10.0,
+      "offset_x": 0.07,
+      "offset_y": -0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "flat",
+      "payload_kg": 10.0,
+      "offset_x": 0.07,
+      "offset_y": 0.0,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "flat",
+      "payload_kg": 10.0,
+      "offset_x": 0.07,
+      "offset_y": 0.0,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "sand",
+      "payload_kg": 10.0,
+      "offset_x": 0.07,
+      "offset_y": 0.0,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "sand",
+      "payload_kg": 10.0,
+      "offset_x": 0.07,
+      "offset_y": 0.0,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "ice",
+      "payload_kg": 10.0,
+      "offset_x": 0.07,
+      "offset_y": 0.0,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "ice",
+      "payload_kg": 10.0,
+      "offset_x": 0.07,
+      "offset_y": 0.0,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "mud_layer3cm",
+      "payload_kg": 10.0,
+      "offset_x": 0.07,
+      "offset_y": 0.0,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "mud_layer3cm",
+      "payload_kg": 10.0,
+      "offset_x": 0.07,
+      "offset_y": 0.0,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "flat",
+      "payload_kg": 10.0,
+      "offset_x": 0.07,
+      "offset_y": 0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "flat",
+      "payload_kg": 10.0,
+      "offset_x": 0.07,
+      "offset_y": 0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "sand",
+      "payload_kg": 10.0,
+      "offset_x": 0.07,
+      "offset_y": 0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "sand",
+      "payload_kg": 10.0,
+      "offset_x": 0.07,
+      "offset_y": 0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "ice",
+      "payload_kg": 10.0,
+      "offset_x": 0.07,
+      "offset_y": 0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "ice",
+      "payload_kg": 10.0,
+      "offset_x": 0.07,
+      "offset_y": 0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "mud_layer3cm",
+      "payload_kg": 10.0,
+      "offset_x": 0.07,
+      "offset_y": 0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "mud_layer3cm",
+      "payload_kg": 10.0,
+      "offset_x": 0.07,
+      "offset_y": 0.07,
+      "seed": 0,
+      "joint_noise": 0.0,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "flat",
+      "payload_kg": 5.0,
+      "offset_x": 0.0,
+      "offset_y": 0.0,
+      "seed": 7,
+      "joint_noise": 0.02,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "flat",
+      "payload_kg": 5.0,
+      "offset_x": 0.0,
+      "offset_y": 0.0,
+      "seed": 7,
+      "joint_noise": 0.02,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "sand",
+      "payload_kg": 5.0,
+      "offset_x": 0.0,
+      "offset_y": 0.0,
+      "seed": 7,
+      "joint_noise": 0.02,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "sand",
+      "payload_kg": 5.0,
+      "offset_x": 0.0,
+      "offset_y": 0.0,
+      "seed": 7,
+      "joint_noise": 0.02,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "ice",
+      "payload_kg": 5.0,
+      "offset_x": 0.0,
+      "offset_y": 0.0,
+      "seed": 7,
+      "joint_noise": 0.02,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "ice",
+      "payload_kg": 5.0,
+      "offset_x": 0.0,
+      "offset_y": 0.0,
+      "seed": 7,
+      "joint_noise": 0.02,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "mud_layer3cm",
+      "payload_kg": 5.0,
+      "offset_x": 0.0,
+      "offset_y": 0.0,
+      "seed": 7,
+      "joint_noise": 0.02,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "mud_layer3cm",
+      "payload_kg": 5.0,
+      "offset_x": 0.0,
+      "offset_y": 0.0,
+      "seed": 7,
+      "joint_noise": 0.02,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "flat",
+      "payload_kg": 5.0,
+      "offset_x": 0.0,
+      "offset_y": 0.0,
+      "seed": 42,
+      "joint_noise": 0.02,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "flat",
+      "payload_kg": 5.0,
+      "offset_x": 0.0,
+      "offset_y": 0.0,
+      "seed": 42,
+      "joint_noise": 0.02,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "sand",
+      "payload_kg": 5.0,
+      "offset_x": 0.0,
+      "offset_y": 0.0,
+      "seed": 42,
+      "joint_noise": 0.02,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "sand",
+      "payload_kg": 5.0,
+      "offset_x": 0.0,
+      "offset_y": 0.0,
+      "seed": 42,
+      "joint_noise": 0.02,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "ice",
+      "payload_kg": 5.0,
+      "offset_x": 0.0,
+      "offset_y": 0.0,
+      "seed": 42,
+      "joint_noise": 0.02,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "ice",
+      "payload_kg": 5.0,
+      "offset_x": 0.0,
+      "offset_y": 0.0,
+      "seed": 42,
+      "joint_noise": 0.02,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "mud_layer3cm",
+      "payload_kg": 5.0,
+      "offset_x": 0.0,
+      "offset_y": 0.0,
+      "seed": 42,
+      "joint_noise": 0.02,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "mud_layer3cm",
+      "payload_kg": 5.0,
+      "offset_x": 0.0,
+      "offset_y": 0.0,
+      "seed": 42,
+      "joint_noise": 0.02,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "flat",
+      "payload_kg": 5.0,
+      "offset_x": 0.0,
+      "offset_y": 0.0,
+      "seed": 101,
+      "joint_noise": 0.02,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "flat",
+      "payload_kg": 5.0,
+      "offset_x": 0.0,
+      "offset_y": 0.0,
+      "seed": 101,
+      "joint_noise": 0.02,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "sand",
+      "payload_kg": 5.0,
+      "offset_x": 0.0,
+      "offset_y": 0.0,
+      "seed": 101,
+      "joint_noise": 0.02,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "sand",
+      "payload_kg": 5.0,
+      "offset_x": 0.0,
+      "offset_y": 0.0,
+      "seed": 101,
+      "joint_noise": 0.02,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "ice",
+      "payload_kg": 5.0,
+      "offset_x": 0.0,
+      "offset_y": 0.0,
+      "seed": 101,
+      "joint_noise": 0.02,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "ice",
+      "payload_kg": 5.0,
+      "offset_x": 0.0,
+      "offset_y": 0.0,
+      "seed": 101,
+      "joint_noise": 0.02,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "mud_layer3cm",
+      "payload_kg": 5.0,
+      "offset_x": 0.0,
+      "offset_y": 0.0,
+      "seed": 101,
+      "joint_noise": 0.02,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "mud_layer3cm",
+      "payload_kg": 5.0,
+      "offset_x": 0.0,
+      "offset_y": 0.0,
+      "seed": 101,
+      "joint_noise": 0.02,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "flat",
+      "payload_kg": 10.0,
+      "offset_x": 0.0,
+      "offset_y": 0.0,
+      "seed": 7,
+      "joint_noise": 0.02,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "flat",
+      "payload_kg": 10.0,
+      "offset_x": 0.0,
+      "offset_y": 0.0,
+      "seed": 7,
+      "joint_noise": 0.02,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "sand",
+      "payload_kg": 10.0,
+      "offset_x": 0.0,
+      "offset_y": 0.0,
+      "seed": 7,
+      "joint_noise": 0.02,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "sand",
+      "payload_kg": 10.0,
+      "offset_x": 0.0,
+      "offset_y": 0.0,
+      "seed": 7,
+      "joint_noise": 0.02,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "ice",
+      "payload_kg": 10.0,
+      "offset_x": 0.0,
+      "offset_y": 0.0,
+      "seed": 7,
+      "joint_noise": 0.02,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "ice",
+      "payload_kg": 10.0,
+      "offset_x": 0.0,
+      "offset_y": 0.0,
+      "seed": 7,
+      "joint_noise": 0.02,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "mud_layer3cm",
+      "payload_kg": 10.0,
+      "offset_x": 0.0,
+      "offset_y": 0.0,
+      "seed": 7,
+      "joint_noise": 0.02,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "mud_layer3cm",
+      "payload_kg": 10.0,
+      "offset_x": 0.0,
+      "offset_y": 0.0,
+      "seed": 7,
+      "joint_noise": 0.02,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "flat",
+      "payload_kg": 10.0,
+      "offset_x": 0.0,
+      "offset_y": 0.0,
+      "seed": 42,
+      "joint_noise": 0.02,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "flat",
+      "payload_kg": 10.0,
+      "offset_x": 0.0,
+      "offset_y": 0.0,
+      "seed": 42,
+      "joint_noise": 0.02,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "sand",
+      "payload_kg": 10.0,
+      "offset_x": 0.0,
+      "offset_y": 0.0,
+      "seed": 42,
+      "joint_noise": 0.02,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "sand",
+      "payload_kg": 10.0,
+      "offset_x": 0.0,
+      "offset_y": 0.0,
+      "seed": 42,
+      "joint_noise": 0.02,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "ice",
+      "payload_kg": 10.0,
+      "offset_x": 0.0,
+      "offset_y": 0.0,
+      "seed": 42,
+      "joint_noise": 0.02,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "ice",
+      "payload_kg": 10.0,
+      "offset_x": 0.0,
+      "offset_y": 0.0,
+      "seed": 42,
+      "joint_noise": 0.02,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "mud_layer3cm",
+      "payload_kg": 10.0,
+      "offset_x": 0.0,
+      "offset_y": 0.0,
+      "seed": 42,
+      "joint_noise": 0.02,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "mud_layer3cm",
+      "payload_kg": 10.0,
+      "offset_x": 0.0,
+      "offset_y": 0.0,
+      "seed": 42,
+      "joint_noise": 0.02,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "flat",
+      "payload_kg": 10.0,
+      "offset_x": 0.0,
+      "offset_y": 0.0,
+      "seed": 101,
+      "joint_noise": 0.02,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "flat",
+      "payload_kg": 10.0,
+      "offset_x": 0.0,
+      "offset_y": 0.0,
+      "seed": 101,
+      "joint_noise": 0.02,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "sand",
+      "payload_kg": 10.0,
+      "offset_x": 0.0,
+      "offset_y": 0.0,
+      "seed": 101,
+      "joint_noise": 0.02,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "sand",
+      "payload_kg": 10.0,
+      "offset_x": 0.0,
+      "offset_y": 0.0,
+      "seed": 101,
+      "joint_noise": 0.02,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "ice",
+      "payload_kg": 10.0,
+      "offset_x": 0.0,
+      "offset_y": 0.0,
+      "seed": 101,
+      "joint_noise": 0.02,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "ice",
+      "payload_kg": 10.0,
+      "offset_x": 0.0,
+      "offset_y": 0.0,
+      "seed": 101,
+      "joint_noise": 0.02,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "mud_layer3cm",
+      "payload_kg": 10.0,
+      "offset_x": 0.0,
+      "offset_y": 0.0,
+      "seed": 101,
+      "joint_noise": 0.02,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "mud_layer3cm",
+      "payload_kg": 10.0,
+      "offset_x": 0.0,
+      "offset_y": 0.0,
+      "seed": 101,
+      "joint_noise": 0.02,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "flat",
+      "payload_kg": 10.0,
+      "offset_x": -0.07,
+      "offset_y": -0.07,
+      "seed": 7,
+      "joint_noise": 0.02,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "flat",
+      "payload_kg": 10.0,
+      "offset_x": -0.07,
+      "offset_y": -0.07,
+      "seed": 7,
+      "joint_noise": 0.02,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "sand",
+      "payload_kg": 10.0,
+      "offset_x": -0.07,
+      "offset_y": -0.07,
+      "seed": 7,
+      "joint_noise": 0.02,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "sand",
+      "payload_kg": 10.0,
+      "offset_x": -0.07,
+      "offset_y": -0.07,
+      "seed": 7,
+      "joint_noise": 0.02,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "ice",
+      "payload_kg": 10.0,
+      "offset_x": -0.07,
+      "offset_y": -0.07,
+      "seed": 7,
+      "joint_noise": 0.02,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "ice",
+      "payload_kg": 10.0,
+      "offset_x": -0.07,
+      "offset_y": -0.07,
+      "seed": 7,
+      "joint_noise": 0.02,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "mud_layer3cm",
+      "payload_kg": 10.0,
+      "offset_x": -0.07,
+      "offset_y": -0.07,
+      "seed": 7,
+      "joint_noise": 0.02,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "mud_layer3cm",
+      "payload_kg": 10.0,
+      "offset_x": -0.07,
+      "offset_y": -0.07,
+      "seed": 7,
+      "joint_noise": 0.02,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "flat",
+      "payload_kg": 10.0,
+      "offset_x": -0.07,
+      "offset_y": -0.07,
+      "seed": 42,
+      "joint_noise": 0.02,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "flat",
+      "payload_kg": 10.0,
+      "offset_x": -0.07,
+      "offset_y": -0.07,
+      "seed": 42,
+      "joint_noise": 0.02,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "sand",
+      "payload_kg": 10.0,
+      "offset_x": -0.07,
+      "offset_y": -0.07,
+      "seed": 42,
+      "joint_noise": 0.02,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "sand",
+      "payload_kg": 10.0,
+      "offset_x": -0.07,
+      "offset_y": -0.07,
+      "seed": 42,
+      "joint_noise": 0.02,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "ice",
+      "payload_kg": 10.0,
+      "offset_x": -0.07,
+      "offset_y": -0.07,
+      "seed": 42,
+      "joint_noise": 0.02,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "ice",
+      "payload_kg": 10.0,
+      "offset_x": -0.07,
+      "offset_y": -0.07,
+      "seed": 42,
+      "joint_noise": 0.02,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "mud_layer3cm",
+      "payload_kg": 10.0,
+      "offset_x": -0.07,
+      "offset_y": -0.07,
+      "seed": 42,
+      "joint_noise": 0.02,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "mud_layer3cm",
+      "payload_kg": 10.0,
+      "offset_x": -0.07,
+      "offset_y": -0.07,
+      "seed": 42,
+      "joint_noise": 0.02,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "flat",
+      "payload_kg": 10.0,
+      "offset_x": -0.07,
+      "offset_y": -0.07,
+      "seed": 101,
+      "joint_noise": 0.02,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "flat",
+      "payload_kg": 10.0,
+      "offset_x": -0.07,
+      "offset_y": -0.07,
+      "seed": 101,
+      "joint_noise": 0.02,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "sand",
+      "payload_kg": 10.0,
+      "offset_x": -0.07,
+      "offset_y": -0.07,
+      "seed": 101,
+      "joint_noise": 0.02,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "sand",
+      "payload_kg": 10.0,
+      "offset_x": -0.07,
+      "offset_y": -0.07,
+      "seed": 101,
+      "joint_noise": 0.02,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "ice",
+      "payload_kg": 10.0,
+      "offset_x": -0.07,
+      "offset_y": -0.07,
+      "seed": 101,
+      "joint_noise": 0.02,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "ice",
+      "payload_kg": 10.0,
+      "offset_x": -0.07,
+      "offset_y": -0.07,
+      "seed": 101,
+      "joint_noise": 0.02,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "mud_layer3cm",
+      "payload_kg": 10.0,
+      "offset_x": -0.07,
+      "offset_y": -0.07,
+      "seed": 101,
+      "joint_noise": 0.02,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "mud_layer3cm",
+      "payload_kg": 10.0,
+      "offset_x": -0.07,
+      "offset_y": -0.07,
+      "seed": 101,
+      "joint_noise": 0.02,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "flat",
+      "payload_kg": 10.0,
+      "offset_x": -0.07,
+      "offset_y": 0.07,
+      "seed": 7,
+      "joint_noise": 0.02,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "flat",
+      "payload_kg": 10.0,
+      "offset_x": -0.07,
+      "offset_y": 0.07,
+      "seed": 7,
+      "joint_noise": 0.02,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "sand",
+      "payload_kg": 10.0,
+      "offset_x": -0.07,
+      "offset_y": 0.07,
+      "seed": 7,
+      "joint_noise": 0.02,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "sand",
+      "payload_kg": 10.0,
+      "offset_x": -0.07,
+      "offset_y": 0.07,
+      "seed": 7,
+      "joint_noise": 0.02,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "ice",
+      "payload_kg": 10.0,
+      "offset_x": -0.07,
+      "offset_y": 0.07,
+      "seed": 7,
+      "joint_noise": 0.02,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "ice",
+      "payload_kg": 10.0,
+      "offset_x": -0.07,
+      "offset_y": 0.07,
+      "seed": 7,
+      "joint_noise": 0.02,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "mud_layer3cm",
+      "payload_kg": 10.0,
+      "offset_x": -0.07,
+      "offset_y": 0.07,
+      "seed": 7,
+      "joint_noise": 0.02,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "mud_layer3cm",
+      "payload_kg": 10.0,
+      "offset_x": -0.07,
+      "offset_y": 0.07,
+      "seed": 7,
+      "joint_noise": 0.02,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "flat",
+      "payload_kg": 10.0,
+      "offset_x": -0.07,
+      "offset_y": 0.07,
+      "seed": 42,
+      "joint_noise": 0.02,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "flat",
+      "payload_kg": 10.0,
+      "offset_x": -0.07,
+      "offset_y": 0.07,
+      "seed": 42,
+      "joint_noise": 0.02,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "sand",
+      "payload_kg": 10.0,
+      "offset_x": -0.07,
+      "offset_y": 0.07,
+      "seed": 42,
+      "joint_noise": 0.02,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "sand",
+      "payload_kg": 10.0,
+      "offset_x": -0.07,
+      "offset_y": 0.07,
+      "seed": 42,
+      "joint_noise": 0.02,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "ice",
+      "payload_kg": 10.0,
+      "offset_x": -0.07,
+      "offset_y": 0.07,
+      "seed": 42,
+      "joint_noise": 0.02,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "ice",
+      "payload_kg": 10.0,
+      "offset_x": -0.07,
+      "offset_y": 0.07,
+      "seed": 42,
+      "joint_noise": 0.02,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "mud_layer3cm",
+      "payload_kg": 10.0,
+      "offset_x": -0.07,
+      "offset_y": 0.07,
+      "seed": 42,
+      "joint_noise": 0.02,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "mud_layer3cm",
+      "payload_kg": 10.0,
+      "offset_x": -0.07,
+      "offset_y": 0.07,
+      "seed": 42,
+      "joint_noise": 0.02,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "flat",
+      "payload_kg": 10.0,
+      "offset_x": -0.07,
+      "offset_y": 0.07,
+      "seed": 101,
+      "joint_noise": 0.02,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "flat",
+      "payload_kg": 10.0,
+      "offset_x": -0.07,
+      "offset_y": 0.07,
+      "seed": 101,
+      "joint_noise": 0.02,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "sand",
+      "payload_kg": 10.0,
+      "offset_x": -0.07,
+      "offset_y": 0.07,
+      "seed": 101,
+      "joint_noise": 0.02,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "sand",
+      "payload_kg": 10.0,
+      "offset_x": -0.07,
+      "offset_y": 0.07,
+      "seed": 101,
+      "joint_noise": 0.02,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "ice",
+      "payload_kg": 10.0,
+      "offset_x": -0.07,
+      "offset_y": 0.07,
+      "seed": 101,
+      "joint_noise": 0.02,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "ice",
+      "payload_kg": 10.0,
+      "offset_x": -0.07,
+      "offset_y": 0.07,
+      "seed": 101,
+      "joint_noise": 0.02,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "mud_layer3cm",
+      "payload_kg": 10.0,
+      "offset_x": -0.07,
+      "offset_y": 0.07,
+      "seed": 101,
+      "joint_noise": 0.02,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "mud_layer3cm",
+      "payload_kg": 10.0,
+      "offset_x": -0.07,
+      "offset_y": 0.07,
+      "seed": 101,
+      "joint_noise": 0.02,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "flat",
+      "payload_kg": 10.0,
+      "offset_x": 0.07,
+      "offset_y": -0.07,
+      "seed": 7,
+      "joint_noise": 0.02,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "flat",
+      "payload_kg": 10.0,
+      "offset_x": 0.07,
+      "offset_y": -0.07,
+      "seed": 7,
+      "joint_noise": 0.02,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "sand",
+      "payload_kg": 10.0,
+      "offset_x": 0.07,
+      "offset_y": -0.07,
+      "seed": 7,
+      "joint_noise": 0.02,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "sand",
+      "payload_kg": 10.0,
+      "offset_x": 0.07,
+      "offset_y": -0.07,
+      "seed": 7,
+      "joint_noise": 0.02,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "ice",
+      "payload_kg": 10.0,
+      "offset_x": 0.07,
+      "offset_y": -0.07,
+      "seed": 7,
+      "joint_noise": 0.02,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "ice",
+      "payload_kg": 10.0,
+      "offset_x": 0.07,
+      "offset_y": -0.07,
+      "seed": 7,
+      "joint_noise": 0.02,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "mud_layer3cm",
+      "payload_kg": 10.0,
+      "offset_x": 0.07,
+      "offset_y": -0.07,
+      "seed": 7,
+      "joint_noise": 0.02,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "mud_layer3cm",
+      "payload_kg": 10.0,
+      "offset_x": 0.07,
+      "offset_y": -0.07,
+      "seed": 7,
+      "joint_noise": 0.02,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "flat",
+      "payload_kg": 10.0,
+      "offset_x": 0.07,
+      "offset_y": -0.07,
+      "seed": 42,
+      "joint_noise": 0.02,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "flat",
+      "payload_kg": 10.0,
+      "offset_x": 0.07,
+      "offset_y": -0.07,
+      "seed": 42,
+      "joint_noise": 0.02,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "sand",
+      "payload_kg": 10.0,
+      "offset_x": 0.07,
+      "offset_y": -0.07,
+      "seed": 42,
+      "joint_noise": 0.02,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "sand",
+      "payload_kg": 10.0,
+      "offset_x": 0.07,
+      "offset_y": -0.07,
+      "seed": 42,
+      "joint_noise": 0.02,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "ice",
+      "payload_kg": 10.0,
+      "offset_x": 0.07,
+      "offset_y": -0.07,
+      "seed": 42,
+      "joint_noise": 0.02,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "ice",
+      "payload_kg": 10.0,
+      "offset_x": 0.07,
+      "offset_y": -0.07,
+      "seed": 42,
+      "joint_noise": 0.02,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "mud_layer3cm",
+      "payload_kg": 10.0,
+      "offset_x": 0.07,
+      "offset_y": -0.07,
+      "seed": 42,
+      "joint_noise": 0.02,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "mud_layer3cm",
+      "payload_kg": 10.0,
+      "offset_x": 0.07,
+      "offset_y": -0.07,
+      "seed": 42,
+      "joint_noise": 0.02,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "flat",
+      "payload_kg": 10.0,
+      "offset_x": 0.07,
+      "offset_y": -0.07,
+      "seed": 101,
+      "joint_noise": 0.02,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "flat",
+      "payload_kg": 10.0,
+      "offset_x": 0.07,
+      "offset_y": -0.07,
+      "seed": 101,
+      "joint_noise": 0.02,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "sand",
+      "payload_kg": 10.0,
+      "offset_x": 0.07,
+      "offset_y": -0.07,
+      "seed": 101,
+      "joint_noise": 0.02,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "sand",
+      "payload_kg": 10.0,
+      "offset_x": 0.07,
+      "offset_y": -0.07,
+      "seed": 101,
+      "joint_noise": 0.02,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "ice",
+      "payload_kg": 10.0,
+      "offset_x": 0.07,
+      "offset_y": -0.07,
+      "seed": 101,
+      "joint_noise": 0.02,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "ice",
+      "payload_kg": 10.0,
+      "offset_x": 0.07,
+      "offset_y": -0.07,
+      "seed": 101,
+      "joint_noise": 0.02,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "mud_layer3cm",
+      "payload_kg": 10.0,
+      "offset_x": 0.07,
+      "offset_y": -0.07,
+      "seed": 101,
+      "joint_noise": 0.02,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "mud_layer3cm",
+      "payload_kg": 10.0,
+      "offset_x": 0.07,
+      "offset_y": -0.07,
+      "seed": 101,
+      "joint_noise": 0.02,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "flat",
+      "payload_kg": 10.0,
+      "offset_x": 0.07,
+      "offset_y": 0.07,
+      "seed": 7,
+      "joint_noise": 0.02,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "flat",
+      "payload_kg": 10.0,
+      "offset_x": 0.07,
+      "offset_y": 0.07,
+      "seed": 7,
+      "joint_noise": 0.02,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "sand",
+      "payload_kg": 10.0,
+      "offset_x": 0.07,
+      "offset_y": 0.07,
+      "seed": 7,
+      "joint_noise": 0.02,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "sand",
+      "payload_kg": 10.0,
+      "offset_x": 0.07,
+      "offset_y": 0.07,
+      "seed": 7,
+      "joint_noise": 0.02,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "ice",
+      "payload_kg": 10.0,
+      "offset_x": 0.07,
+      "offset_y": 0.07,
+      "seed": 7,
+      "joint_noise": 0.02,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "ice",
+      "payload_kg": 10.0,
+      "offset_x": 0.07,
+      "offset_y": 0.07,
+      "seed": 7,
+      "joint_noise": 0.02,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "mud_layer3cm",
+      "payload_kg": 10.0,
+      "offset_x": 0.07,
+      "offset_y": 0.07,
+      "seed": 7,
+      "joint_noise": 0.02,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "mud_layer3cm",
+      "payload_kg": 10.0,
+      "offset_x": 0.07,
+      "offset_y": 0.07,
+      "seed": 7,
+      "joint_noise": 0.02,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "flat",
+      "payload_kg": 10.0,
+      "offset_x": 0.07,
+      "offset_y": 0.07,
+      "seed": 42,
+      "joint_noise": 0.02,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "flat",
+      "payload_kg": 10.0,
+      "offset_x": 0.07,
+      "offset_y": 0.07,
+      "seed": 42,
+      "joint_noise": 0.02,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "sand",
+      "payload_kg": 10.0,
+      "offset_x": 0.07,
+      "offset_y": 0.07,
+      "seed": 42,
+      "joint_noise": 0.02,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "sand",
+      "payload_kg": 10.0,
+      "offset_x": 0.07,
+      "offset_y": 0.07,
+      "seed": 42,
+      "joint_noise": 0.02,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "ice",
+      "payload_kg": 10.0,
+      "offset_x": 0.07,
+      "offset_y": 0.07,
+      "seed": 42,
+      "joint_noise": 0.02,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "ice",
+      "payload_kg": 10.0,
+      "offset_x": 0.07,
+      "offset_y": 0.07,
+      "seed": 42,
+      "joint_noise": 0.02,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "mud_layer3cm",
+      "payload_kg": 10.0,
+      "offset_x": 0.07,
+      "offset_y": 0.07,
+      "seed": 42,
+      "joint_noise": 0.02,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "mud_layer3cm",
+      "payload_kg": 10.0,
+      "offset_x": 0.07,
+      "offset_y": 0.07,
+      "seed": 42,
+      "joint_noise": 0.02,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "flat",
+      "payload_kg": 10.0,
+      "offset_x": 0.07,
+      "offset_y": 0.07,
+      "seed": 101,
+      "joint_noise": 0.02,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "flat",
+      "payload_kg": 10.0,
+      "offset_x": 0.07,
+      "offset_y": 0.07,
+      "seed": 101,
+      "joint_noise": 0.02,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "sand",
+      "payload_kg": 10.0,
+      "offset_x": 0.07,
+      "offset_y": 0.07,
+      "seed": 101,
+      "joint_noise": 0.02,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "sand",
+      "payload_kg": 10.0,
+      "offset_x": 0.07,
+      "offset_y": 0.07,
+      "seed": 101,
+      "joint_noise": 0.02,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "ice",
+      "payload_kg": 10.0,
+      "offset_x": 0.07,
+      "offset_y": 0.07,
+      "seed": 101,
+      "joint_noise": 0.02,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "ice",
+      "payload_kg": 10.0,
+      "offset_x": 0.07,
+      "offset_y": 0.07,
+      "seed": 101,
+      "joint_noise": 0.02,
+      "command_mps": 7.0
+    },
+    {
+      "terrain": "mud_layer3cm",
+      "payload_kg": 10.0,
+      "offset_x": 0.07,
+      "offset_y": 0.07,
+      "seed": 101,
+      "joint_noise": 0.02,
+      "command_mps": 5.0
+    },
+    {
+      "terrain": "mud_layer3cm",
+      "payload_kg": 10.0,
+      "offset_x": 0.07,
+      "offset_y": 0.07,
+      "seed": 101,
+      "joint_noise": 0.02,
+      "command_mps": 7.0
+    }
+  ],
+  "source_sha256": {
+    "qualify_terrain.py": "548c6ef0a721039ea26b9772196323f1d8c1982532bfb1cb583b794ccdd6a31b",
+    "eval_terrain_stability.py": "812e65e0401cbc6115228e47a10a462727784503d9d6c77a7061b1c1a3959b77",
+    "eval_policy_dhav1w.py": "bb46ba3bd2adb0534ab41f492a0eb99788c65d0404c4bb8d300b14fb5a0a4d78",
+    "_strict_safety.py": "cfb83196174f652b47278087d47175ca2ecd697c25d7fd242945869749336d27",
+    "_terrain_materials.py": "ebefe9d065578a1cde59217665c75449f97248c1c38c0432c47c017d80395c7b"
+  },
+  "mujoco": "3.10.0",
+  "torch": "2.10.0+cu128",
+  "payload_com_z_m": 0.1,
+  "physics_timestep_s": 0.0005,
+  "policy_period_s": 0.02,
+  "profiles": {
+    "flat": {
+      "description": "Unmodified reference flat ground"
+    },
+    "sand": {
+      "description": "Sand proxy: moderate traction, rolling resistance, shallow compliant contact; no grains or ruts",
+      "friction": [
+        0.6,
+        0.02,
+        0.03
+      ],
+      "solref": [
+        0.04,
+        1.0
+      ],
+      "solimp": [
+        0.85,
+        0.95,
+        0.03,
+        0.5,
+        2.0
+      ]
+    },
+    "ice": {
+      "description": "Ice proxy: isotropic low sliding and rolling friction; no directional skate blades",
+      "friction": [
+        0.05,
+        0.0002,
+        0.0002
+      ],
+      "solref": [
+        0.01,
+        1.0
+      ],
+      "solimp": [
+        0.95,
+        0.99,
+        0.001,
+        0.5,
+        2.0
+      ]
+    },
+    "mud_layer3cm": {
+      "description": "3 cm compliant mud layer over firm substrate; no fluid, suction, or permanent deformation",
+      "friction": [
+        0.4,
+        0.02,
+        0.04
+      ],
+      "solref": [
+        0.12,
+        1.0
+      ],
+      "solimp": [
+        0.7,
+        0.9,
+        0.06,
+        0.5,
+        2.0
+      ],
+      "layer_depth_m": 0.03
+    }
+  },
+  "safety_gate": "Zero self-contact, non-wheel/world contact, >=70deg roll/pitch, invalid state/action, or missing samples; all steps including startup.",
+  "interpretation": "Finite flat material-proxy coverage only; no hardware, slopes, roughness, fluid or granular-soil qualification. Speed and lateral drift reported separately."
+}

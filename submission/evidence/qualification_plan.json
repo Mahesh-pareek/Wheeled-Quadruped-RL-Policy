@@ -1,0 +1,65 @@
+{
+  "date": "2026-11-11",
+  "status": "completed",
+  "scope": "flat material proxies; max10kg; payload z+.10m; no hardware or granular/fluid qualification",
+  "full_cases_per_policy": 440,
+  "nominal_cases": 296,
+  "perturbed_holdouts": 144,
+  "duration_seconds": 60,
+  "terrains": [
+    "flat",
+    "sand",
+    "ice",
+    "mud_layer3cm"
+  ],
+  "commands_mps": [
+    5,
+    7
+  ],
+  "nominal_payloads_kg": [
+    0,
+    2.5,
+    5,
+    7.5,
+    10
+  ],
+  "nominal_xy_grid_m": [
+    -0.07,
+    0,
+    0.07
+  ],
+  "unloaded_offsets": "center only",
+  "holdout_seeds": [
+    7,
+    42,
+    101
+  ],
+  "holdout_joint_noise_rad": 0.02,
+  "holdout_payload_positions": "5kg center;10kg center andfourcorners",
+  "strict_gate": "zero selfcontact/nonwheelworldcontact/rollorpitch>=70deg/nonfinite/missingsamples; includesstartup",
+  "selection": "Only a policy passing all planned cases may pass this finite safety matrix. Do not infer hardware, rough terrain, continuous parameter coverage, speed qualification or course tracking from safety alone. Report mean/window speed and lateral drift separately. Keep failures and traces.",
+  "policies": {
+    "packaged": "submission_candidates/world_forward107/final.pt",
+    "robustness_comparator": "results/world_heading_variants/world_g12_tau20/policy.pt"
+  },
+  "training_checkpoints_to_screen": [
+    50,
+    100,
+    200,
+    399
+  ],
+  "screen_cases_per_checkpoint": 24,
+  "training_run": "logs/him_rsl_rl/mjlab/dhav1w/agent/payload10_gpu/2026-11-11_01-09-27_world_launch_plane400_resumed",
+  "training_resume": "model_0.pt; saved optimizer/iteration state restored; unsaved work discarded",
+  "source_sha256": {
+    "scripts/qualify_terrain.py": "548c6ef0a721039ea26b9772196323f1d8c1982532bfb1cb583b794ccdd6a31b",
+    "scripts/finish_terrain_training.py": "785c3b0a0faf3fda73b5f8a0fa3dd3b76cfbdc5b89e7aa2f97b8f6801aa7b213",
+    "iterations/it22_payload15/train_cpu.sh": "cada8a47889dc36ba90eb258bc1cfc044725a4f21cc2019ee4ff8912f5b15213"
+  },
+  "selection_ranking": "Among full440/440 strict-safety passing policies, rank by arithmetic mean world-x speed after5s across all220command7cases; report mean body speed, extrema and worst lateral drift separately. No full-goal or hardware qualification claim.",
+  "additional_full_matrix": "checkpoint200 after24/24screen; final399 automatically if24/24screenpasses",
+  "rollouts": 1856,
+  "full_matrices_completed": 4,
+  "checkpoint_screens_completed": 4,
+  "selected_model": "world_plane200"
+}

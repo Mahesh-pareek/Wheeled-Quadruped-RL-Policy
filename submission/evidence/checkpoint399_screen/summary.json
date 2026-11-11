@@ -1,0 +1,9 @@
+{
+  "planned": 24,
+  "completed": 24,
+  "errors": 0,
+  "strict_passes": 24,
+  "all_cases_safety_pass": true,
+  "failed_cases": [],
+  "qualification_scope": "Finite flat material-proxy coverage only; no hardware, slopes, roughness, fluid or granular-soil qualification. Speed and lateral drift reported separately."
+}

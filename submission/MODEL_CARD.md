@@ -1,116 +1,60 @@
-# Model card — DHAV-Hy high-speed locomotion
+# DHAV-Hy — world_plane200
 
-> **This is a worked example, not a baseline.** It ships so you can see the
-> shape of a filled-in card and so the submission folder has something the
-> eval can load. The policy is deliberately undertrained and tracks only one
-> axis — see **Known limitations**. Replace every section with your own.
+Updated 2026-11-11. Selected for external evaluation after the completed terrain comparison.
 
-A forward velocity-tracking policy for DHAV-Hy, trained as an end-to-end check
-that the repository's train → evaluate loop works.
+**Passed 440/440 cases in the finite simulator safety matrix. This does not qualify the full speed, course-tracking or hardware requirement.**
 
-## Overview
+## Selection and training
 
-- **Task:** `xTerra-Mjlab-Velocity-HighSpeed-Dhav1w-Phase1`
-- **Robot:** DHAV-Hy wheeled quadruped, 16 DoF — 12 leg joints
-  (FL/FR/RL/RR × hip/thigh/calf) + 4 driven wheels
-- **Algorithm:** `rsl_rl` PPO (rsl-rl-lib 5.4.0) via `XTerraOnPolicyRunner`;
-  actor and critic MLP `[512, 256, 128]`, ELU, adaptive-KL LR schedule
-- **Control:** 50 Hz. Leg joints take position targets, wheels take velocity
-  targets. Action scales: hip 0.125, thigh/calf 0.25, wheel 5.0.
+Among fully safety-passing policies, this model had the highest mean world-x progress speed after 5 s across the 220 command-7 cases: **5.383 m/s**. Selection uses forward progress rather than body speed alone, because a turning robot can have high body speed while making poor course progress.
 
-## Interfaces
+The resumed `world_launch_plane400_resumed` run completed through checkpoint 399. It used 2,048 environments, 30 s episodes, 0–10 kg payload randomization, ±7 cm horizontal COM offsets, an infinite plane, and flat/sand/ice material randomization. The paused run was resumed from its last persisted checkpoint, model_0, with optimizer state restored. Mud was tested for generalization, not included in this training distribution. The earlier finite-floor run was superseded and not used as a new selected checkpoint.
 
-**Actor observation — 360 dims.** A 6-frame history, **term-major**: each term
-holds its own 6 frames contiguously, oldest first. Per frame, 60 dims:
+The selected artifact is `world_plane200`; exact lineage and checkpoint hashes are in `provenance.json`. Checkpoints 50 and 100 passed 14/24 and 21/24 screening cases respectively and were rejected. Checkpoints 200 and 399 passed their 24-case screens and received the full matrix. The earlier fast submission passed only 290/440 cases and is superseded for terrain evaluation.
 
-| term | dims |
-|---|---|
-| velocity command | 3 |
-| base angular velocity | 3 |
-| projected gravity | 3 |
-| joint positions (rel. to default, wheels zeroed) | 16 |
-| joint velocities | 16 |
-| last action | 16 |
-| base-pose command (height, pitch, roll) | 3 |
+## Interface and files
 
-Term-major matters. A step-major layout of the same numbers is a different
-input and the policy will behave like noise with no error raised.
+`final.pt` is self-contained TorchScript; load with `torch.jit.load(..., map_location="cpu").eval()`. Input is float32 `(1, 360)`, output `(1, 16)`. Six observation frames are term-major, oldest first. The wrapper adds 12 heading values to the 372 → 512 → 256 → 128 → 16 ELU actor. Action order, scales, nominal joints, PD gains, torque-speed curves and limits retain the baseline deployment contract.
 
-**Action — 16 dims**, interleaved per leg in order FL, FR, RL, RR; within each
-leg hip, thigh, calf, wheel. The first three are position targets, the fourth
-is a wheel velocity target.
+The policy is stateful and batch-size 1. Call exactly once per 50 Hz control step, in order; call `policy.reset()` at episode start and backfill observation history as specified in `deploy.yaml`. Use separate instances for independent robots. Public forward commands remain −0.5 to 7.0 m/s.
 
-**Critic observation — 414 dims**, privileged: proprioception plus true base
-linear velocity and terrain features. Not available at deploy time.
+World-heading feedback uses a 20 s leaky integral, 0.5 s low-pass, speed gate 0.3–0.8 m/s and mirror averaging 0.5. `final_weights.pt` contains exactly matching raw actor tensors, with inherited/trained critic retained and optimizer omitted. Raw weights alone omit the wrapper. Re-export requires world yaw enabled, tau_i=20 and **zero additional heading gain**, because the gain is already in the weights. `agent.yaml` records the source runner configuration; `deploy.yaml` is the evaluation interface.
 
-The authoritative machine-readable version of all of this is `deploy.yaml`.
+Descriptor timing: sim_dt=0.0005 s, decimation=40, policy_dt=0.02 s. Qualification used MuJoCo 3.10.0, PyTorch 2.10.0 and 0.0005 s physics steps (40 per policy step). If the selected baseline descriptor retains 0.005/4 training metadata, the evidence still applies only to the finer evaluation timestep.
 
-## Training
+## Qualification protocol
 
-- **Command:** `scripts/train_hs_dhav1w.sh` (task above), `--num_envs 1024`
-- **Stages:** 40 iterations from scratch → warm-started → 200 → resumed to
-  1000. Total ~1040 iterations, ~35 min wall clock.
-- **Seed:** 42 · **num_steps_per_env:** 24 · **LR:** 1e-3 adaptive-KL
-  (`desired_kl` 0.01) · **epochs:** 5 · **minibatches:** 8 · **γ** 0.99 ·
-  **λ** 0.95 · **entropy** 0.01 · **clip** 0.2
-- **Curriculum:** terrain levels (distance-based) and a fleet-wide forward
-  speed cap scaling 0.5 → 1.0 m/s with mean terrain level.
-- **Stack:** mjlab 1.5.3, MuJoCo 3.10.1, MuJoCo-Warp 3.10.0.3, Warp 1.15.0,
-  rsl-rl-lib 5.4.0, PyTorch 2.13.0, NumPy 2.4.6, Python 3.12.13
-- **Hardware:** 1× NVIDIA RTX 3060 Laptop (6 GB)
+Every case ran for 60 s with forward command 5 or 7 m/s and zero lateral/yaw command. The four surfaces were reference flat ground, sand proxy, ice proxy and a compliant 3 cm mud layer over firm substrate. There were 296 nominal cases: unloaded at center, plus 2.5/5/7.5/10 kg at all nine combinations of x/y ∈ {−0.07, 0, +0.07} m. The 144 holdouts covered 5 kg centered and 10 kg centered/four corners with initial leg-joint noise ±0.02 rad and seeds 7/42/101. Payload COM height was fixed at +0.10 m.
 
-## Artifacts
+Strict safety checks included the initial state and every physics step: zero self-contact, zero non-wheel robot/world contact, zero absolute roll/pitch ≥70°, finite states/actions and complete sampling. Contacts count physics steps, not separate incidents. The selected model passed every case. Peak absolute roll/pitch were 17.81°/11.95°.
 
-| File | Purpose | SHA256 |
-|---|---|---|
-| `final.pt` | rsl_rl checkpoint, iteration 1000 | `886715d9b2f1590dd43fc55468d804b59e035efa65f05ecacd0ed3e629e35e58` |
-| `deploy.yaml` | action/observation/gain contract (schema v2) | `53cf4105e144f4cbb8959f145f1252783ff446b2913465666a725a1803a83f54` |
-| `agent.yaml` | runner config, incl. the activation function | `5d2e89e412d71712fba799bc6851690efc1abdd6924f81f6383e1c3a9b5f502b` |
+## Nominal centered speeds
 
-## Evaluation
+Means below are body-frame forward speed after the first 5 s at command 7 m/s; they are not whole-course averages.
 
-`scripts/eval_policy_dhav1w.py`, flat terrain, 8 s per command, 2.5 s
-transient discarded. Nominal stance height 0.44049 m.
+| Payload (kg) | Terrain | Mean speed (m/s) |
+|---:|---|---:|
+| 0 | flat | 7.1637 |
+| 0 | ice | 5.5534 |
+| 0 | mud_layer3cm | 5.9119 |
+| 0 | sand | 6.2548 |
+| 5 | flat | 6.4887 |
+| 5 | ice | 4.9135 |
+| 5 | mud_layer3cm | 5.2491 |
+| 5 | sand | 5.8038 |
+| 10 | flat | 5.8169 |
+| 10 | ice | 4.4624 |
+| 10 | mud_layer3cm | 4.9026 |
+| 10 | sand | 5.4576 |
 
-| Command | Measured | Height (m) | Fell |
-|---|---|---|---|
-| vx −1.00 | vx −0.912 (err 0.088) | 0.414 | no |
-| vx −0.50 | vx −0.525 (err 0.028) | 0.406 | no |
-| vx 0.00 | vx −0.013 (err 0.013) | 0.430 | no |
-| vx +0.50 | vx +0.498 (err 0.006) | 0.398 | no |
-| vx +1.00 | vx +0.976 (err 0.024) | 0.427 | no |
-| vy −0.50 | vy −0.000 | 0.427 | no |
-| vy +0.50 | vy +0.001 | 0.426 | no |
-| ωz −0.50 | yaw err RMS 0.493 | 0.419 | no |
-| ωz +0.50 | yaw err RMS 0.490 | 0.414 | no |
+## Remaining limitations
 
-Aggregate over 9 runs: `vx_err_rms` 0.031 m/s, `track_lin_exp` 0.854,
-CoT 0.259, `alive_frac` 1.00, no falls.
+Across the 220 command-7 cases, 1 met the 7–7.5 m/s mean gate and 0 met every one-second window after 5 s. Worst observed lateral drift over the complete matrix was **108.48 m in 60 s**. Passing contact/fall checks therefore does not establish straight-course control or the full speed goal.
 
-## Known limitations
+The surfaces are contact-material proxies, not calibrated grains, fluid mud, suction, permanent ruts or ice blades. Uneven ground, slopes, turning commands, broader disturbances, sensor/latency sweeps, payload-height variations, continuous offsets/masses and hardware remain unqualified. Historical 15 kg results belong to earlier models and do not certify this selected model. Finite simulations are not a no-fall/no-collision guarantee outside these cases.
 
-- **Lateral and yaw are not tracked at all.** A ±0.5 m/s lateral command
-  produces 0.000 m/s, and a ±0.5 rad/s yaw command yields a yaw error RMS of
-  ~0.49 — the entire command. The policy learned forward and backward driving
-  and nothing else. Controllability and yaw-at-speed are judged, so this alone
-  would score poorly.
-- **Undertrained.** ~1040 iterations is far short of convergence; the run was
-  stopped deliberately once the loop was verified.
-- **Top speed is 1.0 m/s**, the curriculum ceiling, not the plant's. Rolling
-  alone reaches 3.44 m/s and the legs can take the robot beyond that.
-- **Flat terrain only in the table above.** It trained on the mixed terrain but
-  was not evaluated on it.
-- **Not hardware-validated.** Simulation only.
-- **Zero-command stance sits ~0.011 m below nominal** (0.430 vs 0.44049).
-  Within tolerance, but see the stance note in the main README.
+## Evidence and integrity
 
-## Reproducing
+`evidence/terrain_qualification.md` and `.json` compare all models, including failures. [Comparison figure](evidence/terrain_qualification.png) shows safety, loaded speed and drift. Each packaged study includes its complete manifest, result records and summary. Full per-case traces remain in the repository under the corresponding `results/` directories; they are omitted from this compact evaluation ZIP. `SHA256SUMS` covers every packaged file.
 
-```bash
-scripts/eval_hs_dhav1w.sh submission/final.pt
-```
-
-## Provenance
-
-Config and code: this repository. Robot description (MJCF/STL/URDF):
-xTerra Robotics.
+`final.pt` SHA-256: `b11ef97888b70e2faf825e1c497c80110c0cded45781feb3b04ae92e9921aacd`.
