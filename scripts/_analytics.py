@@ -9,6 +9,10 @@ Two logs at their natural rates:
                  per physics step, so sampling it per policy step would alias.
 * policy-rate -- raw and clipped actions, targets, commands, base state.
 
+The action-judgement log pairs each policy action with its next-tick outcome
+and records transparent tracking, stability, smoothness, actuator-headroom and
+safety components. It is a diagnostic association, not causal attribution.
+
 Desired and applied torque are recorded SEPARATELY: the gap between them is the
 torque the policy asked for and the motor could not deliver, which is what makes
 actuator saturation measurable. Either signal alone cannot show it.
@@ -20,6 +24,8 @@ Plots are written one file per joint under a folder per quantity, plus a vector
 from __future__ import annotations
 
 import argparse
+from bisect import bisect_right
+import csv
 import json
 import os
 from datetime import datetime
@@ -79,6 +85,24 @@ class _Buf:
 # reads as buzzing or chatter on hardware.
 _BAND_LOW = (0.5, 3.0)
 _BAND_HIGH = (3.0, 25.0)
+_ACTION_SCORE_WEIGHTS = {
+    "tracking": 0.50,
+    "stability": 0.25,
+    "smoothness": 0.10,
+    "actuator_headroom": 0.15,
+}
+_ACTION_SCORE_CONFIG = {
+    "name": "Policy action outcome diagnostic (0-100)",
+    "formula": "safety_gate * (0.50*tracking + 0.25*stability + 0.10*smoothness + 0.15*actuator_headroom)",
+    "weights": _ACTION_SCORE_WEIGHTS,
+    "tracking": "100*exp(-norm((next_body_twist-command)/max(abs(command), [0.5,0.5,0.5])))",
+    "stability": "100*sqrt(max(0,1-max(abs(roll_deg),abs(pitch_deg))/70)*exp(-body_angular_speed/6 rad/s))",
+    "smoothness": "100*exp(-RMS(clipped_action_delta)/0.5 action units); first action compares with zero",
+    "actuator_headroom": "100*(1-mean(clip(abs(tau_des-tau_app)/torque_speed_capacity,0,1)))",
+    "safety_gate": "0 for absolute roll or pitch over 70 degrees or modeled robot self-contact during the observed transition; otherwise 1",
+    "grades": {"good_min": 80.0, "watch_min": 60.0},
+    "interpretation": "Outcome observed at the next policy tick; diagnostic association, not causal credit for an individual action.",
+}
 
 _trapz = getattr(np, "trapezoid", None) or np.trapz
 
@@ -171,7 +195,8 @@ def add_analytics_args(parser: argparse.ArgumentParser) -> None:
              "not, the analysis says so rather than reporting zeros.")
     parser.add_argument(
         "--no-csv", action="store_true",
-        help="Skip the timeseries_*.csv dumps. np.savetxt formats every row "
+        help="Skip the large timeseries_*.csv dumps; the compact per-action "
+             "action_judgements.csv is still written. np.savetxt formats every row "
              "as text and measured ~6%% of a rollout; a caller that reads "
              "only metrics.json should pass this.")
     parser.add_argument(
@@ -267,6 +292,9 @@ class Analytics:
         self.tau_actual = _Buf()
         self.pt, self.act_raw, self.act_clip, self.tgt = [], [], [], []
         self.cmd, self.base_v, self.base_w, self.base_z, self.base_rpy = [], [], [], [], []
+        self.safety_t, self.safety_roll, self.safety_pitch = [], [], []
+        self.safety_self_contacts = []
+        self._live_action_cursor = 0
 
     # ---------- recording ----------
 
@@ -321,6 +349,146 @@ class Analytics:
         self.base_rpy.append(np.copy(rpy))
         if pos_xy is not None:
             self.base_xy.append(np.copy(np.asarray(pos_xy, dtype=np.float64)))
+
+    def take_live_action_judgement(self) -> dict | None:
+        """Score the next policy-tick outcome for one newly completed action."""
+        if (len(self.pt) < 2 or
+                self._live_action_cursor >= len(self.pt) - 1):
+            return None
+
+        i = self._live_action_cursor
+        self._live_action_cursor += 1
+        decision_t = float(self.pt[i])
+        observed_t = float(self.pt[i + 1])
+        raw = np.asarray(self.act_raw[i], dtype=np.float64)
+        clipped = np.asarray(self.act_clip[i], dtype=np.float64)
+        cmd = np.asarray(self.cmd[i], dtype=np.float64)
+        body_v = np.asarray(self.base_v[i + 1], dtype=np.float64)
+        body_w = np.asarray(self.base_w[i + 1], dtype=np.float64)
+        rpy = np.asarray(self.base_rpy[i + 1], dtype=np.float64)
+        row = {
+            "policy_step": i + 1,
+            "decision_time_s": decision_t,
+            "observed_through_s": observed_t,
+            "observed_duration_s": observed_t - decision_t,
+            "judgement": "UNOBSERVED",
+            "action_score_0_100": None,
+            "tracking_score_0_100": None,
+            "stability_score_0_100": None,
+            "smoothness_score_0_100": None,
+            "actuator_headroom_score_0_100": None,
+            "safety_gate": None,
+            "safety_observed": False,
+            "safety_event": "",
+            "normalized_tracking_error": None,
+            "tilt_deg": None,
+            "body_angular_speed_radps": None,
+            "delta_action_rms": None,
+            "mean_unmet_torque_fraction": None,
+            "component_weight_coverage": 0.0,
+        }
+        for j, name in enumerate(self.names):
+            if j < raw.size:
+                row[f"raw_action_{name}"] = float(raw[j])
+            if j < clipped.size:
+                row[f"clipped_action_{name}"] = float(clipped[j])
+
+        dt = observed_t - decision_t
+        if not np.isfinite(dt) or dt <= 0.0:
+            return row
+        transition_values = np.concatenate((body_v, cmd, body_w, rpy, clipped))
+        if not np.isfinite(transition_values).all():
+            row["judgement"] = "INVALID_STATE"
+            return row
+
+        denominator = np.maximum(np.abs(cmd), np.array([0.5, 0.5, 0.5]))
+        normalized_error = float(np.linalg.norm((body_v - cmd) / denominator))
+        tracking = float(100.0 * np.exp(-normalized_error))
+        row["normalized_tracking_error"] = normalized_error
+
+        roll, pitch = float(rpy[0]), float(rpy[1])
+        tilt = float(np.degrees(max(abs(roll), abs(pitch))))
+        angular_speed = float(np.linalg.norm(body_w))
+        stability = float(100.0 * np.sqrt(
+            np.clip(1.0 - tilt / 70.0, 0.0, 1.0) *
+            np.exp(-angular_speed / 6.0)))
+        row["tilt_deg"] = tilt
+        row["body_angular_speed_radps"] = angular_speed
+
+        previous = (np.zeros_like(clipped) if i == 0 else
+                    np.asarray(self.act_clip[i - 1], dtype=np.float64))
+        delta_action = float(np.sqrt(np.mean((clipped - previous) ** 2)))
+        smoothness = float(100.0 * np.exp(-delta_action / 0.5))
+        row["delta_action_rms"] = delta_action
+
+        sim_t = np.asarray(self.t, dtype=np.float64)
+        sim_start = int(np.searchsorted(sim_t, decision_t - 1e-9, side="left"))
+        sim_end = int(np.searchsorted(sim_t, observed_t - 1e-9, side="left"))
+        headroom = None
+        if (sim_end > sim_start and len(self.tau_des) == len(sim_t) and
+                len(self.tau_app) == len(sim_t) and len(self.tau_lo) == len(sim_t) and
+                len(self.tau_hi) == len(sim_t)):
+            window = slice(sim_start, sim_end)
+            tau_des = np.asarray(self.tau_des)[window]
+            tau_app = np.asarray(self.tau_app)[window]
+            cap = np.maximum(np.abs(np.asarray(self.tau_lo)[window]),
+                             np.abs(np.asarray(self.tau_hi)[window]))
+            valid = (np.isfinite(tau_des) & np.isfinite(tau_app) &
+                     np.isfinite(cap) & (cap > 1e-9))
+            if valid.any():
+                unmet = np.clip(np.abs(tau_des - tau_app) /
+                                np.maximum(cap, 1e-9), 0.0, 1.0)
+                mean_unmet = float(np.mean(unmet[valid]))
+                headroom = 100.0 * (1.0 - mean_unmet)
+                row["mean_unmet_torque_fraction"] = mean_unmet
+
+        safe_start = bisect_right(self.safety_t, decision_t + 1e-9)
+        safe_end = bisect_right(self.safety_t, observed_t + 1e-9)
+        row["safety_observed"] = safe_end > safe_start
+        safety_events = []
+        if safe_end > safe_start:
+            if (any(v > 70.0 for v in self.safety_roll[safe_start:safe_end]) or
+                    any(v > 70.0 for v in self.safety_pitch[safe_start:safe_end])):
+                safety_events.append("tilt_over_70_deg")
+            if any(v > 0 for v in
+                   self.safety_self_contacts[safe_start:safe_end]):
+                safety_events.append("self_contact")
+        safety_gate = 0.0 if safety_events else 1.0
+        row["safety_gate"] = safety_gate
+        row["safety_event"] = ";".join(safety_events)
+
+        components = {
+            "tracking": tracking,
+            "stability": stability,
+            "smoothness": smoothness,
+            "actuator_headroom": headroom,
+        }
+        available_weight = sum(_ACTION_SCORE_WEIGHTS[name]
+                               for name, value in components.items()
+                               if value is not None)
+        if available_weight > 0.0:
+            weighted = sum(_ACTION_SCORE_WEIGHTS[name] * value
+                           for name, value in components.items()
+                           if value is not None) / available_weight
+            score = float(safety_gate * weighted)
+            row.update({
+                "judgement": "GOOD" if score >= 80.0 else
+                             ("WATCH" if score >= 60.0 else "POOR"),
+                "action_score_0_100": score,
+                "tracking_score_0_100": tracking,
+                "stability_score_0_100": stability,
+                "smoothness_score_0_100": smoothness,
+                "actuator_headroom_score_0_100": headroom,
+                "component_weight_coverage": available_weight,
+            })
+        return row
+
+    def log_safety_state(self, t, roll_deg, pitch_deg, self_contact_count) -> None:
+        """Record safety state at physics rate for policy-action windows."""
+        self.safety_t.append(float(t))
+        self.safety_roll.append(abs(float(roll_deg)))
+        self.safety_pitch.append(abs(float(pitch_deg)))
+        self.safety_self_contacts.append(int(self_contact_count))
 
     def set_obs_bounds(self, names_scales, widths, term_clips) -> None:
         """Build per-element clip bounds in the same space as the obs vector.
@@ -751,6 +919,7 @@ class Analytics:
                 "max_simultaneous": int(np.max(SC)),
                 "max_force_N": float(np.max(SF)),
                 "pairs": self.meta.get("self_contact_pairs") or {},
+                "terminal_event": self.meta.get("terminal_self_contact"),
             }
             if SL is not None and np.isfinite(SL).any():
                 # Near-miss companion: the collision primitives are slimmer
@@ -920,20 +1089,15 @@ class Analytics:
         if P_t is not None and len(P_t) > 1:
             roll = P_rpy[:, 0]
             pitch = P_rpy[:, 1]
-            # Attitude is graded RELATIVE to the terrain the row spawned on: a
-            # correct stand on a 45 deg ramp is already 0.785 rad of pitch (50
-            # deg -> 0.873), so a flat 1.0 rad bar would read it as a fall.
+            # The competition safety limit is absolute body pitch or roll,
+            # independent of the terrain attitude. Keep the terrain reference
+            # below as descriptive metadata only.
             _ref = float((self.meta.get("scenario") or {}).get(
                 "attitude_ref_pitch_abs_rad", 0.0))
-            tip = (np.abs(roll) > 1.0) | (np.abs(pitch) - _ref > 1.0)
-            fell, fell_at = False, None
-            if tip.any():
-                win = max(1, int(round(0.2 / self.dt_policy)))
-                conv = np.convolve(tip.astype(float), np.ones(win), "valid")
-                idx = np.flatnonzero(conv >= win)
-                if idx.size:
-                    fell = True
-                    fell_at = float(P_t[idx[0]])
+            tip = (np.abs(roll) > np.deg2rad(70.0)) | (np.abs(pitch) > np.deg2rad(70.0))
+            idx = np.flatnonzero(tip)
+            fell = bool(idx.size)
+            fell_at = float(P_t[idx[0]]) if idx.size else None
             yaw = np.unwrap(P_rpy[:, 2])
             stability = {
                 "base_z_min": float(np.min(P_z)),
@@ -1159,6 +1323,221 @@ class Analytics:
                 f"{tr['achieved_vx_mean']:.2f} m/s (mean error {err:.2f} m/s)")
         return rows
 
+    def _action_judgements(self) -> tuple[list[dict], dict]:
+        """Score each action from the state transition it precedes.
+
+        The outcome is sampled at the next policy tick. This helps locate bad
+        intervals, but does not prove the action alone caused that outcome.
+        """
+        n = min(len(self.pt), len(self.act_raw), len(self.act_clip),
+                len(self.cmd), len(self.base_v), len(self.base_w),
+                len(self.base_rpy))
+        if n == 0:
+            return [], {
+                **_ACTION_SCORE_CONFIG, "n_policy_actions": 0,
+                "n_scored": 0, "n_unobserved": 0, "n_invalid": 0,
+                "mean_score_0_100": None, "median_score_0_100": None,
+                "p10_score_0_100": None,
+                "grade_counts": {"good": 0, "watch": 0, "poor": 0},
+                "component_mean_0_100": {},
+            }
+
+        policy_t = np.asarray(self.pt, dtype=np.float64)[:n]
+        raw = np.asarray(self.act_raw, dtype=np.float64)[:n]
+        clipped = np.asarray(self.act_clip, dtype=np.float64)[:n]
+        cmd = np.asarray(self.cmd, dtype=np.float64)[:n]
+        body_v = np.asarray(self.base_v, dtype=np.float64)[:n]
+        body_w = np.asarray(self.base_w, dtype=np.float64)[:n]
+        rpy = np.asarray(self.base_rpy, dtype=np.float64)[:n]
+        sim_t = np.asarray(self.t, dtype=np.float64)
+        tau_des = np.asarray(self.tau_des, dtype=np.float64)
+        tau_app = np.asarray(self.tau_app, dtype=np.float64)
+        tau_lo = np.asarray(self.tau_lo, dtype=np.float64)
+        tau_hi = np.asarray(self.tau_hi, dtype=np.float64)
+        safe_t = np.asarray(self.safety_t, dtype=np.float64)
+        safe_roll = np.asarray(self.safety_roll, dtype=np.float64)
+        safe_pitch = np.asarray(self.safety_pitch, dtype=np.float64)
+        safe_contacts = np.asarray(self.safety_self_contacts, dtype=np.int64)
+
+        rows = []
+        for i in range(n):
+            row = {
+                "policy_step": i + 1,
+                "decision_time_s": float(policy_t[i]),
+                "observed_through_s": None,
+                "observed_duration_s": None,
+                "judgement": "UNOBSERVED",
+                "action_score_0_100": None,
+                "tracking_score_0_100": None,
+                "stability_score_0_100": None,
+                "smoothness_score_0_100": None,
+                "actuator_headroom_score_0_100": None,
+                "safety_gate": None,
+                "safety_observed": False,
+                "safety_event": "",
+                "normalized_tracking_error": None,
+                "tilt_deg": None,
+                "body_angular_speed_radps": None,
+                "delta_action_rms": None,
+                "mean_unmet_torque_fraction": None,
+                "component_weight_coverage": 0.0,
+            }
+            for j, name in enumerate(self.names):
+                if j < raw.shape[1]:
+                    row[f"raw_action_{name}"] = float(raw[i, j])
+                if j < clipped.shape[1]:
+                    row[f"clipped_action_{name}"] = float(clipped[i, j])
+
+            if i + 1 >= n:
+                rows.append(row)
+                continue
+            dt = float(policy_t[i + 1] - policy_t[i])
+            if not np.isfinite(dt) or dt <= 0.0:
+                rows.append(row)
+                continue
+            row["observed_through_s"] = float(policy_t[i + 1])
+            row["observed_duration_s"] = dt
+
+            transition_values = np.concatenate((body_v[i + 1], cmd[i],
+                                                body_w[i + 1], rpy[i + 1],
+                                                clipped[i]))
+            if not np.isfinite(transition_values).all():
+                row["judgement"] = "INVALID_STATE"
+                rows.append(row)
+                continue
+
+            denominator = np.maximum(np.abs(cmd[i]), np.array([0.5, 0.5, 0.5]))
+            normalized_error = float(np.linalg.norm((body_v[i + 1] - cmd[i]) / denominator))
+            tracking = float(100.0 * np.exp(-normalized_error))
+            row["normalized_tracking_error"] = normalized_error
+
+            roll, pitch = float(rpy[i + 1, 0]), float(rpy[i + 1, 1])
+            tilt = (float(np.degrees(max(abs(roll), abs(pitch))))
+                    if np.isfinite([roll, pitch]).all() else float("inf"))
+            angular_speed = float(np.linalg.norm(body_w[i + 1]))
+            orientation_factor = float(np.clip(1.0 - tilt / 70.0, 0.0, 1.0))
+            angular_factor = float(np.exp(-angular_speed / 6.0))
+            stability = float(100.0 * np.sqrt(orientation_factor * angular_factor))
+            row["tilt_deg"] = tilt
+            row["body_angular_speed_radps"] = angular_speed
+
+            previous_action = np.zeros_like(clipped[i]) if i == 0 else clipped[i - 1]
+            delta_action = float(np.sqrt(np.mean((clipped[i] - previous_action) ** 2)))
+            smoothness = float(100.0 * np.exp(-delta_action / 0.5))
+            row["delta_action_rms"] = delta_action
+
+            sim_start = int(np.searchsorted(sim_t, policy_t[i] - 1e-9, side="left"))
+            sim_end = int(np.searchsorted(sim_t, policy_t[i + 1] - 1e-9, side="left"))
+            sim_window = slice(sim_start, sim_end)
+            headroom = None
+            if (sim_end > sim_start and len(tau_des) == len(sim_t) and
+                    len(tau_app) == len(sim_t) and len(tau_lo) == len(sim_t) and
+                    len(tau_hi) == len(sim_t)):
+                cap = np.maximum(np.abs(tau_lo[sim_window]), np.abs(tau_hi[sim_window]))
+                valid = (np.isfinite(tau_des[sim_window]) & np.isfinite(tau_app[sim_window]) &
+                         np.isfinite(cap) & (cap > 1e-9))
+                if valid.any():
+                    unmet = np.clip(np.abs(tau_des[sim_window] - tau_app[sim_window]) /
+                                    np.maximum(cap, 1e-9), 0.0, 1.0)
+                    mean_unmet = float(np.mean(unmet[valid]))
+                    headroom = 100.0 * (1.0 - mean_unmet)
+                    row["mean_unmet_torque_fraction"] = mean_unmet
+
+            safe_start = int(np.searchsorted(safe_t, policy_t[i] + 1e-9, side="right"))
+            safe_end = int(np.searchsorted(safe_t, policy_t[i + 1] + 1e-9, side="right"))
+            safe_window = slice(safe_start, safe_end)
+            row["safety_observed"] = safe_end > safe_start
+            safety_event = []
+            if safe_end > safe_start:
+                if (np.any(safe_roll[safe_window] > 70.0) or
+                        np.any(safe_pitch[safe_window] > 70.0)):
+                    safety_event.append("tilt_over_70_deg")
+                if np.any(safe_contacts[safe_window] > 0):
+                    safety_event.append("self_contact")
+            safety_gate = 0.0 if safety_event else 1.0
+            row["safety_gate"] = safety_gate
+            row["safety_event"] = ";".join(safety_event)
+
+            components = {
+                "tracking": tracking,
+                "stability": stability,
+                "smoothness": smoothness,
+                "actuator_headroom": headroom,
+            }
+            available_weight = sum(_ACTION_SCORE_WEIGHTS[k]
+                                   for k, value in components.items()
+                                   if value is not None)
+            if available_weight > 0.0:
+                weighted = sum(_ACTION_SCORE_WEIGHTS[k] * value
+                               for k, value in components.items()
+                               if value is not None) / available_weight
+                score = float(safety_gate * weighted)
+                grade = "good" if score >= 80.0 else ("watch" if score >= 60.0 else "poor")
+                row.update({
+                    "judgement": grade.upper(),
+                    "action_score_0_100": score,
+                    "tracking_score_0_100": tracking,
+                    "stability_score_0_100": stability,
+                    "smoothness_score_0_100": smoothness,
+                    "actuator_headroom_score_0_100": headroom,
+                    "component_weight_coverage": available_weight,
+                })
+            rows.append(row)
+
+        scored = [r for r in rows if r["action_score_0_100"] is not None]
+        score_values = np.asarray([r["action_score_0_100"] for r in scored], dtype=np.float64)
+        grade_counts = {
+            "good": sum(r["judgement"] == "GOOD" for r in scored),
+            "watch": sum(r["judgement"] == "WATCH" for r in scored),
+            "poor": sum(r["judgement"] == "POOR" for r in scored),
+        }
+        component_fields = {
+            "tracking": "tracking_score_0_100",
+            "stability": "stability_score_0_100",
+            "smoothness": "smoothness_score_0_100",
+            "actuator_headroom": "actuator_headroom_score_0_100",
+        }
+        component_means = {}
+        for component, field in component_fields.items():
+            values = [r[field] for r in scored if r[field] is not None]
+            component_means[component] = float(np.mean(values)) if values else None
+        summary = {
+            **_ACTION_SCORE_CONFIG,
+            "n_policy_actions": n,
+            "n_scored": len(scored),
+            "n_unobserved": sum(r["judgement"] == "UNOBSERVED" for r in rows),
+            "n_invalid": sum(r["judgement"] == "INVALID_STATE" for r in rows),
+            "mean_score_0_100": float(np.mean(score_values)) if len(score_values) else None,
+            "median_score_0_100": float(np.median(score_values)) if len(score_values) else None,
+            "p10_score_0_100": float(np.percentile(score_values, 10)) if len(score_values) else None,
+            "grade_counts": grade_counts,
+            "component_mean_0_100": component_means,
+            "mean_component_weight_coverage": float(np.mean(
+                [r["component_weight_coverage"] for r in scored])) if scored else None,
+        }
+        return rows, summary
+
+    def _write_action_judgements(self, rows: list[dict]) -> None:
+        if not rows:
+            return
+        fields = [
+            "policy_step", "decision_time_s", "observed_through_s",
+            "observed_duration_s", "judgement", "action_score_0_100",
+            "tracking_score_0_100", "stability_score_0_100",
+            "smoothness_score_0_100", "actuator_headroom_score_0_100",
+            "safety_gate", "safety_observed", "safety_event",
+            "normalized_tracking_error", "tilt_deg",
+            "body_angular_speed_radps", "delta_action_rms",
+            "mean_unmet_torque_fraction", "component_weight_coverage",
+            *[f"raw_action_{name}" for name in self.names],
+            *[f"clipped_action_{name}" for name in self.names],
+        ]
+        with open(os.path.join(self.dir, "action_judgements.csv"),
+                  "w", newline="", encoding="utf-8") as f:
+            writer = csv.DictWriter(f, fieldnames=fields, extrasaction="ignore")
+            writer.writeheader()
+            writer.writerows(rows)
+
     # ---------- output ----------
 
     def write(self) -> str:
@@ -1167,6 +1546,9 @@ class Analytics:
         if not self.no_csv:
             self._write_csvs(t, q, dq, td, ta, lo, hi)
         m = self.metrics()
+        action_rows, action_quality = self._action_judgements()
+        m["action_quality"] = action_quality
+        self._write_action_judgements(action_rows)
         if self.rewards is not None:
             m["rewards"] = self.rewards.report()
             self._write_reward_csv()
@@ -1585,6 +1967,37 @@ class Analytics:
               "| | check | detail |", "|---|---|---|"]
         for st, name, detail in rows:
             L.append(f"| {st} | {name} | {detail} |")
+        aq = m.get("action_quality") or {}
+        grades = aq.get("grade_counts", {})
+        L += ["", "## Policy action judgement", "",
+              f"- Scored transitions: {aq.get('n_scored', 0)} / "
+              f"{aq.get('n_policy_actions', 0)} policy actions; the final action "
+              "has no following policy tick and is unobserved.",
+              f"- Invalid-state action rows: {aq.get('n_invalid', 0)}.",
+              f"- Mean / median / p10: "
+              f"{aq.get('mean_score_0_100') if aq.get('mean_score_0_100') is not None else 'n/a'} / "
+              f"{aq.get('median_score_0_100') if aq.get('median_score_0_100') is not None else 'n/a'} / "
+              f"{aq.get('p10_score_0_100') if aq.get('p10_score_0_100') is not None else 'n/a'} / 100.",
+              f"- Grades: GOOD {grades.get('good', 0)}, WATCH {grades.get('watch', 0)}, "
+              f"POOR {grades.get('poor', 0)}.",
+              "- Grade thresholds: GOOD ≥80, WATCH ≥60, POOR <60.",
+              f"- Formula: `{aq.get('formula', _ACTION_SCORE_CONFIG['formula'])}`.",
+              "- A row scores the next-tick outcome after an action; it is a diagnostic "
+              "association, not proof that the action alone caused the result.",
+              "- Per-action values and raw/clipped action vectors: `action_judgements.csv` "
+              "(join with `timeseries_policy.csv` by decision time).", "",
+              "| Component | Mean score | Weight |", "|---|---:|---:|"]
+        component_means = aq.get("component_mean_0_100", {})
+        for key, label in (("tracking", "Command tracking"),
+                           ("stability", "Body stability"),
+                           ("smoothness", "Action smoothness"),
+                           ("actuator_headroom", "Actuator headroom")):
+            value = component_means.get(key)
+            weight = aq.get("weights", {}).get(key)
+            weight_text = "n/a" if weight is None else f"{weight:.0%}"
+            L.append(f"| {label} | "
+                     f"{('n/a' if value is None else f'{value:.1f}')}/100 | "
+                     f"{weight_text} |")
         tot = m["totals"]
         L += ["", "## Totals", "",
               f"- peak mechanical power: {tot['mech_power_peak_W']:.0f} W",

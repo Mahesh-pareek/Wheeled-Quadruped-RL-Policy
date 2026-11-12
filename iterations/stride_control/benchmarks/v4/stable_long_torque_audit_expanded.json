@@ -1,0 +1,3096 @@
+[
+  {
+    "label": "v3_cmd5.5",
+    "case": "analysis/stride_control/v4/stable_pilot_validation01/baseline_cmd5.5/output/cases/0001_constraint_dash_t001",
+    "scope": "All recorded physics samples, pre-clip torque demand; ratio uses stall/peak rating, not the speed-dependent available torque.",
+    "max_requested_to_peak_ratio": 1.2436526781429156,
+    "worst_joint": "RR_wheel",
+    "calf_peak_request_nm": 97.80327691906488,
+    "any_joint_above_twice_peak_fraction": 0.0,
+    "per_joint": {
+      "FL_hip": {
+        "request_peak_nm": 17.803128395364734,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.44507820988411834
+      },
+      "FL_thigh": {
+        "request_peak_nm": 42.61589272795032,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 1.065397318198758
+      },
+      "FL_calf": {
+        "request_peak_nm": 62.18474088387648,
+        "peak_rating_nm": 80.0,
+        "request_to_peak_ratio": 0.777309261048456
+      },
+      "FL_wheel": {
+        "request_peak_nm": 12.973418227008917,
+        "peak_rating_nm": 14.0,
+        "request_to_peak_ratio": 0.9266727305006369
+      },
+      "FR_hip": {
+        "request_peak_nm": 18.01410283381393,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.45035257084534824
+      },
+      "FR_thigh": {
+        "request_peak_nm": 42.14917841203621,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 1.053729460300905
+      },
+      "FR_calf": {
+        "request_peak_nm": 59.604119016659574,
+        "peak_rating_nm": 80.0,
+        "request_to_peak_ratio": 0.7450514877082447
+      },
+      "FR_wheel": {
+        "request_peak_nm": 14.571507031774424,
+        "peak_rating_nm": 14.0,
+        "request_to_peak_ratio": 1.0408219308410303
+      },
+      "RL_hip": {
+        "request_peak_nm": 17.420129614904685,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.4355032403726171
+      },
+      "RL_thigh": {
+        "request_peak_nm": 49.2222545974991,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 1.2305563649374776
+      },
+      "RL_calf": {
+        "request_peak_nm": 97.80327691906488,
+        "peak_rating_nm": 80.0,
+        "request_to_peak_ratio": 1.2225409614883112
+      },
+      "RL_wheel": {
+        "request_peak_nm": 16.899621396764864,
+        "peak_rating_nm": 14.0,
+        "request_to_peak_ratio": 1.2071158140546332
+      },
+      "RR_hip": {
+        "request_peak_nm": 17.575720278237615,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.43939300695594036
+      },
+      "RR_thigh": {
+        "request_peak_nm": 48.37365689740155,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 1.2093414224350387
+      },
+      "RR_calf": {
+        "request_peak_nm": 94.72846155603378,
+        "peak_rating_nm": 80.0,
+        "request_to_peak_ratio": 1.1841057694504222
+      },
+      "RR_wheel": {
+        "request_peak_nm": 17.41113749400082,
+        "peak_rating_nm": 14.0,
+        "request_to_peak_ratio": 1.2436526781429156
+      }
+    }
+  },
+  {
+    "label": "v3_cmd6.5",
+    "case": "analysis/stride_control/v4/stable_pilot_validation01/baseline_cmd6.5/output/cases/0001_constraint_dash_t001",
+    "scope": "All recorded physics samples, pre-clip torque demand; ratio uses stall/peak rating, not the speed-dependent available torque.",
+    "max_requested_to_peak_ratio": 1.2756637920572798,
+    "worst_joint": "RL_thigh",
+    "calf_peak_request_nm": 100.41128055424731,
+    "any_joint_above_twice_peak_fraction": 0.0,
+    "per_joint": {
+      "FL_hip": {
+        "request_peak_nm": 23.097455090761457,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.5774363772690364
+      },
+      "FL_thigh": {
+        "request_peak_nm": 47.63576621383486,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 1.1908941553458716
+      },
+      "FL_calf": {
+        "request_peak_nm": 68.971697509603,
+        "peak_rating_nm": 80.0,
+        "request_to_peak_ratio": 0.8621462188700375
+      },
+      "FL_wheel": {
+        "request_peak_nm": 13.749918084044248,
+        "peak_rating_nm": 14.0,
+        "request_to_peak_ratio": 0.9821370060031606
+      },
+      "FR_hip": {
+        "request_peak_nm": 23.19423379439249,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.5798558448598122
+      },
+      "FR_thigh": {
+        "request_peak_nm": 47.332721178197126,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 1.1833180294549281
+      },
+      "FR_calf": {
+        "request_peak_nm": 70.09843712976365,
+        "peak_rating_nm": 80.0,
+        "request_to_peak_ratio": 0.8762304641220456
+      },
+      "FR_wheel": {
+        "request_peak_nm": 14.015186941324696,
+        "peak_rating_nm": 14.0,
+        "request_to_peak_ratio": 1.0010847815231927
+      },
+      "RL_hip": {
+        "request_peak_nm": 20.355610774603846,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.5088902693650962
+      },
+      "RL_thigh": {
+        "request_peak_nm": 51.02655168229119,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 1.2756637920572798
+      },
+      "RL_calf": {
+        "request_peak_nm": 99.39406081318519,
+        "peak_rating_nm": 80.0,
+        "request_to_peak_ratio": 1.242425760164815
+      },
+      "RL_wheel": {
+        "request_peak_nm": 17.83073755938936,
+        "peak_rating_nm": 14.0,
+        "request_to_peak_ratio": 1.2736241113849542
+      },
+      "RR_hip": {
+        "request_peak_nm": 20.454060052405637,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.511351501310141
+      },
+      "RR_thigh": {
+        "request_peak_nm": 50.078253788986544,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 1.2519563447246636
+      },
+      "RR_calf": {
+        "request_peak_nm": 100.41128055424731,
+        "peak_rating_nm": 80.0,
+        "request_to_peak_ratio": 1.2551410069280915
+      },
+      "RR_wheel": {
+        "request_peak_nm": 17.464990684581025,
+        "peak_rating_nm": 14.0,
+        "request_to_peak_ratio": 1.2474993346129304
+      }
+    }
+  },
+  {
+    "label": "candidate_cmd3.5",
+    "case": "analysis/stride_control/v4/stable_long_triage01/runs/2026-11-12_04-03-40_stable_reserve25/model_1200/3.5/output/cases/0001_constraint_dash_t001",
+    "scope": "All recorded physics samples, pre-clip torque demand; ratio uses stall/peak rating, not the speed-dependent available torque.",
+    "max_requested_to_peak_ratio": 0.7420746660629198,
+    "worst_joint": "RL_wheel",
+    "calf_peak_request_nm": 46.529830396464924,
+    "any_joint_above_twice_peak_fraction": 0.0,
+    "per_joint": {
+      "FL_hip": {
+        "request_peak_nm": 6.834132137704116,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.1708533034426029
+      },
+      "FL_thigh": {
+        "request_peak_nm": 19.737158569770767,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.4934289642442692
+      },
+      "FL_calf": {
+        "request_peak_nm": 31.288392685946395,
+        "peak_rating_nm": 80.0,
+        "request_to_peak_ratio": 0.39110490857432995
+      },
+      "FL_wheel": {
+        "request_peak_nm": 5.0520044620479085,
+        "peak_rating_nm": 14.0,
+        "request_to_peak_ratio": 0.3608574615748506
+      },
+      "FR_hip": {
+        "request_peak_nm": 6.786528056386065,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.16966320140965163
+      },
+      "FR_thigh": {
+        "request_peak_nm": 19.073088590942255,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.4768272147735564
+      },
+      "FR_calf": {
+        "request_peak_nm": 30.83357866821348,
+        "peak_rating_nm": 80.0,
+        "request_to_peak_ratio": 0.3854197333526685
+      },
+      "FR_wheel": {
+        "request_peak_nm": 5.112893592463074,
+        "peak_rating_nm": 14.0,
+        "request_to_peak_ratio": 0.36520668517593385
+      },
+      "RL_hip": {
+        "request_peak_nm": 14.51451010628216,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.362862752657054
+      },
+      "RL_thigh": {
+        "request_peak_nm": 25.337241116597667,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.6334310279149417
+      },
+      "RL_calf": {
+        "request_peak_nm": 46.529830396464924,
+        "peak_rating_nm": 80.0,
+        "request_to_peak_ratio": 0.5816228799558115
+      },
+      "RL_wheel": {
+        "request_peak_nm": 10.389045324880877,
+        "peak_rating_nm": 14.0,
+        "request_to_peak_ratio": 0.7420746660629198
+      },
+      "RR_hip": {
+        "request_peak_nm": 14.479506779783083,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.36198766949457706
+      },
+      "RR_thigh": {
+        "request_peak_nm": 25.100517984448736,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.6275129496112184
+      },
+      "RR_calf": {
+        "request_peak_nm": 46.19480070038309,
+        "peak_rating_nm": 80.0,
+        "request_to_peak_ratio": 0.5774350087547886
+      },
+      "RR_wheel": {
+        "request_peak_nm": 10.318968371559215,
+        "peak_rating_nm": 14.0,
+        "request_to_peak_ratio": 0.7370691693970868
+      }
+    }
+  },
+  {
+    "label": "candidate_cmd5.5",
+    "case": "analysis/stride_control/v4/stable_long_triage01/runs/2026-11-12_04-03-40_stable_reserve25/model_1200/5.5/output/cases/0001_constraint_dash_t001",
+    "scope": "All recorded physics samples, pre-clip torque demand; ratio uses stall/peak rating, not the speed-dependent available torque.",
+    "max_requested_to_peak_ratio": 0.7556488221316903,
+    "worst_joint": "RL_wheel",
+    "calf_peak_request_nm": 32.4243206876632,
+    "any_joint_above_twice_peak_fraction": 0.0,
+    "per_joint": {
+      "FL_hip": {
+        "request_peak_nm": 5.5722109341366055,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.13930527335341514
+      },
+      "FL_thigh": {
+        "request_peak_nm": 18.506817447447705,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.46267043618619264
+      },
+      "FL_calf": {
+        "request_peak_nm": 31.826181693287975,
+        "peak_rating_nm": 80.0,
+        "request_to_peak_ratio": 0.39782727116609967
+      },
+      "FL_wheel": {
+        "request_peak_nm": 5.024060593684233,
+        "peak_rating_nm": 14.0,
+        "request_to_peak_ratio": 0.3588614709774452
+      },
+      "FR_hip": {
+        "request_peak_nm": 5.4190883615821335,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.13547720903955335
+      },
+      "FR_thigh": {
+        "request_peak_nm": 18.63512414256824,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.465878103564206
+      },
+      "FR_calf": {
+        "request_peak_nm": 31.389843057787587,
+        "peak_rating_nm": 80.0,
+        "request_to_peak_ratio": 0.3923730382223448
+      },
+      "FR_wheel": {
+        "request_peak_nm": 4.947558206346292,
+        "peak_rating_nm": 14.0,
+        "request_to_peak_ratio": 0.35339701473902085
+      },
+      "RL_hip": {
+        "request_peak_nm": 14.349818143923187,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.3587454535980797
+      },
+      "RL_thigh": {
+        "request_peak_nm": 23.663626810156003,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.5915906702539001
+      },
+      "RL_calf": {
+        "request_peak_nm": 32.10108537129317,
+        "peak_rating_nm": 80.0,
+        "request_to_peak_ratio": 0.4012635671411647
+      },
+      "RL_wheel": {
+        "request_peak_nm": 10.579083509843663,
+        "peak_rating_nm": 14.0,
+        "request_to_peak_ratio": 0.7556488221316903
+      },
+      "RR_hip": {
+        "request_peak_nm": 14.52952868543313,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.36323821713582827
+      },
+      "RR_thigh": {
+        "request_peak_nm": 23.394824545029472,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.5848706136257368
+      },
+      "RR_calf": {
+        "request_peak_nm": 32.4243206876632,
+        "peak_rating_nm": 80.0,
+        "request_to_peak_ratio": 0.40530400859578997
+      },
+      "RR_wheel": {
+        "request_peak_nm": 10.567990812429393,
+        "peak_rating_nm": 14.0,
+        "request_to_peak_ratio": 0.7548564866020995
+      }
+    }
+  },
+  {
+    "label": "candidate_push_coarse",
+    "case": "analysis/stride_control/v4/stable_long_validation01/reserve25_1200_push_dt0.005_m0.0/output/cases/0001_holdout_off_center_lateral_impulse_at_speed_t001",
+    "scope": "All recorded physics samples, pre-clip torque demand; ratio uses stall/peak rating, not the speed-dependent available torque.",
+    "max_requested_to_peak_ratio": 0.8401966673955968,
+    "worst_joint": "RL_calf",
+    "calf_peak_request_nm": 67.21573339164775,
+    "any_joint_above_twice_peak_fraction": 0.0,
+    "per_joint": {
+      "FL_hip": {
+        "request_peak_nm": 13.177927360458588,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.3294481840114647
+      },
+      "FL_thigh": {
+        "request_peak_nm": 21.54288897155078,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.5385722242887695
+      },
+      "FL_calf": {
+        "request_peak_nm": 61.62154242271634,
+        "peak_rating_nm": 80.0,
+        "request_to_peak_ratio": 0.7702692802839542
+      },
+      "FL_wheel": {
+        "request_peak_nm": 5.976330159393214,
+        "peak_rating_nm": 14.0,
+        "request_to_peak_ratio": 0.4268807256709439
+      },
+      "FR_hip": {
+        "request_peak_nm": 14.315714944951242,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.3578928736237811
+      },
+      "FR_thigh": {
+        "request_peak_nm": 17.311116545177825,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.4327779136294456
+      },
+      "FR_calf": {
+        "request_peak_nm": 23.385516494729767,
+        "peak_rating_nm": 80.0,
+        "request_to_peak_ratio": 0.29231895618412207
+      },
+      "FR_wheel": {
+        "request_peak_nm": 5.115074770547331,
+        "peak_rating_nm": 14.0,
+        "request_to_peak_ratio": 0.36536248361052365
+      },
+      "RL_hip": {
+        "request_peak_nm": 14.289664399518806,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.35724160998797017
+      },
+      "RL_thigh": {
+        "request_peak_nm": 33.51063367787899,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.8377658419469748
+      },
+      "RL_calf": {
+        "request_peak_nm": 67.21573339164775,
+        "peak_rating_nm": 80.0,
+        "request_to_peak_ratio": 0.8401966673955968
+      },
+      "RL_wheel": {
+        "request_peak_nm": 8.159366184987448,
+        "peak_rating_nm": 14.0,
+        "request_to_peak_ratio": 0.5828118703562463
+      },
+      "RR_hip": {
+        "request_peak_nm": 14.244078405544792,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.35610196013861983
+      },
+      "RR_thigh": {
+        "request_peak_nm": 20.915173934956535,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.5228793483739134
+      },
+      "RR_calf": {
+        "request_peak_nm": 35.90576089283189,
+        "peak_rating_nm": 80.0,
+        "request_to_peak_ratio": 0.44882201116039866
+      },
+      "RR_wheel": {
+        "request_peak_nm": 8.34181993280853,
+        "peak_rating_nm": 14.0,
+        "request_to_peak_ratio": 0.595844280914895
+      }
+    }
+  },
+  {
+    "label": "candidate_push_fine",
+    "case": "analysis/stride_control/v4/stable_long_validation01/reserve25_1200_push_dt0.0005_m0.0/output/cases/0001_holdout_off_center_lateral_impulse_at_speed_t001",
+    "scope": "All recorded physics samples, pre-clip torque demand; ratio uses stall/peak rating, not the speed-dependent available torque.",
+    "max_requested_to_peak_ratio": 0.7657972971699004,
+    "worst_joint": "RL_calf",
+    "calf_peak_request_nm": 61.26378377359203,
+    "any_joint_above_twice_peak_fraction": 0.0,
+    "per_joint": {
+      "FL_hip": {
+        "request_peak_nm": 17.638695377518836,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.4409673844379709
+      },
+      "FL_thigh": {
+        "request_peak_nm": 23.30623266189571,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.5826558165473927
+      },
+      "FL_calf": {
+        "request_peak_nm": 58.322417911177304,
+        "peak_rating_nm": 80.0,
+        "request_to_peak_ratio": 0.7290302238897163
+      },
+      "FL_wheel": {
+        "request_peak_nm": 5.179295047295733,
+        "peak_rating_nm": 14.0,
+        "request_to_peak_ratio": 0.36994964623540955
+      },
+      "FR_hip": {
+        "request_peak_nm": 11.61320505678796,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.290330126419699
+      },
+      "FR_thigh": {
+        "request_peak_nm": 17.2851338404211,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.4321283460105275
+      },
+      "FR_calf": {
+        "request_peak_nm": 34.33885570420112,
+        "peak_rating_nm": 80.0,
+        "request_to_peak_ratio": 0.429235696302514
+      },
+      "FR_wheel": {
+        "request_peak_nm": 5.13457698210518,
+        "peak_rating_nm": 14.0,
+        "request_to_peak_ratio": 0.3667554987217986
+      },
+      "RL_hip": {
+        "request_peak_nm": 14.105344330475788,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.3526336082618947
+      },
+      "RL_thigh": {
+        "request_peak_nm": 23.76490549319821,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.5941226373299553
+      },
+      "RL_calf": {
+        "request_peak_nm": 61.26378377359203,
+        "peak_rating_nm": 80.0,
+        "request_to_peak_ratio": 0.7657972971699004
+      },
+      "RL_wheel": {
+        "request_peak_nm": 8.515004827683779,
+        "peak_rating_nm": 14.0,
+        "request_to_peak_ratio": 0.6082146305488413
+      },
+      "RR_hip": {
+        "request_peak_nm": 16.035055475605684,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.4008763868901421
+      },
+      "RR_thigh": {
+        "request_peak_nm": 21.662905180116695,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.5415726295029174
+      },
+      "RR_calf": {
+        "request_peak_nm": 35.69512140495607,
+        "peak_rating_nm": 80.0,
+        "request_to_peak_ratio": 0.44618901756195084
+      },
+      "RR_wheel": {
+        "request_peak_nm": 8.41538288841233,
+        "peak_rating_nm": 14.0,
+        "request_to_peak_ratio": 0.6010987777437379
+      }
+    }
+  },
+  {
+    "label": "reserve25_1200_push_dt0.005_m5.0",
+    "case": "analysis/stride_control/v4/stable_long_validation01/reserve25_1200_push_dt0.005_m5.0/output/cases/0001_holdout_off_center_lateral_impulse_at_speed_t001",
+    "scope": "All recorded physics samples, pre-clip torque demand; ratio uses stall/peak rating, not the speed-dependent available torque.",
+    "max_requested_to_peak_ratio": 0.7982069363586952,
+    "worst_joint": "RL_calf",
+    "calf_peak_request_nm": 63.85655490869562,
+    "any_joint_above_twice_peak_fraction": 0.0,
+    "per_joint": {
+      "FL_hip": {
+        "request_peak_nm": 11.878201876465578,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.29695504691163943
+      },
+      "FL_thigh": {
+        "request_peak_nm": 22.430610354644465,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.5607652588661116
+      },
+      "FL_calf": {
+        "request_peak_nm": 49.26466124681557,
+        "peak_rating_nm": 80.0,
+        "request_to_peak_ratio": 0.6158082655851946
+      },
+      "FL_wheel": {
+        "request_peak_nm": 5.260596580243403,
+        "peak_rating_nm": 14.0,
+        "request_to_peak_ratio": 0.3757568985888145
+      },
+      "FR_hip": {
+        "request_peak_nm": 12.192996174071988,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.3048249043517997
+      },
+      "FR_thigh": {
+        "request_peak_nm": 19.215941988979246,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.48039854972448115
+      },
+      "FR_calf": {
+        "request_peak_nm": 32.518865297084616,
+        "peak_rating_nm": 80.0,
+        "request_to_peak_ratio": 0.4064858162135577
+      },
+      "FR_wheel": {
+        "request_peak_nm": 5.0778643188689365,
+        "peak_rating_nm": 14.0,
+        "request_to_peak_ratio": 0.362704594204924
+      },
+      "RL_hip": {
+        "request_peak_nm": 14.44666765399463,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.3611666913498658
+      },
+      "RL_thigh": {
+        "request_peak_nm": 25.746984979615966,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.6436746244903991
+      },
+      "RL_calf": {
+        "request_peak_nm": 63.85655490869562,
+        "peak_rating_nm": 80.0,
+        "request_to_peak_ratio": 0.7982069363586952
+      },
+      "RL_wheel": {
+        "request_peak_nm": 8.17150831469201,
+        "peak_rating_nm": 14.0,
+        "request_to_peak_ratio": 0.5836791653351436
+      },
+      "RR_hip": {
+        "request_peak_nm": 14.546471158206066,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.3636617789551516
+      },
+      "RR_thigh": {
+        "request_peak_nm": 21.456206498431513,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.5364051624607878
+      },
+      "RR_calf": {
+        "request_peak_nm": 36.76471756863852,
+        "peak_rating_nm": 80.0,
+        "request_to_peak_ratio": 0.4595589696079815
+      },
+      "RR_wheel": {
+        "request_peak_nm": 8.292612190967724,
+        "peak_rating_nm": 14.0,
+        "request_to_peak_ratio": 0.5923294422119803
+      }
+    }
+  },
+  {
+    "label": "reserve25_1200_push_dt0.005_m0.0",
+    "case": "analysis/stride_control/v4/stable_long_validation01/reserve25_1200_push_dt0.005_m0.0/output/cases/0001_holdout_off_center_lateral_impulse_at_speed_t001",
+    "scope": "All recorded physics samples, pre-clip torque demand; ratio uses stall/peak rating, not the speed-dependent available torque.",
+    "max_requested_to_peak_ratio": 0.8401966673955968,
+    "worst_joint": "RL_calf",
+    "calf_peak_request_nm": 67.21573339164775,
+    "any_joint_above_twice_peak_fraction": 0.0,
+    "per_joint": {
+      "FL_hip": {
+        "request_peak_nm": 13.177927360458588,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.3294481840114647
+      },
+      "FL_thigh": {
+        "request_peak_nm": 21.54288897155078,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.5385722242887695
+      },
+      "FL_calf": {
+        "request_peak_nm": 61.62154242271634,
+        "peak_rating_nm": 80.0,
+        "request_to_peak_ratio": 0.7702692802839542
+      },
+      "FL_wheel": {
+        "request_peak_nm": 5.976330159393214,
+        "peak_rating_nm": 14.0,
+        "request_to_peak_ratio": 0.4268807256709439
+      },
+      "FR_hip": {
+        "request_peak_nm": 14.315714944951242,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.3578928736237811
+      },
+      "FR_thigh": {
+        "request_peak_nm": 17.311116545177825,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.4327779136294456
+      },
+      "FR_calf": {
+        "request_peak_nm": 23.385516494729767,
+        "peak_rating_nm": 80.0,
+        "request_to_peak_ratio": 0.29231895618412207
+      },
+      "FR_wheel": {
+        "request_peak_nm": 5.115074770547331,
+        "peak_rating_nm": 14.0,
+        "request_to_peak_ratio": 0.36536248361052365
+      },
+      "RL_hip": {
+        "request_peak_nm": 14.289664399518806,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.35724160998797017
+      },
+      "RL_thigh": {
+        "request_peak_nm": 33.51063367787899,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.8377658419469748
+      },
+      "RL_calf": {
+        "request_peak_nm": 67.21573339164775,
+        "peak_rating_nm": 80.0,
+        "request_to_peak_ratio": 0.8401966673955968
+      },
+      "RL_wheel": {
+        "request_peak_nm": 8.159366184987448,
+        "peak_rating_nm": 14.0,
+        "request_to_peak_ratio": 0.5828118703562463
+      },
+      "RR_hip": {
+        "request_peak_nm": 14.244078405544792,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.35610196013861983
+      },
+      "RR_thigh": {
+        "request_peak_nm": 20.915173934956535,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.5228793483739134
+      },
+      "RR_calf": {
+        "request_peak_nm": 35.90576089283189,
+        "peak_rating_nm": 80.0,
+        "request_to_peak_ratio": 0.44882201116039866
+      },
+      "RR_wheel": {
+        "request_peak_nm": 8.34181993280853,
+        "peak_rating_nm": 14.0,
+        "request_to_peak_ratio": 0.595844280914895
+      }
+    }
+  },
+  {
+    "label": "reserve25_1200_push_dt0.0005_m0.0",
+    "case": "analysis/stride_control/v4/stable_long_validation01/reserve25_1200_push_dt0.0005_m0.0/output/cases/0001_holdout_off_center_lateral_impulse_at_speed_t001",
+    "scope": "All recorded physics samples, pre-clip torque demand; ratio uses stall/peak rating, not the speed-dependent available torque.",
+    "max_requested_to_peak_ratio": 0.7657972971699004,
+    "worst_joint": "RL_calf",
+    "calf_peak_request_nm": 61.26378377359203,
+    "any_joint_above_twice_peak_fraction": 0.0,
+    "per_joint": {
+      "FL_hip": {
+        "request_peak_nm": 17.638695377518836,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.4409673844379709
+      },
+      "FL_thigh": {
+        "request_peak_nm": 23.30623266189571,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.5826558165473927
+      },
+      "FL_calf": {
+        "request_peak_nm": 58.322417911177304,
+        "peak_rating_nm": 80.0,
+        "request_to_peak_ratio": 0.7290302238897163
+      },
+      "FL_wheel": {
+        "request_peak_nm": 5.179295047295733,
+        "peak_rating_nm": 14.0,
+        "request_to_peak_ratio": 0.36994964623540955
+      },
+      "FR_hip": {
+        "request_peak_nm": 11.61320505678796,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.290330126419699
+      },
+      "FR_thigh": {
+        "request_peak_nm": 17.2851338404211,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.4321283460105275
+      },
+      "FR_calf": {
+        "request_peak_nm": 34.33885570420112,
+        "peak_rating_nm": 80.0,
+        "request_to_peak_ratio": 0.429235696302514
+      },
+      "FR_wheel": {
+        "request_peak_nm": 5.13457698210518,
+        "peak_rating_nm": 14.0,
+        "request_to_peak_ratio": 0.3667554987217986
+      },
+      "RL_hip": {
+        "request_peak_nm": 14.105344330475788,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.3526336082618947
+      },
+      "RL_thigh": {
+        "request_peak_nm": 23.76490549319821,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.5941226373299553
+      },
+      "RL_calf": {
+        "request_peak_nm": 61.26378377359203,
+        "peak_rating_nm": 80.0,
+        "request_to_peak_ratio": 0.7657972971699004
+      },
+      "RL_wheel": {
+        "request_peak_nm": 8.515004827683779,
+        "peak_rating_nm": 14.0,
+        "request_to_peak_ratio": 0.6082146305488413
+      },
+      "RR_hip": {
+        "request_peak_nm": 16.035055475605684,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.4008763868901421
+      },
+      "RR_thigh": {
+        "request_peak_nm": 21.662905180116695,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.5415726295029174
+      },
+      "RR_calf": {
+        "request_peak_nm": 35.69512140495607,
+        "peak_rating_nm": 80.0,
+        "request_to_peak_ratio": 0.44618901756195084
+      },
+      "RR_wheel": {
+        "request_peak_nm": 8.41538288841233,
+        "peak_rating_nm": 14.0,
+        "request_to_peak_ratio": 0.6010987777437379
+      }
+    }
+  },
+  {
+    "label": "reserve25_1200_push_dt0.0005_m5.0",
+    "case": "analysis/stride_control/v4/stable_long_validation01/reserve25_1200_push_dt0.0005_m5.0/output/cases/0001_holdout_off_center_lateral_impulse_at_speed_t001",
+    "scope": "All recorded physics samples, pre-clip torque demand; ratio uses stall/peak rating, not the speed-dependent available torque.",
+    "max_requested_to_peak_ratio": 0.8188423021134292,
+    "worst_joint": "RL_calf",
+    "calf_peak_request_nm": 65.50738416907434,
+    "any_joint_above_twice_peak_fraction": 0.0,
+    "per_joint": {
+      "FL_hip": {
+        "request_peak_nm": 11.819233827337479,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.29548084568343697
+      },
+      "FL_thigh": {
+        "request_peak_nm": 21.992233374269937,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.5498058343567485
+      },
+      "FL_calf": {
+        "request_peak_nm": 49.93438592733859,
+        "peak_rating_nm": 80.0,
+        "request_to_peak_ratio": 0.6241798240917323
+      },
+      "FL_wheel": {
+        "request_peak_nm": 5.431014554615903,
+        "peak_rating_nm": 14.0,
+        "request_to_peak_ratio": 0.38792961104399304
+      },
+      "FR_hip": {
+        "request_peak_nm": 13.053227738342745,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.32633069345856863
+      },
+      "FR_thigh": {
+        "request_peak_nm": 18.326227517652757,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.45815568794131895
+      },
+      "FR_calf": {
+        "request_peak_nm": 32.85244247396875,
+        "peak_rating_nm": 80.0,
+        "request_to_peak_ratio": 0.4106555309246094
+      },
+      "FR_wheel": {
+        "request_peak_nm": 5.097124867995432,
+        "peak_rating_nm": 14.0,
+        "request_to_peak_ratio": 0.3640803477139594
+      },
+      "RL_hip": {
+        "request_peak_nm": 14.242759097766536,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.3560689774441634
+      },
+      "RL_thigh": {
+        "request_peak_nm": 22.062965052380203,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.5515741263095051
+      },
+      "RL_calf": {
+        "request_peak_nm": 65.50738416907434,
+        "peak_rating_nm": 80.0,
+        "request_to_peak_ratio": 0.8188423021134292
+      },
+      "RL_wheel": {
+        "request_peak_nm": 8.528489643383276,
+        "peak_rating_nm": 14.0,
+        "request_to_peak_ratio": 0.609177831670234
+      },
+      "RR_hip": {
+        "request_peak_nm": 14.606405405139231,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.3651601351284808
+      },
+      "RR_thigh": {
+        "request_peak_nm": 21.96054185951875,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.5490135464879687
+      },
+      "RR_calf": {
+        "request_peak_nm": 36.772479720244434,
+        "peak_rating_nm": 80.0,
+        "request_to_peak_ratio": 0.45965599650305544
+      },
+      "RR_wheel": {
+        "request_peak_nm": 8.439848828003173,
+        "peak_rating_nm": 14.0,
+        "request_to_peak_ratio": 0.6028463448573695
+      }
+    }
+  },
+  {
+    "label": "reserve25_1200_flat_v3.5_m0.0_dt0.005",
+    "case": "analysis/stride_control/v4/stable_long_validation01/reserve25_1200_flat_v3.5_m0.0_dt0.005/output/cases/0001_constraint_dash_t001",
+    "scope": "All recorded physics samples, pre-clip torque demand; ratio uses stall/peak rating, not the speed-dependent available torque.",
+    "max_requested_to_peak_ratio": 0.7240037386963856,
+    "worst_joint": "RR_wheel",
+    "calf_peak_request_nm": 46.655850323654796,
+    "any_joint_above_twice_peak_fraction": 0.0,
+    "per_joint": {
+      "FL_hip": {
+        "request_peak_nm": 6.641117903622028,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.1660279475905507
+      },
+      "FL_thigh": {
+        "request_peak_nm": 19.250139430268288,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.4812534857567072
+      },
+      "FL_calf": {
+        "request_peak_nm": 30.989975121754377,
+        "peak_rating_nm": 80.0,
+        "request_to_peak_ratio": 0.38737468902192973
+      },
+      "FL_wheel": {
+        "request_peak_nm": 5.187746815460274,
+        "peak_rating_nm": 14.0,
+        "request_to_peak_ratio": 0.3705533439614482
+      },
+      "FR_hip": {
+        "request_peak_nm": 6.676336479967686,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.16690841199919215
+      },
+      "FR_thigh": {
+        "request_peak_nm": 19.261388554167837,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.48153471385419594
+      },
+      "FR_calf": {
+        "request_peak_nm": 31.18868605168521,
+        "peak_rating_nm": 80.0,
+        "request_to_peak_ratio": 0.38985857564606513
+      },
+      "FR_wheel": {
+        "request_peak_nm": 5.039069470777597,
+        "peak_rating_nm": 14.0,
+        "request_to_peak_ratio": 0.3599335336269712
+      },
+      "RL_hip": {
+        "request_peak_nm": 14.723459427370086,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.3680864856842522
+      },
+      "RL_thigh": {
+        "request_peak_nm": 25.445068587664345,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.6361267146916086
+      },
+      "RL_calf": {
+        "request_peak_nm": 46.62523868521432,
+        "peak_rating_nm": 80.0,
+        "request_to_peak_ratio": 0.582815483565179
+      },
+      "RL_wheel": {
+        "request_peak_nm": 9.70633213269036,
+        "peak_rating_nm": 14.0,
+        "request_to_peak_ratio": 0.6933094380493114
+      },
+      "RR_hip": {
+        "request_peak_nm": 14.074323197430875,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.3518580799357719
+      },
+      "RR_thigh": {
+        "request_peak_nm": 25.376803578875236,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.6344200894718809
+      },
+      "RR_calf": {
+        "request_peak_nm": 46.655850323654796,
+        "peak_rating_nm": 80.0,
+        "request_to_peak_ratio": 0.5831981290456849
+      },
+      "RR_wheel": {
+        "request_peak_nm": 10.136052341749398,
+        "peak_rating_nm": 14.0,
+        "request_to_peak_ratio": 0.7240037386963856
+      }
+    }
+  },
+  {
+    "label": "reserve25_1200_flat_v3.5_m5.0_dt0.005",
+    "case": "analysis/stride_control/v4/stable_long_validation01/reserve25_1200_flat_v3.5_m5.0_dt0.005/output/cases/0001_constraint_dash_t001",
+    "scope": "All recorded physics samples, pre-clip torque demand; ratio uses stall/peak rating, not the speed-dependent available torque.",
+    "max_requested_to_peak_ratio": 0.7370481039749214,
+    "worst_joint": "RR_wheel",
+    "calf_peak_request_nm": 48.24140476439168,
+    "any_joint_above_twice_peak_fraction": 0.0,
+    "per_joint": {
+      "FL_hip": {
+        "request_peak_nm": 9.16202582929624,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.22905064573240602
+      },
+      "FL_thigh": {
+        "request_peak_nm": 20.206778990334946,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.5051694747583737
+      },
+      "FL_calf": {
+        "request_peak_nm": 34.49014751423355,
+        "peak_rating_nm": 80.0,
+        "request_to_peak_ratio": 0.43112684392791933
+      },
+      "FL_wheel": {
+        "request_peak_nm": 5.226632870460039,
+        "peak_rating_nm": 14.0,
+        "request_to_peak_ratio": 0.3733309193185742
+      },
+      "FR_hip": {
+        "request_peak_nm": 9.072908279581561,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.22682270698953905
+      },
+      "FR_thigh": {
+        "request_peak_nm": 20.804158021848437,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.520103950546211
+      },
+      "FR_calf": {
+        "request_peak_nm": 34.49064222463071,
+        "peak_rating_nm": 80.0,
+        "request_to_peak_ratio": 0.4311330278078839
+      },
+      "FR_wheel": {
+        "request_peak_nm": 4.99566652071634,
+        "peak_rating_nm": 14.0,
+        "request_to_peak_ratio": 0.35683332290831
+      },
+      "RL_hip": {
+        "request_peak_nm": 14.811657706642409,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.37029144266606023
+      },
+      "RL_thigh": {
+        "request_peak_nm": 24.53670857417258,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.6134177143543145
+      },
+      "RL_calf": {
+        "request_peak_nm": 47.42317925248602,
+        "peak_rating_nm": 80.0,
+        "request_to_peak_ratio": 0.5927897406560753
+      },
+      "RL_wheel": {
+        "request_peak_nm": 10.114560831279245,
+        "peak_rating_nm": 14.0,
+        "request_to_peak_ratio": 0.7224686308056604
+      },
+      "RR_hip": {
+        "request_peak_nm": 14.403328609482166,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.36008321523705417
+      },
+      "RR_thigh": {
+        "request_peak_nm": 24.58148603242576,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.6145371508106441
+      },
+      "RR_calf": {
+        "request_peak_nm": 48.24140476439168,
+        "peak_rating_nm": 80.0,
+        "request_to_peak_ratio": 0.603017559554896
+      },
+      "RR_wheel": {
+        "request_peak_nm": 10.318673455648899,
+        "peak_rating_nm": 14.0,
+        "request_to_peak_ratio": 0.7370481039749214
+      }
+    }
+  },
+  {
+    "label": "reserve25_1200_flat_v4.0_m0.0_dt0.005",
+    "case": "analysis/stride_control/v4/stable_long_validation01/reserve25_1200_flat_v4.0_m0.0_dt0.005/output/cases/0001_constraint_dash_t001",
+    "scope": "All recorded physics samples, pre-clip torque demand; ratio uses stall/peak rating, not the speed-dependent available torque.",
+    "max_requested_to_peak_ratio": 0.7959529257114705,
+    "worst_joint": "RR_wheel",
+    "calf_peak_request_nm": 51.67067900532041,
+    "any_joint_above_twice_peak_fraction": 0.0,
+    "per_joint": {
+      "FL_hip": {
+        "request_peak_nm": 6.894206272362728,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.1723551568090682
+      },
+      "FL_thigh": {
+        "request_peak_nm": 23.122046839700417,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.5780511709925105
+      },
+      "FL_calf": {
+        "request_peak_nm": 35.62201238470247,
+        "peak_rating_nm": 80.0,
+        "request_to_peak_ratio": 0.4452751548087809
+      },
+      "FL_wheel": {
+        "request_peak_nm": 5.1406488706179,
+        "peak_rating_nm": 14.0,
+        "request_to_peak_ratio": 0.3671892050441357
+      },
+      "FR_hip": {
+        "request_peak_nm": 7.0243220135440065,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.17560805033860016
+      },
+      "FR_thigh": {
+        "request_peak_nm": 23.106864141698583,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.5776716035424646
+      },
+      "FR_calf": {
+        "request_peak_nm": 35.10005368841845,
+        "peak_rating_nm": 80.0,
+        "request_to_peak_ratio": 0.4387506711052306
+      },
+      "FR_wheel": {
+        "request_peak_nm": 5.00652158158338,
+        "peak_rating_nm": 14.0,
+        "request_to_peak_ratio": 0.3576086843988128
+      },
+      "RL_hip": {
+        "request_peak_nm": 14.684835247819573,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.3671208811954893
+      },
+      "RL_thigh": {
+        "request_peak_nm": 28.22691907213927,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.7056729768034817
+      },
+      "RL_calf": {
+        "request_peak_nm": 51.56046650841768,
+        "peak_rating_nm": 80.0,
+        "request_to_peak_ratio": 0.644505831355221
+      },
+      "RL_wheel": {
+        "request_peak_nm": 10.802882689481041,
+        "peak_rating_nm": 14.0,
+        "request_to_peak_ratio": 0.7716344778200744
+      },
+      "RR_hip": {
+        "request_peak_nm": 13.96384326132199,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.3490960815330498
+      },
+      "RR_thigh": {
+        "request_peak_nm": 28.03524508536745,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.7008811271341863
+      },
+      "RR_calf": {
+        "request_peak_nm": 51.67067900532041,
+        "peak_rating_nm": 80.0,
+        "request_to_peak_ratio": 0.6458834875665052
+      },
+      "RR_wheel": {
+        "request_peak_nm": 11.143340959960586,
+        "peak_rating_nm": 14.0,
+        "request_to_peak_ratio": 0.7959529257114705
+      }
+    }
+  },
+  {
+    "label": "reserve25_1200_flat_v4.0_m5.0_dt0.005",
+    "case": "analysis/stride_control/v4/stable_long_validation01/reserve25_1200_flat_v4.0_m5.0_dt0.005/output/cases/0001_constraint_dash_t001",
+    "scope": "All recorded physics samples, pre-clip torque demand; ratio uses stall/peak rating, not the speed-dependent available torque.",
+    "max_requested_to_peak_ratio": 0.7908798232106192,
+    "worst_joint": "RL_wheel",
+    "calf_peak_request_nm": 52.55191079749056,
+    "any_joint_above_twice_peak_fraction": 0.0,
+    "per_joint": {
+      "FL_hip": {
+        "request_peak_nm": 9.570359536099746,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.23925898840249366
+      },
+      "FL_thigh": {
+        "request_peak_nm": 21.94181630393238,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.5485454075983095
+      },
+      "FL_calf": {
+        "request_peak_nm": 39.789335325866524,
+        "peak_rating_nm": 80.0,
+        "request_to_peak_ratio": 0.4973666915733316
+      },
+      "FL_wheel": {
+        "request_peak_nm": 5.516155557862648,
+        "peak_rating_nm": 14.0,
+        "request_to_peak_ratio": 0.39401111127590344
+      },
+      "FR_hip": {
+        "request_peak_nm": 9.713729845284048,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.2428432461321012
+      },
+      "FR_thigh": {
+        "request_peak_nm": 21.8732805400386,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.546832013500965
+      },
+      "FR_calf": {
+        "request_peak_nm": 39.89114610316062,
+        "peak_rating_nm": 80.0,
+        "request_to_peak_ratio": 0.4986393262895078
+      },
+      "FR_wheel": {
+        "request_peak_nm": 5.267980456937096,
+        "peak_rating_nm": 14.0,
+        "request_to_peak_ratio": 0.3762843183526497
+      },
+      "RL_hip": {
+        "request_peak_nm": 14.86871414605864,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.371717853651466
+      },
+      "RL_thigh": {
+        "request_peak_nm": 26.183564476026277,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.6545891119006569
+      },
+      "RL_calf": {
+        "request_peak_nm": 52.324601761486086,
+        "peak_rating_nm": 80.0,
+        "request_to_peak_ratio": 0.654057522018576
+      },
+      "RL_wheel": {
+        "request_peak_nm": 11.07231752494867,
+        "peak_rating_nm": 14.0,
+        "request_to_peak_ratio": 0.7908798232106192
+      },
+      "RR_hip": {
+        "request_peak_nm": 14.386584677615241,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.35966461694038104
+      },
+      "RR_thigh": {
+        "request_peak_nm": 26.43962895245648,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.660990723811412
+      },
+      "RR_calf": {
+        "request_peak_nm": 52.55191079749056,
+        "peak_rating_nm": 80.0,
+        "request_to_peak_ratio": 0.6568988849686319
+      },
+      "RR_wheel": {
+        "request_peak_nm": 10.938985632171793,
+        "peak_rating_nm": 14.0,
+        "request_to_peak_ratio": 0.7813561165836995
+      }
+    }
+  },
+  {
+    "label": "reserve25_1200_flat_v3.5_m0.0_dt0.0005",
+    "case": "analysis/stride_control/v4/stable_long_validation01/reserve25_1200_flat_v3.5_m0.0_dt0.0005/output/cases/0001_constraint_dash_t001",
+    "scope": "All recorded physics samples, pre-clip torque demand; ratio uses stall/peak rating, not the speed-dependent available torque.",
+    "max_requested_to_peak_ratio": 0.7617070563678153,
+    "worst_joint": "RR_wheel",
+    "calf_peak_request_nm": 46.093242305233545,
+    "any_joint_above_twice_peak_fraction": 0.0,
+    "per_joint": {
+      "FL_hip": {
+        "request_peak_nm": 6.679002593672241,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.16697506484180602
+      },
+      "FL_thigh": {
+        "request_peak_nm": 19.301562664356368,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.4825390666089092
+      },
+      "FL_calf": {
+        "request_peak_nm": 31.594007793556447,
+        "peak_rating_nm": 80.0,
+        "request_to_peak_ratio": 0.3949250974194556
+      },
+      "FL_wheel": {
+        "request_peak_nm": 5.3050175300206295,
+        "peak_rating_nm": 14.0,
+        "request_to_peak_ratio": 0.3789298235729021
+      },
+      "FR_hip": {
+        "request_peak_nm": 6.527487949721129,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.16318719874302823
+      },
+      "FR_thigh": {
+        "request_peak_nm": 18.76809414945943,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.4692023537364857
+      },
+      "FR_calf": {
+        "request_peak_nm": 31.46022202071022,
+        "peak_rating_nm": 80.0,
+        "request_to_peak_ratio": 0.39325277525887775
+      },
+      "FR_wheel": {
+        "request_peak_nm": 5.186007562825084,
+        "peak_rating_nm": 14.0,
+        "request_to_peak_ratio": 0.3704291116303632
+      },
+      "RL_hip": {
+        "request_peak_nm": 14.188554826881132,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.3547138706720283
+      },
+      "RL_thigh": {
+        "request_peak_nm": 24.477018383870572,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.6119254595967643
+      },
+      "RL_calf": {
+        "request_peak_nm": 46.093242305233545,
+        "peak_rating_nm": 80.0,
+        "request_to_peak_ratio": 0.5761655288154193
+      },
+      "RL_wheel": {
+        "request_peak_nm": 10.653337129174275,
+        "peak_rating_nm": 14.0,
+        "request_to_peak_ratio": 0.7609526520838769
+      },
+      "RR_hip": {
+        "request_peak_nm": 14.33476145112622,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.3583690362781555
+      },
+      "RR_thigh": {
+        "request_peak_nm": 24.88012732092639,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.6220031830231598
+      },
+      "RR_calf": {
+        "request_peak_nm": 45.63689514340531,
+        "peak_rating_nm": 80.0,
+        "request_to_peak_ratio": 0.5704611892925664
+      },
+      "RR_wheel": {
+        "request_peak_nm": 10.663898789149414,
+        "peak_rating_nm": 14.0,
+        "request_to_peak_ratio": 0.7617070563678153
+      }
+    }
+  },
+  {
+    "label": "reserve25_1200_flat_v5.5_m0.0_dt0.005",
+    "case": "analysis/stride_control/v4/stable_long_validation01/reserve25_1200_flat_v5.5_m0.0_dt0.005/output/cases/0001_constraint_dash_t001",
+    "scope": "All recorded physics samples, pre-clip torque demand; ratio uses stall/peak rating, not the speed-dependent available torque.",
+    "max_requested_to_peak_ratio": 0.7658093129734864,
+    "worst_joint": "RR_wheel",
+    "calf_peak_request_nm": 32.65434705868734,
+    "any_joint_above_twice_peak_fraction": 0.0,
+    "per_joint": {
+      "FL_hip": {
+        "request_peak_nm": 4.972481423015719,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.12431203557539297
+      },
+      "FL_thigh": {
+        "request_peak_nm": 18.28616526704553,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.4571541316761382
+      },
+      "FL_calf": {
+        "request_peak_nm": 30.832791664877337,
+        "peak_rating_nm": 80.0,
+        "request_to_peak_ratio": 0.38540989581096674
+      },
+      "FL_wheel": {
+        "request_peak_nm": 4.936949458317697,
+        "peak_rating_nm": 14.0,
+        "request_to_peak_ratio": 0.3526392470226926
+      },
+      "FR_hip": {
+        "request_peak_nm": 5.581262328287124,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.1395315582071781
+      },
+      "FR_thigh": {
+        "request_peak_nm": 18.967194174847616,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.4741798543711904
+      },
+      "FR_calf": {
+        "request_peak_nm": 31.38356599604876,
+        "peak_rating_nm": 80.0,
+        "request_to_peak_ratio": 0.3922945749506095
+      },
+      "FR_wheel": {
+        "request_peak_nm": 5.025680557198472,
+        "peak_rating_nm": 14.0,
+        "request_to_peak_ratio": 0.3589771826570337
+      },
+      "RL_hip": {
+        "request_peak_nm": 14.644101144534591,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.3661025286133648
+      },
+      "RL_thigh": {
+        "request_peak_nm": 23.750683667855835,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.5937670916963959
+      },
+      "RL_calf": {
+        "request_peak_nm": 32.18264272059002,
+        "peak_rating_nm": 80.0,
+        "request_to_peak_ratio": 0.4022830340073752
+      },
+      "RL_wheel": {
+        "request_peak_nm": 10.654093278799714,
+        "peak_rating_nm": 14.0,
+        "request_to_peak_ratio": 0.7610066627714082
+      },
+      "RR_hip": {
+        "request_peak_nm": 13.853693955836604,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.3463423488959151
+      },
+      "RR_thigh": {
+        "request_peak_nm": 23.345466064741913,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.5836366516185478
+      },
+      "RR_calf": {
+        "request_peak_nm": 32.65434705868734,
+        "peak_rating_nm": 80.0,
+        "request_to_peak_ratio": 0.40817933823359176
+      },
+      "RR_wheel": {
+        "request_peak_nm": 10.72133038162881,
+        "peak_rating_nm": 14.0,
+        "request_to_peak_ratio": 0.7658093129734864
+      }
+    }
+  },
+  {
+    "label": "reserve25_1200_flat_v3.5_m5.0_dt0.0005",
+    "case": "analysis/stride_control/v4/stable_long_validation01/reserve25_1200_flat_v3.5_m5.0_dt0.0005/output/cases/0001_constraint_dash_t001",
+    "scope": "All recorded physics samples, pre-clip torque demand; ratio uses stall/peak rating, not the speed-dependent available torque.",
+    "max_requested_to_peak_ratio": 0.7441672992342898,
+    "worst_joint": "RR_wheel",
+    "calf_peak_request_nm": 46.0533030458278,
+    "any_joint_above_twice_peak_fraction": 0.0,
+    "per_joint": {
+      "FL_hip": {
+        "request_peak_nm": 8.883391501730067,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.22208478754325167
+      },
+      "FL_thigh": {
+        "request_peak_nm": 19.969921725070254,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.49924804312675636
+      },
+      "FL_calf": {
+        "request_peak_nm": 33.87304822534097,
+        "peak_rating_nm": 80.0,
+        "request_to_peak_ratio": 0.42341310281676214
+      },
+      "FL_wheel": {
+        "request_peak_nm": 5.261897298855912,
+        "peak_rating_nm": 14.0,
+        "request_to_peak_ratio": 0.3758498070611366
+      },
+      "FR_hip": {
+        "request_peak_nm": 9.037870673163095,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.22594676682907738
+      },
+      "FR_thigh": {
+        "request_peak_nm": 19.95869130364681,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.49896728259117024
+      },
+      "FR_calf": {
+        "request_peak_nm": 33.270367912378674,
+        "peak_rating_nm": 80.0,
+        "request_to_peak_ratio": 0.4158795989047334
+      },
+      "FR_wheel": {
+        "request_peak_nm": 5.141159899269185,
+        "peak_rating_nm": 14.0,
+        "request_to_peak_ratio": 0.3672257070906561
+      },
+      "RL_hip": {
+        "request_peak_nm": 14.483402030052066,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.36208505075130165
+      },
+      "RL_thigh": {
+        "request_peak_nm": 24.050974439086676,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.6012743609771669
+      },
+      "RL_calf": {
+        "request_peak_nm": 45.958880689138795,
+        "peak_rating_nm": 80.0,
+        "request_to_peak_ratio": 0.5744860086142349
+      },
+      "RL_wheel": {
+        "request_peak_nm": 10.348514492874985,
+        "peak_rating_nm": 14.0,
+        "request_to_peak_ratio": 0.7391796066339275
+      },
+      "RR_hip": {
+        "request_peak_nm": 14.603739661838222,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.36509349154595555
+      },
+      "RR_thigh": {
+        "request_peak_nm": 23.90396175954377,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.5975990439885942
+      },
+      "RR_calf": {
+        "request_peak_nm": 46.0533030458278,
+        "peak_rating_nm": 80.0,
+        "request_to_peak_ratio": 0.5756662880728476
+      },
+      "RR_wheel": {
+        "request_peak_nm": 10.418342189280057,
+        "peak_rating_nm": 14.0,
+        "request_to_peak_ratio": 0.7441672992342898
+      }
+    }
+  },
+  {
+    "label": "reserve25_1200_flat_v4.0_m0.0_dt0.0005",
+    "case": "analysis/stride_control/v4/stable_long_validation01/reserve25_1200_flat_v4.0_m0.0_dt0.0005/output/cases/0001_constraint_dash_t001",
+    "scope": "All recorded physics samples, pre-clip torque demand; ratio uses stall/peak rating, not the speed-dependent available torque.",
+    "max_requested_to_peak_ratio": 0.8139057185291966,
+    "worst_joint": "RL_wheel",
+    "calf_peak_request_nm": 50.85888180844396,
+    "any_joint_above_twice_peak_fraction": 0.0,
+    "per_joint": {
+      "FL_hip": {
+        "request_peak_nm": 6.5352791972762505,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.16338197993190626
+      },
+      "FL_thigh": {
+        "request_peak_nm": 22.87886283145676,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.571971570786419
+      },
+      "FL_calf": {
+        "request_peak_nm": 35.268069612179154,
+        "peak_rating_nm": 80.0,
+        "request_to_peak_ratio": 0.44085087015223945
+      },
+      "FL_wheel": {
+        "request_peak_nm": 5.255589113372313,
+        "peak_rating_nm": 14.0,
+        "request_to_peak_ratio": 0.37539922238373663
+      },
+      "FR_hip": {
+        "request_peak_nm": 6.583298812371847,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.16458247030929618
+      },
+      "FR_thigh": {
+        "request_peak_nm": 22.71620290615963,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.5679050726539907
+      },
+      "FR_calf": {
+        "request_peak_nm": 35.03598401134745,
+        "peak_rating_nm": 80.0,
+        "request_to_peak_ratio": 0.43794980014184315
+      },
+      "FR_wheel": {
+        "request_peak_nm": 5.1361863988271175,
+        "peak_rating_nm": 14.0,
+        "request_to_peak_ratio": 0.36687045705907984
+      },
+      "RL_hip": {
+        "request_peak_nm": 14.166640850599634,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.35416602126499086
+      },
+      "RL_thigh": {
+        "request_peak_nm": 27.150349541775473,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.6787587385443868
+      },
+      "RL_calf": {
+        "request_peak_nm": 50.85888180844396,
+        "peak_rating_nm": 80.0,
+        "request_to_peak_ratio": 0.6357360226055495
+      },
+      "RL_wheel": {
+        "request_peak_nm": 11.394680059408753,
+        "peak_rating_nm": 14.0,
+        "request_to_peak_ratio": 0.8139057185291966
+      },
+      "RR_hip": {
+        "request_peak_nm": 14.30715936517503,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.35767898412937577
+      },
+      "RR_thigh": {
+        "request_peak_nm": 27.001015954628354,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.6750253988657089
+      },
+      "RR_calf": {
+        "request_peak_nm": 50.533709768049114,
+        "peak_rating_nm": 80.0,
+        "request_to_peak_ratio": 0.631671372100614
+      },
+      "RR_wheel": {
+        "request_peak_nm": 11.097658975237346,
+        "peak_rating_nm": 14.0,
+        "request_to_peak_ratio": 0.7926899268026676
+      }
+    }
+  },
+  {
+    "label": "reserve25_1200_flat_v5.5_m5.0_dt0.005",
+    "case": "analysis/stride_control/v4/stable_long_validation01/reserve25_1200_flat_v5.5_m5.0_dt0.005/output/cases/0001_constraint_dash_t001",
+    "scope": "All recorded physics samples, pre-clip torque demand; ratio uses stall/peak rating, not the speed-dependent available torque.",
+    "max_requested_to_peak_ratio": 0.8687080056992293,
+    "worst_joint": "RL_wheel",
+    "calf_peak_request_nm": 52.83481766698599,
+    "any_joint_above_twice_peak_fraction": 0.0,
+    "per_joint": {
+      "FL_hip": {
+        "request_peak_nm": 8.314329635341883,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.20785824088354707
+      },
+      "FL_thigh": {
+        "request_peak_nm": 25.025010218171406,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.6256252554542852
+      },
+      "FL_calf": {
+        "request_peak_nm": 39.67935711645829,
+        "peak_rating_nm": 80.0,
+        "request_to_peak_ratio": 0.49599196395572864
+      },
+      "FL_wheel": {
+        "request_peak_nm": 5.20763525544101,
+        "peak_rating_nm": 14.0,
+        "request_to_peak_ratio": 0.371973946817215
+      },
+      "FR_hip": {
+        "request_peak_nm": 8.269666031245219,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.20674165078113046
+      },
+      "FR_thigh": {
+        "request_peak_nm": 24.960115590785907,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.6240028897696477
+      },
+      "FR_calf": {
+        "request_peak_nm": 42.36089682428327,
+        "peak_rating_nm": 80.0,
+        "request_to_peak_ratio": 0.5295112103035409
+      },
+      "FR_wheel": {
+        "request_peak_nm": 5.253348937398954,
+        "peak_rating_nm": 14.0,
+        "request_to_peak_ratio": 0.375239209814211
+      },
+      "RL_hip": {
+        "request_peak_nm": 14.647462179250478,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.36618655448126197
+      },
+      "RL_thigh": {
+        "request_peak_nm": 25.823375481494317,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.6455843870373579
+      },
+      "RL_calf": {
+        "request_peak_nm": 50.62433123502298,
+        "peak_rating_nm": 80.0,
+        "request_to_peak_ratio": 0.6328041404377872
+      },
+      "RL_wheel": {
+        "request_peak_nm": 12.16191207978921,
+        "peak_rating_nm": 14.0,
+        "request_to_peak_ratio": 0.8687080056992293
+      },
+      "RR_hip": {
+        "request_peak_nm": 14.312050998791712,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.3578012749697928
+      },
+      "RR_thigh": {
+        "request_peak_nm": 25.585487116845552,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.6396371779211388
+      },
+      "RR_calf": {
+        "request_peak_nm": 52.83481766698599,
+        "peak_rating_nm": 80.0,
+        "request_to_peak_ratio": 0.6604352208373249
+      },
+      "RR_wheel": {
+        "request_peak_nm": 12.001409431259077,
+        "peak_rating_nm": 14.0,
+        "request_to_peak_ratio": 0.8572435308042198
+      }
+    }
+  },
+  {
+    "label": "reserve25_1200_flat_v4.0_m5.0_dt0.0005",
+    "case": "analysis/stride_control/v4/stable_long_validation01/reserve25_1200_flat_v4.0_m5.0_dt0.0005/output/cases/0001_constraint_dash_t001",
+    "scope": "All recorded physics samples, pre-clip torque demand; ratio uses stall/peak rating, not the speed-dependent available torque.",
+    "max_requested_to_peak_ratio": 0.8071477650753908,
+    "worst_joint": "RL_wheel",
+    "calf_peak_request_nm": 51.70686935712058,
+    "any_joint_above_twice_peak_fraction": 0.0,
+    "per_joint": {
+      "FL_hip": {
+        "request_peak_nm": 9.287197698130445,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.23217994245326112
+      },
+      "FL_thigh": {
+        "request_peak_nm": 21.598070681439925,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.5399517670359981
+      },
+      "FL_calf": {
+        "request_peak_nm": 39.51008962537657,
+        "peak_rating_nm": 80.0,
+        "request_to_peak_ratio": 0.4938761203172072
+      },
+      "FL_wheel": {
+        "request_peak_nm": 5.209301749957522,
+        "peak_rating_nm": 14.0,
+        "request_to_peak_ratio": 0.372092982139823
+      },
+      "FR_hip": {
+        "request_peak_nm": 9.217453920973862,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.23043634802434654
+      },
+      "FR_thigh": {
+        "request_peak_nm": 21.172196494653246,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.5293049123663311
+      },
+      "FR_calf": {
+        "request_peak_nm": 38.785570663231454,
+        "peak_rating_nm": 80.0,
+        "request_to_peak_ratio": 0.4848196332903932
+      },
+      "FR_wheel": {
+        "request_peak_nm": 5.308687920806609,
+        "peak_rating_nm": 14.0,
+        "request_to_peak_ratio": 0.3791919943433292
+      },
+      "RL_hip": {
+        "request_peak_nm": 14.42197669087039,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.3605494172717597
+      },
+      "RL_thigh": {
+        "request_peak_nm": 24.801370002415364,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.6200342500603842
+      },
+      "RL_calf": {
+        "request_peak_nm": 51.70686935712058,
+        "peak_rating_nm": 80.0,
+        "request_to_peak_ratio": 0.6463358669640072
+      },
+      "RL_wheel": {
+        "request_peak_nm": 11.30006871105547,
+        "peak_rating_nm": 14.0,
+        "request_to_peak_ratio": 0.8071477650753908
+      },
+      "RR_hip": {
+        "request_peak_nm": 14.625860235807844,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.3656465058951961
+      },
+      "RR_thigh": {
+        "request_peak_nm": 24.988085824109415,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.6247021456027354
+      },
+      "RR_calf": {
+        "request_peak_nm": 51.696747986352776,
+        "peak_rating_nm": 80.0,
+        "request_to_peak_ratio": 0.6462093498294097
+      },
+      "RR_wheel": {
+        "request_peak_nm": 11.158848552517165,
+        "peak_rating_nm": 14.0,
+        "request_to_peak_ratio": 0.7970606108940832
+      }
+    }
+  },
+  {
+    "label": "reserve25_1200_offset_-0.07_-0.07",
+    "case": "analysis/stride_control/v4/stable_long_validation01/reserve25_1200_offset_-0.07_-0.07/output/cases/0001_constraint_dash_t001",
+    "scope": "All recorded physics samples, pre-clip torque demand; ratio uses stall/peak rating, not the speed-dependent available torque.",
+    "max_requested_to_peak_ratio": 0.7303698554772288,
+    "worst_joint": "RR_wheel",
+    "calf_peak_request_nm": 48.54760393373241,
+    "any_joint_above_twice_peak_fraction": 0.0,
+    "per_joint": {
+      "FL_hip": {
+        "request_peak_nm": 8.72923857866657,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.21823096446666423
+      },
+      "FL_thigh": {
+        "request_peak_nm": 19.395846819551938,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.48489617048879846
+      },
+      "FL_calf": {
+        "request_peak_nm": 35.56189128276374,
+        "peak_rating_nm": 80.0,
+        "request_to_peak_ratio": 0.4445236410345467
+      },
+      "FL_wheel": {
+        "request_peak_nm": 5.083269801737611,
+        "peak_rating_nm": 14.0,
+        "request_to_peak_ratio": 0.3630907001241151
+      },
+      "FR_hip": {
+        "request_peak_nm": 9.50965311221952,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.23774132780548798
+      },
+      "FR_thigh": {
+        "request_peak_nm": 21.241038345879684,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.5310259586469921
+      },
+      "FR_calf": {
+        "request_peak_nm": 35.31062641687283,
+        "peak_rating_nm": 80.0,
+        "request_to_peak_ratio": 0.44138283021091035
+      },
+      "FR_wheel": {
+        "request_peak_nm": 5.124505044830737,
+        "peak_rating_nm": 14.0,
+        "request_to_peak_ratio": 0.366036074630767
+      },
+      "RL_hip": {
+        "request_peak_nm": 13.587455118040998,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.33968637795102496
+      },
+      "RL_thigh": {
+        "request_peak_nm": 23.57189260125691,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.5892973150314227
+      },
+      "RL_calf": {
+        "request_peak_nm": 46.02193076425619,
+        "peak_rating_nm": 80.0,
+        "request_to_peak_ratio": 0.5752741345532024
+      },
+      "RL_wheel": {
+        "request_peak_nm": 10.055263819007958,
+        "peak_rating_nm": 14.0,
+        "request_to_peak_ratio": 0.7182331299291399
+      },
+      "RR_hip": {
+        "request_peak_nm": 15.733214119291436,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.3933303529822859
+      },
+      "RR_thigh": {
+        "request_peak_nm": 25.414162108507476,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.6353540527126869
+      },
+      "RR_calf": {
+        "request_peak_nm": 48.54760393373241,
+        "peak_rating_nm": 80.0,
+        "request_to_peak_ratio": 0.6068450491716552
+      },
+      "RR_wheel": {
+        "request_peak_nm": 10.225177976681202,
+        "peak_rating_nm": 14.0,
+        "request_to_peak_ratio": 0.7303698554772288
+      }
+    }
+  },
+  {
+    "label": "reserve25_1200_offset_-0.07_0.07",
+    "case": "analysis/stride_control/v4/stable_long_validation01/reserve25_1200_offset_-0.07_0.07/output/cases/0001_constraint_dash_t001",
+    "scope": "All recorded physics samples, pre-clip torque demand; ratio uses stall/peak rating, not the speed-dependent available torque.",
+    "max_requested_to_peak_ratio": 0.7264534918841391,
+    "worst_joint": "RR_wheel",
+    "calf_peak_request_nm": 49.312786921140585,
+    "any_joint_above_twice_peak_fraction": 0.0,
+    "per_joint": {
+      "FL_hip": {
+        "request_peak_nm": 9.715662031022774,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.24289155077556934
+      },
+      "FL_thigh": {
+        "request_peak_nm": 21.183407681938874,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.5295851920484719
+      },
+      "FL_calf": {
+        "request_peak_nm": 35.259065582444705,
+        "peak_rating_nm": 80.0,
+        "request_to_peak_ratio": 0.44073831978055883
+      },
+      "FL_wheel": {
+        "request_peak_nm": 5.297859017243537,
+        "peak_rating_nm": 14.0,
+        "request_to_peak_ratio": 0.37841850123168125
+      },
+      "FR_hip": {
+        "request_peak_nm": 8.860763574717565,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.22151908936793913
+      },
+      "FR_thigh": {
+        "request_peak_nm": 19.330974353449523,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.4832743588362381
+      },
+      "FR_calf": {
+        "request_peak_nm": 35.227671651197774,
+        "peak_rating_nm": 80.0,
+        "request_to_peak_ratio": 0.4403458956399722
+      },
+      "FR_wheel": {
+        "request_peak_nm": 5.0400277655219945,
+        "peak_rating_nm": 14.0,
+        "request_to_peak_ratio": 0.360001983251571
+      },
+      "RL_hip": {
+        "request_peak_nm": 15.811369494386227,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.3952842373596557
+      },
+      "RL_thigh": {
+        "request_peak_nm": 25.885216141550213,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.6471304035387553
+      },
+      "RL_calf": {
+        "request_peak_nm": 49.312786921140585,
+        "peak_rating_nm": 80.0,
+        "request_to_peak_ratio": 0.6164098365142573
+      },
+      "RL_wheel": {
+        "request_peak_nm": 9.941933442650866,
+        "peak_rating_nm": 14.0,
+        "request_to_peak_ratio": 0.7101381030464904
+      },
+      "RR_hip": {
+        "request_peak_nm": 14.019032401708827,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.35047581004272066
+      },
+      "RR_thigh": {
+        "request_peak_nm": 23.717656086311568,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.5929414021577892
+      },
+      "RR_calf": {
+        "request_peak_nm": 45.674573947883985,
+        "peak_rating_nm": 80.0,
+        "request_to_peak_ratio": 0.5709321743485498
+      },
+      "RR_wheel": {
+        "request_peak_nm": 10.170348886377948,
+        "peak_rating_nm": 14.0,
+        "request_to_peak_ratio": 0.7264534918841391
+      }
+    }
+  },
+  {
+    "label": "reserve25_1200_offset_0.07_-0.07",
+    "case": "analysis/stride_control/v4/stable_long_validation01/reserve25_1200_offset_0.07_-0.07/output/cases/0001_constraint_dash_t001",
+    "scope": "All recorded physics samples, pre-clip torque demand; ratio uses stall/peak rating, not the speed-dependent available torque.",
+    "max_requested_to_peak_ratio": 0.7555399045070137,
+    "worst_joint": "RR_wheel",
+    "calf_peak_request_nm": 48.98777084712872,
+    "any_joint_above_twice_peak_fraction": 0.0,
+    "per_joint": {
+      "FL_hip": {
+        "request_peak_nm": 9.353958497295283,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.23384896243238207
+      },
+      "FL_thigh": {
+        "request_peak_nm": 19.43262976577637,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.4858157441444092
+      },
+      "FL_calf": {
+        "request_peak_nm": 34.631526589793744,
+        "peak_rating_nm": 80.0,
+        "request_to_peak_ratio": 0.4328940823724218
+      },
+      "FL_wheel": {
+        "request_peak_nm": 5.084305425810791,
+        "peak_rating_nm": 14.0,
+        "request_to_peak_ratio": 0.3631646732721993
+      },
+      "FR_hip": {
+        "request_peak_nm": 10.184972555118422,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.2546243138779606
+      },
+      "FR_thigh": {
+        "request_peak_nm": 21.22734136873047,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.5306835342182618
+      },
+      "FR_calf": {
+        "request_peak_nm": 37.56661931074162,
+        "peak_rating_nm": 80.0,
+        "request_to_peak_ratio": 0.46958274138427025
+      },
+      "FR_wheel": {
+        "request_peak_nm": 5.355841745295908,
+        "peak_rating_nm": 14.0,
+        "request_to_peak_ratio": 0.3825601246639935
+      },
+      "RL_hip": {
+        "request_peak_nm": 13.517742968634574,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.33794357421586435
+      },
+      "RL_thigh": {
+        "request_peak_nm": 23.341774123778983,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.5835443530944746
+      },
+      "RL_calf": {
+        "request_peak_nm": 44.19412615884717,
+        "peak_rating_nm": 80.0,
+        "request_to_peak_ratio": 0.5524265769855896
+      },
+      "RL_wheel": {
+        "request_peak_nm": 10.125052842886875,
+        "peak_rating_nm": 14.0,
+        "request_to_peak_ratio": 0.7232180602062054
+      },
+      "RR_hip": {
+        "request_peak_nm": 15.744295901686584,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.3936073975421646
+      },
+      "RR_thigh": {
+        "request_peak_nm": 24.181054994948855,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.6045263748737214
+      },
+      "RR_calf": {
+        "request_peak_nm": 48.98777084712872,
+        "peak_rating_nm": 80.0,
+        "request_to_peak_ratio": 0.612347135589109
+      },
+      "RR_wheel": {
+        "request_peak_nm": 10.577558663098191,
+        "peak_rating_nm": 14.0,
+        "request_to_peak_ratio": 0.7555399045070137
+      }
+    }
+  },
+  {
+    "label": "reserve25_1200_flat_v5.5_m0.0_dt0.0005",
+    "case": "analysis/stride_control/v4/stable_long_validation01/reserve25_1200_flat_v5.5_m0.0_dt0.0005/output/cases/0001_constraint_dash_t001",
+    "scope": "All recorded physics samples, pre-clip torque demand; ratio uses stall/peak rating, not the speed-dependent available torque.",
+    "max_requested_to_peak_ratio": 0.770747960392019,
+    "worst_joint": "RL_wheel",
+    "calf_peak_request_nm": 31.655222199616784,
+    "any_joint_above_twice_peak_fraction": 0.0,
+    "per_joint": {
+      "FL_hip": {
+        "request_peak_nm": 5.615008733658391,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.14037521834145977
+      },
+      "FL_thigh": {
+        "request_peak_nm": 18.40472128129232,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.46011803203230806
+      },
+      "FL_calf": {
+        "request_peak_nm": 31.630893086874295,
+        "peak_rating_nm": 80.0,
+        "request_to_peak_ratio": 0.3953861635859287
+      },
+      "FL_wheel": {
+        "request_peak_nm": 5.04156020680761,
+        "peak_rating_nm": 14.0,
+        "request_to_peak_ratio": 0.3601114433434007
+      },
+      "FR_hip": {
+        "request_peak_nm": 5.341720446409985,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.13354301116024964
+      },
+      "FR_thigh": {
+        "request_peak_nm": 18.430662814800403,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.46076657037001006
+      },
+      "FR_calf": {
+        "request_peak_nm": 31.655222199616784,
+        "peak_rating_nm": 80.0,
+        "request_to_peak_ratio": 0.3956902774952098
+      },
+      "FR_wheel": {
+        "request_peak_nm": 5.104914726923312,
+        "peak_rating_nm": 14.0,
+        "request_to_peak_ratio": 0.36463676620880797
+      },
+      "RL_hip": {
+        "request_peak_nm": 13.990770670193985,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.34976926675484965
+      },
+      "RL_thigh": {
+        "request_peak_nm": 23.540343151631344,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.5885085787907836
+      },
+      "RL_calf": {
+        "request_peak_nm": 31.613282026972783,
+        "peak_rating_nm": 80.0,
+        "request_to_peak_ratio": 0.3951660253371598
+      },
+      "RL_wheel": {
+        "request_peak_nm": 10.790471445488265,
+        "peak_rating_nm": 14.0,
+        "request_to_peak_ratio": 0.770747960392019
+      },
+      "RR_hip": {
+        "request_peak_nm": 14.095075444921735,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.35237688612304335
+      },
+      "RR_thigh": {
+        "request_peak_nm": 23.60838331934402,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.5902095829836005
+      },
+      "RR_calf": {
+        "request_peak_nm": 31.241853815202806,
+        "peak_rating_nm": 80.0,
+        "request_to_peak_ratio": 0.39052317269003506
+      },
+      "RR_wheel": {
+        "request_peak_nm": 10.742846803344817,
+        "peak_rating_nm": 14.0,
+        "request_to_peak_ratio": 0.7673462002389154
+      }
+    }
+  },
+  {
+    "label": "reserve25_1200_offset_0.07_0.07",
+    "case": "analysis/stride_control/v4/stable_long_validation01/reserve25_1200_offset_0.07_0.07/output/cases/0001_constraint_dash_t001",
+    "scope": "All recorded physics samples, pre-clip torque demand; ratio uses stall/peak rating, not the speed-dependent available torque.",
+    "max_requested_to_peak_ratio": 0.7354967643367262,
+    "worst_joint": "RL_wheel",
+    "calf_peak_request_nm": 48.91907792372133,
+    "any_joint_above_twice_peak_fraction": 0.0,
+    "per_joint": {
+      "FL_hip": {
+        "request_peak_nm": 10.450682956132042,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.26126707390330106
+      },
+      "FL_thigh": {
+        "request_peak_nm": 21.572899171245417,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.5393224792811354
+      },
+      "FL_calf": {
+        "request_peak_nm": 37.70228139259627,
+        "peak_rating_nm": 80.0,
+        "request_to_peak_ratio": 0.47127851740745336
+      },
+      "FL_wheel": {
+        "request_peak_nm": 5.411445017571097,
+        "peak_rating_nm": 14.0,
+        "request_to_peak_ratio": 0.3865317869693641
+      },
+      "FR_hip": {
+        "request_peak_nm": 9.034586229088504,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.2258646557272126
+      },
+      "FR_thigh": {
+        "request_peak_nm": 19.12501919589212,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.478125479897303
+      },
+      "FR_calf": {
+        "request_peak_nm": 33.82790248718672,
+        "peak_rating_nm": 80.0,
+        "request_to_peak_ratio": 0.422848781089834
+      },
+      "FR_wheel": {
+        "request_peak_nm": 5.0465847849815315,
+        "peak_rating_nm": 14.0,
+        "request_to_peak_ratio": 0.36047034178439513
+      },
+      "RL_hip": {
+        "request_peak_nm": 15.927921549905957,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.3981980387476489
+      },
+      "RL_thigh": {
+        "request_peak_nm": 24.11818230149788,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.602954557537447
+      },
+      "RL_calf": {
+        "request_peak_nm": 48.91907792372133,
+        "peak_rating_nm": 80.0,
+        "request_to_peak_ratio": 0.6114884740465166
+      },
+      "RL_wheel": {
+        "request_peak_nm": 10.296954700714167,
+        "peak_rating_nm": 14.0,
+        "request_to_peak_ratio": 0.7354967643367262
+      },
+      "RR_hip": {
+        "request_peak_nm": 14.01179664110271,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.3502949160275678
+      },
+      "RR_thigh": {
+        "request_peak_nm": 23.522653922065718,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.5880663480516429
+      },
+      "RR_calf": {
+        "request_peak_nm": 44.329226171193696,
+        "peak_rating_nm": 80.0,
+        "request_to_peak_ratio": 0.5541153271399212
+      },
+      "RR_wheel": {
+        "request_peak_nm": 9.887604416717277,
+        "peak_rating_nm": 14.0,
+        "request_to_peak_ratio": 0.7062574583369484
+      }
+    }
+  },
+  {
+    "label": "reserve25_1200_tune_sand_cruise",
+    "case": "analysis/stride_control/v4/stable_long_validation01/reserve25_1200_tune_sand_cruise/output/cases/0001_tune_sand_cruise_t001",
+    "scope": "All recorded physics samples, pre-clip torque demand; ratio uses stall/peak rating, not the speed-dependent available torque.",
+    "max_requested_to_peak_ratio": 0.34598967007228304,
+    "worst_joint": "RL_wheel",
+    "calf_peak_request_nm": 18.43387817823987,
+    "any_joint_above_twice_peak_fraction": 0.0,
+    "per_joint": {
+      "FL_hip": {
+        "request_peak_nm": 9.652668773936455,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.24131671934841137
+      },
+      "FL_thigh": {
+        "request_peak_nm": 6.521267963891804,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.1630316990972951
+      },
+      "FL_calf": {
+        "request_peak_nm": 11.849209665121974,
+        "peak_rating_nm": 80.0,
+        "request_to_peak_ratio": 0.14811512081402467
+      },
+      "FL_wheel": {
+        "request_peak_nm": 4.161762714385986,
+        "peak_rating_nm": 14.0,
+        "request_to_peak_ratio": 0.2972687653132847
+      },
+      "FR_hip": {
+        "request_peak_nm": 10.950411397325514,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.27376028493313787
+      },
+      "FR_thigh": {
+        "request_peak_nm": 6.489484691356174,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.16223711728390436
+      },
+      "FR_calf": {
+        "request_peak_nm": 15.568207616423502,
+        "peak_rating_nm": 80.0,
+        "request_to_peak_ratio": 0.19460259520529377
+      },
+      "FR_wheel": {
+        "request_peak_nm": 4.161762714385986,
+        "peak_rating_nm": 14.0,
+        "request_to_peak_ratio": 0.2972687653132847
+      },
+      "RL_hip": {
+        "request_peak_nm": 11.721788960404663,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.29304472401011655
+      },
+      "RL_thigh": {
+        "request_peak_nm": 7.915690093974438,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.19789225234936095
+      },
+      "RL_calf": {
+        "request_peak_nm": 18.43387817823987,
+        "peak_rating_nm": 80.0,
+        "request_to_peak_ratio": 0.23042347722799836
+      },
+      "RL_wheel": {
+        "request_peak_nm": 4.843855381011963,
+        "peak_rating_nm": 14.0,
+        "request_to_peak_ratio": 0.34598967007228304
+      },
+      "RR_hip": {
+        "request_peak_nm": 11.35953013017447,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.2839882532543617
+      },
+      "RR_thigh": {
+        "request_peak_nm": 7.185035327203137,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.1796258831800784
+      },
+      "RR_calf": {
+        "request_peak_nm": 18.177625079147163,
+        "peak_rating_nm": 80.0,
+        "request_to_peak_ratio": 0.22722031348933952
+      },
+      "RR_wheel": {
+        "request_peak_nm": 4.843855381011963,
+        "peak_rating_nm": 14.0,
+        "request_to_peak_ratio": 0.34598967007228304
+      }
+    }
+  },
+  {
+    "label": "reserve25_1200_flat_v5.5_m5.0_dt0.0005",
+    "case": "analysis/stride_control/v4/stable_long_validation01/reserve25_1200_flat_v5.5_m5.0_dt0.0005/output/cases/0001_constraint_dash_t001",
+    "scope": "All recorded physics samples, pre-clip torque demand; ratio uses stall/peak rating, not the speed-dependent available torque.",
+    "max_requested_to_peak_ratio": 0.8138233138519837,
+    "worst_joint": "RL_wheel",
+    "calf_peak_request_nm": 38.55616920111578,
+    "any_joint_above_twice_peak_fraction": 0.0,
+    "per_joint": {
+      "FL_hip": {
+        "request_peak_nm": 6.1915057697267075,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.15478764424316768
+      },
+      "FL_thigh": {
+        "request_peak_nm": 20.908837316420712,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.5227209329105178
+      },
+      "FL_calf": {
+        "request_peak_nm": 35.555469577968864,
+        "peak_rating_nm": 80.0,
+        "request_to_peak_ratio": 0.4444433697246108
+      },
+      "FL_wheel": {
+        "request_peak_nm": 5.0950952407712204,
+        "peak_rating_nm": 14.0,
+        "request_to_peak_ratio": 0.3639353743408015
+      },
+      "FR_hip": {
+        "request_peak_nm": 5.8767502090229495,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.14691875522557374
+      },
+      "FR_thigh": {
+        "request_peak_nm": 20.383964882618095,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.5095991220654523
+      },
+      "FR_calf": {
+        "request_peak_nm": 34.5684605213414,
+        "peak_rating_nm": 80.0,
+        "request_to_peak_ratio": 0.4321057565167675
+      },
+      "FR_wheel": {
+        "request_peak_nm": 5.100270348736011,
+        "peak_rating_nm": 14.0,
+        "request_to_peak_ratio": 0.36430502490971506
+      },
+      "RL_hip": {
+        "request_peak_nm": 14.46712385719979,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.3616780964299947
+      },
+      "RL_thigh": {
+        "request_peak_nm": 24.52070757467588,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.6130176893668969
+      },
+      "RL_calf": {
+        "request_peak_nm": 38.55616920111578,
+        "peak_rating_nm": 80.0,
+        "request_to_peak_ratio": 0.48195211501394725
+      },
+      "RL_wheel": {
+        "request_peak_nm": 11.393526393927772,
+        "peak_rating_nm": 14.0,
+        "request_to_peak_ratio": 0.8138233138519837
+      },
+      "RR_hip": {
+        "request_peak_nm": 14.455929162648095,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.3613982290662024
+      },
+      "RR_thigh": {
+        "request_peak_nm": 24.546855901443696,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.6136713975360923
+      },
+      "RR_calf": {
+        "request_peak_nm": 38.47057247124492,
+        "peak_rating_nm": 80.0,
+        "request_to_peak_ratio": 0.4808821558905615
+      },
+      "RR_wheel": {
+        "request_peak_nm": 11.341023952366687,
+        "peak_rating_nm": 14.0,
+        "request_to_peak_ratio": 0.8100731394547633
+      }
+    }
+  },
+  {
+    "label": "reserve25_1200_tune_stairs_10cm",
+    "case": "analysis/stride_control/v4/stable_long_validation01/reserve25_1200_tune_stairs_10cm/output/cases/0001_tune_stairs_10cm_t001",
+    "scope": "All recorded physics samples, pre-clip torque demand; ratio uses stall/peak rating, not the speed-dependent available torque.",
+    "max_requested_to_peak_ratio": 0.5851244899641792,
+    "worst_joint": "RR_thigh",
+    "calf_peak_request_nm": 21.1485613002096,
+    "any_joint_above_twice_peak_fraction": 0.0,
+    "per_joint": {
+      "FL_hip": {
+        "request_peak_nm": 8.492703951678585,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.21231759879196463
+      },
+      "FL_thigh": {
+        "request_peak_nm": 15.025533131319246,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.37563832828298116
+      },
+      "FL_calf": {
+        "request_peak_nm": 10.268990599327275,
+        "peak_rating_nm": 80.0,
+        "request_to_peak_ratio": 0.12836238249159093
+      },
+      "FL_wheel": {
+        "request_peak_nm": 7.7110159716026105,
+        "peak_rating_nm": 14.0,
+        "request_to_peak_ratio": 0.5507868551144722
+      },
+      "FR_hip": {
+        "request_peak_nm": 7.434885636981529,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.18587214092453824
+      },
+      "FR_thigh": {
+        "request_peak_nm": 14.722222889694674,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.36805557224236685
+      },
+      "FR_calf": {
+        "request_peak_nm": 10.07948069952525,
+        "peak_rating_nm": 80.0,
+        "request_to_peak_ratio": 0.12599350874406562
+      },
+      "FR_wheel": {
+        "request_peak_nm": 4.7727373234617785,
+        "peak_rating_nm": 14.0,
+        "request_to_peak_ratio": 0.3409098088186985
+      },
+      "RL_hip": {
+        "request_peak_nm": 11.518518434822463,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.28796296087056156
+      },
+      "RL_thigh": {
+        "request_peak_nm": 20.884555367504962,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.522113884187624
+      },
+      "RL_calf": {
+        "request_peak_nm": 20.65312931698022,
+        "peak_rating_nm": 80.0,
+        "request_to_peak_ratio": 0.25816411646225274
+      },
+      "RL_wheel": {
+        "request_peak_nm": 4.2066970761404585,
+        "peak_rating_nm": 14.0,
+        "request_to_peak_ratio": 0.3004783625814613
+      },
+      "RR_hip": {
+        "request_peak_nm": 11.020010319583488,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.2755002579895872
+      },
+      "RR_thigh": {
+        "request_peak_nm": 23.404979598567166,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.5851244899641792
+      },
+      "RR_calf": {
+        "request_peak_nm": 21.1485613002096,
+        "peak_rating_nm": 80.0,
+        "request_to_peak_ratio": 0.26435701625262
+      },
+      "RR_wheel": {
+        "request_peak_nm": 4.629484822223937,
+        "peak_rating_nm": 14.0,
+        "request_to_peak_ratio": 0.33067748730170976
+      }
+    }
+  },
+  {
+    "label": "reserve25_1200_tune_uneven_ground",
+    "case": "analysis/stride_control/v4/stable_long_validation01/reserve25_1200_tune_uneven_ground/output/cases/0001_tune_uneven_ground_t001",
+    "scope": "All recorded physics samples, pre-clip torque demand; ratio uses stall/peak rating, not the speed-dependent available torque.",
+    "max_requested_to_peak_ratio": 0.31216117313929964,
+    "worst_joint": "RL_wheel",
+    "calf_peak_request_nm": 17.305603402215816,
+    "any_joint_above_twice_peak_fraction": 0.0,
+    "per_joint": {
+      "FL_hip": {
+        "request_peak_nm": 9.288804983408951,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.23222012458522379
+      },
+      "FL_thigh": {
+        "request_peak_nm": 8.040666271707515,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.20101665679268788
+      },
+      "FL_calf": {
+        "request_peak_nm": 10.735626285802432,
+        "peak_rating_nm": 80.0,
+        "request_to_peak_ratio": 0.13419532857253041
+      },
+      "FL_wheel": {
+        "request_peak_nm": 3.482954502105713,
+        "peak_rating_nm": 14.0,
+        "request_to_peak_ratio": 0.24878246443612234
+      },
+      "FR_hip": {
+        "request_peak_nm": 7.249468328539059,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.18123670821347648
+      },
+      "FR_thigh": {
+        "request_peak_nm": 7.785083839126053,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.19462709597815134
+      },
+      "FR_calf": {
+        "request_peak_nm": 12.918015487572351,
+        "peak_rating_nm": 80.0,
+        "request_to_peak_ratio": 0.1614751935946544
+      },
+      "FR_wheel": {
+        "request_peak_nm": 3.482954502105713,
+        "peak_rating_nm": 14.0,
+        "request_to_peak_ratio": 0.24878246443612234
+      },
+      "RL_hip": {
+        "request_peak_nm": 11.388114539456014,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.28470286348640034
+      },
+      "RL_thigh": {
+        "request_peak_nm": 7.493867746017744,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.1873466936504436
+      },
+      "RL_calf": {
+        "request_peak_nm": 16.900423017864103,
+        "peak_rating_nm": 80.0,
+        "request_to_peak_ratio": 0.2112552877233013
+      },
+      "RL_wheel": {
+        "request_peak_nm": 4.370256423950195,
+        "peak_rating_nm": 14.0,
+        "request_to_peak_ratio": 0.31216117313929964
+      },
+      "RR_hip": {
+        "request_peak_nm": 11.187955934960229,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.27969889837400574
+      },
+      "RR_thigh": {
+        "request_peak_nm": 7.083741063855801,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.17709352659639505
+      },
+      "RR_calf": {
+        "request_peak_nm": 17.305603402215816,
+        "peak_rating_nm": 80.0,
+        "request_to_peak_ratio": 0.2163200425276977
+      },
+      "RR_wheel": {
+        "request_peak_nm": 4.370256423950195,
+        "peak_rating_nm": 14.0,
+        "request_to_peak_ratio": 0.31216117313929964
+      }
+    }
+  },
+  {
+    "label": "reserve25_1200_tune_wet_marble_cruise",
+    "case": "analysis/stride_control/v4/stable_long_validation01/reserve25_1200_tune_wet_marble_cruise/output/cases/0001_tune_wet_marble_cruise_t001",
+    "scope": "All recorded physics samples, pre-clip torque demand; ratio uses stall/peak rating, not the speed-dependent available torque.",
+    "max_requested_to_peak_ratio": 0.34598967007228304,
+    "worst_joint": "RL_wheel",
+    "calf_peak_request_nm": 16.257127056123792,
+    "any_joint_above_twice_peak_fraction": 0.0,
+    "per_joint": {
+      "FL_hip": {
+        "request_peak_nm": 6.2226265335050694,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.15556566333762673
+      },
+      "FL_thigh": {
+        "request_peak_nm": 6.228785514831543,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.15571963787078857
+      },
+      "FL_calf": {
+        "request_peak_nm": 9.833606818377111,
+        "peak_rating_nm": 80.0,
+        "request_to_peak_ratio": 0.1229200852297139
+      },
+      "FL_wheel": {
+        "request_peak_nm": 4.161762714385986,
+        "peak_rating_nm": 14.0,
+        "request_to_peak_ratio": 0.2972687653132847
+      },
+      "FR_hip": {
+        "request_peak_nm": 7.629773942100839,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.19074434855252098
+      },
+      "FR_thigh": {
+        "request_peak_nm": 6.22995506920414,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.15574887673010349
+      },
+      "FR_calf": {
+        "request_peak_nm": 12.635444598106973,
+        "peak_rating_nm": 80.0,
+        "request_to_peak_ratio": 0.15794305747633716
+      },
+      "FR_wheel": {
+        "request_peak_nm": 4.161762714385986,
+        "peak_rating_nm": 14.0,
+        "request_to_peak_ratio": 0.2972687653132847
+      },
+      "RL_hip": {
+        "request_peak_nm": 11.32307943540878,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.28307698588521946
+      },
+      "RL_thigh": {
+        "request_peak_nm": 6.609072356591369,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.16522680891478422
+      },
+      "RL_calf": {
+        "request_peak_nm": 15.868129733266166,
+        "peak_rating_nm": 80.0,
+        "request_to_peak_ratio": 0.19835162166582707
+      },
+      "RL_wheel": {
+        "request_peak_nm": 4.843855381011963,
+        "peak_rating_nm": 14.0,
+        "request_to_peak_ratio": 0.34598967007228304
+      },
+      "RR_hip": {
+        "request_peak_nm": 11.575929572799252,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.2893982393199813
+      },
+      "RR_thigh": {
+        "request_peak_nm": 6.5916580173258215,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.16479145043314553
+      },
+      "RR_calf": {
+        "request_peak_nm": 16.257127056123792,
+        "peak_rating_nm": 80.0,
+        "request_to_peak_ratio": 0.2032140882015474
+      },
+      "RR_wheel": {
+        "request_peak_nm": 4.843855381011963,
+        "peak_rating_nm": 14.0,
+        "request_to_peak_ratio": 0.34598967007228304
+      }
+    }
+  },
+  {
+    "label": "reserve25_1200_stand",
+    "case": "analysis/stride_control/v4/stable_long_validation01/reserve25_1200_stand/output/cases/0001_constraint_dash_t001",
+    "scope": "All recorded physics samples, pre-clip torque demand; ratio uses stall/peak rating, not the speed-dependent available torque.",
+    "max_requested_to_peak_ratio": 0.2128234867282866,
+    "worst_joint": "RL_hip",
+    "calf_peak_request_nm": 9.367098808288574,
+    "any_joint_above_twice_peak_fraction": 0.0,
+    "per_joint": {
+      "FL_hip": {
+        "request_peak_nm": 7.445243259631345,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.18613108149078364
+      },
+      "FL_thigh": {
+        "request_peak_nm": 1.3414998101554505,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.03353749525388626
+      },
+      "FL_calf": {
+        "request_peak_nm": 8.724976197326733,
+        "peak_rating_nm": 80.0,
+        "request_to_peak_ratio": 0.10906220246658416
+      },
+      "FL_wheel": {
+        "request_peak_nm": 0.47108119120015,
+        "peak_rating_nm": 14.0,
+        "request_to_peak_ratio": 0.03364865651429643
+      },
+      "FR_hip": {
+        "request_peak_nm": 7.577512655883393,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.18943781639708485
+      },
+      "FR_thigh": {
+        "request_peak_nm": 1.3438596117509827,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.03359649029377457
+      },
+      "FR_calf": {
+        "request_peak_nm": 8.823675888364052,
+        "peak_rating_nm": 80.0,
+        "request_to_peak_ratio": 0.11029594860455065
+      },
+      "FR_wheel": {
+        "request_peak_nm": 0.4774984294618527,
+        "peak_rating_nm": 14.0,
+        "request_to_peak_ratio": 0.034107030675846625
+      },
+      "RL_hip": {
+        "request_peak_nm": 8.512939469131464,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.2128234867282866
+      },
+      "RL_thigh": {
+        "request_peak_nm": 2.2962455084029116,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.05740613771007279
+      },
+      "RL_calf": {
+        "request_peak_nm": 9.367098808288574,
+        "peak_rating_nm": 80.0,
+        "request_to_peak_ratio": 0.11708873510360718
+      },
+      "RL_wheel": {
+        "request_peak_nm": 1.4256160259246826,
+        "peak_rating_nm": 14.0,
+        "request_to_peak_ratio": 0.10182971613747734
+      },
+      "RR_hip": {
+        "request_peak_nm": 8.309394009616668,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.20773485024041669
+      },
+      "RR_thigh": {
+        "request_peak_nm": 2.283686843431865,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.05709217108579663
+      },
+      "RR_calf": {
+        "request_peak_nm": 9.367098808288574,
+        "peak_rating_nm": 80.0,
+        "request_to_peak_ratio": 0.11708873510360718
+      },
+      "RR_wheel": {
+        "request_peak_nm": 1.4256160259246826,
+        "peak_rating_nm": 14.0,
+        "request_to_peak_ratio": 0.10182971613747734
+      }
+    }
+  },
+  {
+    "label": "reserve25_1200_turn",
+    "case": "analysis/stride_control/v4/stable_long_validation01/reserve25_1200_turn/output/cases/0001_constraint_dash_t001",
+    "scope": "All recorded physics samples, pre-clip torque demand; ratio uses stall/peak rating, not the speed-dependent available torque.",
+    "max_requested_to_peak_ratio": 0.36009704003817955,
+    "worst_joint": "RR_hip",
+    "calf_peak_request_nm": 21.016751911796103,
+    "any_joint_above_twice_peak_fraction": 0.0,
+    "per_joint": {
+      "FL_hip": {
+        "request_peak_nm": 13.930964539660355,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.3482741134915089
+      },
+      "FL_thigh": {
+        "request_peak_nm": 7.039411566521,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.175985289163025
+      },
+      "FL_calf": {
+        "request_peak_nm": 15.375858550742258,
+        "peak_rating_nm": 80.0,
+        "request_to_peak_ratio": 0.19219823188427823
+      },
+      "FL_wheel": {
+        "request_peak_nm": 1.1365304210707874,
+        "peak_rating_nm": 14.0,
+        "request_to_peak_ratio": 0.0811807443621991
+      },
+      "FR_hip": {
+        "request_peak_nm": 8.463932737751065,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.21159831844377663
+      },
+      "FR_thigh": {
+        "request_peak_nm": 9.70465969717574,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.2426164924293935
+      },
+      "FR_calf": {
+        "request_peak_nm": 12.240020636062228,
+        "peak_rating_nm": 80.0,
+        "request_to_peak_ratio": 0.15300025795077785
+      },
+      "FR_wheel": {
+        "request_peak_nm": 1.9203455004144783,
+        "peak_rating_nm": 14.0,
+        "request_to_peak_ratio": 0.13716753574389132
+      },
+      "RL_hip": {
+        "request_peak_nm": 11.261534111358916,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.2815383527839729
+      },
+      "RL_thigh": {
+        "request_peak_nm": 4.483745098114014,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.11209362745285034
+      },
+      "RL_calf": {
+        "request_peak_nm": 21.016751911796103,
+        "peak_rating_nm": 80.0,
+        "request_to_peak_ratio": 0.26270939889745126
+      },
+      "RL_wheel": {
+        "request_peak_nm": 1.9315960540744128,
+        "peak_rating_nm": 14.0,
+        "request_to_peak_ratio": 0.13797114671960092
+      },
+      "RR_hip": {
+        "request_peak_nm": 14.403881601527182,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.36009704003817955
+      },
+      "RR_thigh": {
+        "request_peak_nm": 4.728315714121827,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.11820789285304567
+      },
+      "RR_calf": {
+        "request_peak_nm": 15.328027373101085,
+        "peak_rating_nm": 80.0,
+        "request_to_peak_ratio": 0.19160034216376357
+      },
+      "RR_wheel": {
+        "request_peak_nm": 2.2519371509552,
+        "peak_rating_nm": 14.0,
+        "request_to_peak_ratio": 0.16085265363965714
+      }
+    }
+  },
+  {
+    "label": "reserve25_1200_ice_proxy",
+    "case": "analysis/stride_control/v4/stable_long_validation01/reserve25_1200_ice_proxy/output/cases/0001_constraint_dash_t001",
+    "scope": "All recorded physics samples, pre-clip torque demand; ratio uses stall/peak rating, not the speed-dependent available torque.",
+    "max_requested_to_peak_ratio": 0.34598967007228304,
+    "worst_joint": "RL_wheel",
+    "calf_peak_request_nm": 12.413758127379838,
+    "any_joint_above_twice_peak_fraction": 0.0,
+    "per_joint": {
+      "FL_hip": {
+        "request_peak_nm": 9.657031116236178,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.24142577790590444
+      },
+      "FL_thigh": {
+        "request_peak_nm": 6.228785514831543,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.15571963787078857
+      },
+      "FL_calf": {
+        "request_peak_nm": 11.753071746049837,
+        "peak_rating_nm": 80.0,
+        "request_to_peak_ratio": 0.14691339682562296
+      },
+      "FL_wheel": {
+        "request_peak_nm": 4.161762714385986,
+        "peak_rating_nm": 14.0,
+        "request_to_peak_ratio": 0.2972687653132847
+      },
+      "FR_hip": {
+        "request_peak_nm": 9.564052164298587,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.2391013041074647
+      },
+      "FR_thigh": {
+        "request_peak_nm": 6.228785514831543,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.15571963787078857
+      },
+      "FR_calf": {
+        "request_peak_nm": 12.413758127379838,
+        "peak_rating_nm": 80.0,
+        "request_to_peak_ratio": 0.15517197659224796
+      },
+      "FR_wheel": {
+        "request_peak_nm": 4.161762714385986,
+        "peak_rating_nm": 14.0,
+        "request_to_peak_ratio": 0.2972687653132847
+      },
+      "RL_hip": {
+        "request_peak_nm": 10.8489885114036,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.27122471278509
+      },
+      "RL_thigh": {
+        "request_peak_nm": 5.794357428538319,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.14485893571345798
+      },
+      "RL_calf": {
+        "request_peak_nm": 12.055153846740723,
+        "peak_rating_nm": 80.0,
+        "request_to_peak_ratio": 0.15068942308425903
+      },
+      "RL_wheel": {
+        "request_peak_nm": 4.843855381011963,
+        "peak_rating_nm": 14.0,
+        "request_to_peak_ratio": 0.34598967007228304
+      },
+      "RR_hip": {
+        "request_peak_nm": 10.88418589317825,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.2721046473294563
+      },
+      "RR_thigh": {
+        "request_peak_nm": 5.701351926429589,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.14253379816073972
+      },
+      "RR_calf": {
+        "request_peak_nm": 12.055153846740723,
+        "peak_rating_nm": 80.0,
+        "request_to_peak_ratio": 0.15068942308425903
+      },
+      "RR_wheel": {
+        "request_peak_nm": 4.843855381011963,
+        "peak_rating_nm": 14.0,
+        "request_to_peak_ratio": 0.34598967007228304
+      }
+    }
+  },
+  {
+    "label": "reserve25_1200_lateral_correct_coverage",
+    "case": "analysis/stride_control/v4/stable_long_lateral01/reserve25_1200_lateral_correct_coverage/output/cases/0001_constraint_dash_t001",
+    "scope": "All recorded physics samples, pre-clip torque demand; ratio uses stall/peak rating, not speed-dependent available torque.",
+    "max_requested_to_peak_ratio": 0.46588753264264093,
+    "worst_joint": "RL_calf",
+    "calf_peak_request_nm": 37.27100261141128,
+    "any_joint_above_twice_peak_fraction": 0.0,
+    "per_joint": {
+      "FL_hip": {
+        "request_peak_nm": 15.376908547651286,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.38442271369128217
+      },
+      "FL_thigh": {
+        "request_peak_nm": 16.505365701046877,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.4126341425261719
+      },
+      "FL_calf": {
+        "request_peak_nm": 27.332149442458427,
+        "peak_rating_nm": 80.0,
+        "request_to_peak_ratio": 0.34165186803073033
+      },
+      "FL_wheel": {
+        "request_peak_nm": 2.201434390212052,
+        "peak_rating_nm": 14.0,
+        "request_to_peak_ratio": 0.15724531358657515
+      },
+      "FR_hip": {
+        "request_peak_nm": 10.623553480337671,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.26558883700844177
+      },
+      "FR_thigh": {
+        "request_peak_nm": 9.160178033592102,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.22900445083980253
+      },
+      "FR_calf": {
+        "request_peak_nm": 16.09799785994712,
+        "peak_rating_nm": 80.0,
+        "request_to_peak_ratio": 0.20122497324933902
+      },
+      "FR_wheel": {
+        "request_peak_nm": 1.1450662282783797,
+        "peak_rating_nm": 14.0,
+        "request_to_peak_ratio": 0.08179044487702712
+      },
+      "RL_hip": {
+        "request_peak_nm": 16.404785713481154,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.41011964283702884
+      },
+      "RL_thigh": {
+        "request_peak_nm": 10.474757961657657,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.2618689490414414
+      },
+      "RL_calf": {
+        "request_peak_nm": 37.27100261141128,
+        "peak_rating_nm": 80.0,
+        "request_to_peak_ratio": 0.46588753264264093
+      },
+      "RL_wheel": {
+        "request_peak_nm": 3.6614932650810967,
+        "peak_rating_nm": 14.0,
+        "request_to_peak_ratio": 0.2615352332200783
+      },
+      "RR_hip": {
+        "request_peak_nm": 5.543456553185672,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.13858641382964182
+      },
+      "RR_thigh": {
+        "request_peak_nm": 6.966886855855832,
+        "peak_rating_nm": 40.0,
+        "request_to_peak_ratio": 0.1741721713963958
+      },
+      "RR_calf": {
+        "request_peak_nm": 14.249358177185059,
+        "peak_rating_nm": 80.0,
+        "request_to_peak_ratio": 0.17811697721481323
+      },
+      "RR_wheel": {
+        "request_peak_nm": 2.174160469488132,
+        "peak_rating_nm": 14.0,
+        "request_to_peak_ratio": 0.15529717639200943
+      }
+    }
+  }
+]

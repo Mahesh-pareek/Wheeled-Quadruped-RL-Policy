@@ -1,0 +1,1036 @@
+[
+  {
+    "name": "final_flat_v0.0_m0.0",
+    "policy": "analysis/stride_control/v4/stable_pilot_triage01/packages/2026-11-12_01-51-11_stable_pilot25/model_499/final.pt",
+    "command": 0.0,
+    "payload": 0.0,
+    "duration": 20.0,
+    "seed": 55201,
+    "scenario_extra": {
+      "category": "tracking",
+      "target_distance_m": null
+    }
+  },
+  {
+    "name": "final_flat_v0.0_m5.0",
+    "policy": "analysis/stride_control/v4/stable_pilot_triage01/packages/2026-11-12_01-51-11_stable_pilot25/model_499/final.pt",
+    "command": 0.0,
+    "payload": 5.0,
+    "duration": 20.0,
+    "seed": 55201,
+    "scenario_extra": {
+      "category": "tracking",
+      "target_distance_m": null
+    }
+  },
+  {
+    "name": "final_flat_v2.5_m0.0",
+    "policy": "analysis/stride_control/v4/stable_pilot_triage01/packages/2026-11-12_01-51-11_stable_pilot25/model_499/final.pt",
+    "command": 2.5,
+    "payload": 0.0,
+    "duration": 20.0,
+    "seed": 55201,
+    "scenario_extra": {
+      "category": "tracking",
+      "target_distance_m": null
+    }
+  },
+  {
+    "name": "final_flat_v2.5_m5.0",
+    "policy": "analysis/stride_control/v4/stable_pilot_triage01/packages/2026-11-12_01-51-11_stable_pilot25/model_499/final.pt",
+    "command": 2.5,
+    "payload": 5.0,
+    "duration": 20.0,
+    "seed": 55201,
+    "scenario_extra": {
+      "category": "tracking",
+      "target_distance_m": null
+    }
+  },
+  {
+    "name": "final_flat_v3.5_m0.0",
+    "policy": "analysis/stride_control/v4/stable_pilot_triage01/packages/2026-11-12_01-51-11_stable_pilot25/model_499/final.pt",
+    "command": 3.5,
+    "payload": 0.0,
+    "duration": 20.0,
+    "seed": 55201,
+    "scenario_extra": {
+      "category": "tracking",
+      "target_distance_m": null
+    }
+  },
+  {
+    "name": "final_flat_v3.5_m5.0",
+    "policy": "analysis/stride_control/v4/stable_pilot_triage01/packages/2026-11-12_01-51-11_stable_pilot25/model_499/final.pt",
+    "command": 3.5,
+    "payload": 5.0,
+    "duration": 20.0,
+    "seed": 55201,
+    "scenario_extra": {
+      "category": "tracking",
+      "target_distance_m": null
+    }
+  },
+  {
+    "name": "final_flat_v4.0_m0.0",
+    "policy": "analysis/stride_control/v4/stable_pilot_triage01/packages/2026-11-12_01-51-11_stable_pilot25/model_499/final.pt",
+    "command": 4.0,
+    "payload": 0.0,
+    "duration": 20.0,
+    "seed": 55201,
+    "scenario_extra": {
+      "category": "tracking",
+      "target_distance_m": null
+    }
+  },
+  {
+    "name": "final_flat_v4.0_m5.0",
+    "policy": "analysis/stride_control/v4/stable_pilot_triage01/packages/2026-11-12_01-51-11_stable_pilot25/model_499/final.pt",
+    "command": 4.0,
+    "payload": 5.0,
+    "duration": 20.0,
+    "seed": 55201,
+    "scenario_extra": {
+      "category": "tracking",
+      "target_distance_m": null
+    }
+  },
+  {
+    "name": "final_flat_v5.5_m0.0",
+    "policy": "analysis/stride_control/v4/stable_pilot_triage01/packages/2026-11-12_01-51-11_stable_pilot25/model_499/final.pt",
+    "command": 5.5,
+    "payload": 0.0,
+    "duration": 20.0,
+    "seed": 55201,
+    "scenario_extra": {
+      "category": "tracking",
+      "target_distance_m": null
+    }
+  },
+  {
+    "name": "final_flat_v5.5_m5.0",
+    "policy": "analysis/stride_control/v4/stable_pilot_triage01/packages/2026-11-12_01-51-11_stable_pilot25/model_499/final.pt",
+    "command": 5.5,
+    "payload": 5.0,
+    "duration": 20.0,
+    "seed": 55201,
+    "scenario_extra": {
+      "category": "tracking",
+      "target_distance_m": null
+    }
+  },
+  {
+    "name": "final_flat_v6.5_m0.0",
+    "policy": "analysis/stride_control/v4/stable_pilot_triage01/packages/2026-11-12_01-51-11_stable_pilot25/model_499/final.pt",
+    "command": 6.5,
+    "payload": 0.0,
+    "duration": 20.0,
+    "seed": 55201,
+    "scenario_extra": {
+      "category": "tracking",
+      "target_distance_m": null
+    }
+  },
+  {
+    "name": "final_flat_v6.5_m5.0",
+    "policy": "analysis/stride_control/v4/stable_pilot_triage01/packages/2026-11-12_01-51-11_stable_pilot25/model_499/final.pt",
+    "command": 6.5,
+    "payload": 5.0,
+    "duration": 20.0,
+    "seed": 55201,
+    "scenario_extra": {
+      "category": "tracking",
+      "target_distance_m": null
+    }
+  },
+  {
+    "name": "final_fine_v3.5_m0.0",
+    "policy": "analysis/stride_control/v4/stable_pilot_triage01/packages/2026-11-12_01-51-11_stable_pilot25/model_499/final.pt",
+    "command": 3.5,
+    "payload": 0.0,
+    "duration": 20.0,
+    "seed": 55203,
+    "dt": 0.0005,
+    "scenario_extra": {
+      "category": "tracking",
+      "target_distance_m": null
+    }
+  },
+  {
+    "name": "final_fine_v3.5_m5.0",
+    "policy": "analysis/stride_control/v4/stable_pilot_triage01/packages/2026-11-12_01-51-11_stable_pilot25/model_499/final.pt",
+    "command": 3.5,
+    "payload": 5.0,
+    "duration": 20.0,
+    "seed": 55203,
+    "dt": 0.0005,
+    "scenario_extra": {
+      "category": "tracking",
+      "target_distance_m": null
+    }
+  },
+  {
+    "name": "final_fine_v5.5_m0.0",
+    "policy": "analysis/stride_control/v4/stable_pilot_triage01/packages/2026-11-12_01-51-11_stable_pilot25/model_499/final.pt",
+    "command": 5.5,
+    "payload": 0.0,
+    "duration": 20.0,
+    "seed": 55203,
+    "dt": 0.0005,
+    "scenario_extra": {
+      "category": "tracking",
+      "target_distance_m": null
+    }
+  },
+  {
+    "name": "final_fine_v5.5_m5.0",
+    "policy": "analysis/stride_control/v4/stable_pilot_triage01/packages/2026-11-12_01-51-11_stable_pilot25/model_499/final.pt",
+    "command": 5.5,
+    "payload": 5.0,
+    "duration": 20.0,
+    "seed": 55203,
+    "dt": 0.0005,
+    "scenario_extra": {
+      "category": "tracking",
+      "target_distance_m": null
+    }
+  },
+  {
+    "name": "final_fine_v6.5_m0.0",
+    "policy": "analysis/stride_control/v4/stable_pilot_triage01/packages/2026-11-12_01-51-11_stable_pilot25/model_499/final.pt",
+    "command": 6.5,
+    "payload": 0.0,
+    "duration": 20.0,
+    "seed": 55203,
+    "dt": 0.0005,
+    "scenario_extra": {
+      "category": "tracking",
+      "target_distance_m": null
+    }
+  },
+  {
+    "name": "final_fine_v6.5_m5.0",
+    "policy": "analysis/stride_control/v4/stable_pilot_triage01/packages/2026-11-12_01-51-11_stable_pilot25/model_499/final.pt",
+    "command": 6.5,
+    "payload": 5.0,
+    "duration": 20.0,
+    "seed": 55203,
+    "dt": 0.0005,
+    "scenario_extra": {
+      "category": "tracking",
+      "target_distance_m": null
+    }
+  },
+  {
+    "name": "final_push_dt0.005_m0.0",
+    "seed": 42,
+    "command": 2.5,
+    "duration": 8.0,
+    "scenario_extra": {
+      "id": "holdout_off_center_lateral_impulse_at_speed",
+      "category": "stress",
+      "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+      "cmd_vel": [
+        2.5,
+        0,
+        0
+      ],
+      "duration_s": 8,
+      "sim_timestep": 0.005,
+      "terminate_on_safety": true,
+      "randomize": {
+        "payload_kg": [
+          0,
+          5
+        ],
+        "payload_com_x": [
+          -0.07,
+          0.07
+        ],
+        "payload_com_y": [
+          -0.07,
+          0.07
+        ],
+        "payload_com_z": [
+          0.1,
+          0.24
+        ],
+        "friction_scale": [
+          0.35,
+          1.25
+        ],
+        "actuator_scale": [
+          0.85,
+          1.0
+        ],
+        "sensor_std": {
+          "base_ang_vel": [
+            0,
+            0.02
+          ],
+          "joint_vel_rel": [
+            0,
+            0.08
+          ]
+        },
+        "sensor_bias": {
+          "joint_pos_rel": [
+            -0.005,
+            0.005
+          ]
+        }
+      },
+      "impulses": [
+        {
+          "start_s": 3.0,
+          "duration_s": 0.1,
+          "force_n": 250,
+          "direction": [
+            0,
+            1,
+            0
+          ],
+          "frame": "world",
+          "point_base_m": [
+            0.0,
+            0.0,
+            0.12
+          ]
+        }
+      ],
+      "notes": "250 N lateral stress push applied 12 cm above the base-frame origin to include a moment arm.",
+      "target_distance_m": null,
+      "impratio": 10
+    },
+    "payload": 0.0,
+    "dt": 0.005,
+    "policy": "analysis/stride_control/v4/stable_pilot_triage01/packages/2026-11-12_01-51-11_stable_pilot25/model_499/final.pt"
+  },
+  {
+    "name": "final_push_dt0.005_m5.0",
+    "seed": 42,
+    "command": 2.5,
+    "duration": 8.0,
+    "scenario_extra": {
+      "id": "holdout_off_center_lateral_impulse_at_speed",
+      "category": "stress",
+      "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+      "cmd_vel": [
+        2.5,
+        0,
+        0
+      ],
+      "duration_s": 8,
+      "sim_timestep": 0.005,
+      "terminate_on_safety": true,
+      "randomize": {
+        "payload_kg": [
+          0,
+          5
+        ],
+        "payload_com_x": [
+          -0.07,
+          0.07
+        ],
+        "payload_com_y": [
+          -0.07,
+          0.07
+        ],
+        "payload_com_z": [
+          0.1,
+          0.24
+        ],
+        "friction_scale": [
+          0.35,
+          1.25
+        ],
+        "actuator_scale": [
+          0.85,
+          1.0
+        ],
+        "sensor_std": {
+          "base_ang_vel": [
+            0,
+            0.02
+          ],
+          "joint_vel_rel": [
+            0,
+            0.08
+          ]
+        },
+        "sensor_bias": {
+          "joint_pos_rel": [
+            -0.005,
+            0.005
+          ]
+        }
+      },
+      "impulses": [
+        {
+          "start_s": 3.0,
+          "duration_s": 0.1,
+          "force_n": 250,
+          "direction": [
+            0,
+            1,
+            0
+          ],
+          "frame": "world",
+          "point_base_m": [
+            0.0,
+            0.0,
+            0.12
+          ]
+        }
+      ],
+      "notes": "250 N lateral stress push applied 12 cm above the base-frame origin to include a moment arm.",
+      "target_distance_m": null,
+      "impratio": 10
+    },
+    "payload": 5.0,
+    "dt": 0.005,
+    "policy": "analysis/stride_control/v4/stable_pilot_triage01/packages/2026-11-12_01-51-11_stable_pilot25/model_499/final.pt"
+  },
+  {
+    "name": "final_push_dt0.0005_m0.0",
+    "seed": 42,
+    "command": 2.5,
+    "duration": 8.0,
+    "scenario_extra": {
+      "id": "holdout_off_center_lateral_impulse_at_speed",
+      "category": "stress",
+      "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+      "cmd_vel": [
+        2.5,
+        0,
+        0
+      ],
+      "duration_s": 8,
+      "sim_timestep": 0.0005,
+      "terminate_on_safety": true,
+      "randomize": {
+        "payload_kg": [
+          0,
+          5
+        ],
+        "payload_com_x": [
+          -0.07,
+          0.07
+        ],
+        "payload_com_y": [
+          -0.07,
+          0.07
+        ],
+        "payload_com_z": [
+          0.1,
+          0.24
+        ],
+        "friction_scale": [
+          0.35,
+          1.25
+        ],
+        "actuator_scale": [
+          0.85,
+          1.0
+        ],
+        "sensor_std": {
+          "base_ang_vel": [
+            0,
+            0.02
+          ],
+          "joint_vel_rel": [
+            0,
+            0.08
+          ]
+        },
+        "sensor_bias": {
+          "joint_pos_rel": [
+            -0.005,
+            0.005
+          ]
+        }
+      },
+      "impulses": [
+        {
+          "start_s": 3.0,
+          "duration_s": 0.1,
+          "force_n": 250,
+          "direction": [
+            0,
+            1,
+            0
+          ],
+          "frame": "world",
+          "point_base_m": [
+            0.0,
+            0.0,
+            0.12
+          ]
+        }
+      ],
+      "notes": "250 N lateral stress push applied 12 cm above the base-frame origin to include a moment arm.",
+      "target_distance_m": null,
+      "impratio": 100
+    },
+    "payload": 0.0,
+    "dt": 0.0005,
+    "policy": "analysis/stride_control/v4/stable_pilot_triage01/packages/2026-11-12_01-51-11_stable_pilot25/model_499/final.pt"
+  },
+  {
+    "name": "final_push_dt0.0005_m5.0",
+    "seed": 42,
+    "command": 2.5,
+    "duration": 8.0,
+    "scenario_extra": {
+      "id": "holdout_off_center_lateral_impulse_at_speed",
+      "category": "stress",
+      "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+      "cmd_vel": [
+        2.5,
+        0,
+        0
+      ],
+      "duration_s": 8,
+      "sim_timestep": 0.0005,
+      "terminate_on_safety": true,
+      "randomize": {
+        "payload_kg": [
+          0,
+          5
+        ],
+        "payload_com_x": [
+          -0.07,
+          0.07
+        ],
+        "payload_com_y": [
+          -0.07,
+          0.07
+        ],
+        "payload_com_z": [
+          0.1,
+          0.24
+        ],
+        "friction_scale": [
+          0.35,
+          1.25
+        ],
+        "actuator_scale": [
+          0.85,
+          1.0
+        ],
+        "sensor_std": {
+          "base_ang_vel": [
+            0,
+            0.02
+          ],
+          "joint_vel_rel": [
+            0,
+            0.08
+          ]
+        },
+        "sensor_bias": {
+          "joint_pos_rel": [
+            -0.005,
+            0.005
+          ]
+        }
+      },
+      "impulses": [
+        {
+          "start_s": 3.0,
+          "duration_s": 0.1,
+          "force_n": 250,
+          "direction": [
+            0,
+            1,
+            0
+          ],
+          "frame": "world",
+          "point_base_m": [
+            0.0,
+            0.0,
+            0.12
+          ]
+        }
+      ],
+      "notes": "250 N lateral stress push applied 12 cm above the base-frame origin to include a moment arm.",
+      "target_distance_m": null,
+      "impratio": 100
+    },
+    "payload": 5.0,
+    "dt": 0.0005,
+    "policy": "analysis/stride_control/v4/stable_pilot_triage01/packages/2026-11-12_01-51-11_stable_pilot25/model_499/final.pt"
+  },
+  {
+    "name": "final_offset_-0.07_-0.07",
+    "command": 5.5,
+    "payload": 5.0,
+    "duration": 20,
+    "seed": 55207,
+    "scenario_extra": {
+      "category": "tracking",
+      "target_distance_m": null,
+      "payload_com_x": -0.07,
+      "payload_com_y": -0.07
+    },
+    "policy": "analysis/stride_control/v4/stable_pilot_triage01/packages/2026-11-12_01-51-11_stable_pilot25/model_499/final.pt"
+  },
+  {
+    "name": "final_offset_-0.07_0.07",
+    "command": 5.5,
+    "payload": 5.0,
+    "duration": 20,
+    "seed": 55207,
+    "scenario_extra": {
+      "category": "tracking",
+      "target_distance_m": null,
+      "payload_com_x": -0.07,
+      "payload_com_y": 0.07
+    },
+    "policy": "analysis/stride_control/v4/stable_pilot_triage01/packages/2026-11-12_01-51-11_stable_pilot25/model_499/final.pt"
+  },
+  {
+    "name": "final_offset_0.07_-0.07",
+    "command": 5.5,
+    "payload": 5.0,
+    "duration": 20,
+    "seed": 55207,
+    "scenario_extra": {
+      "category": "tracking",
+      "target_distance_m": null,
+      "payload_com_x": 0.07,
+      "payload_com_y": -0.07
+    },
+    "policy": "analysis/stride_control/v4/stable_pilot_triage01/packages/2026-11-12_01-51-11_stable_pilot25/model_499/final.pt"
+  },
+  {
+    "name": "final_offset_0.07_0.07",
+    "command": 5.5,
+    "payload": 5.0,
+    "duration": 20,
+    "seed": 55207,
+    "scenario_extra": {
+      "category": "tracking",
+      "target_distance_m": null,
+      "payload_com_x": 0.07,
+      "payload_com_y": 0.07
+    },
+    "policy": "analysis/stride_control/v4/stable_pilot_triage01/packages/2026-11-12_01-51-11_stable_pilot25/model_499/final.pt"
+  },
+  {
+    "name": "final_tune_sand_cruise",
+    "command": 0.8,
+    "duration": 12.0,
+    "seed": 55209,
+    "scenario_extra": {
+      "id": "tune_sand_cruise",
+      "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_surface_sand_s24.xml",
+      "category": "terrain",
+      "terrain_family": "sand",
+      "surface_types": [
+        "sand"
+      ],
+      "cmd_vel": [
+        0.8,
+        0,
+        0
+      ],
+      "duration_s": 12.0,
+      "payload_kg": 1.0,
+      "payload_com_x": 0.0,
+      "payload_com_y": 0.0,
+      "payload_com_z": 0.1,
+      "spawn_x": 0.0,
+      "friction_scale": 1.0,
+      "actuator_scale": 1.0,
+      "sim_timestep": 0.005,
+      "terminate_on_safety": true,
+      "randomize": {
+        "payload_kg": [
+          0.0,
+          5.0
+        ],
+        "payload_com_x": [
+          -0.07,
+          0.07
+        ],
+        "payload_com_y": [
+          -0.07,
+          0.07
+        ],
+        "payload_com_z": [
+          0.1,
+          0.24
+        ],
+        "friction_scale": [
+          0.8,
+          1.2
+        ],
+        "actuator_scale": [
+          0.85,
+          1.0
+        ],
+        "sensor_std": {
+          "base_ang_vel": [
+            0.0,
+            0.02
+          ],
+          "joint_vel_rel": [
+            0.0,
+            0.08
+          ]
+        },
+        "sensor_bias": {
+          "joint_pos_rel": [
+            -0.005,
+            0.005
+          ]
+        }
+      },
+      "terrain_profile_evidence": [
+        "engineering_proxy_uncalibrated_no_granular_sinkage"
+      ],
+      "coverage_bounds_m": [
+        -11.5,
+        11.5,
+        -3.5,
+        3.5
+      ],
+      "target_distance_m": null
+    },
+    "policy": "analysis/stride_control/v4/stable_pilot_triage01/packages/2026-11-12_01-51-11_stable_pilot25/model_499/final.pt"
+  },
+  {
+    "name": "final_tune_wet_marble_cruise",
+    "command": 0.8,
+    "duration": 12.0,
+    "seed": 55209,
+    "scenario_extra": {
+      "id": "tune_wet_marble_cruise",
+      "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_surface_wet_marble_s27.xml",
+      "category": "terrain",
+      "terrain_family": "wet_marble",
+      "surface_types": [
+        "wet_marble"
+      ],
+      "cmd_vel": [
+        0.8,
+        0,
+        0
+      ],
+      "duration_s": 12.0,
+      "payload_kg": 0.0,
+      "payload_com_x": 0.0,
+      "payload_com_y": 0.0,
+      "payload_com_z": 0.1,
+      "spawn_x": 0.0,
+      "friction_scale": 1.0,
+      "actuator_scale": 1.0,
+      "sim_timestep": 0.005,
+      "terminate_on_safety": true,
+      "randomize": {
+        "payload_kg": [
+          0.0,
+          5.0
+        ],
+        "payload_com_x": [
+          -0.07,
+          0.07
+        ],
+        "payload_com_y": [
+          -0.07,
+          0.07
+        ],
+        "payload_com_z": [
+          0.1,
+          0.24
+        ],
+        "friction_scale": [
+          0.8,
+          1.2
+        ],
+        "actuator_scale": [
+          0.85,
+          1.0
+        ],
+        "sensor_std": {
+          "base_ang_vel": [
+            0.0,
+            0.02
+          ],
+          "joint_vel_rel": [
+            0.0,
+            0.08
+          ]
+        },
+        "sensor_bias": {
+          "joint_pos_rel": [
+            -0.005,
+            0.005
+          ]
+        }
+      },
+      "terrain_profile_evidence": [
+        "engineering_proxy_uncalibrated"
+      ],
+      "coverage_bounds_m": [
+        -11.5,
+        11.5,
+        -3.5,
+        3.5
+      ],
+      "target_distance_m": null
+    },
+    "policy": "analysis/stride_control/v4/stable_pilot_triage01/packages/2026-11-12_01-51-11_stable_pilot25/model_499/final.pt"
+  },
+  {
+    "name": "final_tune_uneven_ground",
+    "command": 0.6,
+    "duration": 12.0,
+    "seed": 55209,
+    "scenario_extra": {
+      "id": "tune_uneven_ground",
+      "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_uneven.xml",
+      "category": "terrain",
+      "terrain_family": "uneven",
+      "surface_types": [
+        "dirt"
+      ],
+      "cmd_vel": [
+        0.6,
+        0,
+        0
+      ],
+      "duration_s": 12.0,
+      "payload_kg": 0.0,
+      "payload_com_x": 0.0,
+      "payload_com_y": 0.0,
+      "payload_com_z": 0.1,
+      "spawn_x": 0.0,
+      "friction_scale": 1.0,
+      "actuator_scale": 1.0,
+      "sim_timestep": 0.005,
+      "terminate_on_safety": true,
+      "randomize": {
+        "payload_kg": [
+          0.0,
+          5.0
+        ],
+        "payload_com_x": [
+          -0.07,
+          0.07
+        ],
+        "payload_com_y": [
+          -0.07,
+          0.07
+        ],
+        "payload_com_z": [
+          0.1,
+          0.24
+        ],
+        "friction_scale": [
+          0.8,
+          1.2
+        ],
+        "actuator_scale": [
+          0.85,
+          1.0
+        ],
+        "sensor_std": {
+          "base_ang_vel": [
+            0.0,
+            0.02
+          ],
+          "joint_vel_rel": [
+            0.0,
+            0.08
+          ]
+        },
+        "sensor_bias": {
+          "joint_pos_rel": [
+            -0.005,
+            0.005
+          ]
+        }
+      },
+      "terrain_profile_evidence": [
+        "engineering_proxy_uncalibrated"
+      ],
+      "coverage_bounds_m": [
+        -7.5,
+        7.5,
+        -7.5,
+        7.5
+      ],
+      "target_distance_m": null
+    },
+    "policy": "analysis/stride_control/v4/stable_pilot_triage01/packages/2026-11-12_01-51-11_stable_pilot25/model_499/final.pt"
+  },
+  {
+    "name": "final_tune_stairs_10cm",
+    "command": 0.5,
+    "duration": 16.0,
+    "seed": 55209,
+    "scenario_extra": {
+      "id": "tune_stairs_10cm",
+      "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_stairs_h10.xml",
+      "category": "terrain",
+      "terrain_family": "stairs",
+      "surface_types": [
+        "wood"
+      ],
+      "cmd_vel": [
+        0.5,
+        0,
+        0
+      ],
+      "duration_s": 16.0,
+      "payload_kg": 0.0,
+      "payload_com_x": 0.0,
+      "payload_com_y": 0.0,
+      "payload_com_z": 0.1,
+      "spawn_x": 0.0,
+      "friction_scale": 1.0,
+      "actuator_scale": 1.0,
+      "sim_timestep": 0.005,
+      "terminate_on_safety": true,
+      "randomize": {
+        "payload_kg": [
+          0.0,
+          5.0
+        ],
+        "payload_com_x": [
+          -0.07,
+          0.07
+        ],
+        "payload_com_y": [
+          -0.07,
+          0.07
+        ],
+        "payload_com_z": [
+          0.1,
+          0.24
+        ],
+        "friction_scale": [
+          0.8,
+          1.2
+        ],
+        "actuator_scale": [
+          0.85,
+          1.0
+        ],
+        "sensor_std": {
+          "base_ang_vel": [
+            0.0,
+            0.02
+          ],
+          "joint_vel_rel": [
+            0.0,
+            0.08
+          ]
+        },
+        "sensor_bias": {
+          "joint_pos_rel": [
+            -0.005,
+            0.005
+          ]
+        }
+      },
+      "terrain_profile_evidence": [
+        "engineering_proxy_uncalibrated"
+      ],
+      "coverage_bounds_m": [
+        -0.5,
+        14.0,
+        -0.9,
+        0.9
+      ],
+      "target_distance_m": null
+    },
+    "policy": "analysis/stride_control/v4/stable_pilot_triage01/packages/2026-11-12_01-51-11_stable_pilot25/model_499/final.pt"
+  },
+  {
+    "name": "final_ice_proxy_cruise",
+    "policy": "analysis/stride_control/v4/stable_pilot_triage01/packages/2026-11-12_01-51-11_stable_pilot25/model_499/final.pt",
+    "command": 0.8,
+    "payload": 0.0,
+    "duration": 12.0,
+    "seed": 55209,
+    "scenario_extra": {
+      "category": "tracking",
+      "target_distance_m": null,
+      "friction_scale": 0.1,
+      "notes": "Explicit low-friction stress proxy: 0.1x reference flat friction, not an official ice definition."
+    }
+  },
+  {
+    "name": "baseline_cmd5.5",
+    "command": 5.5,
+    "duration": 20,
+    "seed": 53101,
+    "scenario_extra": {
+      "category": "tracking",
+      "target_distance_m": null
+    },
+    "policy": "submission/final.pt"
+  },
+  {
+    "name": "baseline_cmd6.5",
+    "command": 6.5,
+    "duration": 20,
+    "seed": 53101,
+    "scenario_extra": {
+      "category": "tracking",
+      "target_distance_m": null
+    },
+    "policy": "submission/final.pt"
+  },
+  {
+    "name": "middle_flat_v3.5_m0.0",
+    "policy": "analysis/stride_control/v4/stable_pilot_triage01/packages/2026-11-12_01-51-11_stable_pilot25/model_200/final.pt",
+    "command": 3.5,
+    "payload": 0.0,
+    "duration": 20.0,
+    "seed": 55201,
+    "scenario_extra": {
+      "category": "tracking",
+      "target_distance_m": null
+    }
+  },
+  {
+    "name": "middle_flat_v3.5_m5.0",
+    "policy": "analysis/stride_control/v4/stable_pilot_triage01/packages/2026-11-12_01-51-11_stable_pilot25/model_200/final.pt",
+    "command": 3.5,
+    "payload": 5.0,
+    "duration": 20.0,
+    "seed": 55201,
+    "scenario_extra": {
+      "category": "tracking",
+      "target_distance_m": null
+    }
+  },
+  {
+    "name": "middle_flat_v5.5_m0.0",
+    "policy": "analysis/stride_control/v4/stable_pilot_triage01/packages/2026-11-12_01-51-11_stable_pilot25/model_200/final.pt",
+    "command": 5.5,
+    "payload": 0.0,
+    "duration": 20.0,
+    "seed": 55201,
+    "scenario_extra": {
+      "category": "tracking",
+      "target_distance_m": null
+    }
+  },
+  {
+    "name": "middle_flat_v5.5_m5.0",
+    "policy": "analysis/stride_control/v4/stable_pilot_triage01/packages/2026-11-12_01-51-11_stable_pilot25/model_200/final.pt",
+    "command": 5.5,
+    "payload": 5.0,
+    "duration": 20.0,
+    "seed": 55201,
+    "scenario_extra": {
+      "category": "tracking",
+      "target_distance_m": null
+    }
+  }
+]

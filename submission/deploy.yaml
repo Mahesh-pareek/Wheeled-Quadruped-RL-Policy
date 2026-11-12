@@ -50,7 +50,7 @@ actions:
     joint_names:
     - FL_wheel_joint
     scale:
-    - 5.0
+    - 10.0
     use_default_offset: true
     clip:
       FL_wheel_joint:
@@ -72,7 +72,7 @@ actions:
     joint_names:
     - FR_wheel_joint
     scale:
-    - 5.0
+    - 10.0
     use_default_offset: true
     clip:
       FR_wheel_joint:
@@ -94,7 +94,7 @@ actions:
     joint_names:
     - RL_wheel_joint
     scale:
-    - 5.0
+    - 10.0
     use_default_offset: true
     clip:
       RL_wheel_joint:
@@ -116,7 +116,7 @@ actions:
     joint_names:
     - RR_wheel_joint
     scale:
-    - 5.0
+    - 10.0
     use_default_offset: true
     clip:
       RR_wheel_joint:
@@ -252,15 +252,11 @@ observations:
   params:
     command_name: twist
 - name: base_ang_vel
-  func: builtin_sensor
+  func: measured_gyro
   scale: 0.25
   clip:
   - -100.0
   - 100.0
-  noise:
-    type: UniformNoiseCfg
-    n_min: -0.2
-    n_max: 0.2
   params:
     sensor_name: robot/imu_ang_vel
 - name: projected_gravity
@@ -317,21 +313,37 @@ raw_action_clip: 100.0
 pose_command:
   nominal_height: 0.44049
   height_range:
-  - -0.3
-  - 0.05
+  - -0.12
+  - 0.03
   pitch_range:
-  - -0.3
-  - 0.3
+  - -0.15
+  - 0.15
   roll_range:
-  - -0.2
-  - 0.2
+  - -0.12
+  - 0.12
 twist_command:
   lin_vel_x:
-  - -1.0
-  - 0.5
+  - -0.5
+  - 6.5
   lin_vel_y:
   - -0.5
   - 0.5
   ang_vel_z:
-  - -0.5
-  - 0.5
+  - -1.0
+  - 1.0
+stride_control_export:
+  symmetry_weight: 0.5
+  integral_gain_added: 0.0
+  turn_gain: null
+policy_state:
+  stateful: true
+  kind: heading_error_filters
+  batch_size: 1
+  call: one chronological call every 0.02 seconds
+  reset: call reset() at episode start; full observation backfill also resets
+  tau_i_s: 4.0
+  tau_e_s: 0.5
+  integral_clip_rad: 1.5
+  reset_when_stopped: false
+  legacy_gyro_backfill_reset: false
+  yaw_rate_blend: 1.0

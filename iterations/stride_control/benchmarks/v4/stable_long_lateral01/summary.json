@@ -1,0 +1,192 @@
+{
+  "runs": [
+    {
+      "policy": "analysis/stride_control/v4/stable_long_triage01/packages/2026-11-12_04-03-40_stable_reserve25/model_1200/final.pt",
+      "policy_sha256": "4fe0f97a6a3d57156d9ebd234c34c7b09a285ff9f250eb2c8791884a13484131",
+      "command": 0.0,
+      "seed": 55311,
+      "payload": 0.0,
+      "dt": 0.005,
+      "duration": 14.980000000000942,
+      "speed": 0.2942874398413906,
+      "progress": 8.369547113672503,
+      "finish": null,
+      "safe": true,
+      "mission": true,
+      "reasons": [],
+      "mission_reasons": [],
+      "vy": 0.09259835969697951,
+      "yaw": 0.07969476774766585,
+      "excursion": 7.898926127302398,
+      "tilt": 10.287396712662987,
+      "sat_max": 0.07666666666666666,
+      "sat_mean": 0.004791666666666666,
+      "speed_ratio_max": 1.0146315782050603,
+      "wheel_operating_speed_ratio_max": 0.1374534690808846,
+      "wheel_over_40_fraction": 0.0,
+      "joint_violation": 0.0,
+      "unmet_peak": 8.512975923735663,
+      "torque_rms_frac_max": 0.22951575534610438,
+      "power_mean_w": 80.41028440005668,
+      "power_peak_w": 191.41062560591715,
+      "realised_torque_error": 0.0,
+      "thermal_model": {
+        "bus_voltage_V": null,
+        "kt": null,
+        "note": "kt / winding resistance unknown -- electrical and thermal-loss numbers are NOT computable and are reported as unavailable rather than guessed",
+        "resistance_ohm": null
+      },
+      "report": "analysis/stride_control/v4/stable_long_lateral01/reserve25_1200_lateral_correct_coverage/output/cases/0001_constraint_dash_t001/case_summary.json",
+      "per_joint": {
+        "FL_calf_joint": {
+          "saturated_frac": 0.0,
+          "dq_peak_frac_of_no_load": 0.5670018794269761,
+          "unmet_torque_mean": 0.6199686865509186,
+          "min_margin_to_stop": 0.580000057220459,
+          "tau_rms": 13.125450773374585,
+          "tau_peak": 28.69658794664785,
+          "tau_limit": 80.0
+        },
+        "FL_hip_joint": {
+          "saturated_frac": 0.0,
+          "dq_peak_frac_of_no_load": 0.25842453118071557,
+          "unmet_torque_mean": 0.32055756570815924,
+          "min_margin_to_stop": 0.34531374368825757,
+          "tau_rms": 6.846037554436263,
+          "tau_peak": 15.27209542368623,
+          "tau_limit": 40.0
+        },
+        "FL_thigh_joint": {
+          "saturated_frac": 0.0,
+          "dq_peak_frac_of_no_load": 0.19021388540095022,
+          "unmet_torque_mean": 0.3140407858161003,
+          "min_margin_to_stop": 1.5326233600543067,
+          "tau_rms": 9.180630213844175,
+          "tau_peak": 16.705053676322272,
+          "tau_limit": 40.0
+        },
+        "FL_wheel_joint": {
+          "saturated_frac": 0.0,
+          "dq_peak_frac_of_no_load": 0.055657685871328966,
+          "unmet_torque_mean": 0.11181619784003156,
+          "min_margin_to_stop": null,
+          "tau_rms": 0.6790194639753534,
+          "tau_peak": 2.3013243885535313,
+          "tau_limit": 14.0
+        },
+        "FR_calf_joint": {
+          "saturated_frac": 0.0,
+          "dq_peak_frac_of_no_load": 0.5598433106217636,
+          "unmet_torque_mean": 0.6430053420089785,
+          "min_margin_to_stop": 0.2538416167843186,
+          "tau_rms": 5.881366239557826,
+          "tau_peak": 17.26118313857102,
+          "tau_limit": 80.0
+        },
+        "FR_hip_joint": {
+          "saturated_frac": 0.0,
+          "dq_peak_frac_of_no_load": 0.18816747881043294,
+          "unmet_torque_mean": 0.31291941128808126,
+          "min_margin_to_stop": 0.5744792937993453,
+          "tau_rms": 3.8705881453072286,
+          "tau_peak": 11.343019498317398,
+          "tau_limit": 40.0
+        },
+        "FR_thigh_joint": {
+          "saturated_frac": 0.0,
+          "dq_peak_frac_of_no_load": 0.18500539275626957,
+          "unmet_torque_mean": 0.319248501859125,
+          "min_margin_to_stop": 1.653776062633823,
+          "tau_rms": 1.9988049749298356,
+          "tau_peak": 9.176197469832305,
+          "tau_limit": 40.0
+        },
+        "FR_wheel_joint": {
+          "saturated_frac": 0.0,
+          "dq_peak_frac_of_no_load": 0.09926812441415461,
+          "unmet_torque_mean": 0.11328092311270012,
+          "min_margin_to_stop": null,
+          "tau_rms": 0.4749531287569219,
+          "tau_peak": 1.2752812925464545,
+          "tau_limit": 14.0
+        },
+        "RL_calf_joint": {
+          "saturated_frac": 0.0,
+          "dq_peak_frac_of_no_load": 0.6216800232345879,
+          "unmet_torque_mean": 0.6578919107961438,
+          "min_margin_to_stop": 0.469622467497781,
+          "tau_rms": 18.01045616920963,
+          "tau_peak": 37.95831675442441,
+          "tau_limit": 80.0
+        },
+        "RL_hip_joint": {
+          "saturated_frac": 0.0,
+          "dq_peak_frac_of_no_load": 0.14887359366964747,
+          "unmet_torque_mean": 0.3213880402675315,
+          "min_margin_to_stop": 0.38857074224673793,
+          "tau_rms": 5.498544614489788,
+          "tau_peak": 16.60861431339432,
+          "tau_limit": 40.0
+        },
+        "RL_thigh_joint": {
+          "saturated_frac": 0.0,
+          "dq_peak_frac_of_no_load": 0.16748502057042478,
+          "unmet_torque_mean": 0.31469098524530537,
+          "min_margin_to_stop": 1.6170319356298792,
+          "tau_rms": 4.979075090494132,
+          "tau_peak": 11.16010340811194,
+          "tau_limit": 40.0
+        },
+        "RL_wheel_joint": {
+          "saturated_frac": 0.0,
+          "dq_peak_frac_of_no_load": 0.03496313602853321,
+          "unmet_torque_mean": 0.11015355310477253,
+          "min_margin_to_stop": null,
+          "tau_rms": 1.6442891825367092,
+          "tau_peak": 3.7067447989534403,
+          "tau_limit": 14.0
+        },
+        "RR_calf_joint": {
+          "saturated_frac": 0.07666666666666666,
+          "dq_peak_frac_of_no_load": 1.0146315782050603,
+          "unmet_torque_mean": 0.8643665452765008,
+          "min_margin_to_stop": 0.27197378844347175,
+          "tau_rms": 6.479324392467029,
+          "tau_peak": 16.092583777363068,
+          "tau_limit": 80.0
+        },
+        "RR_hip_joint": {
+          "saturated_frac": 0.0,
+          "dq_peak_frac_of_no_load": 0.10119762401184047,
+          "unmet_torque_mean": 0.318905231260271,
+          "min_margin_to_stop": 0.7298287004879735,
+          "tau_rms": 2.2037019760539636,
+          "tau_peak": 5.839243601813234,
+          "tau_limit": 40.0
+        },
+        "RR_thigh_joint": {
+          "saturated_frac": 0.0,
+          "dq_peak_frac_of_no_load": 0.1957293451674481,
+          "unmet_torque_mean": 0.32017572039599007,
+          "min_margin_to_stop": 1.7057999952316285,
+          "tau_rms": 2.490857990974364,
+          "tau_peak": 7.540766787337021,
+          "tau_limit": 40.0
+        },
+        "RR_wheel_joint": {
+          "saturated_frac": 0.0,
+          "dq_peak_frac_of_no_load": 0.12218086140523075,
+          "unmet_torque_mean": 0.10557609299374235,
+          "min_margin_to_stop": null,
+          "tau_rms": 0.805610635456101,
+          "tau_peak": 2.233103162748638,
+          "tau_limit": 14.0
+        }
+      },
+      "constraint_pass": false,
+      "qualification_pass": false,
+      "score": 0.11870850138066658,
+      "name": "reserve25_1200_lateral_correct_coverage"
+    }
+  ]
+}

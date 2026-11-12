@@ -1,116 +1,92 @@
-# Model card — DHAV-Hy high-speed locomotion
+# Stride Control v4: experimental motor-constrained control
 
-> **This is a worked example, not a baseline.** It ships so you can see the
-> shape of a filled-in card and so the submission folder has something the
-> eval can load. The policy is deliberately undertrained and tracks only one
-> axis — see **Known limitations**. Replace every section with your own.
+12 November 2026. **Experimental submission: not hardware-ready; known motor and collision failures remain.**
+The three scheduled jobs completed successfully. This experimental follow-up preserves PR #14 for comparison.
+This report evaluates the motor/stability repair requested after the v3 review.
 
-A forward velocity-tracking policy for DHAV-Hy, trained as an end-to-end check
-that the repository's train → evaluate loop works.
+## Completed work
 
-## Overview
+- Pilot: 500 updates, 16m26s total job time.
+- Reserve10: 1500 updates, 39m24s total job time, exit0.
+- Reserve25: 1500 updates, 37m42s total job time, exit0.
+- Downloaded selected raw checkpoints, original parameters, exact training source snapshots and logs. Remote hashes, warm-start hash and recorded source hashes match.
+- Evaluated 16 long-run checkpoints at three commands:48 cases.14 pass both development constraints and mission checks, mostly at the3.5m/s command; these are individual cases, not qualified policies.
+- Ran36 additional diagnostic/validation cases across three candidate actors, plus one corrected lateral-coverage rerun. The strongest candidate has19/28 full-case passes and27/28 safety passes after replacing the invalid lateral-coverage case.
+- All measured speeds are simulation results. No official score or hardware readiness is claimed. No complete100m qualification was attempted after the blocking failures were established.
 
-- **Task:** `xTerra-Mjlab-Velocity-HighSpeed-Dhav1w-Phase1`
-- **Robot:** DHAV-Hy wheeled quadruped, 16 DoF — 12 leg joints
-  (FL/FR/RL/RR × hip/thigh/calf) + 4 driven wheels
-- **Algorithm:** `rsl_rl` PPO (rsl-rl-lib 5.4.0) via `XTerraOnPolicyRunner`;
-  actor and critic MLP `[512, 256, 128]`, ELU, adaptive-KL LR schedule
-- **Control:** 50 Hz. Leg joints take position targets, wheels take velocity
-  targets. Action scales: hip 0.125, thigh/calf 0.25, wheel 5.0.
+Selected diagnostic candidate: **reserve25, model1200**.
+Evaluated pre-sanitization policy SHA256: `4fe0f97a6a3d57156d9ebd234c34c7b09a285ff9f250eb2c8791884a13484131`.
+Raw checkpoint SHA256: `80970dd6c5f6e520ac9c1cbe06e126a04fd67a4b09070000a35d001100a55c13`.
+It is a single retrained control actor exported with the recorded heading filters and symmetry, not a newly qualified five-expert deployment bundle.
 
-## Interfaces
+## What improved
 
-**Actor observation — 360 dims.** A 6-frame history, **term-major**: each term
-holds its own 6 frames contiguously, oldest first. Per frame, 60 dims:
-
-| term | dims |
+| Measured condition | Result |
 |---|---|
-| velocity command | 3 |
-| base angular velocity | 3 |
-| projected gravity | 3 |
-| joint positions (rel. to default, wheels zeroed) | 16 |
-| joint velocities | 16 |
-| last action | 16 |
-| base-pose command (height, pitch, roll) | 3 |
+| Flat,3.5m/s command,0kg,5ms physics | 3.534m/s sustained; lateral RMS 0.0317m/s; yaw RMS 0.0566rad/s; worst-joint requested-torque saturation 6.53% |
+| Same command,5kg | 3.355m/s; lateral RMS 0.0130m/s; saturation 6.05% |
+| Finer0.5ms physics at3.5m/s command | Both0/5kg cases pass the motor/tracking checks |
+| 5kg payload with four±7cm horizontal offsets,3.5m/s command | Four of four tested corners pass |
+| Low-speed sand proxy, wet-marble proxy, uneven ground, ice proxy | All four tested cruise cases pass |
+| Standing | Tested stand case passes |
+| Same review push, coarse physics | Tilt falls from frozen v3's49.738° to 19.479°; motor overspeed remains |
 
-Term-major matters. A step-major layout of the same numbers is a different
-input and the policy will behave like noise with no error raised.
+At the matched5.5m/s command and seed53101, frozen v3 reaches6.376m/s but has46.67% worst-joint saturation, lateral0.1072m/s and yaw0.2136rad/s. The selected candidate reaches3.781m/s with11.45% saturation, lateral0.0581m/s and yaw0.0780rad/s. This is improved control at a substantial speed cost, not preservation of the old8.75m/s result.
 
-**Action — 16 dims**, interleaved per leg in order FL, FR, RL, RR; within each
-leg hip, thigh, calf, wheel. The first three are position targets, the fourth
-is a wheel velocity target.
+## The “200% overshoot” question
 
-**Critic observation — 414 dims**, privileged: proprioception plus true base
-linear velocity and terrain features. Not available at deploy time.
+The review records189Nm **unmet** calf torque versus an80Nm peak rating. Unmet torque is requested minus deliverable torque; it is not identical to requested torque, and neither is the same metric as joint-speed overshoot.
 
-The authoritative machine-readable version of all of this is `deploy.yaml`.
+We separately audited actual recorded **pre-clip requested torque** at every recorded physics sample. Across28 selected-candidate cases, the largest request divided by that motor's stall/peak rating was **0.8687**. The maximum calf request was **67.22Nm**, versus80Nm peak. The huge greater-than-twice-peak requests are absent in this tested set.
 
-## Training
+This does **not** establish full motor compliance: available torque falls with speed, so requests below the stall rating can still saturate. Joint overspeed also remains. The audit does not establish behaviour at the old8.5m/s sprint command or thermal/current endurance.
 
-- **Command:** `scripts/train_hs_dhav1w.sh` (task above), `--num_envs 1024`
-- **Stages:** 40 iterations from scratch → warm-started → 200 → resumed to
-  1000. Total ~1040 iterations, ~35 min wall clock.
-- **Seed:** 42 · **num_steps_per_env:** 24 · **LR:** 1e-3 adaptive-KL
-  (`desired_kl` 0.01) · **epochs:** 5 · **minibatches:** 8 · **γ** 0.99 ·
-  **λ** 0.95 · **entropy** 0.01 · **clip** 0.2
-- **Curriculum:** terrain levels (distance-based) and a fleet-wide forward
-  speed cap scaling 0.5 → 1.0 m/s with mean terrain level.
-- **Stack:** mjlab 1.5.3, MuJoCo 3.10.1, MuJoCo-Warp 3.10.0.3, Warp 1.15.0,
-  rsl-rl-lib 5.4.0, PyTorch 2.13.0, NumPy 2.4.6, Python 3.12.13
-- **Hardware:** 1× NVIDIA RTX 3060 Laptop (6 GB)
+## Blocking failures
 
-## Artifacts
+1. **Calf overspeed:** unloaded review push reaches1.1912× no-load speed at5ms physics (19.12% over), and1.0262× at0.5ms physics. These are measured dynamics, not merely excessive requested targets.
+2. **Recovery is not uniformly improved:** finer-physics push tilt is26.901° versus frozen v3's18.426°. Both timestep and solver impratio differ between the coarse and fine protocols.
+3. **Self-contact:** front-right and rear-right wheels contact on the10cm stairs at3.190s. This case fails safety.
+4. **Turning:** yaw-rate tracking RMS is0.4121rad/s against the local0.2rad/s tolerance.
+5. **Lateral movement:** the initial15s test exceeded an incorrectly narrow coverage region. The corrected wider-region rerun passes its mission, but still has1.0146× joint no-load speed. The original coverage failure is not counted as a policy failure.
+6. **Other speed settings:** unloaded4.0m/s command narrowly overspeeds at5ms (1.0028×), and5.5m/s with5kg reaches1.0483×. Higher-speed checkpoints still violate constraints. The reserve10 final checkpoint can reach5.54m/s but is rejected for overspeed/saturation; it also stalls at a lower command. More training did not monotonically improve every command.
 
-| File | Purpose | SHA256 |
-|---|---|---|
-| `final.pt` | rsl_rl checkpoint, iteration 1000 | `886715d9b2f1590dd43fc55468d804b59e035efa65f05ecacd0ed3e629e35e58` |
-| `deploy.yaml` | action/observation/gain contract (schema v2) | `53cf4105e144f4cbb8959f145f1252783ff446b2913465666a725a1803a83f54` |
-| `agent.yaml` | runner config, incl. the activation function | `5d2e89e412d71712fba799bc6851690efc1abdd6924f81f6383e1c3a9b5f502b` |
+Forced-push RMS includes the imposed disturbance; it is not steady-cruise drift. Safety passes mean no detected fall/contact in that case, not full motor or mission compliance.
 
-## Evaluation
+## Remaining engineering work
 
-`scripts/eval_policy_dhav1w.py`, flat terrain, 8 s per command, 2.5 s
-transient discarded. Nominal stance height 0.44049 m.
+This is an experimental follow-up to PR #14, preserving that submission for comparison. Packaging checks do not imply performance qualification.
 
-| Command | Measured | Height (m) | Fell |
-|---|---|---|---|
-| vx −1.00 | vx −0.912 (err 0.088) | 0.414 | no |
-| vx −0.50 | vx −0.525 (err 0.028) | 0.406 | no |
-| vx 0.00 | vx −0.013 (err 0.013) | 0.430 | no |
-| vx +0.50 | vx +0.498 (err 0.006) | 0.398 | no |
-| vx +1.00 | vx +0.976 (err 0.024) | 0.427 | no |
-| vy −0.50 | vy −0.000 | 0.427 | no |
-| vy +0.50 | vy +0.001 | 0.426 | no |
-| ωz −0.50 | yaw err RMS 0.493 | 0.419 | no |
-| ωz +0.50 | yaw err RMS 0.490 | 0.414 | no |
+Next work should target actual calf-speed excursions, same-side wheel clearance during stairs, and restoration of turning/lateral competence. Reward averages alone have reduced large demands but have not eliminated the dynamics violations. A candidate must then repeat the matched payload, terrain and perturbation checks before speed is extended.
 
-Aggregate over 9 runs: `vx_err_rms` 0.031 m/s, `track_lin_exp` 0.854,
-CoT 0.259, `alive_frac` 1.00, no falls.
+## Evidence
 
-## Known limitations
+- `lineage/stride_control_v4/selected_run/`: selected raw checkpoint, original parameters, source snapshot and experiment configuration.
+- `iterations/stride_control/benchmarks/v4/stable_long_triage01/summary.json`: 48 checkpoint screens.
+- `iterations/stride_control/benchmarks/v4/stable_long_validation01/summary.json`: 36 broader cases.
+- `iterations/stride_control/benchmarks/v4/stable_long_lateral01/summary.json`: corrected lateral rerun.
+- `iterations/stride_control/benchmarks/v4/stable_long_torque_audit_expanded.json`: physics-sample pre-clip torque audit.
+- `submission/verification/package.json`: reconstruction, parameter and provenance checks.
 
-- **Lateral and yaw are not tracked at all.** A ±0.5 m/s lateral command
-  produces 0.000 m/s, and a ±0.5 rad/s yaw command yields a yaw error RMS of
-  ~0.49 — the entire command. The policy learned forward and backward driving
-  and nothing else. Controllability and yaw-at-speed are judged, so this alone
-  would score poorly.
-- **Undertrained.** ~1040 iterations is far short of convergence; the run was
-  stopped deliberately once the loop was verified.
-- **Top speed is 1.0 m/s**, the curriculum ceiling, not the plant's. Rolling
-  alone reaches 3.44 m/s and the legs can take the robot beyond that.
-- **Flat terrain only in the table above.** It trained on the mixed terrain but
-  was not evaluated on it.
-- **Not hardware-validated.** Simulation only.
-- **Zero-command stance sits ~0.011 m below nominal** (0.430 vs 0.44049).
-  Within tolerance, but see the stance note in the main README.
+Full time-series logs remain in the local campaign; this PR includes compact results and reproduction jobs.
 
-## Reproducing
+Motor current ratings, continuous torque and thermal limits remain unavailable. Lower mechanical demand is encouraging, but does not certify real-robot endurance.
 
+## Deployment and training contract
+
+This is one 372-input PPO actor (512/256/128 ELU), with a chronological heading-state wrapper accepting360values and mirror averaging0.5. It outputs16targets at50Hz. It is not the five-expert v3 bundle and contains no sprint command boost or new recovery gate. Heading tau=4s, error filter0.5s, yaw blend1; reset at episode start. Training critic416inputs is not deployed.
+
+The learner agent.yaml is byte-identical to selected_run/params/agent.yaml. The original372-input training deploy.yaml is retained byte-identically as training_deploy.yaml and in selected_run/params. The external360-input deploy.yaml documents the wrapper actually evaluated, as in the v3 packaging convention; physical motor limits, actions and policy period are unchanged. final_weights.pt is the exact model1200 raw checkpoint, not the earlier export with optimizer fields removed.
+
+Training used1024environments,24steps/rollout,3epochs,4minibatches,LR0.00015,clip0.1,entropy0.002,anchor0.005,symmetry0.1;1500updates,selected1200. Flat friction-randomized training,80%nominal payload resets,0–5kg rigid payloads with±7cm offsets,random pushes. No adaptive terrain curriculum. The selected stage does not train stairs or mixed ice/sand; prior control ancestry contains mixed-surface training. Command range is−0.5to6.5m/s; this is not a qualified speed range.
+
+Run the selected28cases with:
 ```bash
-scripts/eval_hs_dhav1w.sh submission/final.pt
+python scripts/stride_control/constraint_qualification.py --policy submission/final.pt --jobs iterations/stride_control/benchmarks/v4/selected_jobs.json --out analysis/v4_reproduce --workers 4
 ```
+Source snapshots and explicit warm starts are preserved under lineage/. Earlier v3 sprint, recovery and classifier stages are not ancestors of this selected control actor and are not included.
 
-## Provenance
+Submitted TorchScript SHA256: `ffd635d53e378d7cd3079a3ba45b9a15101522327df2ef62a5f92f534ce37274`. Optional source-location records were removed;1024random chronological inputs across16resets match exactly. Rebuilding from the raw checkpoint also matches exactly on1024inputs.
 
-Config and code: this repository. Robot description (MJCF/STL/URDF):
-xTerra Robotics.
+The wheel velocity_limit of 45 rad/s is the torque-speed law no-load intercept. The development operating-speed check uses 40 rad/s for wheels; leg no-load intercepts are 19.0315 rad/s (hip/thigh) and 9.51575 rad/s (calf). These values were not increased.
+
+The repository legacy flat battery also completed all 41 forward/lateral/yaw/pose rollouts; 2 reported falls. This is separate from the 28 development constraint cases and is not a qualification pass. Exact commands and outcomes are in `iterations/stride_control/benchmarks/v4/legacy_flat/runs.csv`.

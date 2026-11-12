@@ -1,0 +1,23 @@
+[
+  {
+    "name": "reserve25_1200_lateral_correct_coverage",
+    "command": 0.0,
+    "duration": 15.0,
+    "seed": 55311,
+    "scenario_extra": {
+      "category": "tracking",
+      "target_distance_m": null,
+      "cmd_vel": [
+        0.0,
+        0.5,
+        0.0
+      ],
+      "coverage_bounds_m": [
+        -20.0,
+        105.0,
+        -20.0,
+        20.0
+      ]
+    }
+  }
+]

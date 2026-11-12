@@ -1,0 +1,12 @@
+{
+  "raw_checkpoint_sha256": "80970dd6c5f6e520ac9c1cbe06e126a04fd67a4b09070000a35d001100a55c13",
+  "policy_sha256": "ffd635d53e378d7cd3079a3ba45b9a15101522327df2ef62a5f92f534ce37274",
+  "agent_bytes_match": true,
+  "raw_training_deploy_bytes_match": true,
+  "physical_deploy_parameters_match": true,
+  "external_deploy_is_documented_heading_wrapper": true,
+  "reconstruction_inputs": 1024,
+  "maximum_action_error": 0.0,
+  "warm_start_hash_matches": true,
+  "source_hashes_match": true
+}

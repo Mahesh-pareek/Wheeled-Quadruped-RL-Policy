@@ -1,0 +1,10 @@
+[
+  {
+    "path": "final.pt",
+    "original_sha256": "4fe0f97a6a3d57156d9ebd234c34c7b09a285ff9f250eb2c8791884a13484131",
+    "sanitized_sha256": "ffd635d53e378d7cd3079a3ba45b9a15101522327df2ef62a5f92f534ce37274",
+    "removed_debug_records": 8,
+    "verification_inputs": 1024,
+    "maximum_action_error": 0.0
+  }
+]

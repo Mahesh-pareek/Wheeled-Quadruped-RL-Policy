@@ -1,0 +1,23 @@
+{
+  "source": "frozen v3 control expert without sprint command boost",
+  "source_sha256": "4d3a6075145321ababa21f37f3c9c45faa27e0468e173c148dc7844126124458",
+  "state": {
+    "stateful": true,
+    "kind": "heading_error_filters",
+    "batch_size": 1,
+    "call": "one chronological call every 0.02 seconds",
+    "reset": "call reset() at episode start; full observation backfill also resets",
+    "tau_i_s": 4.0,
+    "tau_e_s": 0.5,
+    "integral_clip_rad": 1.5,
+    "reset_when_stopped": false,
+    "legacy_gyro_backfill_reset": false,
+    "yaw_rate_blend": 1.0
+  },
+  "export": {
+    "symmetry_weight": 0.5,
+    "integral_gain_added": 8.0,
+    "turn_gain": null
+  },
+  "sha256": "e18b4c5e6baab67ce713d8c455c629a5eec72034f23a25940663d86fb862f736"
+}
