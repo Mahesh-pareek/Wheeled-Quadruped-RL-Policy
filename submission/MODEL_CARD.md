@@ -39,8 +39,9 @@ The same lock also happens mid-run, for example after a fast turn at 8.5 m/s (ph
 stick full forward until the command went below 7). Sprint retry: once the confidence hold has lasted 1.5 s with
 Stride's guard quiet the whole time, the wrapper clears the hold and grants another 75-tick window. Stride's
 tilt/rate/innovation guard is untouched, and no retry happens while it is active.
-**Arena note:** the results below were scored with the retry off (`--retry_s 0`). In arena round 3, turning the retry
-on cost one extra self-collision run on rubble at speed (seed 43) and changed nothing else.
+Arena effect of the retry (same router, retry off vs on): falls unchanged, unsafe runs +1 / +4 (self-collisions at
+full speed on rubble: hard0_full8, dense5_full8, vhard10), mean progress +1 point, and sprint runs that start from
+rest or re-sprint after a stop / speed change / turn gain 0.5-1 m/s in best 2 s (L3 sprint_yaw029_straight 5.05 -> 6.02).
 
 ## Why the switch sits at 2.0 / 2.5 m/s
 The arena shows where each net is stronger. Around 2 m/s under a 300 N lateral shove with 10 kg (L3), Stride falls 8/16
@@ -52,13 +53,14 @@ but failed L4mid; 2.0/2.5 keeps cmd 2 on the slow net and everything from 2.5 m/
 
 | policy | falls s42 / s43 | unsafe runs (fall or self-collision) s42 / s43 | flat dash cmd 8.5, best 2 s |
 |---|---|---|---|
-| **this (v3, switch 2.0 / 2.5, spikepush600)** | **25 / 26** | 80 / 73 | **8.73 m/s** |
+| **this (v3: switch 2.0 / 2.5, spikepush600, sprint retry 1.5 s)** | **25 / 26** | 81 / 77 | **8.73 m/s** |
+| v3 with the retry off | 25 / 26 | 80 / 73 | 8.73 |
 | v2 (switch 2.0 / 2.5, spike600) | 36 / 39 | 79 / 71 | 8.73 |
 | v1 (switch 0.45 / 0.65) | 47 / 47 | 95 / 87 | 8.73 |
 | router A (smooth blend 0.3-0.8, it21b slow net) | 48 / 53 | 114 / 105 | 8.73 |
 
 v3 versus v2, per run: clean->fall 3 / 4, fall->clean 7 / 10; clean->unsafe 18 / 17, unsafe->clean 17 / 15 (some
-falls became self-collisions). Mean progress 0.635 -> 0.650 / 0.636 -> 0.655. L4mid (4-6 m/s seams, 120 runs per seed,
+falls became self-collisions). Mean progress 0.635 -> 0.650 / 0.636 -> 0.655 (0.660 / 0.665 with the retry on). L4mid (4-6 m/s seams, 120 runs per seed,
 Stride drives there): identical (falls 8 / 5). Gains: shoves while braking from 1.5 m/s (7 -> 1 falls over both seeds),
 yaw-command shoves (8 -> 0 falls), a 400 N shove right after a 0 -> 2 step (16 -> 9), slick stairs with a heavy payload.
 Costs: more self-collisions under shoves while braking from 2-3 m/s (brake20 0 -> 2 falls on seed 43, brake30 +3 / +3
