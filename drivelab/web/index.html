@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>DriveLab</title>
+<script type="importmap">
+{ "imports": { "three": "__THREE__", "three/addons/controls/OrbitControls.js": "__ORBIT__" } }
+</script>
+<style>
+:root{
+  --bg:#0d1117; --panel:#151b23; --panel2:#1c2430; --line:#2a3441; --text:#dfe6ee; --dim:#8b98a8;
+  --accent:#4cc2ff; --cmd:#ffb347; --ok:#4ade80; --bad:#ff5c6c; --warn:#facc15;
+  --mono: ui-monospace, "JetBrains Mono", "SFMono-Regular", Menlo, Consolas, monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font:13px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden;
+  -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:none}
+button,select,input{font:inherit;color:inherit}
+button{background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:5px 9px;cursor:pointer}
+button:hover{border-color:var(--accent)}
+button.on{background:#12354a;border-color:var(--accent)}
+button.danger{border-color:#5a2a31}
+select,input[type=number]{background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:4px 6px}
+input[type=number]{width:64px;font-family:var(--mono)}
+input[type=range]{accent-color:var(--accent);width:100%}
+
+#app{display:grid;height:100%;grid-template-columns:minmax(0,1fr) 430px;grid-template-rows:auto minmax(320px,1fr) auto;
+  grid-template-areas:"top top" "view graphs" "ctl graphs"}
+#top{grid-area:top;display:flex;gap:10px;align-items:center;padding:6px 10px;background:var(--panel);border-bottom:1px solid var(--line);flex-wrap:wrap}
+#top .brand{font-weight:700;letter-spacing:.5px}
+#top .brand b{color:var(--accent)}
+#status{display:flex;gap:12px;font-family:var(--mono);font-size:12px;color:var(--dim);flex-wrap:wrap;margin-left:auto}
+#status .v{color:var(--text)}
+.pill{padding:1px 7px;border-radius:9px;border:1px solid var(--line)}
+.pill.ok{color:var(--ok);border-color:#1f5134}.pill.bad{color:var(--bad);border-color:#5a2a31}.pill.warn{color:var(--warn);border-color:#5a4e1a}
+
+#view{grid-area:view;position:relative;min-height:0;background:#0a0e13}
+#view canvas{display:block;width:100%;height:100%}
+#mini{position:absolute;top:10px;right:10px;width:260px;height:230px;border:1px solid var(--line);border-radius:10px;
+  background:radial-gradient(ellipse at 50% 40%,#1b2633 0%,#0c1117 75%);overflow:hidden;box-shadow:0 6px 24px #0008}
+#mini canvas{width:100%;height:100%}
+#mini .lbl{position:absolute;left:8px;top:6px;font-size:11px;color:var(--dim);pointer-events:none}
+#mini .att{position:absolute;left:8px;bottom:6px;font-family:var(--mono);font-size:11px;pointer-events:none;line-height:1.3}
+#mini .legend{position:absolute;right:8px;bottom:6px;font-size:10px;color:var(--dim);text-align:right;pointer-events:none;line-height:1.35}
+.sw{display:inline-block;width:9px;height:3px;vertical-align:middle;margin-right:3px}
+#hud{position:absolute;left:10px;top:10px;font-family:var(--mono);font-size:12px;background:#0d1117c0;border:1px solid var(--line);
+  border-radius:8px;padding:6px 9px;pointer-events:none;line-height:1.45}
+#hud .big{font-size:20px;font-weight:700}
+#banner{position:absolute;left:50%;top:14px;transform:translateX(-50%);padding:6px 14px;border-radius:8px;font-weight:700;display:none}
+#banner.fall{display:block;background:#5a1d26;border:1px solid var(--bad);color:#ffd6db}
+#banner.link{display:block;background:#4a3d10;border:1px solid var(--warn);color:#fff2b3}
+#camsel{position:absolute;left:10px;bottom:10px;display:flex;gap:4px}
+/* self-collision alarm */
+#scglow{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .08s;
+  box-shadow:inset 0 0 70px 28px rgba(255,35,60,.85), inset 0 0 0 3px rgba(255,60,80,.9)}
+body.tiltev #scglow{opacity:1;animation:tiltpulse .6s ease-in-out infinite alternate}
+@keyframes tiltpulse{from{box-shadow:inset 0 0 50px 18px rgba(255,170,40,.55), inset 0 0 0 3px rgba(255,180,60,.9)}
+  to{box-shadow:inset 0 0 100px 40px rgba(255,170,40,.85), inset 0 0 0 4px rgba(255,200,80,1)}}
+body.tiltev #mini{border-color:#ffb347}
+body.selfcol #scglow{opacity:1;animation:scpulse .45s ease-in-out infinite alternate}
+@keyframes scpulse{from{box-shadow:inset 0 0 50px 18px rgba(255,35,60,.7), inset 0 0 0 3px rgba(255,60,80,.9)}
+  to{box-shadow:inset 0 0 110px 45px rgba(255,35,60,.95), inset 0 0 0 4px rgba(255,90,100,1)}}
+body.selfcol #mini{border-color:var(--bad);box-shadow:0 0 18px #ff2a40aa}
+#sctoast{position:absolute;left:10px;top:162px;z-index:20;width:min(540px,calc(100% - 290px));display:none;
+  background:#2a0f15f2;border:1px solid var(--bad);border-radius:10px;padding:8px 12px;font-family:var(--mono);font-size:12px;
+  line-height:1.45;box-shadow:0 10px 30px #000a;cursor:pointer}
+#sctoast.show{display:block}
+@media (max-width:900px){#sctoast{top:auto;bottom:62px;left:6px;width:calc(100% - 12px);font-size:11px}}
+#sctoast .h{color:#ff8a96;font-weight:700;font-size:14px;font-family:system-ui,sans-serif}
+#sctoast .c{color:var(--cmd);font-weight:700}
+#sctoast a{color:var(--accent)}
+#evlist{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:11px;margin-bottom:6px}
+#evlist td,#evlist th{padding:2px 4px;border-bottom:1px solid #1f2731;text-align:left;vertical-align:top}
+#evlist th{color:var(--dim);font-weight:500}
+#evlist a{color:var(--accent)}
+#evlist tr.open td{color:#ff8a96}
+.evtag{color:#111;font-weight:700;font-size:10px;padding:1px 5px;border-radius:4px;white-space:nowrap}
+input.thr{width:44px;padding:1px 3px}
+button.mini{padding:1px 6px;font-size:11px}
+.scopts{display:flex;gap:12px;font-size:12px;color:var(--dim);margin:2px 2px 6px;flex-wrap:wrap}
+
+
+#graphs{grid-area:graphs;background:var(--panel);border-left:1px solid var(--line);overflow-y:auto;padding:6px 8px 10px;touch-action:pan-y}
+#graphs h3{margin:6px 2px 4px;font-size:11px;color:var(--dim);text-transform:uppercase;letter-spacing:.8px;display:flex;justify-content:space-between}
+.plot{position:relative;height:112px;margin-bottom:6px;background:#0f141b;border:1px solid var(--line);border-radius:6px}
+.plot canvas{width:100%;height:100%;display:block}
+.plot .t{position:absolute;left:6px;top:3px;font-size:11px;font-weight:600;pointer-events:none}
+.plot .k{position:absolute;right:6px;top:3px;font-family:var(--mono);font-size:11px;pointer-events:none;text-align:right}
+#p_tau{height:230px}
+#tauCtl{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin:-2px 0 8px}
+#tauCtl .chip{padding:2px 6px;font-size:11px;display:flex;gap:4px;align-items:center;opacity:.4}
+#tauCtl .chip.on{opacity:1;background:#1b2836}
+#tauCtl .sep{width:6px}
+#tauCtl select{font-size:11px;padding:2px 4px}
+#wheels{display:flex;gap:6px;margin:4px 0 8px}
+#wheels div{flex:1;text-align:center;padding:4px 0;border-radius:6px;border:1px solid var(--line);font-family:var(--mono);font-size:11px}
+#wheels .down{background:#123623;border-color:#1f5134;color:var(--ok)}
+#wheels .up{background:#3a1a1f;border-color:#5a2a31;color:var(--bad)}
+#jtab{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:11px}
+#jtab td,#jtab th{padding:1px 4px;text-align:right;border-bottom:1px solid #1f2731}
+#jtab th{color:var(--dim);font-weight:500}
+#jtab td:first-child,#jtab th:first-child{text-align:left}
+.bar{height:6px;background:#22303e;border-radius:3px;position:relative;min-width:50px}
+.bar i{position:absolute;top:0;bottom:0;background:var(--accent);border-radius:3px}
+
+#ctl{grid-area:ctl;background:var(--panel);border-top:1px solid var(--line);padding:8px 10px;display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap;max-height:42vh;overflow-y:auto;touch-action:pan-y}
+.row input[type=range]{width:130px}
+.box{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:6px 8px;display:flex;flex-direction:column;gap:5px}
+.box .h{font-size:11px;color:var(--dim);text-transform:uppercase;letter-spacing:.7px}
+.row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.row label{color:var(--dim);font-size:12px;min-width:20px}
+.stick{width:150px;height:150px;border-radius:50%;background:radial-gradient(circle,#1f2a37 0%,#141b24 70%);border:1px solid var(--line);position:relative;touch-action:none;flex:none}
+.stick::before,.stick::after{content:"";position:absolute;background:#2b3846}
+.stick::before{left:50%;top:6px;bottom:6px;width:1px}
+.stick::after{top:50%;left:6px;right:6px;height:1px}
+.stick .knob{position:absolute;width:54px;height:54px;margin:-27px 0 0 -27px;left:50%;top:50%;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#7fd6ff,#2b8fc4);box-shadow:0 2px 10px #0009;pointer-events:none}
+.stick .cap{position:absolute;left:0;right:0;bottom:-18px;text-align:center;font-size:11px;color:var(--dim)}
+.sticks{display:flex;gap:22px;align-items:center;padding-bottom:16px}
+.cmdread{font-family:var(--mono);font-size:13px;line-height:1.5;min-width:150px}
+.cmdread .c{color:var(--cmd);font-weight:700}
+.kbd{font-family:var(--mono);font-size:11px;color:var(--dim)}
+.small{font-size:11px;color:var(--dim)}
+#mobileTabs{display:none}
+
+/* ----- phone / narrow ----- */
+@media (max-width: 900px){
+  #app{grid-template-columns:100%;grid-template-rows:auto minmax(0,1fr) auto auto;grid-template-areas:"top" "view" "tabs" "ctl"}
+  #graphs{grid-area:view;display:none;border-left:none}
+  body.show-graphs #graphs{display:block}
+  body.show-graphs #view{display:none}
+  #mini{width:42vw;max-width:220px;height:36vw;max-height:190px;top:6px;right:6px}
+  #hud{font-size:11px;padding:4px 6px}#hud .big{font-size:16px}
+  #mobileTabs{grid-area:tabs;display:flex;gap:4px;padding:4px 6px;background:var(--panel);border-top:1px solid var(--line)}
+  #mobileTabs button{flex:1}
+  #ctl{padding:6px;gap:6px;justify-content:center}
+  #ctl .box.desk{display:none}
+  body.show-setup #ctl .box.desk{display:flex}
+  .stick{width:38vw;height:38vw;max-width:170px;max-height:170px}
+  .sticks{gap:2vw;width:100%;justify-content:space-between;padding:0 1vw 16px}
+  .stick{width:34vw;height:34vw}
+  .cmdread{min-width:0;font-size:12px}
+  #ctl{max-height:none;overflow:visible}
+  #status{font-size:11px;gap:8px}
+  #top{padding:4px 6px;gap:6px}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="top">
+    <span class="brand">Drive<b>Lab</b></span>
+    <select id="world" title="world"></select>
+    <button id="btnReset" title="respawn (R)">Reset</button>
+    <button id="btnPause" title="pause (P)">Pause</button>
+    <div id="status">
+      <span>t <span class="v" id="sT">-</span>s</span>
+      <span>RTF <span class="v" id="sRtf">-</span></span>
+      <span id="sLink" class="pill warn">connecting</span>
+      <span>ctrl <span class="v" id="sFrom">-</span></span>
+      <span id="sSc" class="pill ok" title="events this session">events 0</span>
+      <a href="/joints" target="_blank" class="pill" style="color:var(--accent);text-decoration:none">joint monitor ↗</a>
+    </div>
+  </div>
+
+  <div id="view">
+    <canvas id="c3d"></canvas>
+    <div id="hud">
+      <div><span class="big" id="hV">0.00</span> m/s <span class="small">fwd</span></div>
+      <div>cmd <span id="hCmd" style="color:var(--cmd)">0.00 0.00 0.00</span></div>
+      <div>tilt <span id="hTilt">0</span>° · z <span id="hZ">0</span> m</div>
+      <div>dist <span id="hDist">0</span> m · drift <span id="hDrift">0</span> m</div>
+      <div id="hMedia" style="display:none"></div>
+      <div id="hObj" style="display:none"></div>
+    </div>
+    <div id="banner"></div>
+    <div id="scglow"></div>
+    <div id="sctoast"></div>
+    <div id="mini">
+      <canvas id="cmini"></canvas>
+      <div class="lbl">attitude · heading-aligned</div>
+      <div class="att" id="mAtt"></div>
+      <div class="legend"><span class="sw" style="background:var(--cmd)"></span>cmd v<br><span class="sw" style="background:var(--accent)"></span>actual v<br><span class="sw" style="background:#c084fc"></span>body up</div>
+    </div>
+    <div id="camsel">
+      <button data-cam="chase" class="on">Chase</button>
+      <button data-cam="orbit">Orbit</button>
+      <button data-cam="top">Top</button>
+      <button data-cam="side">Side</button>
+    </div>
+  </div>
+
+  <div id="graphs">
+    <h3><span>Events</span><span id="evInfo"></span></h3>
+    <div class="scopts">
+      <label><input type="checkbox" id="evSC" checked> self-collision</label>
+      <label><input type="checkbox" id="evRoll" checked> tilt L/R beyond ±<input type="number" id="evRollThr" value="18" step="1" min="1" class="thr">°</label>
+      <label><input type="checkbox" id="evPitch" checked> pitch beyond ±<input type="number" id="evPitchThr" value="18" step="1" min="1" class="thr">°</label>
+    </div>
+    <div class="scopts">
+      <span id="evHome"></span><button id="evRehome" class="mini" title="use the current attitude as the standing reference">re-home</button>
+      <label><input type="checkbox" id="evPause"> pause on event</label>
+      <label><input type="checkbox" id="scBeep" checked> beep</label>
+    </div>
+    <table id="evlist"><tr><th>#</th><th>event</th><th>t [s]</th><th>dur</th><th>what</th><th>cmd</th><th></th></tr></table>
+    <h3><span>Velocity · body frame</span><span><span class="sw" style="background:var(--cmd)"></span>cmd <span class="sw" style="background:var(--accent)"></span>actual</span></h3>
+    <div class="plot" id="p_vx"></div>
+    <div class="plot" id="p_vy"></div>
+    <div class="plot" id="p_wz"></div>
+    <div class="plot" id="p_vz"></div>
+    <h3><span>Attitude</span><span>window <select id="win"><option>5</option><option selected>10</option><option>20</option><option>30</option></select> s</span></h3>
+    <div class="plot" id="p_rp"></div>
+    <div class="plot" id="p_yaw"></div>
+    <div class="plot" id="p_rates"></div>
+    <div class="plot" id="p_h"></div>
+    <h3><span>Path</span></h3>
+    <div class="plot" id="p_drift"></div>
+    <div class="plot" id="p_media" style="display:none"></div>
+    <h3><span>Motor torques · all 16</span><span class="small">colour = joint, line = leg; dotted = limits</span></h3>
+    <div class="plot" id="p_tau"></div>
+    <div id="tauCtl"></div>
+    <h3><span>Wheel contact</span><span id="contactsTxt"></span></h3>
+    <div id="wheels"><div id="wFL">FL</div><div id="wFR">FR</div><div id="wRL">RL</div><div id="wRR">RR</div></div>
+    <h3><span>Joints</span><span>q [rad] · dq · τ [N·m]</span></h3>
+    <table id="jtab"></table>
+  </div>
+
+  <div id="mobileTabs">
+    <button id="tabDrive" class="on">Drive</button>
+    <button id="tabGraphs">Graphs</button>
+    <button id="tabSetup">Setup</button>
+  </div>
+
+  <div id="ctl">
+    <div class="sticks">
+      <div class="stick" id="stickL"><div class="knob"></div><div class="cap">vx ↕ · vy ↔</div></div>
+      <div class="cmdread" id="cmdRead">
+        <div>vx <span class="c" id="cVx">+0.000</span></div>
+        <div>vy <span class="c" id="cVy">+0.000</span></div>
+        <div>wz <span class="c" id="cWz">+0.000</span></div>
+        <div class="small" id="cSrc">source: none</div>
+      </div>
+      <div class="stick" id="stickR"><div class="knob"></div><div class="cap">wz ↔</div></div>
+    </div>
+
+    <div class="box desk">
+      <div class="h">Stick / key full-scale</div>
+      <div class="row"><label>vx+</label><input type="number" id="mVxF" step="0.1"><label>vx−</label><input type="number" id="mVxB" step="0.1"></div>
+      <div class="row"><label>vy</label><input type="number" id="mVy" step="0.05"><label>wz</label><input type="number" id="mWz" step="0.05"></div>
+      <div class="row"><label style="min-width:auto"><input type="checkbox" id="unlock"> allow outside trained envelope</label></div>
+      <div class="kbd">W/S vx · A/D vy · Q/E wz · Space stop · R reset · P pause</div>
+    </div>
+
+    <div class="box desk">
+      <div class="h">Cruise (exact values)</div>
+      <div class="row"><label>vx</label><input type="number" id="hVx" step="0.1" value="0"><label>vy</label><input type="number" id="hVy" step="0.05" value="0"><label>wz</label><input type="number" id="hWz" step="0.05" value="0"></div>
+      <div class="row"><button id="btnHold">Hold these</button><button id="btnStop" class="danger">Stop (0)</button></div>
+      <div class="small">Holding overrides sticks until Stop.</div>
+    </div>
+
+    <div class="box desk" id="poseBox">
+      <div class="h">Pose command</div>
+      <div class="row"><label>Δh</label><input type="range" id="pH"><span class="kbd" id="pHv"></span></div>
+      <div class="row"><label>pit</label><input type="range" id="pP"><span class="kbd" id="pPv"></span></div>
+      <div class="row"><label>roll</label><input type="range" id="pR"><span class="kbd" id="pRv"></span></div>
+      <button id="btnPose0">Neutral pose</button>
+    </div>
+
+    <div class="box desk">
+      <div class="h">Disturb</div>
+      <div class="row"><label>kg</label><input type="number" id="payload" step="1" min="0" max="30" value="0"><button id="btnPayload">Apply (respawn)</button></div>
+      <div class="row"><label>kick</label><input type="number" id="kickV" step="0.25" value="1.0"><span class="small">m/s</span></div>
+      <div class="row"><button data-kick="L">◀ Left</button><button data-kick="R">Right ▶</button><button data-kick="F">Fwd</button><button data-kick="B">Back</button><button data-kick="U">Up</button></div>
+    </div>
+
+    <div class="box desk">
+      <div class="h">Session</div>
+      <div class="row"><button id="btn3d" class="on">3D on</button><button id="btnFull">Fullscreen</button></div>
+      <div class="small" id="logPath">log: -</div>
+      <div class="small" id="polPath"></div>
+    </div>
+  </div>
+</div>
+<script type="module" src="/app.js"></script>
+</body>
+</html>
