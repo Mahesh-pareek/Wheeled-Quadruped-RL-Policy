@@ -1,5 +1,7 @@
-# F2_spike600 + Stride step-warmup (arena label stride_v3__C_F2_spike600_stepwarm_r3)
-Composition: F2 hard switch (0.45/0.65, 0.2 s fade, slow = spike600) and Stride v3 wrapped by build/stride_retry.py
---retry_s 0 (confidence route suppressed 75 ticks after cmd crosses 7).
-Build: python -I router_f2/build/stride_retry.py router_f2/inputs/stride_v3 <tmp> --retry_s 0 ; python -I router_f2/build/lowspeed_router.py router_f2/inputs/spike600 <tmp> <out> --amend --switch 0.45,0.65 --fade_s 0.2
-Arena: identical to F2_spike600 on all 960 cases (4 levels x 2 seeds); flat dash 8.73; flat stand->8.5 8.65.
+# F2 router v2 (arena label stride_v3__C_F2hi2025_spike600_sw_r4)
+Composition: F2 hard switch (2.0/2.5, 0.2 s fade, slow = spike600) and Stride v3 wrapped by build/stride_retry.py
+--retry_s 0 (confidence route suppressed 75 ticks after cmd crosses 7). --amend forces Stride for pose / reverse commands.
+Build: python -I router_f2/build/stride_retry.py router_f2/inputs/stride_v3 <tmp> --retry_s 0 ; python -I router_f2/build/lowspeed_router.py router_f2/inputs/spike600 <tmp> <out> --amend --switch 2.0,2.5 --fade_s 0.2
+Arena vs v1 (switch 0.45/0.65): L0a-L3 falls 47/47 -> 36/39, unsafe 95/87 -> 79/71, L4mid identical, flat dash 8.73.
+Rejected alternatives: switch 4.0/4.5 and 5.0/5.5 (spike600 falls under 300 N shoves at 3-6 m/s), command slew 4 m/s^2
+(no arena gain), 2.5 ms sprint-trained slow net (self-collisions 46 -> 115).

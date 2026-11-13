@@ -16,6 +16,7 @@ fall->clean on both seeds; runs commanded above a policy's deploy vx limit are e
 | L0b_hard | ~10 cm dense rubble (phone-controller hard scene) + flat 8 m/s |
 | L1 | rubble seeds, payloads, pushes, weak motors, low grip |
 | L2 | router seams: commands crossing 0.3-0.8, shoves at the hand-over, braking hand-overs |
-| L3 | speed changes / sprint lock-up / switch-point seams / rubble entry at speed (new, not yet scored) |
+| L3 | speed changes / sprint lock-up / switch-point seams / rubble entry at speed |
+| L4mid | router seams at 4-6 m/s: cruise 3-7 with 300 N shoves, steps / brakes / toggles / ramp across the band, hard terrain (`L4mid_make.py`); used as a veto |
 | spd_flat, spd_top | unrandomized top-speed dashes (nominal) |
 Scenes: `xterra_loco/mjlab/assets/dhav1w/xmls/arena_*.xml` and the backtester scenes next to them.

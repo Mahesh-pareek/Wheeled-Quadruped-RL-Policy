@@ -2,7 +2,7 @@
 
 | path | what |
 |---|---|
-| `build/lowspeed_router.py` | builds the router .pt from a slow and a fast policy dir (`--switch lo,hi --fade_s` = F2 hard switch; without it, the older smoothstep blend "router A") |
+| `build/lowspeed_router.py` | builds the router .pt from a slow and a fast policy dir (`--switch lo,hi --fade_s` = F2 hard switch, used with `--switch 2.0,2.5`; without it, the older smoothstep blend "router A") |
 | `build/stride_retry.py` | Stride v3 wrapper: `--step_warmup` (used, 75), `--retry_s` (0 = off; sprint-retry was rejected: rubble contacts), `--slew` (command slew, experimental) |
 | `build/selfcheck.py`, `build/trace.py` | check a wrapper/router against its inputs on recorded backtester traces |
 | `inputs/spike600/` | slow net as exported (`policy.pt` md5 428f9f0f, debug info stripped, deploy limit vx 7.0) + its card |
@@ -33,4 +33,6 @@ it21b's own lineage (v6w5 -> it10_sfw -> it11_b -> it16_c -> it17_a -> it18_f ->
   at 2.5 ms / decimation 8 with the actuator delay rescaled. A2 retrained at 2.5 ms did NOT beat spike600 (more falls).
 - The it17/it20 sprint commands were drawn on [6, max(curriculum cap, 6)] and the tracking curriculum cap hovers
   5.5-6.75, so raising the ceiling never reached the commands. `XT17_SPRINT_HI` (`iterations/it17_fastcap/commands.py`)
-  sets the sprint top directly (experimental, under evaluation).
+  sets the sprint top directly. Tried with 2.5 ms physics (spike recipe + `XT17_SPRINT_HI=8.5`, 1200 it): top speed only
+  ~6.3-6.75 m/s, better under mid-speed shoves, but self-collisions 46 -> 115 in the arena (the 5 ms clearance tuning does
+  not carry over to 2.5 ms). Not used.

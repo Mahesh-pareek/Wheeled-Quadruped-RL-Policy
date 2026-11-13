@@ -1,4 +1,4 @@
-# F2 router v1: Stride v3 + spike600, hard switch, Stride step-warmup
+# F2 router v2: Stride v3 + spike600, hard switch at 2.0 / 2.5 m/s, Stride step-warmup
 
 One TorchScript `final.pt` for the DHAV-1W. Input: the standard 360-value deploy observation. Output: 16 actions
 (12 leg position targets + 4 wheel velocity targets) at 50 Hz. The deploy contract (`deploy.yaml`) is Stride v3's,
@@ -13,9 +13,9 @@ unchanged: vx -1..8.5, vy ±0.5, wz ±1, same observation order, gains and defau
                               wrapped by step-warmup
 
 speed memory s = max(cmd_x, min(s_prev, max(v_wheels, s_prev - 3 m/s^2 * 0.02 s)))
-selection: fast when s >= 0.65, slow when s <= 0.45, otherwise keep the previous selection (hysteresis)
+selection: fast when s >= 2.5, slow when s <= 2.0, otherwise keep the previous selection (hysteresis)
 w moves to the selected net at 1/0.2 s (timed 0.2 s crossfade; never rests half-and-half)
-amendments: Stride keeps control when cmd_x < -0.5 or any pose command is non-zero
+amendments: Stride keeps control when cmd_x < -0.5 or any pose command is non-zero (s forced to 2.7)
 ```
 
 Both nets run every tick. 13 networks in total (spike600 + Stride's nominal, pose, robust, sprint and recovery actors
@@ -32,19 +32,26 @@ EMA that starts near 0 after a stand), and the slow gait kept it locked at 3.7-4
 route for 75 ticks after the command crosses 7, which is what Stride already does at episode start. Stride's
 tilt/rate/innovation guard is untouched.
 
-## Results (arena, MuJoCo RK4 5 ms, 4 levels = 480 runs per seed)
+## Why the switch sits at 2.0 / 2.5 m/s
+The arena shows where each net is stronger. Around 2 m/s under a 300 N lateral shove with 10 kg (L3), Stride falls 8/16
+and spike600 0/16; from 3 to 6 m/s under the same shoves (L4mid) it is the other way round (cruise 3.0: Stride 0/16,
+spike600 9/16; cruise 5.0: 1 vs 14; step 3 -> 7 with a shove: 0 vs 15). Hand-overs at 4.0/4.5 or 5.0/5.5 won on L0a-L3
+but failed L4mid; 2.0/2.5 keeps cmd 2 on spike600 and everything from 2.5 m/s up on Stride.
+
+## Results (arena, MuJoCo RK4 5 ms, L0a + L0b + L1 + L2 + L3 = 624 runs per seed)
 
 | policy | falls s42 / s43 | unsafe runs (fall or self-collision) s42 / s43 | flat dash cmd 8.5, best 2 s |
 |---|---|---|---|
-| **this (F2 + spike600 + step-warmup)** | **24 / 25** | **63 / 56** | **8.73 m/s** |
-| router A (smooth blend, it21b slow net) | 29 / 33 | 76 / 74 | 8.73 |
-| Stride v3 alone | — | 96 (s42) | 8.73 |
-| spike600 alone (deploy limit 7.0) | 32 / 33 | 45 / 47 | 6.54 |
+| **this (v2, switch 2.0 / 2.5)** | **36 / 39** | **79 / 71** | **8.73 m/s** |
+| v1 (switch 0.45 / 0.65) | 47 / 47 | 95 / 87 | 8.73 |
+| router A (smooth blend 0.3-0.8, it21b slow net) | 48 / 53 | 114 / 105 | 8.73 |
 
-Versus router A, per case: strict clean->fall 1 / 0, fall->clean 4 / 8; clean->unsafe 2 / 0, unsafe->clean 15 / 18.
-Progress on cmd >= 2 runs unchanged. Step-warmup is arena-neutral (identical on all 960 cases) and fixes flat
-stand->8.5 (best 2 s 4.58 -> 8.65 m/s, laptop backtester). Levels: `arena/levels` (L0a holdout, L0b hard terrain,
-L1 rubble + payload/push/motor stress, L2 router seams; L3 speed-change level added, not yet scored).
+Versus v1, per case: clean->fall 7 / 8, fall->clean 18 / 16; clean->unsafe 5 / 6, unsafe->clean 21 / 22. Progress on
+cmd >= 2 runs +0.3 %. L4mid (4-6 m/s seams, 120 runs per seed): identical to v1 on every case (falls 8 / 5).
+Gains: low-grip wet floor, shoves around 2 m/s (L3), braking hand-overs. Costs: a shove right after a 0 -> 2 step
+(+4 falls per seed) and slick stairs at 2 m/s with a heavy payload (+2 / +3).
+Step-warmup fixes flat stand->8.5 (best 2 s 4.58 -> 8.65 m/s). Levels: `arena/levels` (L0a holdout, L0b hard terrain,
+L1 rubble + payload/push/motor stress, L2 router seams at 0.3-0.8, L3 speed changes and seams, L4mid seams at 4-6 m/s).
 
 ## Known limitations
 - Cruise 6.2 -> 8.5 still holds ~6.9 m/s: a one-tick Stride guard trip (body rate 8.2 > 8.0) at the step. A command
@@ -52,12 +59,13 @@ L1 rubble + payload/push/motor stress, L2 router seams; L3 speed-change level ad
 - Entering rubble at 8+ m/s: the guard detects it 0.2-0.5 s after entry and braking to < 4.5 m/s takes ~1 s;
   2/5 such local runs self-collide. No proprioceptive signal found that detects rubble earlier.
 - Low-speed sideways (vy) and turn-in-place are weaker than Stride alone (spike600 ignores vy).
-- Down-switch seam: braking through 0.45 (handover_brake) is where the remaining router falls are.
+- Around 2 m/s spike600 drives: weaker on slick stairs with heavy payloads and to a shove right after a 0 -> 2 step.
+- Stride drives above 2.5 m/s: mid-speed shoves are fine, but braking from 8.5 with shoves still falls ~half the time.
 
 ## Reproduce
 ```
-# exact rebuild from the two inputs (verified: max action diff 0.0, deploy.yaml identical)
+# exact rebuild from the two inputs (verified: max action diff 0.0, deploy.yaml identical; TorchScript debug info stripped from the shipped file)
 python -I router_f2/build/stride_retry.py router_f2/inputs/stride_v3 /tmp/stride_sw --step_warmup 75 --retry_s 0
-python -I router_f2/build/lowspeed_router.py router_f2/inputs/spike600 /tmp/stride_sw out --amend --switch 0.45,0.65 --fade_s 0.2
+python -I router_f2/build/lowspeed_router.py router_f2/inputs/spike600 /tmp/stride_sw out --amend --switch 2.0,2.5 --fade_s 0.2
 ```
 Retraining spike600 and the arena: see `router_f2/README.md` and `arena/README.md`.
