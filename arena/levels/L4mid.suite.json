@@ -1,0 +1,1712 @@
+{
+ "name": "L4mid",
+ "schema_version": 2,
+ "split": "arena",
+ "notes": "router seams at 4-6 m/s, 10 kg, 300 N shoves; see L4mid_make.py",
+ "scenarios": [
+  {
+   "category": "stress",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+   "cmd_vel": [
+    3.0,
+    0,
+    0.0
+   ],
+   "duration_s": 8,
+   "sim_timestep": 0.005,
+   "terminate_on_safety": true,
+   "randomize": {
+    "payload_kg": [
+     10,
+     10
+    ],
+    "payload_com_x": [
+     -0.07,
+     0.07
+    ],
+    "payload_com_y": [
+     -0.07,
+     0.07
+    ],
+    "payload_com_z": [
+     0.24,
+     0.24
+    ],
+    "friction_scale": [
+     0.35,
+     1.25
+    ],
+    "actuator_scale": [
+     0.85,
+     1.0
+    ],
+    "sensor_std": {
+     "base_ang_vel": [
+      0,
+      0.02
+     ],
+     "joint_vel_rel": [
+      0,
+      0.08
+     ]
+    },
+    "sensor_bias": {
+     "joint_pos_rel": [
+      -0.005,
+      0.005
+     ]
+    }
+   },
+   "id": "mid_cruise30_300N_ctrl",
+   "command_timeline": [
+    {
+     "time_s": 0,
+     "cmd_vel": [
+      3.0,
+      0,
+      0.0
+     ]
+    }
+   ],
+   "impulses": [
+    {
+     "duration_s": 0.15,
+     "force_n": 300,
+     "direction": [
+      0,
+      1,
+      0
+     ],
+     "frame": "base",
+     "point_base_m": [
+      0.15,
+      0,
+      0.15
+     ],
+     "start_s": 3.5
+    },
+    {
+     "duration_s": 0.15,
+     "force_n": 300,
+     "direction": [
+      0,
+      -1,
+      0
+     ],
+     "frame": "base",
+     "point_base_m": [
+      -0.15,
+      0,
+      0.15
+     ],
+     "start_s": 5.0
+    }
+   ]
+  },
+  {
+   "category": "stress",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+   "cmd_vel": [
+    4.2,
+    0,
+    0.0
+   ],
+   "duration_s": 8,
+   "sim_timestep": 0.005,
+   "terminate_on_safety": true,
+   "randomize": {
+    "payload_kg": [
+     10,
+     10
+    ],
+    "payload_com_x": [
+     -0.07,
+     0.07
+    ],
+    "payload_com_y": [
+     -0.07,
+     0.07
+    ],
+    "payload_com_z": [
+     0.24,
+     0.24
+    ],
+    "friction_scale": [
+     0.35,
+     1.25
+    ],
+    "actuator_scale": [
+     0.85,
+     1.0
+    ],
+    "sensor_std": {
+     "base_ang_vel": [
+      0,
+      0.02
+     ],
+     "joint_vel_rel": [
+      0,
+      0.08
+     ]
+    },
+    "sensor_bias": {
+     "joint_pos_rel": [
+      -0.005,
+      0.005
+     ]
+    }
+   },
+   "id": "mid_cruise42_300N_band",
+   "command_timeline": [
+    {
+     "time_s": 0,
+     "cmd_vel": [
+      4.2,
+      0,
+      0.0
+     ]
+    }
+   ],
+   "impulses": [
+    {
+     "duration_s": 0.15,
+     "force_n": 300,
+     "direction": [
+      0,
+      1,
+      0
+     ],
+     "frame": "base",
+     "point_base_m": [
+      0.15,
+      0,
+      0.15
+     ],
+     "start_s": 3.5
+    },
+    {
+     "duration_s": 0.15,
+     "force_n": 300,
+     "direction": [
+      0,
+      -1,
+      0
+     ],
+     "frame": "base",
+     "point_base_m": [
+      -0.15,
+      0,
+      0.15
+     ],
+     "start_s": 5.0
+    }
+   ]
+  },
+  {
+   "category": "stress",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+   "cmd_vel": [
+    5.0,
+    0,
+    0.0
+   ],
+   "duration_s": 8,
+   "sim_timestep": 0.005,
+   "terminate_on_safety": true,
+   "randomize": {
+    "payload_kg": [
+     10,
+     10
+    ],
+    "payload_com_x": [
+     -0.07,
+     0.07
+    ],
+    "payload_com_y": [
+     -0.07,
+     0.07
+    ],
+    "payload_com_z": [
+     0.24,
+     0.24
+    ],
+    "friction_scale": [
+     0.35,
+     1.25
+    ],
+    "actuator_scale": [
+     0.85,
+     1.0
+    ],
+    "sensor_std": {
+     "base_ang_vel": [
+      0,
+      0.02
+     ],
+     "joint_vel_rel": [
+      0,
+      0.08
+     ]
+    },
+    "sensor_bias": {
+     "joint_pos_rel": [
+      -0.005,
+      0.005
+     ]
+    }
+   },
+   "id": "mid_cruise50_300N_band",
+   "command_timeline": [
+    {
+     "time_s": 0,
+     "cmd_vel": [
+      5.0,
+      0,
+      0.0
+     ]
+    }
+   ],
+   "impulses": [
+    {
+     "duration_s": 0.15,
+     "force_n": 300,
+     "direction": [
+      0,
+      1,
+      0
+     ],
+     "frame": "base",
+     "point_base_m": [
+      0.15,
+      0,
+      0.15
+     ],
+     "start_s": 3.5
+    },
+    {
+     "duration_s": 0.15,
+     "force_n": 300,
+     "direction": [
+      0,
+      -1,
+      0
+     ],
+     "frame": "base",
+     "point_base_m": [
+      -0.15,
+      0,
+      0.15
+     ],
+     "start_s": 5.0
+    }
+   ]
+  },
+  {
+   "category": "stress",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+   "cmd_vel": [
+    5.8,
+    0,
+    0.0
+   ],
+   "duration_s": 8,
+   "sim_timestep": 0.005,
+   "terminate_on_safety": true,
+   "randomize": {
+    "payload_kg": [
+     10,
+     10
+    ],
+    "payload_com_x": [
+     -0.07,
+     0.07
+    ],
+    "payload_com_y": [
+     -0.07,
+     0.07
+    ],
+    "payload_com_z": [
+     0.24,
+     0.24
+    ],
+    "friction_scale": [
+     0.35,
+     1.25
+    ],
+    "actuator_scale": [
+     0.85,
+     1.0
+    ],
+    "sensor_std": {
+     "base_ang_vel": [
+      0,
+      0.02
+     ],
+     "joint_vel_rel": [
+      0,
+      0.08
+     ]
+    },
+    "sensor_bias": {
+     "joint_pos_rel": [
+      -0.005,
+      0.005
+     ]
+    }
+   },
+   "id": "mid_cruise58_300N_band",
+   "command_timeline": [
+    {
+     "time_s": 0,
+     "cmd_vel": [
+      5.8,
+      0,
+      0.0
+     ]
+    }
+   ],
+   "impulses": [
+    {
+     "duration_s": 0.15,
+     "force_n": 300,
+     "direction": [
+      0,
+      1,
+      0
+     ],
+     "frame": "base",
+     "point_base_m": [
+      0.15,
+      0,
+      0.15
+     ],
+     "start_s": 3.5
+    },
+    {
+     "duration_s": 0.15,
+     "force_n": 300,
+     "direction": [
+      0,
+      -1,
+      0
+     ],
+     "frame": "base",
+     "point_base_m": [
+      -0.15,
+      0,
+      0.15
+     ],
+     "start_s": 5.0
+    }
+   ]
+  },
+  {
+   "category": "stress",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+   "cmd_vel": [
+    7.0,
+    0,
+    0.0
+   ],
+   "duration_s": 8,
+   "sim_timestep": 0.005,
+   "terminate_on_safety": true,
+   "randomize": {
+    "payload_kg": [
+     10,
+     10
+    ],
+    "payload_com_x": [
+     -0.07,
+     0.07
+    ],
+    "payload_com_y": [
+     -0.07,
+     0.07
+    ],
+    "payload_com_z": [
+     0.24,
+     0.24
+    ],
+    "friction_scale": [
+     0.35,
+     1.25
+    ],
+    "actuator_scale": [
+     0.85,
+     1.0
+    ],
+    "sensor_std": {
+     "base_ang_vel": [
+      0,
+      0.02
+     ],
+     "joint_vel_rel": [
+      0,
+      0.08
+     ]
+    },
+    "sensor_bias": {
+     "joint_pos_rel": [
+      -0.005,
+      0.005
+     ]
+    }
+   },
+   "id": "mid_cruise70_300N_ctrl",
+   "command_timeline": [
+    {
+     "time_s": 0,
+     "cmd_vel": [
+      7.0,
+      0,
+      0.0
+     ]
+    }
+   ],
+   "impulses": [
+    {
+     "duration_s": 0.15,
+     "force_n": 300,
+     "direction": [
+      0,
+      1,
+      0
+     ],
+     "frame": "base",
+     "point_base_m": [
+      0.15,
+      0,
+      0.15
+     ],
+     "start_s": 3.5
+    },
+    {
+     "duration_s": 0.15,
+     "force_n": 300,
+     "direction": [
+      0,
+      -1,
+      0
+     ],
+     "frame": "base",
+     "point_base_m": [
+      -0.15,
+      0,
+      0.15
+     ],
+     "start_s": 5.0
+    }
+   ]
+  },
+  {
+   "category": "stress",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+   "cmd_vel": [
+    3.0,
+    0,
+    0.0
+   ],
+   "duration_s": 8,
+   "sim_timestep": 0.005,
+   "terminate_on_safety": true,
+   "randomize": {
+    "payload_kg": [
+     10,
+     10
+    ],
+    "payload_com_x": [
+     -0.07,
+     0.07
+    ],
+    "payload_com_y": [
+     -0.07,
+     0.07
+    ],
+    "payload_com_z": [
+     0.24,
+     0.24
+    ],
+    "friction_scale": [
+     0.35,
+     1.25
+    ],
+    "actuator_scale": [
+     0.85,
+     1.0
+    ],
+    "sensor_std": {
+     "base_ang_vel": [
+      0,
+      0.02
+     ],
+     "joint_vel_rel": [
+      0,
+      0.08
+     ]
+    },
+    "sensor_bias": {
+     "joint_pos_rel": [
+      -0.005,
+      0.005
+     ]
+    }
+   },
+   "id": "mid_up3_7_shove",
+   "command_timeline": [
+    {
+     "time_s": 0,
+     "cmd_vel": [
+      3.0,
+      0,
+      0.0
+     ]
+    },
+    {
+     "time_s": 3.0,
+     "cmd_vel": [
+      7.0,
+      0,
+      0.0
+     ]
+    }
+   ],
+   "impulses": [
+    {
+     "duration_s": 0.15,
+     "force_n": 300,
+     "direction": [
+      0,
+      1,
+      0
+     ],
+     "frame": "base",
+     "point_base_m": [
+      0.15,
+      0,
+      0.15
+     ],
+     "start_s": 3.1
+    }
+   ]
+  },
+  {
+   "category": "stress",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+   "cmd_vel": [
+    3.5,
+    0,
+    0.0
+   ],
+   "duration_s": 8,
+   "sim_timestep": 0.005,
+   "terminate_on_safety": true,
+   "randomize": {
+    "payload_kg": [
+     10,
+     10
+    ],
+    "payload_com_x": [
+     -0.07,
+     0.07
+    ],
+    "payload_com_y": [
+     -0.07,
+     0.07
+    ],
+    "payload_com_z": [
+     0.24,
+     0.24
+    ],
+    "friction_scale": [
+     0.35,
+     1.25
+    ],
+    "actuator_scale": [
+     0.85,
+     1.0
+    ],
+    "sensor_std": {
+     "base_ang_vel": [
+      0,
+      0.02
+     ],
+     "joint_vel_rel": [
+      0,
+      0.08
+     ]
+    },
+    "sensor_bias": {
+     "joint_pos_rel": [
+      -0.005,
+      0.005
+     ]
+    }
+   },
+   "id": "mid_up35_6_shove",
+   "command_timeline": [
+    {
+     "time_s": 0,
+     "cmd_vel": [
+      3.5,
+      0,
+      0.0
+     ]
+    },
+    {
+     "time_s": 3.0,
+     "cmd_vel": [
+      6.0,
+      0,
+      0.0
+     ]
+    }
+   ],
+   "impulses": [
+    {
+     "duration_s": 0.15,
+     "force_n": 300,
+     "direction": [
+      0,
+      1,
+      0
+     ],
+     "frame": "base",
+     "point_base_m": [
+      0.15,
+      0,
+      0.15
+     ],
+     "start_s": 3.1
+    }
+   ]
+  },
+  {
+   "category": "stress",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+   "cmd_vel": [
+    7.0,
+    0,
+    0.0
+   ],
+   "duration_s": 9,
+   "sim_timestep": 0.005,
+   "terminate_on_safety": true,
+   "randomize": {
+    "payload_kg": [
+     10,
+     10
+    ],
+    "payload_com_x": [
+     -0.07,
+     0.07
+    ],
+    "payload_com_y": [
+     -0.07,
+     0.07
+    ],
+    "payload_com_z": [
+     0.24,
+     0.24
+    ],
+    "friction_scale": [
+     0.35,
+     1.25
+    ],
+    "actuator_scale": [
+     0.85,
+     1.0
+    ],
+    "sensor_std": {
+     "base_ang_vel": [
+      0,
+      0.02
+     ],
+     "joint_vel_rel": [
+      0,
+      0.08
+     ]
+    },
+    "sensor_bias": {
+     "joint_pos_rel": [
+      -0.005,
+      0.005
+     ]
+    }
+   },
+   "id": "mid_brake7_3_shoves",
+   "command_timeline": [
+    {
+     "time_s": 0,
+     "cmd_vel": [
+      7.0,
+      0,
+      0.0
+     ]
+    },
+    {
+     "time_s": 4.0,
+     "cmd_vel": [
+      3.0,
+      0,
+      0.0
+     ]
+    }
+   ],
+   "impulses": [
+    {
+     "duration_s": 0.15,
+     "force_n": 300,
+     "direction": [
+      0,
+      1,
+      0
+     ],
+     "frame": "base",
+     "point_base_m": [
+      0.15,
+      0,
+      0.15
+     ],
+     "start_s": 4.7
+    },
+    {
+     "duration_s": 0.15,
+     "force_n": 300,
+     "direction": [
+      0,
+      -1,
+      0
+     ],
+     "frame": "base",
+     "point_base_m": [
+      -0.15,
+      0,
+      0.15
+     ],
+     "start_s": 5.2
+    }
+   ]
+  },
+  {
+   "category": "stress",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+   "cmd_vel": [
+    8.5,
+    0,
+    0.0
+   ],
+   "duration_s": 9,
+   "sim_timestep": 0.005,
+   "terminate_on_safety": true,
+   "randomize": {
+    "payload_kg": [
+     10,
+     10
+    ],
+    "payload_com_x": [
+     -0.07,
+     0.07
+    ],
+    "payload_com_y": [
+     -0.07,
+     0.07
+    ],
+    "payload_com_z": [
+     0.24,
+     0.24
+    ],
+    "friction_scale": [
+     0.35,
+     1.25
+    ],
+    "actuator_scale": [
+     0.85,
+     1.0
+    ],
+    "sensor_std": {
+     "base_ang_vel": [
+      0,
+      0.02
+     ],
+     "joint_vel_rel": [
+      0,
+      0.08
+     ]
+    },
+    "sensor_bias": {
+     "joint_pos_rel": [
+      -0.005,
+      0.005
+     ]
+    }
+   },
+   "id": "mid_brake85_2_shoves",
+   "command_timeline": [
+    {
+     "time_s": 0,
+     "cmd_vel": [
+      8.5,
+      0,
+      0.0
+     ]
+    },
+    {
+     "time_s": 4.0,
+     "cmd_vel": [
+      2.0,
+      0,
+      0.0
+     ]
+    }
+   ],
+   "impulses": [
+    {
+     "duration_s": 0.15,
+     "force_n": 300,
+     "direction": [
+      0,
+      1,
+      0
+     ],
+     "frame": "base",
+     "point_base_m": [
+      0.15,
+      0,
+      0.15
+     ],
+     "start_s": 5.6
+    },
+    {
+     "duration_s": 0.15,
+     "force_n": 300,
+     "direction": [
+      0,
+      -1,
+      0
+     ],
+     "frame": "base",
+     "point_base_m": [
+      -0.15,
+      0,
+      0.15
+     ],
+     "start_s": 6.4
+    }
+   ]
+  },
+  {
+   "category": "stress",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+   "cmd_vel": [
+    3.5,
+    0,
+    0.0
+   ],
+   "duration_s": 9,
+   "sim_timestep": 0.005,
+   "terminate_on_safety": true,
+   "randomize": {
+    "payload_kg": [
+     10,
+     10
+    ],
+    "payload_com_x": [
+     -0.07,
+     0.07
+    ],
+    "payload_com_y": [
+     -0.07,
+     0.07
+    ],
+    "payload_com_z": [
+     0.24,
+     0.24
+    ],
+    "friction_scale": [
+     0.35,
+     1.25
+    ],
+    "actuator_scale": [
+     0.85,
+     1.0
+    ],
+    "sensor_std": {
+     "base_ang_vel": [
+      0,
+      0.02
+     ],
+     "joint_vel_rel": [
+      0,
+      0.08
+     ]
+    },
+    "sensor_bias": {
+     "joint_pos_rel": [
+      -0.005,
+      0.005
+     ]
+    }
+   },
+   "id": "mid_toggle_band",
+   "command_timeline": [
+    {
+     "time_s": 0,
+     "cmd_vel": [
+      3.5,
+      0,
+      0.0
+     ]
+    },
+    {
+     "time_s": 1.0,
+     "cmd_vel": [
+      6.0,
+      0,
+      0.0
+     ]
+    },
+    {
+     "time_s": 2.0,
+     "cmd_vel": [
+      3.8,
+      0,
+      0.0
+     ]
+    },
+    {
+     "time_s": 3.0,
+     "cmd_vel": [
+      6.0,
+      0,
+      0.0
+     ]
+    },
+    {
+     "time_s": 4.0,
+     "cmd_vel": [
+      3.8,
+      0,
+      0.0
+     ]
+    },
+    {
+     "time_s": 5.0,
+     "cmd_vel": [
+      6.0,
+      0,
+      0.0
+     ]
+    },
+    {
+     "time_s": 6.0,
+     "cmd_vel": [
+      3.8,
+      0,
+      0.0
+     ]
+    },
+    {
+     "time_s": 7.0,
+     "cmd_vel": [
+      6.0,
+      0,
+      0.0
+     ]
+    }
+   ],
+   "impulses": []
+  },
+  {
+   "category": "stress",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+   "cmd_vel": [
+    3.5,
+    0,
+    0.0
+   ],
+   "duration_s": 9,
+   "sim_timestep": 0.005,
+   "terminate_on_safety": true,
+   "randomize": {
+    "payload_kg": [
+     10,
+     10
+    ],
+    "payload_com_x": [
+     -0.07,
+     0.07
+    ],
+    "payload_com_y": [
+     -0.07,
+     0.07
+    ],
+    "payload_com_z": [
+     0.24,
+     0.24
+    ],
+    "friction_scale": [
+     0.35,
+     1.25
+    ],
+    "actuator_scale": [
+     0.85,
+     1.0
+    ],
+    "sensor_std": {
+     "base_ang_vel": [
+      0,
+      0.02
+     ],
+     "joint_vel_rel": [
+      0,
+      0.08
+     ]
+    },
+    "sensor_bias": {
+     "joint_pos_rel": [
+      -0.005,
+      0.005
+     ]
+    }
+   },
+   "id": "mid_toggle_band_shoves",
+   "command_timeline": [
+    {
+     "time_s": 0,
+     "cmd_vel": [
+      3.5,
+      0,
+      0.0
+     ]
+    },
+    {
+     "time_s": 1.0,
+     "cmd_vel": [
+      6.0,
+      0,
+      0.0
+     ]
+    },
+    {
+     "time_s": 2.0,
+     "cmd_vel": [
+      3.8,
+      0,
+      0.0
+     ]
+    },
+    {
+     "time_s": 3.0,
+     "cmd_vel": [
+      6.0,
+      0,
+      0.0
+     ]
+    },
+    {
+     "time_s": 4.0,
+     "cmd_vel": [
+      3.8,
+      0,
+      0.0
+     ]
+    },
+    {
+     "time_s": 5.0,
+     "cmd_vel": [
+      6.0,
+      0,
+      0.0
+     ]
+    },
+    {
+     "time_s": 6.0,
+     "cmd_vel": [
+      3.8,
+      0,
+      0.0
+     ]
+    },
+    {
+     "time_s": 7.0,
+     "cmd_vel": [
+      6.0,
+      0,
+      0.0
+     ]
+    }
+   ],
+   "impulses": [
+    {
+     "duration_s": 0.15,
+     "force_n": 300,
+     "direction": [
+      0,
+      1,
+      0
+     ],
+     "frame": "base",
+     "point_base_m": [
+      0.15,
+      0,
+      0.15
+     ],
+     "start_s": 3.1
+    },
+    {
+     "duration_s": 0.15,
+     "force_n": 300,
+     "direction": [
+      0,
+      -1,
+      0
+     ],
+     "frame": "base",
+     "point_base_m": [
+      -0.15,
+      0,
+      0.15
+     ],
+     "start_s": 6.1
+    }
+   ]
+  },
+  {
+   "category": "stress",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+   "cmd_vel": [
+    3.0,
+    0,
+    0.0
+   ],
+   "duration_s": 17,
+   "sim_timestep": 0.005,
+   "terminate_on_safety": true,
+   "randomize": {
+    "payload_kg": [
+     10,
+     10
+    ],
+    "payload_com_x": [
+     -0.07,
+     0.07
+    ],
+    "payload_com_y": [
+     -0.07,
+     0.07
+    ],
+    "payload_com_z": [
+     0.24,
+     0.24
+    ],
+    "friction_scale": [
+     0.35,
+     1.25
+    ],
+    "actuator_scale": [
+     0.85,
+     1.0
+    ],
+    "sensor_std": {
+     "base_ang_vel": [
+      0,
+      0.02
+     ],
+     "joint_vel_rel": [
+      0,
+      0.08
+     ]
+    },
+    "sensor_bias": {
+     "joint_pos_rel": [
+      -0.005,
+      0.005
+     ]
+    }
+   },
+   "id": "mid_ramp_3_7_3",
+   "command_timeline": [
+    {
+     "time_s": 0.0,
+     "cmd_vel": [
+      3.0,
+      0,
+      0.0
+     ]
+    },
+    {
+     "time_s": 0.5,
+     "cmd_vel": [
+      3.25,
+      0,
+      0.0
+     ]
+    },
+    {
+     "time_s": 1.0,
+     "cmd_vel": [
+      3.5,
+      0,
+      0.0
+     ]
+    },
+    {
+     "time_s": 1.5,
+     "cmd_vel": [
+      3.75,
+      0,
+      0.0
+     ]
+    },
+    {
+     "time_s": 2.0,
+     "cmd_vel": [
+      4.0,
+      0,
+      0.0
+     ]
+    },
+    {
+     "time_s": 2.5,
+     "cmd_vel": [
+      4.25,
+      0,
+      0.0
+     ]
+    },
+    {
+     "time_s": 3.0,
+     "cmd_vel": [
+      4.5,
+      0,
+      0.0
+     ]
+    },
+    {
+     "time_s": 3.5,
+     "cmd_vel": [
+      4.75,
+      0,
+      0.0
+     ]
+    },
+    {
+     "time_s": 4.0,
+     "cmd_vel": [
+      5.0,
+      0,
+      0.0
+     ]
+    },
+    {
+     "time_s": 4.5,
+     "cmd_vel": [
+      5.25,
+      0,
+      0.0
+     ]
+    },
+    {
+     "time_s": 5.0,
+     "cmd_vel": [
+      5.5,
+      0,
+      0.0
+     ]
+    },
+    {
+     "time_s": 5.5,
+     "cmd_vel": [
+      5.75,
+      0,
+      0.0
+     ]
+    },
+    {
+     "time_s": 6.0,
+     "cmd_vel": [
+      6.0,
+      0,
+      0.0
+     ]
+    },
+    {
+     "time_s": 6.5,
+     "cmd_vel": [
+      6.25,
+      0,
+      0.0
+     ]
+    },
+    {
+     "time_s": 7.0,
+     "cmd_vel": [
+      6.5,
+      0,
+      0.0
+     ]
+    },
+    {
+     "time_s": 7.5,
+     "cmd_vel": [
+      6.75,
+      0,
+      0.0
+     ]
+    },
+    {
+     "time_s": 8.0,
+     "cmd_vel": [
+      7.0,
+      0,
+      0.0
+     ]
+    },
+    {
+     "time_s": 8.5,
+     "cmd_vel": [
+      6.75,
+      0,
+      0.0
+     ]
+    },
+    {
+     "time_s": 9.0,
+     "cmd_vel": [
+      6.5,
+      0,
+      0.0
+     ]
+    },
+    {
+     "time_s": 9.5,
+     "cmd_vel": [
+      6.25,
+      0,
+      0.0
+     ]
+    },
+    {
+     "time_s": 10.0,
+     "cmd_vel": [
+      6.0,
+      0,
+      0.0
+     ]
+    },
+    {
+     "time_s": 10.5,
+     "cmd_vel": [
+      5.75,
+      0,
+      0.0
+     ]
+    },
+    {
+     "time_s": 11.0,
+     "cmd_vel": [
+      5.5,
+      0,
+      0.0
+     ]
+    },
+    {
+     "time_s": 11.5,
+     "cmd_vel": [
+      5.25,
+      0,
+      0.0
+     ]
+    },
+    {
+     "time_s": 12.0,
+     "cmd_vel": [
+      5.0,
+      0,
+      0.0
+     ]
+    },
+    {
+     "time_s": 12.5,
+     "cmd_vel": [
+      4.75,
+      0,
+      0.0
+     ]
+    },
+    {
+     "time_s": 13.0,
+     "cmd_vel": [
+      4.5,
+      0,
+      0.0
+     ]
+    },
+    {
+     "time_s": 13.5,
+     "cmd_vel": [
+      4.25,
+      0,
+      0.0
+     ]
+    },
+    {
+     "time_s": 14.0,
+     "cmd_vel": [
+      4.0,
+      0,
+      0.0
+     ]
+    },
+    {
+     "time_s": 14.5,
+     "cmd_vel": [
+      3.75,
+      0,
+      0.0
+     ]
+    },
+    {
+     "time_s": 15.0,
+     "cmd_vel": [
+      3.5,
+      0,
+      0.0
+     ]
+    },
+    {
+     "time_s": 15.5,
+     "cmd_vel": [
+      3.25,
+      0,
+      0.0
+     ]
+    },
+    {
+     "time_s": 16.0,
+     "cmd_vel": [
+      3.0,
+      0,
+      0.0
+     ]
+    }
+   ],
+   "impulses": []
+  },
+  {
+   "category": "stress",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/arena_L0b_hard_hard0.xml",
+   "cmd_vel": [
+    3.0,
+    0,
+    0.0
+   ],
+   "duration_s": 8,
+   "sim_timestep": 0.005,
+   "terminate_on_safety": true,
+   "randomize": {
+    "payload_kg": [
+     10,
+     10
+    ],
+    "payload_com_x": [
+     -0.07,
+     0.07
+    ],
+    "payload_com_y": [
+     -0.07,
+     0.07
+    ],
+    "payload_com_z": [
+     0.24,
+     0.24
+    ],
+    "friction_scale": [
+     0.35,
+     1.25
+    ],
+    "actuator_scale": [
+     0.85,
+     1.0
+    ],
+    "sensor_std": {
+     "base_ang_vel": [
+      0,
+      0.02
+     ],
+     "joint_vel_rel": [
+      0,
+      0.08
+     ]
+    },
+    "sensor_bias": {
+     "joint_pos_rel": [
+      -0.005,
+      0.005
+     ]
+    }
+   },
+   "id": "mid_hard_up3_7",
+   "command_timeline": [
+    {
+     "time_s": 0,
+     "cmd_vel": [
+      3.0,
+      0,
+      0.0
+     ]
+    },
+    {
+     "time_s": 3.0,
+     "cmd_vel": [
+      7.0,
+      0,
+      0.0
+     ]
+    }
+   ],
+   "impulses": []
+  },
+  {
+   "category": "stress",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/arena_L0b_hard_hard0.xml",
+   "cmd_vel": [
+    7.0,
+    0,
+    0.0
+   ],
+   "duration_s": 9,
+   "sim_timestep": 0.005,
+   "terminate_on_safety": true,
+   "randomize": {
+    "payload_kg": [
+     10,
+     10
+    ],
+    "payload_com_x": [
+     -0.07,
+     0.07
+    ],
+    "payload_com_y": [
+     -0.07,
+     0.07
+    ],
+    "payload_com_z": [
+     0.24,
+     0.24
+    ],
+    "friction_scale": [
+     0.35,
+     1.25
+    ],
+    "actuator_scale": [
+     0.85,
+     1.0
+    ],
+    "sensor_std": {
+     "base_ang_vel": [
+      0,
+      0.02
+     ],
+     "joint_vel_rel": [
+      0,
+      0.08
+     ]
+    },
+    "sensor_bias": {
+     "joint_pos_rel": [
+      -0.005,
+      0.005
+     ]
+    }
+   },
+   "id": "mid_hard_brake7_3",
+   "command_timeline": [
+    {
+     "time_s": 0,
+     "cmd_vel": [
+      7.0,
+      0,
+      0.0
+     ]
+    },
+    {
+     "time_s": 4.0,
+     "cmd_vel": [
+      3.0,
+      0,
+      0.0
+     ]
+    }
+   ],
+   "impulses": []
+  },
+  {
+   "category": "stress",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/arena_L0b_hard_hard0.xml",
+   "cmd_vel": [
+    5.0,
+    0,
+    0.0
+   ],
+   "duration_s": 8,
+   "sim_timestep": 0.005,
+   "terminate_on_safety": true,
+   "randomize": {
+    "payload_kg": [
+     10,
+     10
+    ],
+    "payload_com_x": [
+     -0.07,
+     0.07
+    ],
+    "payload_com_y": [
+     -0.07,
+     0.07
+    ],
+    "payload_com_z": [
+     0.24,
+     0.24
+    ],
+    "friction_scale": [
+     0.35,
+     1.25
+    ],
+    "actuator_scale": [
+     0.85,
+     1.0
+    ],
+    "sensor_std": {
+     "base_ang_vel": [
+      0,
+      0.02
+     ],
+     "joint_vel_rel": [
+      0,
+      0.08
+     ]
+    },
+    "sensor_bias": {
+     "joint_pos_rel": [
+      -0.005,
+      0.005
+     ]
+    }
+   },
+   "id": "mid_hard_cruise50",
+   "command_timeline": [
+    {
+     "time_s": 0,
+     "cmd_vel": [
+      5.0,
+      0,
+      0.0
+     ]
+    }
+   ],
+   "impulses": []
+  }
+ ]
+}
