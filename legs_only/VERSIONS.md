@@ -73,8 +73,8 @@ anything but `v6scratch model_2400` and `model_3700` (no falls).
 - Training writes to `legs_only/logs/him_rsl_rl/mjlab/dhav1w/phase0/<timestamp>_<run>/`
   (a run that crash-restarted or ran in chunks is spread over several timestamped folders; the newest
   `model_*.pt` across them is the latest).
-- In this repo: `checkpoints/v6w5_model_2999.pt` with `checkpoints/v6w5_params/` (the start of the it21b chain), and its
-  warm start `checkpoints/v5lim_model_3999.pt` with `checkpoints/v5lim_params/`.
+- In this repo: `models/v6w5/` (the start of the it21b chain) and its warm start `models/v5lim/`, each with its checkpoint,
+  `params/` and the code that trained it (`code/`, `CODE.md`).
 - Always keep a checkpoint's `params/` folder next to it: `env.yaml` carries the wheel armature the
   evaluator needs to reproduce the locked wheel.
 

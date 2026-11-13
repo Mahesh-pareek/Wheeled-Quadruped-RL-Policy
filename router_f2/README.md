@@ -8,14 +8,17 @@
 | `inputs/spikepush600/` | slow net of v3 as exported (`policy.pt` md5 2fa46a89, debug info stripped, deploy limit vx 7.0) + its card |
 | `inputs/spike600/` | its parent, the slow net of v1 / v2 (`policy.pt` md5 428f9f0f, debug info stripped) + its card |
 | `inputs/stride_v3/` | fast net, byte-identical to PR #14 `submission/final.pt` (md5 913ed761), with its MODEL_CARD |
-| `training/spikepush600/model_600.pt`, `params/` | the spikepush600 training checkpoint and its env/agent params |
-| `training/spike600/model_600.pt`, `params/` | the spike600 training checkpoint and its env/agent params |
-| `training/warm/it21b_r3_model_1600.pt` | spike600's parent (it21b, PR #12 lineage; md5 43abfae9) |
+| `training/spikepush600/` | the spikepush600 training checkpoint (`model_600.pt`), its params, and the code that trained it (`code/`, `CODE.md`) |
+| `training/spike600/` | the spike600 training checkpoint (`model_600.pt`), its params, and the code that trained it (`code/`, `CODE.md`) |
+| `training/it21b/` | spike600's parent it21b (`model_1600.pt`, md5 43abfae9, chain r3 from v6w5), its params, and the code of chain r3 (`code/`, `CODE.md`) |
 | `CARD_router.md` | candidate card from the arena |
+
+The scripts at the repo root are the latest versions (they rebuild every stage with the recipes in `chain_stage.sh`).
+The code each model was actually trained with is kept with it: `training/<model>/code/` (see `training/<model>/CODE.md`).
 
 ## Retrain spike600 (from repo root, mjlab venv)
 ```
-cp router_f2/training/warm/it21b_r3_model_1600.pt logs/warm/
+cp router_f2/training/it21b/model_1600.pt logs/warm/it21b_r3_model_1600.pt
 CHAIN_TAG=spike HARD=1 bash scripts/chain/chain_stage.sh spike_a logs/warm/it21b_r3_model_1600.pt 4096 cuda:0
 # export exactly like inputs/spike600:
 python iterations/it10_heading/make_submission.py <run>/model_600.pt <run>/params spike_600 --add_gI 12 --vx 7.0 --out_root pkgs

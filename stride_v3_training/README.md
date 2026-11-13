@@ -18,7 +18,7 @@ git worktree add ../stride main && cp -r stride_v3_training/. ../stride/ && cd .
 | `iterations/stride_control/` | the Stride task, policy modules (traction classifier, sprint adapter, heading actor), benchmarks and results |
 | `scripts/stride_control/` | training (`train.py`, `stage.py`, `continue_stage.py`), exports (`export*.py`, `export_mixture.py`), campaigns, verification (`verify_package.py`, `verify_lineage.py`, `verify_v3.py`) |
 | `tests/stride_control/` | unit tests |
-| `lineage/stride_control_v2/`, `lineage/stride_control_v3/` | per-stage configs, parameters and source snapshots of every training stage |
+| `lineage/stride_control_v2/`, `lineage/stride_control_v3/` | per-stage configs, parameters and source snapshots of every training stage: `<stage>/source_snapshot/` is the exact task code that stage trained with |
 | `submission/` | Stride's MODEL_CARD.md (training and ancestry, reproduce commands), manifest, expert configs (`experts/*/`), verification records |
 | `docs/` | scorecard, velocity-metric and backtester specs |
 
