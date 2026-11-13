@@ -10,12 +10,14 @@ code computes (`backtester/telemetry.py`, `arena/scripts/arena_score.py`, `route
 | **policy** | a TorchScript file (`policy.pt` / `final.pt`) that maps the 360-value observation to 16 actions at 50 Hz, plus its `deploy.yaml` (gains, limits, observation layout) |
 | **Stride v3** ("Stride", the **fast net**) | the PR #14 policy: five PPO actors (nominal, pose, robust, sprint, recovery) plus 3 sprint-confidence and 3 grip classifiers that choose between them. Fastest policy we have (8.7 m/s on flat), weaker under strong shoves at low speed |
 | **it21b** | the PR #12 lineage policy (it21_b, model 1600 of the 7-stage training chain); deploy limit 7.0 m/s |
-| **spike600** (the **slow net**) | it21b fine-tuned for 600 iterations with one extra self-clearance penalty between the trunk's front spikes and the front thighs. Safer than Stride at about 2 m/s and below, weaker at 3-6 m/s under shoves; deploy limit 7.0 m/s |
+| **spike600** (the **slow net**) | it21b fine-tuned for 600 iterations with one extra self-clearance penalty between the trunk's front spikes and the front thighs. Safer than Stride at about 2 m/s and below, weaker at 3-6 m/s under shoves; deploy limit 7.0 m/s. Slow net of v1 and v2 |
+| **spikepush600** (the v3 **slow net**) | spike600 fine-tuned for 600 more iterations with stronger training pushes (±1.6 instead of ±1.1 m/s); fewer falls under shoves at 2 m/s and below; deploy limit 7.0 m/s |
 | **router** | one TorchScript file that runs both nets every tick and outputs `(1 - w) * slow + w * fast`, with `w` chosen from the speed memory (below) |
 | **router A** | an older router: smooth blend from slow to fast between 0.3 and 0.8 m/s, with it21b as the slow net |
 | **F2 router v1** | hard switch at 0.45 / 0.65 m/s, spike600 as the slow net (first commit of this PR) |
-| **F2 router v2** | this policy: the same nets, hard switch at 2.0 / 2.5 m/s |
-| **deploy limit / vmax** | the largest forward command a policy accepts (`lin_vel_x` max in `deploy.yaml`): 8.5 m/s for Stride and the routers, 7.0 for it21b and spike600 |
+| **F2 router v2** | the same nets, hard switch at 2.0 / 2.5 m/s (second commit of this PR) |
+| **F2 router v3** | this policy: v2 with spikepush600 as the slow net |
+| **deploy limit / vmax** | the largest forward command a policy accepts (`lin_vel_x` max in `deploy.yaml`): 8.5 m/s for Stride and the routers, 7.0 for it21b, spike600 and spikepush600 |
 
 ## Router mechanics
 
@@ -23,10 +25,10 @@ code computes (`backtester/telemetry.py`, `arena/scripts/arena_score.py`, `route
 |---|---|
 | **cmd, cmd_x** | the commanded forward speed (m/s); vy = sideways, wz = turn rate |
 | **speed memory `s`** | `s = max(cmd_x, min(s_prev, max(v_wheels, s_prev - 3 m/s^2 * 0.02 s)))`. It jumps up with the command, decays at most 3 m/s^2 after a brake, and the measured wheel speed can hold it up but never raise it |
-| **switch / hand-over** | the moment control passes between the nets: to Stride when `s >= 2.5`, back to spike600 when `s <= 2.0` |
+| **switch / hand-over** | the moment control passes between the nets: to Stride when `s >= 2.5`, back to the slow net when `s <= 2.0` |
 | **hysteresis** | between 2.0 and 2.5 the router keeps whichever net it last chose, so it does not flicker |
 | **fade / crossfade** | `w` moves from 0 to 1 (or back) over 0.2 s, never resting half-way |
-| **amend** | Stride keeps control whenever a pose command is non-zero or cmd_x < -0.5 (reverse), cases spike600 was not trained for |
+| **amend** | Stride keeps control whenever a pose command is non-zero or cmd_x < -0.5 (reverse), cases the slow net was not trained for |
 | **step-warmup** | a wrapper around Stride: for 75 ticks (1.5 s) after the command rises above 7 m/s, Stride's low-confidence **recovery route** is suppressed. Without it, a jump to 8.5 from a stand often locked Stride at about 4 m/s |
 | **recovery route** | Stride's built-in fallback: above a 7 m/s command, if its sprint classifier stays unsure for 10 ticks, it switches to the recovery actor capped at 3 m/s for 3 s |
 | **guard** | Stride's built-in limit on body tilt, rotation rate and observation innovation; when tripped it caps the speed at 3 m/s for 3 s |

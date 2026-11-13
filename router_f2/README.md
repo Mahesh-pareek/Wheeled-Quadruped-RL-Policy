@@ -5,8 +5,10 @@
 | `build/lowspeed_router.py` | builds the router .pt from a slow and a fast policy dir (`--switch lo,hi --fade_s` = F2 hard switch, used with `--switch 2.0,2.5`; without it, the older smoothstep blend "router A") |
 | `build/stride_retry.py` | Stride v3 wrapper: `--step_warmup` (used, 75), `--retry_s` (0 = off; sprint-retry was rejected: rubble contacts), `--slew` (command slew, experimental) |
 | `build/selfcheck.py`, `build/trace.py` | check a wrapper/router against its inputs on recorded backtester traces |
-| `inputs/spike600/` | slow net as exported (`policy.pt` md5 428f9f0f, debug info stripped, deploy limit vx 7.0) + its card |
+| `inputs/spikepush600/` | slow net of v3 as exported (`policy.pt` md5 2fa46a89, debug info stripped, deploy limit vx 7.0) + its card |
+| `inputs/spike600/` | its parent, the slow net of v1 / v2 (`policy.pt` md5 428f9f0f, debug info stripped) + its card |
 | `inputs/stride_v3/` | fast net, byte-identical to PR #14 `submission/final.pt` (md5 913ed761), with its MODEL_CARD |
+| `training/spikepush600/model_600.pt`, `params/` | the spikepush600 training checkpoint and its env/agent params |
 | `training/spike600/model_600.pt`, `params/` | the spike600 training checkpoint and its env/agent params |
 | `training/warm/it21b_r3_model_1600.pt` | spike600's parent (it21b, PR #12 lineage; md5 43abfae9) |
 | `CARD_router.md` | candidate card from the arena |
@@ -22,6 +24,15 @@ Stage recipe (`spike_a` in `scripts/chain/chain_stage.sh`): it21_b's recipe (it2
 conditions: motors 0.85-1.0, low grip 0.25, side-wheel collision terms, heavy payloads, 1.5 cm self-clearance) + `XTC_SPIKE=1`,
 anchored to the parent (1.0 -> 0.2 over 300 it), LR 1e-4, 600 it, 4096 envs (~25 min on one GPU).
 Training card: `training/spike600/TRAINING_CARD.md`.
+
+## Retrain spikepush600 (the v3 slow net)
+```
+cp router_f2/training/spike600/model_600.pt logs/warm/spike600_model_600.pt
+CHAIN_TAG=spike_push HARD=1 bash scripts/chain/chain_stage.sh spike_push logs/warm/spike600_model_600.pt 4096 cuda:0
+python iterations/it10_heading/make_submission.py <run>/model_600.pt <run>/params spikepush600 --add_gI 12 --vx 7.0 --out_root pkgs
+```
+Stage `spike_push`: spike600's recipe + `XT_PUSH_XY=1.6` (training pushes ±1.1 -> ±1.6 m/s), 600 it (~25 min).
+The shipped run was trained 0-400 and then resumed to 800. Training card: `training/spikepush600/TRAINING_CARD.md`.
 
 it21b's own lineage (v6w5 -> it10_sfw -> it11_b -> it16_c -> it17_a -> it18_f -> it21_b) uses the same
 `chain_stage.sh` stages; the stage-0 code and the v6w5 start checkpoint are in `legs_only/` (README there).

@@ -45,7 +45,7 @@ case "$STAGE" in
   it16_c)
     MOD=it16_sprint TASK=xTerra-Mjlab-Velocity-Sprint-Dhav1w-Phase1 PICK=1500 WARM=$PREV
     KN="$B LEGS_WHEEL_ARMATURE=0.01 XT_W_HEADING=-2.5 XT10_FEAT=1 XT10_WHEEL_SCALE=10 XT10_GATE_V0=0.3 XT10_COM_XY=0.04 XT10_W_LATCOLL=-5.0 XT10_W_LATCLEAR=-1.0 XT_MIRROR_COEF=0.5 XT10_PROG_REL=1.15 XT_ENTROPY=0.002 XT_STD_MAX=0.9 XT14_W_STANCE=-2 XT10_X_MAX=6.5 XT16_SPRINT=0.3 XT16_SPRINT_BAND=1.0 XT16_EPISODE_S=20 XT16_W_SPIN=-0.1 XT16_LR=1e-4 XT16_ANCHOR_CKPT=$PREV XT16_ANCHOR_W=1.0 XT15_ENABLED=0" ;;
-  it17_a|it18_f|it21_b|speed_a|spike_a|knee_a|spike_dt25|spike_dt25_fast|spike_dt25_sprint)
+  it17_a|it18_f|it21_b|speed_a|spike_a|knee_a|spike_dt25|spike_dt25_fast|spike_dt25_sprint|spike_push)
     C17="$B LEGS_WHEEL_ARMATURE=0.01 XT_W_HEADING=-2.5 XT10_FEAT=1 XT10_WHEEL_SCALE=10 XT10_GATE_V0=0.3 XT10_COM_XY=0.04 XT10_W_LATCOLL=-5.0 XT10_W_LATCLEAR=-1.0 XT_MIRROR_COEF=0.5 XT_ENTROPY=0.002 XT_STD_MAX=0.9 XT14_W_STANCE=-2 XT16_SPRINT=0.9 XT16_EPISODE_S=20 XT16_W_SPIN=0 XT16_LR=1e-4 XT16_ANCHOR_CKPT=$PREV XT16_ANCHOR_W=1.0 XT16_ANCHOR_FLOOR=0.2 XT17_FAST_CMD=6.0 XT17_PROG_MARGIN=0.1 XT17_BOUNCE_SCALE=0.5 XT17_SPRINT_FLAT=0.9 XT17_FLAT_PROP=0.5"
     WARM=$PREV
     case "$STAGE" in
@@ -69,6 +69,10 @@ case "$STAGE" in
       #   r4 (13 Nov): sprints drawn on [6, 8.5] directly (XT17_SPRINT_HI; the tracking cap hovered ~6 and capped them)
       spike_dt25_sprint) MOD=it20_cheetah TASK=xTerra-Mjlab-Velocity-Cheetah-Dhav1w-Phase1 PICK=1200
               KN="$C17 XT16_ANCHOR_ITERS=300 XT15_ENABLED=0 LEGS_X_CEIL=8.5 XT10_X_MAX=8.5 XT16_W_SPIN=-0.1 XT18_RIM_CAP=3.3 XT18_W_LAUNCH=0.5 XT18_LAUNCH_S=1.5 XT20_ROLL=0.01:0.01 XTC_SPIKE=1 XT_SIM_DT=0.0025 XT17_SPRINT_HI=8.5" ;;
+      # spikepush600: spike600 (PREV = its model_600) + stronger pushes only, XT_PUSH_XY 1.1 -> 1.6 m/s (the arena's
+      # 300 N x 0.15 s shove on ~33 kg is ~1.4 m/s). Trained as 0-400, then resumed 400-800; model_600 is the pick.
+      spike_push) MOD=it20_cheetah TASK=xTerra-Mjlab-Velocity-Cheetah-Dhav1w-Phase1 PICK=600
+              KN="$C17 XT16_ANCHOR_ITERS=300 XT15_ENABLED=0 LEGS_X_CEIL=7.0 XT10_X_MAX=7.0 XT16_W_SPIN=-0.1 XT18_RIM_CAP=3.3 XT18_W_LAUNCH=0.5 XT18_LAUNCH_S=1.5 XT20_ROLL=0.01:0.01 XTC_SPIKE=1 XT_PUSH_XY=1.6" ;;
       knee_a) MOD=it20_cheetah TASK=xTerra-Mjlab-Velocity-Cheetah-Dhav1w-Phase1 PICK=600
               KN="$C17 XT16_ANCHOR_ITERS=300 XT15_ENABLED=0 LEGS_X_CEIL=7.0 XT10_X_MAX=7.0 XT16_W_SPIN=-0.1 XT18_RIM_CAP=3.3 XT18_W_LAUNCH=0.5 XT18_LAUNCH_S=1.5 XT20_ROLL=0.01:0.01 XTK_W=-1.0" ;;
       speed_a) MOD=it20_cheetah TASK=xTerra-Mjlab-Velocity-Cheetah-Dhav1w-Phase1 PICK=1500
@@ -82,7 +86,7 @@ esac
 # start at it11_b (re-trained from it10_sfw), not it16_c.
 HARD_KNOBS=${HARD_KNOBS:-"XTH_MOTOR_MIN=0.85 XTH_LOWGRIP=0.25 XTH_W_SIDECOLL=-5 XTH_W_SIDECLEAR=-1 XTH_HEAVY=0.2"}
 HARD_KNOBS="$HARD_KNOBS ${CLEAR_KNOBS:-XTC_W=-1.0}"
-case "$STAGE" in it11_b|it16_c|it17_a|it18_f|it21_b|spike_a|knee_a|spike_dt25|spike_dt25_fast|spike_dt25_sprint) [ "${HARD:-1}" = 1 ] && KN="$KN $HARD_KNOBS" ;; esac
+case "$STAGE" in it11_b|it16_c|it17_a|it18_f|it21_b|spike_a|knee_a|spike_dt25|spike_dt25_fast|spike_dt25_sprint|spike_push) [ "${HARD:-1}" = 1 ] && KN="$KN $HARD_KNOBS" ;; esac
 # speed_a (user): full-strength motors and normal grip; payloads, side-wheel and self-clearance terms kept.
 case "$STAGE" in speed_a) KN="$KN XTH_W_SIDECOLL=-5 XTH_W_SIDECLEAR=-1 XTH_HEAVY=0.2 ${CLEAR_KNOBS:-XTC_W=-1.0}" ;; esac
 ITERS=${ITERS_OVERRIDE:-$((PICK + 1))}
