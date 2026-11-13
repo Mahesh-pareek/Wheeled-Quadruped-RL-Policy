@@ -5,7 +5,7 @@ Idea: first learn the fastest pure LEG gait with the wheels held at zero velocit
 later stages (not in this file) hand the wheels back and fine-tune.
 
 Everything is built by calling the shared recipe and then MODIFYING THE RETURNED
-CONFIG OBJECT in memory.  No shared file is edited, per the repo CLAUDE.md.
+CONFIG OBJECT in memory.  No shared file is edited.
 """
 
 import copy                                              # deep-copy shared configs before changing them

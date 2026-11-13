@@ -26,7 +26,7 @@ trainer (SIGINT, then TERM, then KILL) on the first rule that fires:
                     trained is lost.
 
 Every pass rewrites --status with the latest values, so progress can be read
-from the login node without parsing the log.
+without parsing the log.
 """
 
 import argparse
