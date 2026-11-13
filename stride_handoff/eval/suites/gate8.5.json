@@ -1,0 +1,2773 @@
+{
+ "name": "Stability gate holdout: terrain x maneuver x speed x payload",
+ "schema_version": 2,
+ "split": "holdout",
+ "scenarios": [
+  {
+   "id": "holdout_gate_flat_straight_7_0kg",
+   "category": "stability_gate",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+   "cmd_vel": [
+    8.5,
+    0,
+    0.0
+   ],
+   "command_timeline": [
+    {
+     "time_s": 0,
+     "cmd_vel": [
+      8.5,
+      0,
+      0.0
+     ]
+    }
+   ],
+   "duration_s": 10.0,
+   "sim_timestep": 0.005,
+   "terminate_on_safety": true,
+   "randomize": {},
+   "payload_kg": 0.0,
+   "payload_com_x": 0.0,
+   "payload_com_y": 0.0,
+   "payload_com_z": 0.1,
+   "friction_scale": 1.0,
+   "min_progress_fraction": 0.3
+  },
+  {
+   "id": "holdout_gate_flat_slalom_5.5_5kg",
+   "category": "stability_gate",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+   "cmd_vel": [
+    5.5,
+    0,
+    0.0
+   ],
+   "command_timeline": [
+    {
+     "time_s": 0,
+     "cmd_vel": [
+      5.5,
+      0,
+      0.0
+     ]
+    },
+    {
+     "time_s": 3.0,
+     "cmd_vel": [
+      5.5,
+      0,
+      0.4
+     ]
+    },
+    {
+     "time_s": 3.5,
+     "cmd_vel": [
+      5.5,
+      0,
+      -0.4
+     ]
+    },
+    {
+     "time_s": 4.5,
+     "cmd_vel": [
+      5.5,
+      0,
+      0.4
+     ]
+    },
+    {
+     "time_s": 5.5,
+     "cmd_vel": [
+      5.5,
+      0,
+      -0.4
+     ]
+    },
+    {
+     "time_s": 6.5,
+     "cmd_vel": [
+      5.5,
+      0,
+      0.4
+     ]
+    },
+    {
+     "time_s": 7.0,
+     "cmd_vel": [
+      5.5,
+      0,
+      0.0
+     ]
+    }
+   ],
+   "duration_s": 10.0,
+   "sim_timestep": 0.005,
+   "terminate_on_safety": true,
+   "randomize": {},
+   "payload_kg": 5.0,
+   "payload_com_x": 0.0,
+   "payload_com_y": 0.05,
+   "payload_com_z": 0.1,
+   "friction_scale": 1.0,
+   "min_progress_fraction": 0.3
+  },
+  {
+   "id": "holdout_gate_flat_s_turn_4_0kg",
+   "category": "stability_gate",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+   "cmd_vel": [
+    4.0,
+    0,
+    0.0
+   ],
+   "command_timeline": [
+    {
+     "time_s": 0,
+     "cmd_vel": [
+      4.0,
+      0,
+      0.0
+     ]
+    },
+    {
+     "time_s": 3.0,
+     "cmd_vel": [
+      4.0,
+      0,
+      0.6
+     ]
+    },
+    {
+     "time_s": 4.0,
+     "cmd_vel": [
+      4.0,
+      0,
+      -0.6
+     ]
+    },
+    {
+     "time_s": 5.0,
+     "cmd_vel": [
+      4.0,
+      0,
+      0.0
+     ]
+    }
+   ],
+   "duration_s": 10.0,
+   "sim_timestep": 0.005,
+   "terminate_on_safety": true,
+   "randomize": {},
+   "payload_kg": 0.0,
+   "payload_com_x": 0.0,
+   "payload_com_y": 0.0,
+   "payload_com_z": 0.1,
+   "friction_scale": 1.0,
+   "min_progress_fraction": 0.3
+  },
+  {
+   "id": "holdout_gate_flat_push_7_5kg",
+   "category": "stability_gate",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+   "cmd_vel": [
+    8.5,
+    0,
+    0.0
+   ],
+   "command_timeline": [
+    {
+     "time_s": 0,
+     "cmd_vel": [
+      8.5,
+      0,
+      0.0
+     ]
+    }
+   ],
+   "duration_s": 10.0,
+   "sim_timestep": 0.005,
+   "terminate_on_safety": true,
+   "randomize": {},
+   "payload_kg": 5.0,
+   "payload_com_x": 0.0,
+   "payload_com_y": 0.05,
+   "payload_com_z": 0.1,
+   "friction_scale": 1.0,
+   "min_progress_fraction": 0.3,
+   "impulses": [
+    {
+     "start_s": 4.0,
+     "duration_s": 0.1,
+     "force_n": 250.0,
+     "direction": [
+      0,
+      1,
+      0
+     ],
+     "frame": "world"
+    }
+   ]
+  },
+  {
+   "id": "holdout_gate_flat_stop_5.5_0kg",
+   "category": "stability_gate",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+   "cmd_vel": [
+    5.5,
+    0,
+    0.0
+   ],
+   "command_timeline": [
+    {
+     "time_s": 0,
+     "cmd_vel": [
+      5.5,
+      0,
+      0.0
+     ]
+    },
+    {
+     "time_s": 6.0,
+     "cmd_vel": [
+      0.0,
+      0,
+      0.0
+     ]
+    }
+   ],
+   "duration_s": 10.0,
+   "sim_timestep": 0.005,
+   "terminate_on_safety": true,
+   "randomize": {},
+   "payload_kg": 0.0,
+   "payload_com_x": 0.0,
+   "payload_com_y": 0.0,
+   "payload_com_z": 0.1,
+   "friction_scale": 1.0,
+   "min_progress_fraction": 0.3
+  },
+  {
+   "id": "holdout_gate_flat_slalom_push_4_5kg",
+   "category": "stability_gate",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+   "cmd_vel": [
+    4.0,
+    0,
+    0.0
+   ],
+   "command_timeline": [
+    {
+     "time_s": 0,
+     "cmd_vel": [
+      4.0,
+      0,
+      0.0
+     ]
+    },
+    {
+     "time_s": 3.0,
+     "cmd_vel": [
+      4.0,
+      0,
+      0.4
+     ]
+    },
+    {
+     "time_s": 3.5,
+     "cmd_vel": [
+      4.0,
+      0,
+      -0.4
+     ]
+    },
+    {
+     "time_s": 4.5,
+     "cmd_vel": [
+      4.0,
+      0,
+      0.4
+     ]
+    },
+    {
+     "time_s": 5.5,
+     "cmd_vel": [
+      4.0,
+      0,
+      -0.4
+     ]
+    },
+    {
+     "time_s": 6.5,
+     "cmd_vel": [
+      4.0,
+      0,
+      0.4
+     ]
+    },
+    {
+     "time_s": 7.0,
+     "cmd_vel": [
+      4.0,
+      0,
+      0.0
+     ]
+    }
+   ],
+   "duration_s": 10.0,
+   "sim_timestep": 0.005,
+   "terminate_on_safety": true,
+   "randomize": {},
+   "payload_kg": 5.0,
+   "payload_com_x": 0.0,
+   "payload_com_y": 0.05,
+   "payload_com_z": 0.1,
+   "friction_scale": 1.0,
+   "min_progress_fraction": 0.3,
+   "impulses": [
+    {
+     "start_s": 4.0,
+     "duration_s": 0.1,
+     "force_n": 250.0,
+     "direction": [
+      0,
+      1,
+      0
+     ],
+     "frame": "world"
+    }
+   ]
+  },
+  {
+   "id": "holdout_gate_grass_straight_5.5_5kg",
+   "category": "stability_gate",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_gate_grass_holdout.xml",
+   "cmd_vel": [
+    5.5,
+    0,
+    0.0
+   ],
+   "command_timeline": [
+    {
+     "time_s": 0,
+     "cmd_vel": [
+      5.5,
+      0,
+      0.0
+     ]
+    }
+   ],
+   "duration_s": 10.0,
+   "sim_timestep": 0.005,
+   "terminate_on_safety": true,
+   "randomize": {},
+   "payload_kg": 5.0,
+   "payload_com_x": 0.0,
+   "payload_com_y": 0.05,
+   "payload_com_z": 0.1,
+   "friction_scale": 1.0,
+   "min_progress_fraction": 0.3
+  },
+  {
+   "id": "holdout_gate_grass_slalom_4_0kg",
+   "category": "stability_gate",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_gate_grass_holdout.xml",
+   "cmd_vel": [
+    4.0,
+    0,
+    0.0
+   ],
+   "command_timeline": [
+    {
+     "time_s": 0,
+     "cmd_vel": [
+      4.0,
+      0,
+      0.0
+     ]
+    },
+    {
+     "time_s": 3.0,
+     "cmd_vel": [
+      4.0,
+      0,
+      0.4
+     ]
+    },
+    {
+     "time_s": 3.5,
+     "cmd_vel": [
+      4.0,
+      0,
+      -0.4
+     ]
+    },
+    {
+     "time_s": 4.5,
+     "cmd_vel": [
+      4.0,
+      0,
+      0.4
+     ]
+    },
+    {
+     "time_s": 5.5,
+     "cmd_vel": [
+      4.0,
+      0,
+      -0.4
+     ]
+    },
+    {
+     "time_s": 6.5,
+     "cmd_vel": [
+      4.0,
+      0,
+      0.4
+     ]
+    },
+    {
+     "time_s": 7.0,
+     "cmd_vel": [
+      4.0,
+      0,
+      0.0
+     ]
+    }
+   ],
+   "duration_s": 10.0,
+   "sim_timestep": 0.005,
+   "terminate_on_safety": true,
+   "randomize": {},
+   "payload_kg": 0.0,
+   "payload_com_x": 0.0,
+   "payload_com_y": 0.0,
+   "payload_com_z": 0.1,
+   "friction_scale": 1.0,
+   "min_progress_fraction": 0.3
+  },
+  {
+   "id": "holdout_gate_grass_s_turn_7_5kg",
+   "category": "stability_gate",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_gate_grass_holdout.xml",
+   "cmd_vel": [
+    8.5,
+    0,
+    0.0
+   ],
+   "command_timeline": [
+    {
+     "time_s": 0,
+     "cmd_vel": [
+      8.5,
+      0,
+      0.0
+     ]
+    },
+    {
+     "time_s": 3.0,
+     "cmd_vel": [
+      8.5,
+      0,
+      0.6
+     ]
+    },
+    {
+     "time_s": 4.0,
+     "cmd_vel": [
+      8.5,
+      0,
+      -0.6
+     ]
+    },
+    {
+     "time_s": 5.0,
+     "cmd_vel": [
+      8.5,
+      0,
+      0.0
+     ]
+    }
+   ],
+   "duration_s": 10.0,
+   "sim_timestep": 0.005,
+   "terminate_on_safety": true,
+   "randomize": {},
+   "payload_kg": 5.0,
+   "payload_com_x": 0.0,
+   "payload_com_y": 0.05,
+   "payload_com_z": 0.1,
+   "friction_scale": 1.0,
+   "min_progress_fraction": 0.3
+  },
+  {
+   "id": "holdout_gate_grass_push_5.5_0kg",
+   "category": "stability_gate",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_gate_grass_holdout.xml",
+   "cmd_vel": [
+    5.5,
+    0,
+    0.0
+   ],
+   "command_timeline": [
+    {
+     "time_s": 0,
+     "cmd_vel": [
+      5.5,
+      0,
+      0.0
+     ]
+    }
+   ],
+   "duration_s": 10.0,
+   "sim_timestep": 0.005,
+   "terminate_on_safety": true,
+   "randomize": {},
+   "payload_kg": 0.0,
+   "payload_com_x": 0.0,
+   "payload_com_y": 0.0,
+   "payload_com_z": 0.1,
+   "friction_scale": 1.0,
+   "min_progress_fraction": 0.3,
+   "impulses": [
+    {
+     "start_s": 4.0,
+     "duration_s": 0.1,
+     "force_n": 250.0,
+     "direction": [
+      0,
+      1,
+      0
+     ],
+     "frame": "world"
+    }
+   ]
+  },
+  {
+   "id": "holdout_gate_grass_stop_4_5kg",
+   "category": "stability_gate",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_gate_grass_holdout.xml",
+   "cmd_vel": [
+    4.0,
+    0,
+    0.0
+   ],
+   "command_timeline": [
+    {
+     "time_s": 0,
+     "cmd_vel": [
+      4.0,
+      0,
+      0.0
+     ]
+    },
+    {
+     "time_s": 6.0,
+     "cmd_vel": [
+      0.0,
+      0,
+      0.0
+     ]
+    }
+   ],
+   "duration_s": 10.0,
+   "sim_timestep": 0.005,
+   "terminate_on_safety": true,
+   "randomize": {},
+   "payload_kg": 5.0,
+   "payload_com_x": 0.0,
+   "payload_com_y": 0.05,
+   "payload_com_z": 0.1,
+   "friction_scale": 1.0,
+   "min_progress_fraction": 0.3
+  },
+  {
+   "id": "holdout_gate_grass_slalom_push_7_0kg",
+   "category": "stability_gate",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_gate_grass_holdout.xml",
+   "cmd_vel": [
+    8.5,
+    0,
+    0.0
+   ],
+   "command_timeline": [
+    {
+     "time_s": 0,
+     "cmd_vel": [
+      8.5,
+      0,
+      0.0
+     ]
+    },
+    {
+     "time_s": 3.0,
+     "cmd_vel": [
+      8.5,
+      0,
+      0.4
+     ]
+    },
+    {
+     "time_s": 3.5,
+     "cmd_vel": [
+      8.5,
+      0,
+      -0.4
+     ]
+    },
+    {
+     "time_s": 4.5,
+     "cmd_vel": [
+      8.5,
+      0,
+      0.4
+     ]
+    },
+    {
+     "time_s": 5.5,
+     "cmd_vel": [
+      8.5,
+      0,
+      -0.4
+     ]
+    },
+    {
+     "time_s": 6.5,
+     "cmd_vel": [
+      8.5,
+      0,
+      0.4
+     ]
+    },
+    {
+     "time_s": 7.0,
+     "cmd_vel": [
+      8.5,
+      0,
+      0.0
+     ]
+    }
+   ],
+   "duration_s": 10.0,
+   "sim_timestep": 0.005,
+   "terminate_on_safety": true,
+   "randomize": {},
+   "payload_kg": 0.0,
+   "payload_com_x": 0.0,
+   "payload_com_y": 0.0,
+   "payload_com_z": 0.1,
+   "friction_scale": 1.0,
+   "min_progress_fraction": 0.3,
+   "impulses": [
+    {
+     "start_s": 4.0,
+     "duration_s": 0.1,
+     "force_n": 250.0,
+     "direction": [
+      0,
+      1,
+      0
+     ],
+     "frame": "world"
+    }
+   ]
+  },
+  {
+   "id": "holdout_gate_gravel_straight_4_5kg",
+   "category": "stability_gate",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_gate_gravel_holdout.xml",
+   "cmd_vel": [
+    4.0,
+    0,
+    0.0
+   ],
+   "command_timeline": [
+    {
+     "time_s": 0,
+     "cmd_vel": [
+      4.0,
+      0,
+      0.0
+     ]
+    }
+   ],
+   "duration_s": 10.0,
+   "sim_timestep": 0.005,
+   "terminate_on_safety": true,
+   "randomize": {},
+   "payload_kg": 5.0,
+   "payload_com_x": 0.0,
+   "payload_com_y": -0.05,
+   "payload_com_z": 0.1,
+   "friction_scale": 1.0,
+   "min_progress_fraction": 0.3
+  },
+  {
+   "id": "holdout_gate_gravel_slalom_7_0kg",
+   "category": "stability_gate",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_gate_gravel_holdout.xml",
+   "cmd_vel": [
+    8.5,
+    0,
+    0.0
+   ],
+   "command_timeline": [
+    {
+     "time_s": 0,
+     "cmd_vel": [
+      8.5,
+      0,
+      0.0
+     ]
+    },
+    {
+     "time_s": 3.0,
+     "cmd_vel": [
+      8.5,
+      0,
+      0.4
+     ]
+    },
+    {
+     "time_s": 3.5,
+     "cmd_vel": [
+      8.5,
+      0,
+      -0.4
+     ]
+    },
+    {
+     "time_s": 4.5,
+     "cmd_vel": [
+      8.5,
+      0,
+      0.4
+     ]
+    },
+    {
+     "time_s": 5.5,
+     "cmd_vel": [
+      8.5,
+      0,
+      -0.4
+     ]
+    },
+    {
+     "time_s": 6.5,
+     "cmd_vel": [
+      8.5,
+      0,
+      0.4
+     ]
+    },
+    {
+     "time_s": 7.0,
+     "cmd_vel": [
+      8.5,
+      0,
+      0.0
+     ]
+    }
+   ],
+   "duration_s": 10.0,
+   "sim_timestep": 0.005,
+   "terminate_on_safety": true,
+   "randomize": {},
+   "payload_kg": 0.0,
+   "payload_com_x": 0.0,
+   "payload_com_y": 0.0,
+   "payload_com_z": 0.1,
+   "friction_scale": 1.0,
+   "min_progress_fraction": 0.3
+  },
+  {
+   "id": "holdout_gate_gravel_s_turn_5.5_5kg",
+   "category": "stability_gate",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_gate_gravel_holdout.xml",
+   "cmd_vel": [
+    5.5,
+    0,
+    0.0
+   ],
+   "command_timeline": [
+    {
+     "time_s": 0,
+     "cmd_vel": [
+      5.5,
+      0,
+      0.0
+     ]
+    },
+    {
+     "time_s": 3.0,
+     "cmd_vel": [
+      5.5,
+      0,
+      0.6
+     ]
+    },
+    {
+     "time_s": 4.0,
+     "cmd_vel": [
+      5.5,
+      0,
+      -0.6
+     ]
+    },
+    {
+     "time_s": 5.0,
+     "cmd_vel": [
+      5.5,
+      0,
+      0.0
+     ]
+    }
+   ],
+   "duration_s": 10.0,
+   "sim_timestep": 0.005,
+   "terminate_on_safety": true,
+   "randomize": {},
+   "payload_kg": 5.0,
+   "payload_com_x": 0.0,
+   "payload_com_y": -0.05,
+   "payload_com_z": 0.1,
+   "friction_scale": 1.0,
+   "min_progress_fraction": 0.3
+  },
+  {
+   "id": "holdout_gate_gravel_push_4_0kg",
+   "category": "stability_gate",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_gate_gravel_holdout.xml",
+   "cmd_vel": [
+    4.0,
+    0,
+    0.0
+   ],
+   "command_timeline": [
+    {
+     "time_s": 0,
+     "cmd_vel": [
+      4.0,
+      0,
+      0.0
+     ]
+    }
+   ],
+   "duration_s": 10.0,
+   "sim_timestep": 0.005,
+   "terminate_on_safety": true,
+   "randomize": {},
+   "payload_kg": 0.0,
+   "payload_com_x": 0.0,
+   "payload_com_y": 0.0,
+   "payload_com_z": 0.1,
+   "friction_scale": 1.0,
+   "min_progress_fraction": 0.3,
+   "impulses": [
+    {
+     "start_s": 4.0,
+     "duration_s": 0.1,
+     "force_n": 250.0,
+     "direction": [
+      0,
+      1,
+      0
+     ],
+     "frame": "world"
+    }
+   ]
+  },
+  {
+   "id": "holdout_gate_gravel_stop_7_5kg",
+   "category": "stability_gate",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_gate_gravel_holdout.xml",
+   "cmd_vel": [
+    8.5,
+    0,
+    0.0
+   ],
+   "command_timeline": [
+    {
+     "time_s": 0,
+     "cmd_vel": [
+      8.5,
+      0,
+      0.0
+     ]
+    },
+    {
+     "time_s": 6.0,
+     "cmd_vel": [
+      0.0,
+      0,
+      0.0
+     ]
+    }
+   ],
+   "duration_s": 10.0,
+   "sim_timestep": 0.005,
+   "terminate_on_safety": true,
+   "randomize": {},
+   "payload_kg": 5.0,
+   "payload_com_x": 0.0,
+   "payload_com_y": -0.05,
+   "payload_com_z": 0.1,
+   "friction_scale": 1.0,
+   "min_progress_fraction": 0.3
+  },
+  {
+   "id": "holdout_gate_gravel_slalom_push_5.5_0kg",
+   "category": "stability_gate",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_gate_gravel_holdout.xml",
+   "cmd_vel": [
+    5.5,
+    0,
+    0.0
+   ],
+   "command_timeline": [
+    {
+     "time_s": 0,
+     "cmd_vel": [
+      5.5,
+      0,
+      0.0
+     ]
+    },
+    {
+     "time_s": 3.0,
+     "cmd_vel": [
+      5.5,
+      0,
+      0.4
+     ]
+    },
+    {
+     "time_s": 3.5,
+     "cmd_vel": [
+      5.5,
+      0,
+      -0.4
+     ]
+    },
+    {
+     "time_s": 4.5,
+     "cmd_vel": [
+      5.5,
+      0,
+      0.4
+     ]
+    },
+    {
+     "time_s": 5.5,
+     "cmd_vel": [
+      5.5,
+      0,
+      -0.4
+     ]
+    },
+    {
+     "time_s": 6.5,
+     "cmd_vel": [
+      5.5,
+      0,
+      0.4
+     ]
+    },
+    {
+     "time_s": 7.0,
+     "cmd_vel": [
+      5.5,
+      0,
+      0.0
+     ]
+    }
+   ],
+   "duration_s": 10.0,
+   "sim_timestep": 0.005,
+   "terminate_on_safety": true,
+   "randomize": {},
+   "payload_kg": 0.0,
+   "payload_com_x": 0.0,
+   "payload_com_y": 0.0,
+   "payload_com_z": 0.1,
+   "friction_scale": 1.0,
+   "min_progress_fraction": 0.3,
+   "impulses": [
+    {
+     "start_s": 4.0,
+     "duration_s": 0.1,
+     "force_n": 250.0,
+     "direction": [
+      0,
+      1,
+      0
+     ],
+     "frame": "world"
+    }
+   ]
+  },
+  {
+   "id": "holdout_gate_rocky7_straight_7_0kg",
+   "category": "stability_gate",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_gate_rocky7_holdout.xml",
+   "cmd_vel": [
+    8.5,
+    0,
+    0.0
+   ],
+   "command_timeline": [
+    {
+     "time_s": 0,
+     "cmd_vel": [
+      8.5,
+      0,
+      0.0
+     ]
+    }
+   ],
+   "duration_s": 10.0,
+   "sim_timestep": 0.005,
+   "terminate_on_safety": true,
+   "randomize": {},
+   "payload_kg": 0.0,
+   "payload_com_x": 0.0,
+   "payload_com_y": 0.0,
+   "payload_com_z": 0.1,
+   "friction_scale": 1.0,
+   "min_progress_fraction": 0.3
+  },
+  {
+   "id": "holdout_gate_rocky7_slalom_5.5_5kg",
+   "category": "stability_gate",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_gate_rocky7_holdout.xml",
+   "cmd_vel": [
+    5.5,
+    0,
+    0.0
+   ],
+   "command_timeline": [
+    {
+     "time_s": 0,
+     "cmd_vel": [
+      5.5,
+      0,
+      0.0
+     ]
+    },
+    {
+     "time_s": 3.0,
+     "cmd_vel": [
+      5.5,
+      0,
+      0.4
+     ]
+    },
+    {
+     "time_s": 3.5,
+     "cmd_vel": [
+      5.5,
+      0,
+      -0.4
+     ]
+    },
+    {
+     "time_s": 4.5,
+     "cmd_vel": [
+      5.5,
+      0,
+      0.4
+     ]
+    },
+    {
+     "time_s": 5.5,
+     "cmd_vel": [
+      5.5,
+      0,
+      -0.4
+     ]
+    },
+    {
+     "time_s": 6.5,
+     "cmd_vel": [
+      5.5,
+      0,
+      0.4
+     ]
+    },
+    {
+     "time_s": 7.0,
+     "cmd_vel": [
+      5.5,
+      0,
+      0.0
+     ]
+    }
+   ],
+   "duration_s": 10.0,
+   "sim_timestep": 0.005,
+   "terminate_on_safety": true,
+   "randomize": {},
+   "payload_kg": 5.0,
+   "payload_com_x": 0.0,
+   "payload_com_y": -0.05,
+   "payload_com_z": 0.1,
+   "friction_scale": 1.0,
+   "min_progress_fraction": 0.3
+  },
+  {
+   "id": "holdout_gate_rocky7_s_turn_4_0kg",
+   "category": "stability_gate",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_gate_rocky7_holdout.xml",
+   "cmd_vel": [
+    4.0,
+    0,
+    0.0
+   ],
+   "command_timeline": [
+    {
+     "time_s": 0,
+     "cmd_vel": [
+      4.0,
+      0,
+      0.0
+     ]
+    },
+    {
+     "time_s": 3.0,
+     "cmd_vel": [
+      4.0,
+      0,
+      0.6
+     ]
+    },
+    {
+     "time_s": 4.0,
+     "cmd_vel": [
+      4.0,
+      0,
+      -0.6
+     ]
+    },
+    {
+     "time_s": 5.0,
+     "cmd_vel": [
+      4.0,
+      0,
+      0.0
+     ]
+    }
+   ],
+   "duration_s": 10.0,
+   "sim_timestep": 0.005,
+   "terminate_on_safety": true,
+   "randomize": {},
+   "payload_kg": 0.0,
+   "payload_com_x": 0.0,
+   "payload_com_y": 0.0,
+   "payload_com_z": 0.1,
+   "friction_scale": 1.0,
+   "min_progress_fraction": 0.3
+  },
+  {
+   "id": "holdout_gate_rocky7_push_7_5kg",
+   "category": "stability_gate",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_gate_rocky7_holdout.xml",
+   "cmd_vel": [
+    8.5,
+    0,
+    0.0
+   ],
+   "command_timeline": [
+    {
+     "time_s": 0,
+     "cmd_vel": [
+      8.5,
+      0,
+      0.0
+     ]
+    }
+   ],
+   "duration_s": 10.0,
+   "sim_timestep": 0.005,
+   "terminate_on_safety": true,
+   "randomize": {},
+   "payload_kg": 5.0,
+   "payload_com_x": 0.0,
+   "payload_com_y": -0.05,
+   "payload_com_z": 0.1,
+   "friction_scale": 1.0,
+   "min_progress_fraction": 0.3,
+   "impulses": [
+    {
+     "start_s": 4.0,
+     "duration_s": 0.1,
+     "force_n": 250.0,
+     "direction": [
+      0,
+      1,
+      0
+     ],
+     "frame": "world"
+    }
+   ]
+  },
+  {
+   "id": "holdout_gate_rocky7_stop_5.5_0kg",
+   "category": "stability_gate",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_gate_rocky7_holdout.xml",
+   "cmd_vel": [
+    5.5,
+    0,
+    0.0
+   ],
+   "command_timeline": [
+    {
+     "time_s": 0,
+     "cmd_vel": [
+      5.5,
+      0,
+      0.0
+     ]
+    },
+    {
+     "time_s": 6.0,
+     "cmd_vel": [
+      0.0,
+      0,
+      0.0
+     ]
+    }
+   ],
+   "duration_s": 10.0,
+   "sim_timestep": 0.005,
+   "terminate_on_safety": true,
+   "randomize": {},
+   "payload_kg": 0.0,
+   "payload_com_x": 0.0,
+   "payload_com_y": 0.0,
+   "payload_com_z": 0.1,
+   "friction_scale": 1.0,
+   "min_progress_fraction": 0.3
+  },
+  {
+   "id": "holdout_gate_rocky7_slalom_push_4_5kg",
+   "category": "stability_gate",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_gate_rocky7_holdout.xml",
+   "cmd_vel": [
+    4.0,
+    0,
+    0.0
+   ],
+   "command_timeline": [
+    {
+     "time_s": 0,
+     "cmd_vel": [
+      4.0,
+      0,
+      0.0
+     ]
+    },
+    {
+     "time_s": 3.0,
+     "cmd_vel": [
+      4.0,
+      0,
+      0.4
+     ]
+    },
+    {
+     "time_s": 3.5,
+     "cmd_vel": [
+      4.0,
+      0,
+      -0.4
+     ]
+    },
+    {
+     "time_s": 4.5,
+     "cmd_vel": [
+      4.0,
+      0,
+      0.4
+     ]
+    },
+    {
+     "time_s": 5.5,
+     "cmd_vel": [
+      4.0,
+      0,
+      -0.4
+     ]
+    },
+    {
+     "time_s": 6.5,
+     "cmd_vel": [
+      4.0,
+      0,
+      0.4
+     ]
+    },
+    {
+     "time_s": 7.0,
+     "cmd_vel": [
+      4.0,
+      0,
+      0.0
+     ]
+    }
+   ],
+   "duration_s": 10.0,
+   "sim_timestep": 0.005,
+   "terminate_on_safety": true,
+   "randomize": {},
+   "payload_kg": 5.0,
+   "payload_com_x": 0.0,
+   "payload_com_y": -0.05,
+   "payload_com_z": 0.1,
+   "friction_scale": 1.0,
+   "min_progress_fraction": 0.3,
+   "impulses": [
+    {
+     "start_s": 4.0,
+     "duration_s": 0.1,
+     "force_n": 250.0,
+     "direction": [
+      0,
+      1,
+      0
+     ],
+     "frame": "world"
+    }
+   ]
+  },
+  {
+   "id": "holdout_gate_rockfield_straight_5.5_0kg",
+   "category": "stability_gate",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_gate_rockfield_holdout.xml",
+   "cmd_vel": [
+    5.5,
+    0,
+    0.0
+   ],
+   "command_timeline": [
+    {
+     "time_s": 0,
+     "cmd_vel": [
+      5.5,
+      0,
+      0.0
+     ]
+    }
+   ],
+   "duration_s": 10.0,
+   "sim_timestep": 0.005,
+   "terminate_on_safety": true,
+   "randomize": {},
+   "payload_kg": 0.0,
+   "payload_com_x": 0.0,
+   "payload_com_y": 0.0,
+   "payload_com_z": 0.1,
+   "friction_scale": 1.0,
+   "min_progress_fraction": 0.3
+  },
+  {
+   "id": "holdout_gate_rockfield_slalom_4_5kg",
+   "category": "stability_gate",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_gate_rockfield_holdout.xml",
+   "cmd_vel": [
+    4.0,
+    0,
+    0.0
+   ],
+   "command_timeline": [
+    {
+     "time_s": 0,
+     "cmd_vel": [
+      4.0,
+      0,
+      0.0
+     ]
+    },
+    {
+     "time_s": 3.0,
+     "cmd_vel": [
+      4.0,
+      0,
+      0.4
+     ]
+    },
+    {
+     "time_s": 3.5,
+     "cmd_vel": [
+      4.0,
+      0,
+      -0.4
+     ]
+    },
+    {
+     "time_s": 4.5,
+     "cmd_vel": [
+      4.0,
+      0,
+      0.4
+     ]
+    },
+    {
+     "time_s": 5.5,
+     "cmd_vel": [
+      4.0,
+      0,
+      -0.4
+     ]
+    },
+    {
+     "time_s": 6.5,
+     "cmd_vel": [
+      4.0,
+      0,
+      0.4
+     ]
+    },
+    {
+     "time_s": 7.0,
+     "cmd_vel": [
+      4.0,
+      0,
+      0.0
+     ]
+    }
+   ],
+   "duration_s": 10.0,
+   "sim_timestep": 0.005,
+   "terminate_on_safety": true,
+   "randomize": {},
+   "payload_kg": 5.0,
+   "payload_com_x": 0.0,
+   "payload_com_y": 0.05,
+   "payload_com_z": 0.1,
+   "friction_scale": 1.0,
+   "min_progress_fraction": 0.3
+  },
+  {
+   "id": "holdout_gate_rockfield_s_turn_7_0kg",
+   "category": "stability_gate",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_gate_rockfield_holdout.xml",
+   "cmd_vel": [
+    8.5,
+    0,
+    0.0
+   ],
+   "command_timeline": [
+    {
+     "time_s": 0,
+     "cmd_vel": [
+      8.5,
+      0,
+      0.0
+     ]
+    },
+    {
+     "time_s": 3.0,
+     "cmd_vel": [
+      8.5,
+      0,
+      0.6
+     ]
+    },
+    {
+     "time_s": 4.0,
+     "cmd_vel": [
+      8.5,
+      0,
+      -0.6
+     ]
+    },
+    {
+     "time_s": 5.0,
+     "cmd_vel": [
+      8.5,
+      0,
+      0.0
+     ]
+    }
+   ],
+   "duration_s": 10.0,
+   "sim_timestep": 0.005,
+   "terminate_on_safety": true,
+   "randomize": {},
+   "payload_kg": 0.0,
+   "payload_com_x": 0.0,
+   "payload_com_y": 0.0,
+   "payload_com_z": 0.1,
+   "friction_scale": 1.0,
+   "min_progress_fraction": 0.3
+  },
+  {
+   "id": "holdout_gate_rockfield_push_5.5_5kg",
+   "category": "stability_gate",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_gate_rockfield_holdout.xml",
+   "cmd_vel": [
+    5.5,
+    0,
+    0.0
+   ],
+   "command_timeline": [
+    {
+     "time_s": 0,
+     "cmd_vel": [
+      5.5,
+      0,
+      0.0
+     ]
+    }
+   ],
+   "duration_s": 10.0,
+   "sim_timestep": 0.005,
+   "terminate_on_safety": true,
+   "randomize": {},
+   "payload_kg": 5.0,
+   "payload_com_x": 0.0,
+   "payload_com_y": 0.05,
+   "payload_com_z": 0.1,
+   "friction_scale": 1.0,
+   "min_progress_fraction": 0.3,
+   "impulses": [
+    {
+     "start_s": 4.0,
+     "duration_s": 0.1,
+     "force_n": 250.0,
+     "direction": [
+      0,
+      1,
+      0
+     ],
+     "frame": "world"
+    }
+   ]
+  },
+  {
+   "id": "holdout_gate_rockfield_stop_4_0kg",
+   "category": "stability_gate",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_gate_rockfield_holdout.xml",
+   "cmd_vel": [
+    4.0,
+    0,
+    0.0
+   ],
+   "command_timeline": [
+    {
+     "time_s": 0,
+     "cmd_vel": [
+      4.0,
+      0,
+      0.0
+     ]
+    },
+    {
+     "time_s": 6.0,
+     "cmd_vel": [
+      0.0,
+      0,
+      0.0
+     ]
+    }
+   ],
+   "duration_s": 10.0,
+   "sim_timestep": 0.005,
+   "terminate_on_safety": true,
+   "randomize": {},
+   "payload_kg": 0.0,
+   "payload_com_x": 0.0,
+   "payload_com_y": 0.0,
+   "payload_com_z": 0.1,
+   "friction_scale": 1.0,
+   "min_progress_fraction": 0.3
+  },
+  {
+   "id": "holdout_gate_rockfield_slalom_push_7_5kg",
+   "category": "stability_gate",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_gate_rockfield_holdout.xml",
+   "cmd_vel": [
+    8.5,
+    0,
+    0.0
+   ],
+   "command_timeline": [
+    {
+     "time_s": 0,
+     "cmd_vel": [
+      8.5,
+      0,
+      0.0
+     ]
+    },
+    {
+     "time_s": 3.0,
+     "cmd_vel": [
+      8.5,
+      0,
+      0.4
+     ]
+    },
+    {
+     "time_s": 3.5,
+     "cmd_vel": [
+      8.5,
+      0,
+      -0.4
+     ]
+    },
+    {
+     "time_s": 4.5,
+     "cmd_vel": [
+      8.5,
+      0,
+      0.4
+     ]
+    },
+    {
+     "time_s": 5.5,
+     "cmd_vel": [
+      8.5,
+      0,
+      -0.4
+     ]
+    },
+    {
+     "time_s": 6.5,
+     "cmd_vel": [
+      8.5,
+      0,
+      0.4
+     ]
+    },
+    {
+     "time_s": 7.0,
+     "cmd_vel": [
+      8.5,
+      0,
+      0.0
+     ]
+    }
+   ],
+   "duration_s": 10.0,
+   "sim_timestep": 0.005,
+   "terminate_on_safety": true,
+   "randomize": {},
+   "payload_kg": 5.0,
+   "payload_com_x": 0.0,
+   "payload_com_y": 0.05,
+   "payload_com_z": 0.1,
+   "friction_scale": 1.0,
+   "min_progress_fraction": 0.3,
+   "impulses": [
+    {
+     "start_s": 4.0,
+     "duration_s": 0.1,
+     "force_n": 250.0,
+     "direction": [
+      0,
+      1,
+      0
+     ],
+     "frame": "world"
+    }
+   ]
+  },
+  {
+   "id": "holdout_gate_mud_straight_4_5kg",
+   "category": "stability_gate",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_gate_mud_holdout.xml",
+   "cmd_vel": [
+    4.0,
+    0,
+    0.0
+   ],
+   "command_timeline": [
+    {
+     "time_s": 0,
+     "cmd_vel": [
+      4.0,
+      0,
+      0.0
+     ]
+    }
+   ],
+   "duration_s": 10.0,
+   "sim_timestep": 0.005,
+   "terminate_on_safety": true,
+   "randomize": {},
+   "payload_kg": 5.0,
+   "payload_com_x": 0.0,
+   "payload_com_y": 0.05,
+   "payload_com_z": 0.1,
+   "friction_scale": 1.0,
+   "min_progress_fraction": 0.3
+  },
+  {
+   "id": "holdout_gate_mud_slalom_7_0kg",
+   "category": "stability_gate",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_gate_mud_holdout.xml",
+   "cmd_vel": [
+    8.5,
+    0,
+    0.0
+   ],
+   "command_timeline": [
+    {
+     "time_s": 0,
+     "cmd_vel": [
+      8.5,
+      0,
+      0.0
+     ]
+    },
+    {
+     "time_s": 3.0,
+     "cmd_vel": [
+      8.5,
+      0,
+      0.4
+     ]
+    },
+    {
+     "time_s": 3.5,
+     "cmd_vel": [
+      8.5,
+      0,
+      -0.4
+     ]
+    },
+    {
+     "time_s": 4.5,
+     "cmd_vel": [
+      8.5,
+      0,
+      0.4
+     ]
+    },
+    {
+     "time_s": 5.5,
+     "cmd_vel": [
+      8.5,
+      0,
+      -0.4
+     ]
+    },
+    {
+     "time_s": 6.5,
+     "cmd_vel": [
+      8.5,
+      0,
+      0.4
+     ]
+    },
+    {
+     "time_s": 7.0,
+     "cmd_vel": [
+      8.5,
+      0,
+      0.0
+     ]
+    }
+   ],
+   "duration_s": 10.0,
+   "sim_timestep": 0.005,
+   "terminate_on_safety": true,
+   "randomize": {},
+   "payload_kg": 0.0,
+   "payload_com_x": 0.0,
+   "payload_com_y": 0.0,
+   "payload_com_z": 0.1,
+   "friction_scale": 1.0,
+   "min_progress_fraction": 0.3
+  },
+  {
+   "id": "holdout_gate_mud_s_turn_5.5_5kg",
+   "category": "stability_gate",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_gate_mud_holdout.xml",
+   "cmd_vel": [
+    5.5,
+    0,
+    0.0
+   ],
+   "command_timeline": [
+    {
+     "time_s": 0,
+     "cmd_vel": [
+      5.5,
+      0,
+      0.0
+     ]
+    },
+    {
+     "time_s": 3.0,
+     "cmd_vel": [
+      5.5,
+      0,
+      0.6
+     ]
+    },
+    {
+     "time_s": 4.0,
+     "cmd_vel": [
+      5.5,
+      0,
+      -0.6
+     ]
+    },
+    {
+     "time_s": 5.0,
+     "cmd_vel": [
+      5.5,
+      0,
+      0.0
+     ]
+    }
+   ],
+   "duration_s": 10.0,
+   "sim_timestep": 0.005,
+   "terminate_on_safety": true,
+   "randomize": {},
+   "payload_kg": 5.0,
+   "payload_com_x": 0.0,
+   "payload_com_y": 0.05,
+   "payload_com_z": 0.1,
+   "friction_scale": 1.0,
+   "min_progress_fraction": 0.3
+  },
+  {
+   "id": "holdout_gate_mud_push_4_0kg",
+   "category": "stability_gate",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_gate_mud_holdout.xml",
+   "cmd_vel": [
+    4.0,
+    0,
+    0.0
+   ],
+   "command_timeline": [
+    {
+     "time_s": 0,
+     "cmd_vel": [
+      4.0,
+      0,
+      0.0
+     ]
+    }
+   ],
+   "duration_s": 10.0,
+   "sim_timestep": 0.005,
+   "terminate_on_safety": true,
+   "randomize": {},
+   "payload_kg": 0.0,
+   "payload_com_x": 0.0,
+   "payload_com_y": 0.0,
+   "payload_com_z": 0.1,
+   "friction_scale": 1.0,
+   "min_progress_fraction": 0.3,
+   "impulses": [
+    {
+     "start_s": 4.0,
+     "duration_s": 0.1,
+     "force_n": 250.0,
+     "direction": [
+      0,
+      1,
+      0
+     ],
+     "frame": "world"
+    }
+   ]
+  },
+  {
+   "id": "holdout_gate_mud_stop_7_5kg",
+   "category": "stability_gate",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_gate_mud_holdout.xml",
+   "cmd_vel": [
+    8.5,
+    0,
+    0.0
+   ],
+   "command_timeline": [
+    {
+     "time_s": 0,
+     "cmd_vel": [
+      8.5,
+      0,
+      0.0
+     ]
+    },
+    {
+     "time_s": 6.0,
+     "cmd_vel": [
+      0.0,
+      0,
+      0.0
+     ]
+    }
+   ],
+   "duration_s": 10.0,
+   "sim_timestep": 0.005,
+   "terminate_on_safety": true,
+   "randomize": {},
+   "payload_kg": 5.0,
+   "payload_com_x": 0.0,
+   "payload_com_y": 0.05,
+   "payload_com_z": 0.1,
+   "friction_scale": 1.0,
+   "min_progress_fraction": 0.3
+  },
+  {
+   "id": "holdout_gate_mud_slalom_push_5.5_0kg",
+   "category": "stability_gate",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_gate_mud_holdout.xml",
+   "cmd_vel": [
+    5.5,
+    0,
+    0.0
+   ],
+   "command_timeline": [
+    {
+     "time_s": 0,
+     "cmd_vel": [
+      5.5,
+      0,
+      0.0
+     ]
+    },
+    {
+     "time_s": 3.0,
+     "cmd_vel": [
+      5.5,
+      0,
+      0.4
+     ]
+    },
+    {
+     "time_s": 3.5,
+     "cmd_vel": [
+      5.5,
+      0,
+      -0.4
+     ]
+    },
+    {
+     "time_s": 4.5,
+     "cmd_vel": [
+      5.5,
+      0,
+      0.4
+     ]
+    },
+    {
+     "time_s": 5.5,
+     "cmd_vel": [
+      5.5,
+      0,
+      -0.4
+     ]
+    },
+    {
+     "time_s": 6.5,
+     "cmd_vel": [
+      5.5,
+      0,
+      0.4
+     ]
+    },
+    {
+     "time_s": 7.0,
+     "cmd_vel": [
+      5.5,
+      0,
+      0.0
+     ]
+    }
+   ],
+   "duration_s": 10.0,
+   "sim_timestep": 0.005,
+   "terminate_on_safety": true,
+   "randomize": {},
+   "payload_kg": 0.0,
+   "payload_com_x": 0.0,
+   "payload_com_y": 0.0,
+   "payload_com_z": 0.1,
+   "friction_scale": 1.0,
+   "min_progress_fraction": 0.3,
+   "impulses": [
+    {
+     "start_s": 4.0,
+     "duration_s": 0.1,
+     "force_n": 250.0,
+     "direction": [
+      0,
+      1,
+      0
+     ],
+     "frame": "world"
+    }
+   ]
+  },
+  {
+   "id": "holdout_gate_marble_straight_7_5kg",
+   "category": "stability_gate",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_gate_marble_gate.xml",
+   "cmd_vel": [
+    8.5,
+    0,
+    0.0
+   ],
+   "command_timeline": [
+    {
+     "time_s": 0,
+     "cmd_vel": [
+      8.5,
+      0,
+      0.0
+     ]
+    }
+   ],
+   "duration_s": 10.0,
+   "sim_timestep": 0.005,
+   "terminate_on_safety": true,
+   "randomize": {},
+   "payload_kg": 5.0,
+   "payload_com_x": 0.0,
+   "payload_com_y": -0.05,
+   "payload_com_z": 0.1,
+   "friction_scale": 1.0,
+   "min_progress_fraction": 0.3
+  },
+  {
+   "id": "holdout_gate_marble_slalom_5.5_0kg",
+   "category": "stability_gate",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_gate_marble_gate.xml",
+   "cmd_vel": [
+    5.5,
+    0,
+    0.0
+   ],
+   "command_timeline": [
+    {
+     "time_s": 0,
+     "cmd_vel": [
+      5.5,
+      0,
+      0.0
+     ]
+    },
+    {
+     "time_s": 3.0,
+     "cmd_vel": [
+      5.5,
+      0,
+      0.4
+     ]
+    },
+    {
+     "time_s": 3.5,
+     "cmd_vel": [
+      5.5,
+      0,
+      -0.4
+     ]
+    },
+    {
+     "time_s": 4.5,
+     "cmd_vel": [
+      5.5,
+      0,
+      0.4
+     ]
+    },
+    {
+     "time_s": 5.5,
+     "cmd_vel": [
+      5.5,
+      0,
+      -0.4
+     ]
+    },
+    {
+     "time_s": 6.5,
+     "cmd_vel": [
+      5.5,
+      0,
+      0.4
+     ]
+    },
+    {
+     "time_s": 7.0,
+     "cmd_vel": [
+      5.5,
+      0,
+      0.0
+     ]
+    }
+   ],
+   "duration_s": 10.0,
+   "sim_timestep": 0.005,
+   "terminate_on_safety": true,
+   "randomize": {},
+   "payload_kg": 0.0,
+   "payload_com_x": 0.0,
+   "payload_com_y": 0.0,
+   "payload_com_z": 0.1,
+   "friction_scale": 1.0,
+   "min_progress_fraction": 0.3
+  },
+  {
+   "id": "holdout_gate_marble_s_turn_4_5kg",
+   "category": "stability_gate",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_gate_marble_gate.xml",
+   "cmd_vel": [
+    4.0,
+    0,
+    0.0
+   ],
+   "command_timeline": [
+    {
+     "time_s": 0,
+     "cmd_vel": [
+      4.0,
+      0,
+      0.0
+     ]
+    },
+    {
+     "time_s": 3.0,
+     "cmd_vel": [
+      4.0,
+      0,
+      0.6
+     ]
+    },
+    {
+     "time_s": 4.0,
+     "cmd_vel": [
+      4.0,
+      0,
+      -0.6
+     ]
+    },
+    {
+     "time_s": 5.0,
+     "cmd_vel": [
+      4.0,
+      0,
+      0.0
+     ]
+    }
+   ],
+   "duration_s": 10.0,
+   "sim_timestep": 0.005,
+   "terminate_on_safety": true,
+   "randomize": {},
+   "payload_kg": 5.0,
+   "payload_com_x": 0.0,
+   "payload_com_y": -0.05,
+   "payload_com_z": 0.1,
+   "friction_scale": 1.0,
+   "min_progress_fraction": 0.3
+  },
+  {
+   "id": "holdout_gate_marble_push_7_0kg",
+   "category": "stability_gate",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_gate_marble_gate.xml",
+   "cmd_vel": [
+    8.5,
+    0,
+    0.0
+   ],
+   "command_timeline": [
+    {
+     "time_s": 0,
+     "cmd_vel": [
+      8.5,
+      0,
+      0.0
+     ]
+    }
+   ],
+   "duration_s": 10.0,
+   "sim_timestep": 0.005,
+   "terminate_on_safety": true,
+   "randomize": {},
+   "payload_kg": 0.0,
+   "payload_com_x": 0.0,
+   "payload_com_y": 0.0,
+   "payload_com_z": 0.1,
+   "friction_scale": 1.0,
+   "min_progress_fraction": 0.3,
+   "impulses": [
+    {
+     "start_s": 4.0,
+     "duration_s": 0.1,
+     "force_n": 250.0,
+     "direction": [
+      0,
+      1,
+      0
+     ],
+     "frame": "world"
+    }
+   ]
+  },
+  {
+   "id": "holdout_gate_marble_stop_5.5_5kg",
+   "category": "stability_gate",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_gate_marble_gate.xml",
+   "cmd_vel": [
+    5.5,
+    0,
+    0.0
+   ],
+   "command_timeline": [
+    {
+     "time_s": 0,
+     "cmd_vel": [
+      5.5,
+      0,
+      0.0
+     ]
+    },
+    {
+     "time_s": 6.0,
+     "cmd_vel": [
+      0.0,
+      0,
+      0.0
+     ]
+    }
+   ],
+   "duration_s": 10.0,
+   "sim_timestep": 0.005,
+   "terminate_on_safety": true,
+   "randomize": {},
+   "payload_kg": 5.0,
+   "payload_com_x": 0.0,
+   "payload_com_y": -0.05,
+   "payload_com_z": 0.1,
+   "friction_scale": 1.0,
+   "min_progress_fraction": 0.3
+  },
+  {
+   "id": "holdout_gate_marble_slalom_push_4_0kg",
+   "category": "stability_gate",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_gate_marble_gate.xml",
+   "cmd_vel": [
+    4.0,
+    0,
+    0.0
+   ],
+   "command_timeline": [
+    {
+     "time_s": 0,
+     "cmd_vel": [
+      4.0,
+      0,
+      0.0
+     ]
+    },
+    {
+     "time_s": 3.0,
+     "cmd_vel": [
+      4.0,
+      0,
+      0.4
+     ]
+    },
+    {
+     "time_s": 3.5,
+     "cmd_vel": [
+      4.0,
+      0,
+      -0.4
+     ]
+    },
+    {
+     "time_s": 4.5,
+     "cmd_vel": [
+      4.0,
+      0,
+      0.4
+     ]
+    },
+    {
+     "time_s": 5.5,
+     "cmd_vel": [
+      4.0,
+      0,
+      -0.4
+     ]
+    },
+    {
+     "time_s": 6.5,
+     "cmd_vel": [
+      4.0,
+      0,
+      0.4
+     ]
+    },
+    {
+     "time_s": 7.0,
+     "cmd_vel": [
+      4.0,
+      0,
+      0.0
+     ]
+    }
+   ],
+   "duration_s": 10.0,
+   "sim_timestep": 0.005,
+   "terminate_on_safety": true,
+   "randomize": {},
+   "payload_kg": 0.0,
+   "payload_com_x": 0.0,
+   "payload_com_y": 0.0,
+   "payload_com_z": 0.1,
+   "friction_scale": 1.0,
+   "min_progress_fraction": 0.3,
+   "impulses": [
+    {
+     "start_s": 4.0,
+     "duration_s": 0.1,
+     "force_n": 250.0,
+     "direction": [
+      0,
+      1,
+      0
+     ],
+     "frame": "world"
+    }
+   ]
+  },
+  {
+   "id": "holdout_gate_xslope5_straight_5.5_0kg",
+   "category": "stability_gate",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_adv_cross_slope_5.xml",
+   "cmd_vel": [
+    5.5,
+    0,
+    0.0
+   ],
+   "command_timeline": [
+    {
+     "time_s": 0,
+     "cmd_vel": [
+      5.5,
+      0,
+      0.0
+     ]
+    }
+   ],
+   "duration_s": 10.0,
+   "sim_timestep": 0.005,
+   "terminate_on_safety": true,
+   "randomize": {},
+   "payload_kg": 0.0,
+   "payload_com_x": 0.0,
+   "payload_com_y": 0.0,
+   "payload_com_z": 0.1,
+   "friction_scale": 1.0,
+   "min_progress_fraction": 0.3
+  },
+  {
+   "id": "holdout_gate_xslope5_slalom_4_5kg",
+   "category": "stability_gate",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_adv_cross_slope_5.xml",
+   "cmd_vel": [
+    4.0,
+    0,
+    0.0
+   ],
+   "command_timeline": [
+    {
+     "time_s": 0,
+     "cmd_vel": [
+      4.0,
+      0,
+      0.0
+     ]
+    },
+    {
+     "time_s": 3.0,
+     "cmd_vel": [
+      4.0,
+      0,
+      0.4
+     ]
+    },
+    {
+     "time_s": 3.5,
+     "cmd_vel": [
+      4.0,
+      0,
+      -0.4
+     ]
+    },
+    {
+     "time_s": 4.5,
+     "cmd_vel": [
+      4.0,
+      0,
+      0.4
+     ]
+    },
+    {
+     "time_s": 5.5,
+     "cmd_vel": [
+      4.0,
+      0,
+      -0.4
+     ]
+    },
+    {
+     "time_s": 6.5,
+     "cmd_vel": [
+      4.0,
+      0,
+      0.4
+     ]
+    },
+    {
+     "time_s": 7.0,
+     "cmd_vel": [
+      4.0,
+      0,
+      0.0
+     ]
+    }
+   ],
+   "duration_s": 10.0,
+   "sim_timestep": 0.005,
+   "terminate_on_safety": true,
+   "randomize": {},
+   "payload_kg": 5.0,
+   "payload_com_x": 0.0,
+   "payload_com_y": -0.05,
+   "payload_com_z": 0.1,
+   "friction_scale": 1.0,
+   "min_progress_fraction": 0.3
+  },
+  {
+   "id": "holdout_gate_xslope5_s_turn_7_0kg",
+   "category": "stability_gate",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_adv_cross_slope_5.xml",
+   "cmd_vel": [
+    8.5,
+    0,
+    0.0
+   ],
+   "command_timeline": [
+    {
+     "time_s": 0,
+     "cmd_vel": [
+      8.5,
+      0,
+      0.0
+     ]
+    },
+    {
+     "time_s": 3.0,
+     "cmd_vel": [
+      8.5,
+      0,
+      0.6
+     ]
+    },
+    {
+     "time_s": 4.0,
+     "cmd_vel": [
+      8.5,
+      0,
+      -0.6
+     ]
+    },
+    {
+     "time_s": 5.0,
+     "cmd_vel": [
+      8.5,
+      0,
+      0.0
+     ]
+    }
+   ],
+   "duration_s": 10.0,
+   "sim_timestep": 0.005,
+   "terminate_on_safety": true,
+   "randomize": {},
+   "payload_kg": 0.0,
+   "payload_com_x": 0.0,
+   "payload_com_y": 0.0,
+   "payload_com_z": 0.1,
+   "friction_scale": 1.0,
+   "min_progress_fraction": 0.3
+  },
+  {
+   "id": "holdout_gate_xslope5_push_5.5_5kg",
+   "category": "stability_gate",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_adv_cross_slope_5.xml",
+   "cmd_vel": [
+    5.5,
+    0,
+    0.0
+   ],
+   "command_timeline": [
+    {
+     "time_s": 0,
+     "cmd_vel": [
+      5.5,
+      0,
+      0.0
+     ]
+    }
+   ],
+   "duration_s": 10.0,
+   "sim_timestep": 0.005,
+   "terminate_on_safety": true,
+   "randomize": {},
+   "payload_kg": 5.0,
+   "payload_com_x": 0.0,
+   "payload_com_y": -0.05,
+   "payload_com_z": 0.1,
+   "friction_scale": 1.0,
+   "min_progress_fraction": 0.3,
+   "impulses": [
+    {
+     "start_s": 4.0,
+     "duration_s": 0.1,
+     "force_n": 250.0,
+     "direction": [
+      0,
+      1,
+      0
+     ],
+     "frame": "world"
+    }
+   ]
+  },
+  {
+   "id": "holdout_gate_xslope5_stop_4_0kg",
+   "category": "stability_gate",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_adv_cross_slope_5.xml",
+   "cmd_vel": [
+    4.0,
+    0,
+    0.0
+   ],
+   "command_timeline": [
+    {
+     "time_s": 0,
+     "cmd_vel": [
+      4.0,
+      0,
+      0.0
+     ]
+    },
+    {
+     "time_s": 6.0,
+     "cmd_vel": [
+      0.0,
+      0,
+      0.0
+     ]
+    }
+   ],
+   "duration_s": 10.0,
+   "sim_timestep": 0.005,
+   "terminate_on_safety": true,
+   "randomize": {},
+   "payload_kg": 0.0,
+   "payload_com_x": 0.0,
+   "payload_com_y": 0.0,
+   "payload_com_z": 0.1,
+   "friction_scale": 1.0,
+   "min_progress_fraction": 0.3
+  },
+  {
+   "id": "holdout_gate_xslope5_slalom_push_7_5kg",
+   "category": "stability_gate",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_adv_cross_slope_5.xml",
+   "cmd_vel": [
+    8.5,
+    0,
+    0.0
+   ],
+   "command_timeline": [
+    {
+     "time_s": 0,
+     "cmd_vel": [
+      8.5,
+      0,
+      0.0
+     ]
+    },
+    {
+     "time_s": 3.0,
+     "cmd_vel": [
+      8.5,
+      0,
+      0.4
+     ]
+    },
+    {
+     "time_s": 3.5,
+     "cmd_vel": [
+      8.5,
+      0,
+      -0.4
+     ]
+    },
+    {
+     "time_s": 4.5,
+     "cmd_vel": [
+      8.5,
+      0,
+      0.4
+     ]
+    },
+    {
+     "time_s": 5.5,
+     "cmd_vel": [
+      8.5,
+      0,
+      -0.4
+     ]
+    },
+    {
+     "time_s": 6.5,
+     "cmd_vel": [
+      8.5,
+      0,
+      0.4
+     ]
+    },
+    {
+     "time_s": 7.0,
+     "cmd_vel": [
+      8.5,
+      0,
+      0.0
+     ]
+    }
+   ],
+   "duration_s": 10.0,
+   "sim_timestep": 0.005,
+   "terminate_on_safety": true,
+   "randomize": {},
+   "payload_kg": 5.0,
+   "payload_com_x": 0.0,
+   "payload_com_y": -0.05,
+   "payload_com_z": 0.1,
+   "friction_scale": 1.0,
+   "min_progress_fraction": 0.3,
+   "impulses": [
+    {
+     "start_s": 4.0,
+     "duration_s": 0.1,
+     "force_n": 250.0,
+     "direction": [
+      0,
+      1,
+      0
+     ],
+     "frame": "world"
+    }
+   ]
+  },
+  {
+   "id": "holdout_gate_flat_dash100_0kg",
+   "category": "stability_gate",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+   "cmd_vel": [
+    8.5,
+    0,
+    0
+   ],
+   "command_timeline": [
+    {
+     "time_s": 0,
+     "cmd_vel": [
+      8.5,
+      0,
+      0
+     ]
+    }
+   ],
+   "duration_s": 40.0,
+   "sim_timestep": 0.005,
+   "terminate_on_safety": true,
+   "randomize": {},
+   "payload_kg": 0.0,
+   "payload_com_x": 0.0,
+   "payload_com_y": 0.0,
+   "payload_com_z": 0.1,
+   "friction_scale": 1.0,
+   "min_progress_fraction": 0.3,
+   "target_distance_m": 100.0
+  },
+  {
+   "id": "holdout_gate_rocky7_dash100_0kg",
+   "category": "stability_gate",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_gate_rocky7_holdout.xml",
+   "cmd_vel": [
+    8.5,
+    0,
+    0
+   ],
+   "command_timeline": [
+    {
+     "time_s": 0,
+     "cmd_vel": [
+      8.5,
+      0,
+      0
+     ]
+    }
+   ],
+   "duration_s": 40.0,
+   "sim_timestep": 0.005,
+   "terminate_on_safety": true,
+   "randomize": {},
+   "payload_kg": 0.0,
+   "payload_com_x": 0.0,
+   "payload_com_y": 0.0,
+   "payload_com_z": 0.1,
+   "friction_scale": 1.0,
+   "min_progress_fraction": 0.3,
+   "target_distance_m": 100.0
+  },
+  {
+   "id": "holdout_gate_grass_dash100_5kg",
+   "category": "stability_gate",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_gate_grass_holdout.xml",
+   "cmd_vel": [
+    8.5,
+    0,
+    0
+   ],
+   "command_timeline": [
+    {
+     "time_s": 0,
+     "cmd_vel": [
+      8.5,
+      0,
+      0
+     ]
+    }
+   ],
+   "duration_s": 40.0,
+   "sim_timestep": 0.005,
+   "terminate_on_safety": true,
+   "randomize": {},
+   "payload_kg": 5.0,
+   "payload_com_x": 0.0,
+   "payload_com_y": 0.05,
+   "payload_com_z": 0.1,
+   "friction_scale": 1.0,
+   "min_progress_fraction": 0.3,
+   "target_distance_m": 100.0
+  }
+ ],
+ "notes": "Balanced fractional design; surfaces are uncalibrated catalog proxies. Not for training."
+}

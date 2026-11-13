@@ -1,0 +1,216 @@
+{
+ "name": "brake probes",
+ "schema_version": 2,
+ "split": "holdout",
+ "scenarios": [
+  {
+   "id": "brake_flat_stop_0kg",
+   "category": "speed_terrain",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+   "cmd_vel": [
+    8.5,
+    0,
+    0
+   ],
+   "duration_s": 15.0,
+   "sim_timestep": 0.005,
+   "terminate_on_safety": true,
+   "randomize": {},
+   "payload_kg": 0,
+   "payload_com_x": 0.0,
+   "payload_com_y": 0,
+   "payload_com_z": 0.1,
+   "friction_scale": 1.0,
+   "command_timeline": [
+    {
+     "time_s": 0,
+     "cmd_vel": [
+      8.5,
+      0,
+      0
+     ]
+    },
+    {
+     "time_s": 9,
+     "cmd_vel": [
+      0,
+      0,
+      0
+     ]
+    }
+   ],
+   "min_progress_fraction": 0.5
+  },
+  {
+   "id": "brake_flat_stop_5kg",
+   "category": "speed_terrain",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+   "cmd_vel": [
+    8.5,
+    0,
+    0
+   ],
+   "duration_s": 15.0,
+   "sim_timestep": 0.005,
+   "terminate_on_safety": true,
+   "randomize": {},
+   "payload_kg": 5,
+   "payload_com_x": 0.0,
+   "payload_com_y": 0.05,
+   "payload_com_z": 0.1,
+   "friction_scale": 1.0,
+   "command_timeline": [
+    {
+     "time_s": 0,
+     "cmd_vel": [
+      8.5,
+      0,
+      0
+     ]
+    },
+    {
+     "time_s": 9,
+     "cmd_vel": [
+      0,
+      0,
+      0
+     ]
+    }
+   ],
+   "min_progress_fraction": 0.5
+  },
+  {
+   "id": "brake_grass_stop_5kg",
+   "category": "speed_terrain",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_adv_grass_holdout.xml",
+   "cmd_vel": [
+    8.5,
+    0,
+    0
+   ],
+   "duration_s": 15.0,
+   "sim_timestep": 0.005,
+   "terminate_on_safety": true,
+   "randomize": {},
+   "payload_kg": 5,
+   "payload_com_x": 0.0,
+   "payload_com_y": -0.05,
+   "payload_com_z": 0.1,
+   "friction_scale": 1.0,
+   "command_timeline": [
+    {
+     "time_s": 0,
+     "cmd_vel": [
+      8.5,
+      0,
+      0
+     ]
+    },
+    {
+     "time_s": 9,
+     "cmd_vel": [
+      0,
+      0,
+      0
+     ]
+    }
+   ],
+   "min_progress_fraction": 0.5,
+   "coverage_bounds_m": [
+    -2.5,
+    111.5,
+    -3.8,
+    3.8
+   ]
+  },
+  {
+   "id": "brake_marble_stop_5kg",
+   "category": "speed_terrain",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_adv_marble.xml",
+   "cmd_vel": [
+    8.5,
+    0,
+    0
+   ],
+   "duration_s": 15.0,
+   "sim_timestep": 0.005,
+   "terminate_on_safety": true,
+   "randomize": {},
+   "payload_kg": 5,
+   "payload_com_x": 0.0,
+   "payload_com_y": 0.05,
+   "payload_com_z": 0.1,
+   "friction_scale": 1.0,
+   "command_timeline": [
+    {
+     "time_s": 0,
+     "cmd_vel": [
+      8.5,
+      0,
+      0
+     ]
+    },
+    {
+     "time_s": 9,
+     "cmd_vel": [
+      0,
+      0,
+      0
+     ]
+    }
+   ],
+   "min_progress_fraction": 0.5,
+   "coverage_bounds_m": [
+    -2.5,
+    111.5,
+    -3.8,
+    3.8
+   ]
+  },
+  {
+   "id": "brake_grass_stop_t6",
+   "category": "speed_terrain",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_adv_grass_holdout.xml",
+   "cmd_vel": [
+    8.5,
+    0,
+    0
+   ],
+   "duration_s": 15.0,
+   "sim_timestep": 0.005,
+   "terminate_on_safety": true,
+   "randomize": {},
+   "payload_kg": 0,
+   "payload_com_x": 0.0,
+   "payload_com_y": 0,
+   "payload_com_z": 0.1,
+   "friction_scale": 1.0,
+   "command_timeline": [
+    {
+     "time_s": 0,
+     "cmd_vel": [
+      8.5,
+      0,
+      0
+     ]
+    },
+    {
+     "time_s": 6,
+     "cmd_vel": [
+      0,
+      0,
+      0
+     ]
+    }
+   ],
+   "min_progress_fraction": 0.5,
+   "coverage_bounds_m": [
+    -2.5,
+    111.5,
+    -3.8,
+    3.8
+   ]
+  }
+ ],
+ "notes": "Surfaces are uncalibrated catalog proxies; strips are 115 m x 8 m. Not for training."
+}

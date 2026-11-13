@@ -1,0 +1,1705 @@
+{
+ "name": "Stability margin ladders at full stick",
+ "schema_version": 2,
+ "split": "holdout",
+ "scenarios": [
+  {
+   "id": "ladder_push_lat_150",
+   "category": "stability_ladder",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_gate_rocky7_holdout.xml",
+   "cmd_vel": [
+    8.5,
+    0,
+    0
+   ],
+   "command_timeline": [
+    {
+     "time_s": 0,
+     "cmd_vel": [
+      8.5,
+      0,
+      0
+     ]
+    }
+   ],
+   "duration_s": 9.0,
+   "sim_timestep": 0.005,
+   "terminate_on_safety": true,
+   "randomize": {},
+   "payload_kg": 0.0,
+   "payload_com_x": 0.0,
+   "payload_com_y": 0.0,
+   "payload_com_z": 0.1,
+   "friction_scale": 1.0,
+   "min_progress_fraction": 0.3,
+   "impulses": [
+    {
+     "start_s": 4.0,
+     "duration_s": 0.1,
+     "force_n": 150.0,
+     "direction": [
+      0,
+      1,
+      0
+     ],
+     "frame": "base"
+    }
+   ]
+  },
+  {
+   "id": "ladder_push_lat_250",
+   "category": "stability_ladder",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_gate_rocky7_holdout.xml",
+   "cmd_vel": [
+    8.5,
+    0,
+    0
+   ],
+   "command_timeline": [
+    {
+     "time_s": 0,
+     "cmd_vel": [
+      8.5,
+      0,
+      0
+     ]
+    }
+   ],
+   "duration_s": 9.0,
+   "sim_timestep": 0.005,
+   "terminate_on_safety": true,
+   "randomize": {},
+   "payload_kg": 0.0,
+   "payload_com_x": 0.0,
+   "payload_com_y": 0.0,
+   "payload_com_z": 0.1,
+   "friction_scale": 1.0,
+   "min_progress_fraction": 0.3,
+   "impulses": [
+    {
+     "start_s": 4.0,
+     "duration_s": 0.1,
+     "force_n": 250.0,
+     "direction": [
+      0,
+      1,
+      0
+     ],
+     "frame": "base"
+    }
+   ]
+  },
+  {
+   "id": "ladder_push_lat_350",
+   "category": "stability_ladder",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_gate_rocky7_holdout.xml",
+   "cmd_vel": [
+    8.5,
+    0,
+    0
+   ],
+   "command_timeline": [
+    {
+     "time_s": 0,
+     "cmd_vel": [
+      8.5,
+      0,
+      0
+     ]
+    }
+   ],
+   "duration_s": 9.0,
+   "sim_timestep": 0.005,
+   "terminate_on_safety": true,
+   "randomize": {},
+   "payload_kg": 0.0,
+   "payload_com_x": 0.0,
+   "payload_com_y": 0.0,
+   "payload_com_z": 0.1,
+   "friction_scale": 1.0,
+   "min_progress_fraction": 0.3,
+   "impulses": [
+    {
+     "start_s": 4.0,
+     "duration_s": 0.1,
+     "force_n": 350.0,
+     "direction": [
+      0,
+      1,
+      0
+     ],
+     "frame": "base"
+    }
+   ]
+  },
+  {
+   "id": "ladder_push_lat_450",
+   "category": "stability_ladder",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_gate_rocky7_holdout.xml",
+   "cmd_vel": [
+    8.5,
+    0,
+    0
+   ],
+   "command_timeline": [
+    {
+     "time_s": 0,
+     "cmd_vel": [
+      8.5,
+      0,
+      0
+     ]
+    }
+   ],
+   "duration_s": 9.0,
+   "sim_timestep": 0.005,
+   "terminate_on_safety": true,
+   "randomize": {},
+   "payload_kg": 0.0,
+   "payload_com_x": 0.0,
+   "payload_com_y": 0.0,
+   "payload_com_z": 0.1,
+   "friction_scale": 1.0,
+   "min_progress_fraction": 0.3,
+   "impulses": [
+    {
+     "start_s": 4.0,
+     "duration_s": 0.1,
+     "force_n": 450.0,
+     "direction": [
+      0,
+      1,
+      0
+     ],
+     "frame": "base"
+    }
+   ]
+  },
+  {
+   "id": "ladder_push_lat_550",
+   "category": "stability_ladder",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_gate_rocky7_holdout.xml",
+   "cmd_vel": [
+    8.5,
+    0,
+    0
+   ],
+   "command_timeline": [
+    {
+     "time_s": 0,
+     "cmd_vel": [
+      8.5,
+      0,
+      0
+     ]
+    }
+   ],
+   "duration_s": 9.0,
+   "sim_timestep": 0.005,
+   "terminate_on_safety": true,
+   "randomize": {},
+   "payload_kg": 0.0,
+   "payload_com_x": 0.0,
+   "payload_com_y": 0.0,
+   "payload_com_z": 0.1,
+   "friction_scale": 1.0,
+   "min_progress_fraction": 0.3,
+   "impulses": [
+    {
+     "start_s": 4.0,
+     "duration_s": 0.1,
+     "force_n": 550.0,
+     "direction": [
+      0,
+      1,
+      0
+     ],
+     "frame": "base"
+    }
+   ]
+  },
+  {
+   "id": "ladder_push_front_200",
+   "category": "stability_ladder",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+   "cmd_vel": [
+    8.5,
+    0,
+    0
+   ],
+   "command_timeline": [
+    {
+     "time_s": 0,
+     "cmd_vel": [
+      8.5,
+      0,
+      0
+     ]
+    }
+   ],
+   "duration_s": 9.0,
+   "sim_timestep": 0.005,
+   "terminate_on_safety": true,
+   "randomize": {},
+   "payload_kg": 0.0,
+   "payload_com_x": 0.0,
+   "payload_com_y": 0.0,
+   "payload_com_z": 0.1,
+   "friction_scale": 1.0,
+   "min_progress_fraction": 0.3,
+   "impulses": [
+    {
+     "start_s": 4.0,
+     "duration_s": 0.1,
+     "force_n": 200.0,
+     "direction": [
+      -1,
+      0,
+      0
+     ],
+     "frame": "base"
+    }
+   ]
+  },
+  {
+   "id": "ladder_push_rear_200",
+   "category": "stability_ladder",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+   "cmd_vel": [
+    8.5,
+    0,
+    0
+   ],
+   "command_timeline": [
+    {
+     "time_s": 0,
+     "cmd_vel": [
+      8.5,
+      0,
+      0
+     ]
+    }
+   ],
+   "duration_s": 9.0,
+   "sim_timestep": 0.005,
+   "terminate_on_safety": true,
+   "randomize": {},
+   "payload_kg": 0.0,
+   "payload_com_x": 0.0,
+   "payload_com_y": 0.0,
+   "payload_com_z": 0.1,
+   "friction_scale": 1.0,
+   "min_progress_fraction": 0.3,
+   "impulses": [
+    {
+     "start_s": 4.0,
+     "duration_s": 0.1,
+     "force_n": 200.0,
+     "direction": [
+      1,
+      0,
+      0
+     ],
+     "frame": "base"
+    }
+   ]
+  },
+  {
+   "id": "ladder_push_front_300",
+   "category": "stability_ladder",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+   "cmd_vel": [
+    8.5,
+    0,
+    0
+   ],
+   "command_timeline": [
+    {
+     "time_s": 0,
+     "cmd_vel": [
+      8.5,
+      0,
+      0
+     ]
+    }
+   ],
+   "duration_s": 9.0,
+   "sim_timestep": 0.005,
+   "terminate_on_safety": true,
+   "randomize": {},
+   "payload_kg": 0.0,
+   "payload_com_x": 0.0,
+   "payload_com_y": 0.0,
+   "payload_com_z": 0.1,
+   "friction_scale": 1.0,
+   "min_progress_fraction": 0.3,
+   "impulses": [
+    {
+     "start_s": 4.0,
+     "duration_s": 0.1,
+     "force_n": 300.0,
+     "direction": [
+      -1,
+      0,
+      0
+     ],
+     "frame": "base"
+    }
+   ]
+  },
+  {
+   "id": "ladder_push_rear_300",
+   "category": "stability_ladder",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+   "cmd_vel": [
+    8.5,
+    0,
+    0
+   ],
+   "command_timeline": [
+    {
+     "time_s": 0,
+     "cmd_vel": [
+      8.5,
+      0,
+      0
+     ]
+    }
+   ],
+   "duration_s": 9.0,
+   "sim_timestep": 0.005,
+   "terminate_on_safety": true,
+   "randomize": {},
+   "payload_kg": 0.0,
+   "payload_com_x": 0.0,
+   "payload_com_y": 0.0,
+   "payload_com_z": 0.1,
+   "friction_scale": 1.0,
+   "min_progress_fraction": 0.3,
+   "impulses": [
+    {
+     "start_s": 4.0,
+     "duration_s": 0.1,
+     "force_n": 300.0,
+     "direction": [
+      1,
+      0,
+      0
+     ],
+     "frame": "base"
+    }
+   ]
+  },
+  {
+   "id": "ladder_push_front_400",
+   "category": "stability_ladder",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+   "cmd_vel": [
+    8.5,
+    0,
+    0
+   ],
+   "command_timeline": [
+    {
+     "time_s": 0,
+     "cmd_vel": [
+      8.5,
+      0,
+      0
+     ]
+    }
+   ],
+   "duration_s": 9.0,
+   "sim_timestep": 0.005,
+   "terminate_on_safety": true,
+   "randomize": {},
+   "payload_kg": 0.0,
+   "payload_com_x": 0.0,
+   "payload_com_y": 0.0,
+   "payload_com_z": 0.1,
+   "friction_scale": 1.0,
+   "min_progress_fraction": 0.3,
+   "impulses": [
+    {
+     "start_s": 4.0,
+     "duration_s": 0.1,
+     "force_n": 400.0,
+     "direction": [
+      -1,
+      0,
+      0
+     ],
+     "frame": "base"
+    }
+   ]
+  },
+  {
+   "id": "ladder_push_rear_400",
+   "category": "stability_ladder",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+   "cmd_vel": [
+    8.5,
+    0,
+    0
+   ],
+   "command_timeline": [
+    {
+     "time_s": 0,
+     "cmd_vel": [
+      8.5,
+      0,
+      0
+     ]
+    }
+   ],
+   "duration_s": 9.0,
+   "sim_timestep": 0.005,
+   "terminate_on_safety": true,
+   "randomize": {},
+   "payload_kg": 0.0,
+   "payload_com_x": 0.0,
+   "payload_com_y": 0.0,
+   "payload_com_z": 0.1,
+   "friction_scale": 1.0,
+   "min_progress_fraction": 0.3,
+   "impulses": [
+    {
+     "start_s": 4.0,
+     "duration_s": 0.1,
+     "force_n": 400.0,
+     "direction": [
+      1,
+      0,
+      0
+     ],
+     "frame": "base"
+    }
+   ]
+  },
+  {
+   "id": "ladder_push_front_500",
+   "category": "stability_ladder",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+   "cmd_vel": [
+    8.5,
+    0,
+    0
+   ],
+   "command_timeline": [
+    {
+     "time_s": 0,
+     "cmd_vel": [
+      8.5,
+      0,
+      0
+     ]
+    }
+   ],
+   "duration_s": 9.0,
+   "sim_timestep": 0.005,
+   "terminate_on_safety": true,
+   "randomize": {},
+   "payload_kg": 0.0,
+   "payload_com_x": 0.0,
+   "payload_com_y": 0.0,
+   "payload_com_z": 0.1,
+   "friction_scale": 1.0,
+   "min_progress_fraction": 0.3,
+   "impulses": [
+    {
+     "start_s": 4.0,
+     "duration_s": 0.1,
+     "force_n": 500.0,
+     "direction": [
+      -1,
+      0,
+      0
+     ],
+     "frame": "base"
+    }
+   ]
+  },
+  {
+   "id": "ladder_push_rear_500",
+   "category": "stability_ladder",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+   "cmd_vel": [
+    8.5,
+    0,
+    0
+   ],
+   "command_timeline": [
+    {
+     "time_s": 0,
+     "cmd_vel": [
+      8.5,
+      0,
+      0
+     ]
+    }
+   ],
+   "duration_s": 9.0,
+   "sim_timestep": 0.005,
+   "terminate_on_safety": true,
+   "randomize": {},
+   "payload_kg": 0.0,
+   "payload_com_x": 0.0,
+   "payload_com_y": 0.0,
+   "payload_com_z": 0.1,
+   "friction_scale": 1.0,
+   "min_progress_fraction": 0.3,
+   "impulses": [
+    {
+     "start_s": 4.0,
+     "duration_s": 0.1,
+     "force_n": 500.0,
+     "direction": [
+      1,
+      0,
+      0
+     ],
+     "frame": "base"
+    }
+   ]
+  },
+  {
+   "id": "ladder_push_front_600",
+   "category": "stability_ladder",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+   "cmd_vel": [
+    8.5,
+    0,
+    0
+   ],
+   "command_timeline": [
+    {
+     "time_s": 0,
+     "cmd_vel": [
+      8.5,
+      0,
+      0
+     ]
+    }
+   ],
+   "duration_s": 9.0,
+   "sim_timestep": 0.005,
+   "terminate_on_safety": true,
+   "randomize": {},
+   "payload_kg": 0.0,
+   "payload_com_x": 0.0,
+   "payload_com_y": 0.0,
+   "payload_com_z": 0.1,
+   "friction_scale": 1.0,
+   "min_progress_fraction": 0.3,
+   "impulses": [
+    {
+     "start_s": 4.0,
+     "duration_s": 0.1,
+     "force_n": 600.0,
+     "direction": [
+      -1,
+      0,
+      0
+     ],
+     "frame": "base"
+    }
+   ]
+  },
+  {
+   "id": "ladder_push_rear_600",
+   "category": "stability_ladder",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+   "cmd_vel": [
+    8.5,
+    0,
+    0
+   ],
+   "command_timeline": [
+    {
+     "time_s": 0,
+     "cmd_vel": [
+      8.5,
+      0,
+      0
+     ]
+    }
+   ],
+   "duration_s": 9.0,
+   "sim_timestep": 0.005,
+   "terminate_on_safety": true,
+   "randomize": {},
+   "payload_kg": 0.0,
+   "payload_com_x": 0.0,
+   "payload_com_y": 0.0,
+   "payload_com_z": 0.1,
+   "friction_scale": 1.0,
+   "min_progress_fraction": 0.3,
+   "impulses": [
+    {
+     "start_s": 4.0,
+     "duration_s": 0.1,
+     "force_n": 600.0,
+     "direction": [
+      1,
+      0,
+      0
+     ],
+     "frame": "base"
+    }
+   ]
+  },
+  {
+   "id": "ladder_yaw7_0.5",
+   "category": "stability_ladder",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_gate_grass_holdout.xml",
+   "cmd_vel": [
+    8.5,
+    0,
+    0
+   ],
+   "command_timeline": [
+    {
+     "time_s": 0,
+     "cmd_vel": [
+      8.5,
+      0,
+      0
+     ]
+    },
+    {
+     "time_s": 4.0,
+     "cmd_vel": [
+      8.5,
+      0,
+      0.5
+     ]
+    },
+    {
+     "time_s": 4.5,
+     "cmd_vel": [
+      8.5,
+      0,
+      -0.5
+     ]
+    },
+    {
+     "time_s": 5.0,
+     "cmd_vel": [
+      8.5,
+      0,
+      0
+     ]
+    }
+   ],
+   "duration_s": 9.0,
+   "sim_timestep": 0.005,
+   "terminate_on_safety": true,
+   "randomize": {},
+   "payload_kg": 0.0,
+   "payload_com_x": 0.0,
+   "payload_com_y": 0.0,
+   "payload_com_z": 0.1,
+   "friction_scale": 1.0,
+   "min_progress_fraction": 0.3
+  },
+  {
+   "id": "ladder_yaw7_0.8",
+   "category": "stability_ladder",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_gate_grass_holdout.xml",
+   "cmd_vel": [
+    8.5,
+    0,
+    0
+   ],
+   "command_timeline": [
+    {
+     "time_s": 0,
+     "cmd_vel": [
+      8.5,
+      0,
+      0
+     ]
+    },
+    {
+     "time_s": 4.0,
+     "cmd_vel": [
+      8.5,
+      0,
+      0.8
+     ]
+    },
+    {
+     "time_s": 4.5,
+     "cmd_vel": [
+      8.5,
+      0,
+      -0.8
+     ]
+    },
+    {
+     "time_s": 5.0,
+     "cmd_vel": [
+      8.5,
+      0,
+      0
+     ]
+    }
+   ],
+   "duration_s": 9.0,
+   "sim_timestep": 0.005,
+   "terminate_on_safety": true,
+   "randomize": {},
+   "payload_kg": 0.0,
+   "payload_com_x": 0.0,
+   "payload_com_y": 0.0,
+   "payload_com_z": 0.1,
+   "friction_scale": 1.0,
+   "min_progress_fraction": 0.3
+  },
+  {
+   "id": "ladder_yaw7_1.1",
+   "category": "stability_ladder",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_gate_grass_holdout.xml",
+   "cmd_vel": [
+    8.5,
+    0,
+    0
+   ],
+   "command_timeline": [
+    {
+     "time_s": 0,
+     "cmd_vel": [
+      8.5,
+      0,
+      0
+     ]
+    },
+    {
+     "time_s": 4.0,
+     "cmd_vel": [
+      8.5,
+      0,
+      1.1
+     ]
+    },
+    {
+     "time_s": 4.5,
+     "cmd_vel": [
+      8.5,
+      0,
+      -1.1
+     ]
+    },
+    {
+     "time_s": 5.0,
+     "cmd_vel": [
+      8.5,
+      0,
+      0
+     ]
+    }
+   ],
+   "duration_s": 9.0,
+   "sim_timestep": 0.005,
+   "terminate_on_safety": true,
+   "randomize": {},
+   "payload_kg": 0.0,
+   "payload_com_x": 0.0,
+   "payload_com_y": 0.0,
+   "payload_com_z": 0.1,
+   "friction_scale": 1.0,
+   "min_progress_fraction": 0.3
+  },
+  {
+   "id": "ladder_yaw7_1.4",
+   "category": "stability_ladder",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_gate_grass_holdout.xml",
+   "cmd_vel": [
+    8.5,
+    0,
+    0
+   ],
+   "command_timeline": [
+    {
+     "time_s": 0,
+     "cmd_vel": [
+      8.5,
+      0,
+      0
+     ]
+    },
+    {
+     "time_s": 4.0,
+     "cmd_vel": [
+      8.5,
+      0,
+      1.4
+     ]
+    },
+    {
+     "time_s": 4.5,
+     "cmd_vel": [
+      8.5,
+      0,
+      -1.4
+     ]
+    },
+    {
+     "time_s": 5.0,
+     "cmd_vel": [
+      8.5,
+      0,
+      0
+     ]
+    }
+   ],
+   "duration_s": 9.0,
+   "sim_timestep": 0.005,
+   "terminate_on_safety": true,
+   "randomize": {},
+   "payload_kg": 0.0,
+   "payload_com_x": 0.0,
+   "payload_com_y": 0.0,
+   "payload_com_z": 0.1,
+   "friction_scale": 1.0,
+   "min_progress_fraction": 0.3
+  },
+  {
+   "id": "ladder_rock_6",
+   "category": "stability_ladder",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_gate_rocks6.xml",
+   "cmd_vel": [
+    8.5,
+    0,
+    0
+   ],
+   "command_timeline": [
+    {
+     "time_s": 0,
+     "cmd_vel": [
+      8.5,
+      0,
+      0
+     ]
+    }
+   ],
+   "duration_s": 9.0,
+   "sim_timestep": 0.005,
+   "terminate_on_safety": true,
+   "randomize": {},
+   "payload_kg": 0.0,
+   "payload_com_x": 0.0,
+   "payload_com_y": 0.0,
+   "payload_com_z": 0.1,
+   "friction_scale": 1.0,
+   "min_progress_fraction": 0.3
+  },
+  {
+   "id": "ladder_rock_9",
+   "category": "stability_ladder",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_gate_rocks9.xml",
+   "cmd_vel": [
+    8.5,
+    0,
+    0
+   ],
+   "command_timeline": [
+    {
+     "time_s": 0,
+     "cmd_vel": [
+      8.5,
+      0,
+      0
+     ]
+    }
+   ],
+   "duration_s": 9.0,
+   "sim_timestep": 0.005,
+   "terminate_on_safety": true,
+   "randomize": {},
+   "payload_kg": 0.0,
+   "payload_com_x": 0.0,
+   "payload_com_y": 0.0,
+   "payload_com_z": 0.1,
+   "friction_scale": 1.0,
+   "min_progress_fraction": 0.3
+  },
+  {
+   "id": "ladder_rock_12",
+   "category": "stability_ladder",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_gate_rocks12.xml",
+   "cmd_vel": [
+    8.5,
+    0,
+    0
+   ],
+   "command_timeline": [
+    {
+     "time_s": 0,
+     "cmd_vel": [
+      8.5,
+      0,
+      0
+     ]
+    }
+   ],
+   "duration_s": 9.0,
+   "sim_timestep": 0.005,
+   "terminate_on_safety": true,
+   "randomize": {},
+   "payload_kg": 0.0,
+   "payload_com_x": 0.0,
+   "payload_com_y": 0.0,
+   "payload_com_z": 0.1,
+   "friction_scale": 1.0,
+   "min_progress_fraction": 0.3
+  },
+  {
+   "id": "ladder_rock_15",
+   "category": "stability_ladder",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_gate_rocks15.xml",
+   "cmd_vel": [
+    8.5,
+    0,
+    0
+   ],
+   "command_timeline": [
+    {
+     "time_s": 0,
+     "cmd_vel": [
+      8.5,
+      0,
+      0
+     ]
+    }
+   ],
+   "duration_s": 9.0,
+   "sim_timestep": 0.005,
+   "terminate_on_safety": true,
+   "randomize": {},
+   "payload_kg": 0.0,
+   "payload_com_x": 0.0,
+   "payload_com_y": 0.0,
+   "payload_com_z": 0.1,
+   "friction_scale": 1.0,
+   "min_progress_fraction": 0.3
+  },
+  {
+   "id": "ladder_grip_0.5",
+   "category": "stability_ladder",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+   "cmd_vel": [
+    8.5,
+    0,
+    0
+   ],
+   "command_timeline": [
+    {
+     "time_s": 0,
+     "cmd_vel": [
+      8.5,
+      0,
+      0
+     ]
+    },
+    {
+     "time_s": 3.0,
+     "cmd_vel": [
+      8.5,
+      0,
+      0.4
+     ]
+    },
+    {
+     "time_s": 3.5,
+     "cmd_vel": [
+      8.5,
+      0,
+      -0.4
+     ]
+    },
+    {
+     "time_s": 4.5,
+     "cmd_vel": [
+      8.5,
+      0,
+      0.4
+     ]
+    },
+    {
+     "time_s": 5.5,
+     "cmd_vel": [
+      8.5,
+      0,
+      -0.4
+     ]
+    },
+    {
+     "time_s": 6.5,
+     "cmd_vel": [
+      8.5,
+      0,
+      0.4
+     ]
+    },
+    {
+     "time_s": 7.0,
+     "cmd_vel": [
+      8.5,
+      0,
+      0
+     ]
+    }
+   ],
+   "duration_s": 9.0,
+   "sim_timestep": 0.005,
+   "terminate_on_safety": true,
+   "randomize": {},
+   "payload_kg": 0.0,
+   "payload_com_x": 0.0,
+   "payload_com_y": 0.0,
+   "payload_com_z": 0.1,
+   "friction_scale": 1.0,
+   "min_progress_fraction": 0.3,
+   "friction_timeline": [
+    {
+     "time_s": 0,
+     "scale": 1.0
+    },
+    {
+     "time_s": 3.0,
+     "scale": 0.5
+    }
+   ]
+  },
+  {
+   "id": "ladder_grip_0.35",
+   "category": "stability_ladder",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+   "cmd_vel": [
+    8.5,
+    0,
+    0
+   ],
+   "command_timeline": [
+    {
+     "time_s": 0,
+     "cmd_vel": [
+      8.5,
+      0,
+      0
+     ]
+    },
+    {
+     "time_s": 3.0,
+     "cmd_vel": [
+      8.5,
+      0,
+      0.4
+     ]
+    },
+    {
+     "time_s": 3.5,
+     "cmd_vel": [
+      8.5,
+      0,
+      -0.4
+     ]
+    },
+    {
+     "time_s": 4.5,
+     "cmd_vel": [
+      8.5,
+      0,
+      0.4
+     ]
+    },
+    {
+     "time_s": 5.5,
+     "cmd_vel": [
+      8.5,
+      0,
+      -0.4
+     ]
+    },
+    {
+     "time_s": 6.5,
+     "cmd_vel": [
+      8.5,
+      0,
+      0.4
+     ]
+    },
+    {
+     "time_s": 7.0,
+     "cmd_vel": [
+      8.5,
+      0,
+      0
+     ]
+    }
+   ],
+   "duration_s": 9.0,
+   "sim_timestep": 0.005,
+   "terminate_on_safety": true,
+   "randomize": {},
+   "payload_kg": 0.0,
+   "payload_com_x": 0.0,
+   "payload_com_y": 0.0,
+   "payload_com_z": 0.1,
+   "friction_scale": 1.0,
+   "min_progress_fraction": 0.3,
+   "friction_timeline": [
+    {
+     "time_s": 0,
+     "scale": 1.0
+    },
+    {
+     "time_s": 3.0,
+     "scale": 0.35
+    }
+   ]
+  },
+  {
+   "id": "ladder_grip_0.25",
+   "category": "stability_ladder",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+   "cmd_vel": [
+    8.5,
+    0,
+    0
+   ],
+   "command_timeline": [
+    {
+     "time_s": 0,
+     "cmd_vel": [
+      8.5,
+      0,
+      0
+     ]
+    },
+    {
+     "time_s": 3.0,
+     "cmd_vel": [
+      8.5,
+      0,
+      0.4
+     ]
+    },
+    {
+     "time_s": 3.5,
+     "cmd_vel": [
+      8.5,
+      0,
+      -0.4
+     ]
+    },
+    {
+     "time_s": 4.5,
+     "cmd_vel": [
+      8.5,
+      0,
+      0.4
+     ]
+    },
+    {
+     "time_s": 5.5,
+     "cmd_vel": [
+      8.5,
+      0,
+      -0.4
+     ]
+    },
+    {
+     "time_s": 6.5,
+     "cmd_vel": [
+      8.5,
+      0,
+      0.4
+     ]
+    },
+    {
+     "time_s": 7.0,
+     "cmd_vel": [
+      8.5,
+      0,
+      0
+     ]
+    }
+   ],
+   "duration_s": 9.0,
+   "sim_timestep": 0.005,
+   "terminate_on_safety": true,
+   "randomize": {},
+   "payload_kg": 0.0,
+   "payload_com_x": 0.0,
+   "payload_com_y": 0.0,
+   "payload_com_z": 0.1,
+   "friction_scale": 1.0,
+   "min_progress_fraction": 0.3,
+   "friction_timeline": [
+    {
+     "time_s": 0,
+     "scale": 1.0
+    },
+    {
+     "time_s": 3.0,
+     "scale": 0.25
+    }
+   ]
+  },
+  {
+   "id": "ladder_grip_0.15",
+   "category": "stability_ladder",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+   "cmd_vel": [
+    8.5,
+    0,
+    0
+   ],
+   "command_timeline": [
+    {
+     "time_s": 0,
+     "cmd_vel": [
+      8.5,
+      0,
+      0
+     ]
+    },
+    {
+     "time_s": 3.0,
+     "cmd_vel": [
+      8.5,
+      0,
+      0.4
+     ]
+    },
+    {
+     "time_s": 3.5,
+     "cmd_vel": [
+      8.5,
+      0,
+      -0.4
+     ]
+    },
+    {
+     "time_s": 4.5,
+     "cmd_vel": [
+      8.5,
+      0,
+      0.4
+     ]
+    },
+    {
+     "time_s": 5.5,
+     "cmd_vel": [
+      8.5,
+      0,
+      -0.4
+     ]
+    },
+    {
+     "time_s": 6.5,
+     "cmd_vel": [
+      8.5,
+      0,
+      0.4
+     ]
+    },
+    {
+     "time_s": 7.0,
+     "cmd_vel": [
+      8.5,
+      0,
+      0
+     ]
+    }
+   ],
+   "duration_s": 9.0,
+   "sim_timestep": 0.005,
+   "terminate_on_safety": true,
+   "randomize": {},
+   "payload_kg": 0.0,
+   "payload_com_x": 0.0,
+   "payload_com_y": 0.0,
+   "payload_com_z": 0.1,
+   "friction_scale": 1.0,
+   "min_progress_fraction": 0.3,
+   "friction_timeline": [
+    {
+     "time_s": 0,
+     "scale": 1.0
+    },
+    {
+     "time_s": 3.0,
+     "scale": 0.15
+    }
+   ]
+  },
+  {
+   "id": "ladder_combo_100",
+   "category": "stability_ladder",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_gate_marble_gate.xml",
+   "cmd_vel": [
+    8.5,
+    0,
+    0
+   ],
+   "command_timeline": [
+    {
+     "time_s": 0,
+     "cmd_vel": [
+      8.5,
+      0,
+      0
+     ]
+    },
+    {
+     "time_s": 3.0,
+     "cmd_vel": [
+      8.5,
+      0,
+      0.4
+     ]
+    },
+    {
+     "time_s": 3.5,
+     "cmd_vel": [
+      8.5,
+      0,
+      -0.4
+     ]
+    },
+    {
+     "time_s": 4.5,
+     "cmd_vel": [
+      8.5,
+      0,
+      0.4
+     ]
+    },
+    {
+     "time_s": 5.5,
+     "cmd_vel": [
+      8.5,
+      0,
+      -0.4
+     ]
+    },
+    {
+     "time_s": 6.5,
+     "cmd_vel": [
+      8.5,
+      0,
+      0.4
+     ]
+    },
+    {
+     "time_s": 7.0,
+     "cmd_vel": [
+      8.5,
+      0,
+      0
+     ]
+    }
+   ],
+   "duration_s": 9.0,
+   "sim_timestep": 0.005,
+   "terminate_on_safety": true,
+   "randomize": {},
+   "payload_kg": 5.0,
+   "payload_com_x": 0.0,
+   "payload_com_y": 0.05,
+   "payload_com_z": 0.1,
+   "friction_scale": 1.0,
+   "min_progress_fraction": 0.3,
+   "impulses": [
+    {
+     "start_s": 4.0,
+     "duration_s": 0.1,
+     "force_n": 100.0,
+     "direction": [
+      0,
+      1,
+      0
+     ],
+     "frame": "base"
+    }
+   ]
+  },
+  {
+   "id": "ladder_combo_200",
+   "category": "stability_ladder",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_gate_marble_gate.xml",
+   "cmd_vel": [
+    8.5,
+    0,
+    0
+   ],
+   "command_timeline": [
+    {
+     "time_s": 0,
+     "cmd_vel": [
+      8.5,
+      0,
+      0
+     ]
+    },
+    {
+     "time_s": 3.0,
+     "cmd_vel": [
+      8.5,
+      0,
+      0.4
+     ]
+    },
+    {
+     "time_s": 3.5,
+     "cmd_vel": [
+      8.5,
+      0,
+      -0.4
+     ]
+    },
+    {
+     "time_s": 4.5,
+     "cmd_vel": [
+      8.5,
+      0,
+      0.4
+     ]
+    },
+    {
+     "time_s": 5.5,
+     "cmd_vel": [
+      8.5,
+      0,
+      -0.4
+     ]
+    },
+    {
+     "time_s": 6.5,
+     "cmd_vel": [
+      8.5,
+      0,
+      0.4
+     ]
+    },
+    {
+     "time_s": 7.0,
+     "cmd_vel": [
+      8.5,
+      0,
+      0
+     ]
+    }
+   ],
+   "duration_s": 9.0,
+   "sim_timestep": 0.005,
+   "terminate_on_safety": true,
+   "randomize": {},
+   "payload_kg": 5.0,
+   "payload_com_x": 0.0,
+   "payload_com_y": 0.05,
+   "payload_com_z": 0.1,
+   "friction_scale": 1.0,
+   "min_progress_fraction": 0.3,
+   "impulses": [
+    {
+     "start_s": 4.0,
+     "duration_s": 0.1,
+     "force_n": 200.0,
+     "direction": [
+      0,
+      1,
+      0
+     ],
+     "frame": "base"
+    }
+   ]
+  },
+  {
+   "id": "ladder_combo_300",
+   "category": "stability_ladder",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_gate_marble_gate.xml",
+   "cmd_vel": [
+    8.5,
+    0,
+    0
+   ],
+   "command_timeline": [
+    {
+     "time_s": 0,
+     "cmd_vel": [
+      8.5,
+      0,
+      0
+     ]
+    },
+    {
+     "time_s": 3.0,
+     "cmd_vel": [
+      8.5,
+      0,
+      0.4
+     ]
+    },
+    {
+     "time_s": 3.5,
+     "cmd_vel": [
+      8.5,
+      0,
+      -0.4
+     ]
+    },
+    {
+     "time_s": 4.5,
+     "cmd_vel": [
+      8.5,
+      0,
+      0.4
+     ]
+    },
+    {
+     "time_s": 5.5,
+     "cmd_vel": [
+      8.5,
+      0,
+      -0.4
+     ]
+    },
+    {
+     "time_s": 6.5,
+     "cmd_vel": [
+      8.5,
+      0,
+      0.4
+     ]
+    },
+    {
+     "time_s": 7.0,
+     "cmd_vel": [
+      8.5,
+      0,
+      0
+     ]
+    }
+   ],
+   "duration_s": 9.0,
+   "sim_timestep": 0.005,
+   "terminate_on_safety": true,
+   "randomize": {},
+   "payload_kg": 5.0,
+   "payload_com_x": 0.0,
+   "payload_com_y": 0.05,
+   "payload_com_z": 0.1,
+   "friction_scale": 1.0,
+   "min_progress_fraction": 0.3,
+   "impulses": [
+    {
+     "start_s": 4.0,
+     "duration_s": 0.1,
+     "force_n": 300.0,
+     "direction": [
+      0,
+      1,
+      0
+     ],
+     "frame": "base"
+    }
+   ]
+  },
+  {
+   "id": "ladder_combo_400",
+   "category": "stability_ladder",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_gate_marble_gate.xml",
+   "cmd_vel": [
+    8.5,
+    0,
+    0
+   ],
+   "command_timeline": [
+    {
+     "time_s": 0,
+     "cmd_vel": [
+      8.5,
+      0,
+      0
+     ]
+    },
+    {
+     "time_s": 3.0,
+     "cmd_vel": [
+      8.5,
+      0,
+      0.4
+     ]
+    },
+    {
+     "time_s": 3.5,
+     "cmd_vel": [
+      8.5,
+      0,
+      -0.4
+     ]
+    },
+    {
+     "time_s": 4.5,
+     "cmd_vel": [
+      8.5,
+      0,
+      0.4
+     ]
+    },
+    {
+     "time_s": 5.5,
+     "cmd_vel": [
+      8.5,
+      0,
+      -0.4
+     ]
+    },
+    {
+     "time_s": 6.5,
+     "cmd_vel": [
+      8.5,
+      0,
+      0.4
+     ]
+    },
+    {
+     "time_s": 7.0,
+     "cmd_vel": [
+      8.5,
+      0,
+      0
+     ]
+    }
+   ],
+   "duration_s": 9.0,
+   "sim_timestep": 0.005,
+   "terminate_on_safety": true,
+   "randomize": {},
+   "payload_kg": 5.0,
+   "payload_com_x": 0.0,
+   "payload_com_y": 0.05,
+   "payload_com_z": 0.1,
+   "friction_scale": 1.0,
+   "min_progress_fraction": 0.3,
+   "impulses": [
+    {
+     "start_s": 4.0,
+     "duration_s": 0.1,
+     "force_n": 400.0,
+     "direction": [
+      0,
+      1,
+      0
+     ],
+     "frame": "base"
+    }
+   ]
+  }
+ ],
+ "notes": "Not for training."
+}

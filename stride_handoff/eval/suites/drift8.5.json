@@ -1,0 +1,68 @@
+{
+ "name": "controls",
+ "schema_version": 2,
+ "split": "holdout",
+ "scenarios": [
+  {
+   "id": "ctrl_flat_5kg_comy+0.05",
+   "category": "speed_terrain",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+   "cmd_vel": [
+    8.5,
+    0,
+    0
+   ],
+   "duration_s": 40.0,
+   "sim_timestep": 0.005,
+   "terminate_on_safety": true,
+   "randomize": {},
+   "payload_kg": 5.0,
+   "payload_com_x": 0.0,
+   "payload_com_y": 0.05,
+   "payload_com_z": 0.1,
+   "friction_scale": 1.0,
+   "target_distance_m": 100.0
+  },
+  {
+   "id": "ctrl_flat_5kg_comy-0.05",
+   "category": "speed_terrain",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+   "cmd_vel": [
+    8.5,
+    0,
+    0
+   ],
+   "duration_s": 40.0,
+   "sim_timestep": 0.005,
+   "terminate_on_safety": true,
+   "randomize": {},
+   "payload_kg": 5.0,
+   "payload_com_x": 0.0,
+   "payload_com_y": -0.05,
+   "payload_com_z": 0.1,
+   "friction_scale": 1.0,
+   "target_distance_m": 100.0
+  },
+  {
+   "id": "ctrl_flat_5kg_comy+0.00",
+   "category": "speed_terrain",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+   "cmd_vel": [
+    8.5,
+    0,
+    0
+   ],
+   "duration_s": 40.0,
+   "sim_timestep": 0.005,
+   "terminate_on_safety": true,
+   "randomize": {},
+   "payload_kg": 5.0,
+   "payload_com_x": 0.0,
+   "payload_com_y": 0.0,
+   "payload_com_z": 0.1,
+   "friction_scale": 1.0,
+   "target_distance_m": 100.0
+  }
+ ],
+ "notes": "Surfaces are uncalibrated catalog proxies; strips are 115 m x 8 m. Not for training."
+}
