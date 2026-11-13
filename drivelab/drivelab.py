@@ -95,6 +95,22 @@ def fetch_vendor() -> bool:
     return ok
 
 
+def organisers_flat(repo) -> Path | None:
+    """The organisers' flat scene. It is generated (and gitignored, `xmls/scene_*`), so a fresh clone
+    doesn't have it: build it with their own scripts/_scene_builder.py if it is missing."""
+    repo = Path(repo).expanduser()
+    flat = repo / "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml"
+    if not flat.is_file():
+        try:
+            sys.path.insert(0, str(repo / "scripts"))
+            import _scene_builder
+            _scene_builder.resolve_scene("flat")
+            print(f"[drivelab] generated the organisers' flat scene: {flat}")
+        except Exception as e:  # noqa: BLE001
+            print(f"[drivelab] no organisers' flat scene and could not build it ({type(e).__name__}: {e})")
+    return flat if flat.is_file() else None
+
+
 def mat2quat(m: np.ndarray) -> list[float]:
     """3x3 rotation -> (w, x, y, z)."""
     t = m[0, 0] + m[1, 1] + m[2, 2]
@@ -395,9 +411,8 @@ class Lab:
 
     def _find_worlds(self) -> dict:
         w = {}
-        repo = Path(self.a.repo).expanduser()
-        flat = repo / "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml"
-        if flat.is_file():
+        flat = organisers_flat(self.a.repo)
+        if flat is not None:
             w["flat (organisers)"] = str(flat)
         for d in self.a.worlds:
             for p in sorted(Path(d).expanduser().glob("*.xml")):

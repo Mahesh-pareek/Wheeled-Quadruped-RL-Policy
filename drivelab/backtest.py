@@ -161,7 +161,11 @@ def _json_default(o):
 
 def resolve_world(w: str, a) -> str:
     if w in ("flat", "flat (organisers)"):
-        return str(Path(a.repo).expanduser() / "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml")
+        import drivelab
+        flat = drivelab.organisers_flat(a.repo)
+        if flat is None:
+            raise SystemExit("organisers' flat scene missing; build it: python scripts/_scene_builder.py flat")
+        return str(flat)
     p = Path(w).expanduser()
     if p.is_file():
         return str(p.resolve())

@@ -100,6 +100,7 @@ original worlds compile, and the policy in `submission/` runs at about 2.5× rea
 | `drivelab.py` | `Sim.step()` takes an optional `before_substep` hook, called after the media forces and before `mj_step`. | The push test must add a force on every substep of the push window without the media code wiping it. |
 | `drivelab.py`, `backtest.py` | On macOS, set `MUJOCO_GL=glfw` if it isn't set. | The organisers' driver sets `MUJOCO_GL=egl` when there's no `DISPLAY`. EGL doesn't exist on macOS, so `import mujoco` failed and nothing started. The driver lets an explicit value win. |
 | `drivelab.py` | `--repo` default is the repo DriveLab sits in; `--worlds` default is `drivelab/worlds`. | The old defaults were the author's own folders (`~/detours/...`), which don't exist here. |
+| `drivelab.py` | New `organisers_flat()`: if `scene_flat.xml` is missing, build it with the organisers' `scripts/_scene_builder.py`. Used by the live server and `backtest.py --world flat`. | The flat scene is generated and gitignored, so a fresh clone doesn't have it. Found by testing a clean checkout. |
 | `make_worlds.py` | `--out` / `--robot-xml` default to `drivelab/worlds` and this repo's robot. Adds w19 and `--field-mu`. | Same reason; the new world. |
 | `README.md` | Run commands and defaults updated; w19 listed; pointer to this document. | It described the author's paths. |
 | repo `.gitignore` | Adds `drivelab/worlds/`. | Generated files; `logs/` was already ignored. |
