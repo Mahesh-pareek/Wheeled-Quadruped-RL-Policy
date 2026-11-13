@@ -1,3 +1,6 @@
+# Deploy contract of final.pt (F2 router v3: Stride v3 + spikepush600). Contents are Stride v3's, copied by the router build; only these 3 comment lines were added.
+# Commands: vx -1..8.5 m/s (best 2 s on flat at cmd 8.5: 8.73 m/s), vy ±0.5 m/s, wz ±1 rad/s; vx ±6 while a pose command is set.
+# Observation: 7 terms x 6 frames = 360 values (term-major, oldest first), policy every 0.02 s; 16 actions (12 leg positions, 4 wheel velocities); PD gains and default pose below.
 schema_version: 2
 joint_names:
 - FL_hip_joint

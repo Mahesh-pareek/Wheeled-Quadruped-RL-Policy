@@ -1,3 +1,5 @@
+# Fast net (Stride v3) only: how its experts, classifiers and traction gate were assembled (format stride_traction_policy_v1).
+# Not read at run time; final.pt is self-contained. The slow net's runner config is router_v2/training/spikepush600/params/agent.yaml.
 format: stride_traction_policy_v1
 rebuild: scripts.stride_control.export_traction.build_traction
 classifier_ensemble: 3

@@ -92,10 +92,26 @@ L1 rubble + payload/push/motor stress, L2 router seams at 0.3-0.8, L3 speed chan
 
 ## Reproduce
 ```
-# exact rebuild from the two inputs (verified: max action diff 0.0, deploy.yaml identical; TorchScript debug info stripped from the shipped file)
+# from the two input policies; gives final.pt's weights, TorchScript code and actions exactly (checked: max action diff 0.0)
 python -I router_v2/build/stride_retry.py router_v2/inputs/stride_v3 /tmp/stride_sw --step_warmup 75 --retry_s 1.5
 python -I router_v2/build/lowspeed_router.py router_v2/inputs/spikepush600 /tmp/stride_sw /tmp/router --amend --switch 2.0,2.5 --fade_s 0.2
-python -I router_v2/build/input_clip.py /tmp/router out
+python -I router_v2/build/input_clip.py /tmp/router /tmp/clip
+python -I iterations/it10_heading/strip_debug.py /tmp/clip/policy.pt final.pt    # drops *.debug_pkl, which record local paths
 ```
-Retraining spike600 / spikepush600 and the arena: see `router_v2/README.md` and `arena/README.md`. Further back: v6w5 (the start of
-the slow net's chain) in `legs_only/`, and Stride v3's training code in `stride_v3_training/`.
+`deploy.yaml` is Stride v3's (the build copies it); the shipped copy only adds 3 header comment lines.
+Arena: `python -m backtester --policy submission/final.pt --deploy-cfg submission/deploy.yaml --suite arena/levels/L2.suite.json --mode stress --seed 42 --out results/L2`
+(see [`arena/README.md`](../arena/README.md)). A fresh clone gives L2 seed 42 within machine noise of the table above
+(15 vs 14 falls; median best-2 s difference 0.00 m/s; the stored results come from a different machine).
+
+## Where everything is
+| document | covers |
+|---|---|
+| [`GLOSSARY.md`](GLOSSARY.md) | every term used here |
+| [`router_v2/README.md`](../router_v2/README.md) | how final.pt is built from its two inputs; what was tried and not used |
+| [`router_v2/inputs/stride_v3/MODEL_CARD.md`](../router_v2/inputs/stride_v3/MODEL_CARD.md) | the fast net (PR #14) |
+| [`router_v2/training/spikepush600/README.md`](../router_v2/training/spikepush600/README.md) | the slow net: recipe, pick, exact code, retrain, export |
+| [`router_v2/training/spike600/README.md`](../router_v2/training/spike600/README.md) | its parent |
+| [`router_v2/training/it21b/README.md`](../router_v2/training/it21b/README.md) | spike600's parent and the chain from legs-only v6w5 |
+| [`legs_only/README.md`](../legs_only/README.md) | the chain's start: legs-only v6w5 and its donor v5lim (`legs_only/models/`) |
+| [`stride_v3_training/README.md`](../stride_v3_training/README.md) | Stride v3's training code and per-stage lineage |
+| [`arena/README.md`](../arena/README.md), [`backtester/README.md`](../backtester/README.md) | the test levels, scoring rules and simulator harness behind every number here |
