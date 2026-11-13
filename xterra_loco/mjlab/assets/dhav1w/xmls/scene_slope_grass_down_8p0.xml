@@ -15,6 +15,6 @@
   </asset>
   <worldbody>
     <light pos="0 0 3.5" dir="0 0 -1" directional="true"/>
-    <geom name="surface_grass_slope" type="plane" size="0 0 0.05" quat="0.99756405 0 0.06975647 0" rgba="0.38 0.42 0.35 1" friction="0.65 0.02 0.002" solref="0.035 1" solimp="0.92 0.99 0.003" contype="1" conaffinity="1"/>
+    <geom name="surface_grass_slope" type="plane" size="0 0 0.05" quat="0.99756405 0 0.06975647 0" rgba="0.38 0.42 0.35 1" friction="0.65 0.02 0.015" solref="0.035 1" solimp="0.92 0.99 0.003" contype="1" conaffinity="1"/>
   </worldbody>
 </mujoco>

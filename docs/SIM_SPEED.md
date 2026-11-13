@@ -67,7 +67,9 @@ Under the organisers' physics (RK4, 0.5 ms, 100 iterations) CG and Newton agree 
 
 **Training physics is the sensitive one.** The same 8.5 m/s dash reaches a best-2 s speed of
 7.05, 8.49, 7.18 or 7.92 m/s depending on solver and iteration count at implicitfast 5 ms. At
-RK4 it converges across 5 / 2.5 / 0.5 ms (8.94-9.20 m/s, see `backtester.convergence`). Fast
+RK4 its speed converges across 5 / 2.5 / 0.5 ms (8.72 / 8.60 / 8.50 m/s at cmd 8.5 on the
+corrected flat floor, see `backtester.convergence`; the cmd-9 dash's progress still moves 0.81
+vs 0.89 between 5 and 0.5 ms). Fast
 gaits trained at 5 ms implicitfast are learning against a solver-dependent world.
 
 ## mjlab's own overhead (profiled)
