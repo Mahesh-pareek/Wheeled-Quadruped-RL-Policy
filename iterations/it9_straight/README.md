@@ -25,7 +25,7 @@ From the donor's `params/env.yaml`:
 ## Why not it7, and why not legs_only v6/v7
 
 - **it7** moved the donor into it5's env: unlocked wheels, different penalties, payloads and pushes. In smoke run 1 the fall rate reached 0.9998 by iteration 299, and the cap dropped from 4.5 to 3.2. The env shift made the donor fall before any anti-circling could act.
-- **legs_only v6w5 / v7w5** (`legs_only/yaw_rewards.py`) add an instantaneous \|wz\| (or \|wz − cmd\|) penalty, a squared yaw rate and a hip-abduction mirror. Their `yaw_hold` moved only from −0.32 to −0.28 in about 1,100 iterations, because an instantaneous term mostly measures the within-stride wobble (~0.3 rad/s) that a bound cannot remove. The bias, which integrates into the circle, is a small share of it.
+- **legs_only v6w5 / v7w5** (`legs_only/models/v6w5/code/yaw_rewards.py`) add an instantaneous \|wz\| (or \|wz − cmd\|) penalty, a squared yaw rate and a hip-abduction mirror. Their `yaw_hold` moved only from −0.32 to −0.28 in about 1,100 iterations, because an instantaneous term mostly measures the within-stride wobble (~0.3 rad/s) that a bound cannot remove. The bias, which integrates into the circle, is a small share of it.
 
 ## What it9 changes
 

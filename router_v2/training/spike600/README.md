@@ -28,7 +28,7 @@ python iterations/it10_heading/strip_debug.py submissions/final/spike600/policy.
 
 ## Code
 
-The exact tree it trained with is the repo root plus this folder's `code_overrides/` (22 files, the ones that differ
+The exact tree it trained with is the repo root plus this folder's `code_overrides/` (23 files, the ones that differ
 from the root). `TREE.sha256` lists all 180 files of that tree (code, robot model and the 30 meshes), so a rebuild
 proves itself:
 ```

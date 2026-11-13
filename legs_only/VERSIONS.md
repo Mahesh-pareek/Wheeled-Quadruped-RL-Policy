@@ -32,7 +32,7 @@ start from v4), v7 (yaw measured from the commanded yaw), and the stage-2 free-w
   drag grows with speed (v1 never moved); armature 20 holds the wheels without fighting the gait.
 - **Self-collision has to be on from the start** (v3: 9.6% of steps in self-contact). With it on, contact went to 0%.
 - **Joint-limit penalties traded speed for hardware margin:** v5lim lost ~1 m/s against v4 but stopped driving the knees
-  past their stops and cut calf torque saturation (72-76% -> 25-61% of steps). That is why the chain starts from it.
+  past their stops and cut calf torque saturation (72-76% -> 25-61% of steps).
 - **The chain starts from v6w5** (warm-started from v5lim), not v6w4 (warm-started from v4).
 - **The run name is an input:** `register.py` turns on the command-relative yaw terms for some run names
   (`_YAW_REL_RUNS`), so a renamed run trains a different reward.

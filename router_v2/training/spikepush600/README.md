@@ -34,7 +34,7 @@ deploy.yaml: vx -0.5..7.0, the rest identical to Stride v3's contract (the route
 
 ## Code
 
-The exact tree it trained with is the repo root plus this folder's `code_overrides/` (22 files, the ones that differ
+The exact tree it trained with is the repo root plus this folder's `code_overrides/` (23 files, the ones that differ
 from the root). `TREE.sha256` lists all 181 files of that tree (code, robot model and the 30 meshes), so a rebuild
 proves itself:
 ```

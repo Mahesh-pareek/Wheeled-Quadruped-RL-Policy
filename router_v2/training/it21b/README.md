@@ -20,7 +20,7 @@ CHAIN_TAG=v6w5chain_r3 HARD=1 bash scripts/chain/chain_stage.sh it11_b logs/chai
 
 ## Code
 
-The exact tree it trained with is the repo root plus this folder's `code_overrides/` (22 files, the ones that differ
+The exact tree it trained with is the repo root plus this folder's `code_overrides/` (23 files, the ones that differ
 from the root). `TREE.sha256` lists all 179 files of that tree (code, robot model and the 30 meshes), so a rebuild
 proves itself:
 ```
