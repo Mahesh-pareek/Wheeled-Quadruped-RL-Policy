@@ -31,11 +31,16 @@ router uses this net only at 2.5 m/s and below, where shoves were its weak spot.
 each built into the router and run on the whole arena; 600 had the fewest falls.
 
 **Fast net, Stride v3** (`router_f2/inputs/stride_v3`): byte-identical to PR #14's `submission/final.pt`, wrapped by
-`router_f2/build/stride_retry.py --retry_s 0`. Stride's low-confidence recovery route (above a 7 m/s request,
+`router_f2/build/stride_retry.py --step_warmup 75 --retry_s 1.5`. Stride's low-confidence recovery route (above a 7 m/s request,
 10 ticks of filtered sprint score < 0.35 -> 3 s at 3 m/s) used to fire after any command step above 7 (the score is an
 EMA that starts near 0 after a stand), and the slow gait kept it locked at 3.7-4.7 m/s. The wrapper suppresses that
-route for 75 ticks after the command crosses 7, which is what Stride already does at episode start. Stride's
-tilt/rate/innovation guard is untouched.
+route for 75 ticks after the command crosses 7, which is what Stride already does at episode start (step-warmup).
+The same lock also happens mid-run, for example after a fast turn at 8.5 m/s (phone test: stuck at ~4.6 m/s with the
+stick full forward until the command went below 7). Sprint retry: once the confidence hold has lasted 1.5 s with
+Stride's guard quiet the whole time, the wrapper clears the hold and grants another 75-tick window. Stride's
+tilt/rate/innovation guard is untouched, and no retry happens while it is active.
+**Arena note:** the results below were scored with the retry off (`--retry_s 0`). In arena round 3, turning the retry
+on cost one extra self-collision run on rubble at speed (seed 43) and changed nothing else.
 
 ## Why the switch sits at 2.0 / 2.5 m/s
 The arena shows where each net is stronger. Around 2 m/s under a 300 N lateral shove with 10 kg (L3), Stride falls 8/16
@@ -76,7 +81,7 @@ L1 rubble + payload/push/motor stress, L2 router seams at 0.3-0.8, L3 speed chan
 ## Reproduce
 ```
 # exact rebuild from the two inputs (verified: max action diff 0.0, deploy.yaml identical; TorchScript debug info stripped from the shipped file)
-python -I router_f2/build/stride_retry.py router_f2/inputs/stride_v3 /tmp/stride_sw --step_warmup 75 --retry_s 0
+python -I router_f2/build/stride_retry.py router_f2/inputs/stride_v3 /tmp/stride_sw --step_warmup 75 --retry_s 1.5
 python -I router_f2/build/lowspeed_router.py router_f2/inputs/spikepush600 /tmp/stride_sw out --amend --switch 2.0,2.5 --fade_s 0.2
 ```
 Retraining spike600 / spikepush600 and the arena: see `router_f2/README.md` and `arena/README.md`. Further back: v6w5 (the start of
