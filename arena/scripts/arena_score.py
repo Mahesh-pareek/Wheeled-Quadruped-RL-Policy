@@ -41,7 +41,7 @@ def mean(x):
 
 def score(label, d, vmax=None):
     allrows = [r for r in csv.DictReader(open(os.path.join(d, "summary.csv"))) if r["status"] == "completed"]
-    # runs commanded above the policy's own deploy limit are reported apart, never counted (critic r1)
+    # runs commanded above the policy's own deploy limit are reported apart, never counted
     over = lambda r: vmax is not None and r.get("cmd_vx") not in (None, "") and float(r["cmd_vx"]) > vmax + 1e-6
     rows = [r for r in allrows if not over(r)]
     out = [r for r in allrows if over(r)]

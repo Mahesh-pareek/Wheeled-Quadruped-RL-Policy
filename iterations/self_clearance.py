@@ -19,7 +19,7 @@ Knobs (all off unless XTC_W is set):
   XTC_D0     gap the penalty starts at [m], default 0.020 (1.5 cm + 0.5 cm for approximation error)
   XTC_SCALE  gap per unit of penalty [m], default 0.010
   XTC_CAP    per-pair cap, default 3.0
-  XTC_SPIKE  1 = also the 8 front-spike x front-thigh pairs (A2, arena r1); default 0
+  XTC_SPIKE  1 = also the 8 front-spike x front-thigh pairs (used by spike600 / spikepush600); default 0
   XTC_EVERY  recompute the gaps every N policy steps (default 2 = 40 ms; the backtester samples every
              16 physics steps = 80 ms) and reuse them in between, to keep the GPU cost down
 The term is  sum over pairs of clamp((XTC_D0 - gap) / XTC_SCALE, 0, XTC_CAP).
@@ -39,7 +39,7 @@ SCALE = float(E("XTC_SCALE", "0.010"))
 CAP = float(E("XTC_CAP", "3.0"))
 W_VIOL = float(E("XTC_W_VIOL", "-0.1"))
 EVERY = int(E("XTC_EVERY", "2"))
-SPIKE = int(E("XTC_SPIKE", "0"))   # A2 (arena r1): 1 adds trunk_front_{left,right} x {FL,FR}_thigh_collision{1,2}
+SPIKE = int(E("XTC_SPIKE", "0"))   # 1 adds trunk_front_{left,right} x {FL,FR}_thigh_collision{1,2}
 RULE = 0.015
 
 LEGS = ("FL", "FR", "RL", "RR")

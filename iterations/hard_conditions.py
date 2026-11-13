@@ -122,7 +122,7 @@ def active() -> bool:
 def apply(cfg, play: bool = False):
     from iterations import self_clearance  # 1.5 cm self-clearance penalty, XTC_* knobs
     self_clearance.apply(cfg, play)
-    from iterations import knee_margin  # A1 knee-fold margin, XTK_* knobs (off by default)
+    from iterations import knee_margin  # knee-fold margin, XTK_* knobs (off by default; not used by the final policy)
     knee_margin.apply(cfg, play)
     from iterations import sim_dt  # physics step override, XT_SIM_DT (off by default)
     sim_dt.apply(cfg, play)

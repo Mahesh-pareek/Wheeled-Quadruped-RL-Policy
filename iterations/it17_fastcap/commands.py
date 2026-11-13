@@ -21,7 +21,7 @@ from iterations.it16_sprint.commands import SprintVelocityCommand, SprintVelocit
 from .rewards import FAST_CMD
 
 import os
-# arena r4 (13 Nov): the sprint draw used max(curriculum cap, FAST_CMD) as its top. The tracking curriculum cap
+# XT17_SPRINT_HI (used only by the 2.5 ms experiments, not by the final policy): the sprint draw used max(curriculum cap, FAST_CMD) as its top. The tracking curriculum cap
 # hovers 5.5-6.75 (it backs off when the high band tracks badly), so sprints were ~6 m/s and a raised ceiling
 # (LEGS_X_CEIL / XT10_X_MAX) never reached the commands. XT17_SPRINT_HI sets the sprint top directly.
 SPRINT_HI = float(os.environ["XT17_SPRINT_HI"]) if os.environ.get("XT17_SPRINT_HI") else None

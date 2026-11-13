@@ -1,6 +1,6 @@
-"""L3 (round 4): speed-change / sprint-lock / switch-seam level.
+"""L3: speed-change / sprint-lock / switch-seam level.
     python -I L3_make_spec.py L1.spec.json L2.spec.json L3.spec.json
-Blocks are copied from L1/L2 so anchors stay byte-identical where the critic asked for controls."""
+Blocks are copied from L1/L2 so control cases stay byte-identical to the earlier levels."""
 import copy, json, os, sys
 L1 = {s["id"]: s for s in json.load(open(sys.argv[1]))["scenarios"]}
 L2 = {s["id"]: s for s in json.load(open(sys.argv[2]))["scenarios"]}

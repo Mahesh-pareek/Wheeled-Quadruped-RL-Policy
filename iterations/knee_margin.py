@@ -1,4 +1,4 @@
-"""A1 (policy arena r1): knee-fold margin, a calf-only joint-angle penalty (off unless XTK_W is set).
+"""Knee-fold margin (tried, not used by the final policy), a calf-only joint-angle penalty (off unless XTK_W is set).
 
 Cause: hip_calf self-contact (same leg, calf folded towards the -2.80 rad stop after shoves / under load)
 is it21b's largest L1 contact type. The hip-calf gap depends on q_calf alone, so a margin on q_calf is
