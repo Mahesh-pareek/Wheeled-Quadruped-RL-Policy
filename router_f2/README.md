@@ -4,6 +4,7 @@
 |---|---|
 | `build/lowspeed_router.py` | builds the router .pt from a slow and a fast policy dir (`--switch lo,hi --fade_s` = F2 hard switch, used with `--switch 2.0,2.5`; without it, the older smoothstep blend "router A") |
 | `build/stride_retry.py` | Stride v3 wrapper: `--step_warmup` (used, 75), `--retry_s` (used, 1.5: clears a confidence hold that lasted 1.5 s with the guard quiet; the arena showed one extra rubble self-collision run with it on, but without it the robot stays at ~4.6 m/s after a fast turn until the command drops below 7), `--slew` (command slew, experimental) |
+| `build/input_clip.py` | outermost wrapper of `final.pt`: clips NaN / inf / out-of-range inputs to the limits in `deploy.yaml` (commands, pose commands, observation clip); identical actions inside them |
 | `build/selfcheck.py`, `build/trace.py` | check a wrapper/router against its inputs on recorded backtester traces |
 | `inputs/spikepush600/` | slow net of v3 as exported (`policy.pt` md5 2fa46a89, debug info stripped, deploy limit vx 7.0) + its card |
 | `inputs/spike600/` | its parent, the slow net of v1 / v2 (`policy.pt` md5 428f9f0f, debug info stripped) + its card |

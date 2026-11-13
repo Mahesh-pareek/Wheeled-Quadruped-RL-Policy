@@ -9,10 +9,13 @@ unchanged: vx -1..8.5, vy ±0.5, wz ±1, same observation order, gains and defau
 ## Architecture
 
 ```
-360-d observation ──┬──> slow net: spikepush600 (it21b fine-tune, 1 MLP)        ──┐
-                    │                                                              ├─> (1-w)*slow + w*fast -> 16 actions
-                    └──> fast net: Stride v3 (5 actors + 6 classifiers, PR #14) ──┘
-                              wrapped by step-warmup
+360-d observation -> input clip ──┬──> slow net: spikepush600 (it21b fine-tune, 1 MLP)        ──┐
+                                  │                                                              ├─> (1-w)*slow + w*fast -> 16 actions
+                                  └──> fast net: Stride v3 (5 actors + 6 classifiers, PR #14) ──┘
+                                            wrapped by step-warmup + sprint retry
+
+input clip: NaN -> 0, every value to the observation clip (+-100); commands to the deploy limits
+            (vx -1..8.5, vy +-0.5, wz +-1; height -0.12..0.03, pitch +-0.15, roll +-0.12; vx +-6 while a pose is set)
 
 speed memory s = max(cmd_x, min(s_prev, max(v_wheels, s_prev - 3 m/s^2 * 0.02 s)))
 selection: fast when s >= 2.5, slow when s <= 2.0, otherwise keep the previous selection (hysteresis)
@@ -42,6 +45,13 @@ tilt/rate/innovation guard is untouched, and no retry happens while it is active
 Arena effect of the retry (same router, retry off vs on): falls unchanged, unsafe runs +1 / +4 (self-collisions at
 full speed on rubble: hard0_full8, dense5_full8, vhard10), mean progress +1 point, and sprint runs that start from
 rest or re-sprint after a stop / speed change / turn gain 0.5-1 m/s in best 2 s (L3 sprint_yaw029_straight 5.05 -> 6.02).
+
+**Input clip** (`router_f2/build/input_clip.py`, outermost layer): out-of-range inputs are clipped to the limits in
+`deploy.yaml` before either net sees them, so an absurd request (vx 1e6, a 5 m crouch) behaves exactly like the
+largest one the policy was built for, and a non-finite sensor value cannot reach the networks. Inside the limits the
+observation passes through unchanged: actions are bit-identical to the unclipped router (checked over 400-tick
+sequences with and without pose commands), and the flat dash is unchanged (cmd 7 / 8.5: 7.17 / 8.74 m/s; a cmd 9
+request now runs as 8.5: 8.72). The arena results below are unaffected: they only score in-range commands.
 
 ## Why the switch sits at 2.0 / 2.5 m/s
 The arena shows where each net is stronger. Around 2 m/s under a 300 N lateral shove with 10 kg (L3), Stride falls 8/16
@@ -84,7 +94,8 @@ L1 rubble + payload/push/motor stress, L2 router seams at 0.3-0.8, L3 speed chan
 ```
 # exact rebuild from the two inputs (verified: max action diff 0.0, deploy.yaml identical; TorchScript debug info stripped from the shipped file)
 python -I router_f2/build/stride_retry.py router_f2/inputs/stride_v3 /tmp/stride_sw --step_warmup 75 --retry_s 1.5
-python -I router_f2/build/lowspeed_router.py router_f2/inputs/spikepush600 /tmp/stride_sw out --amend --switch 2.0,2.5 --fade_s 0.2
+python -I router_f2/build/lowspeed_router.py router_f2/inputs/spikepush600 /tmp/stride_sw /tmp/router --amend --switch 2.0,2.5 --fade_s 0.2
+python -I router_f2/build/input_clip.py /tmp/router out
 ```
 Retraining spike600 / spikepush600 and the arena: see `router_f2/README.md` and `arena/README.md`. Further back: v6w5 (the start of
 the slow net's chain) in `legs_only/`, and Stride v3's training code in `stride_v3_training/`.

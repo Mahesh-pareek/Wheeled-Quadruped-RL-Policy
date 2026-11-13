@@ -31,6 +31,7 @@ code computes (`backtester/telemetry.py`, `arena/scripts/arena_score.py`, `route
 | **amend** | Stride keeps control whenever a pose command is non-zero or cmd_x < -0.5 (reverse), cases the slow net was not trained for |
 | **step-warmup** | a wrapper around Stride: for 75 ticks (1.5 s) after the command rises above 7 m/s, Stride's low-confidence **recovery route** is suppressed. Without it, a jump to 8.5 from a stand often locked Stride at about 4 m/s |
 | **sprint retry** | a second part of the same wrapper: if Stride's recovery route has held the robot slow for 1.5 s while its tilt/rate guard stayed quiet, the hold is cleared and Stride may sprint again. Fixes the robot staying at ~4.6 m/s after a fast turn |
+| **input clip** | the outermost layer of `final.pt`: before the nets see an observation, NaN becomes 0, every value is held to ±100, and the commands are held to the policy's limits (vx -1..8.5 m/s, vy ±0.5, wz ±1, height -0.12..0.03 m, pitch ±0.15, roll ±0.12, vx ±6 while a pose is set). Changes nothing for in-range inputs |
 | **recovery route** | Stride's built-in fallback: above a 7 m/s command, if its sprint classifier stays unsure for 10 ticks, it switches to the recovery actor capped at 3 m/s for 3 s |
 | **guard** | Stride's built-in limit on body tilt, rotation rate and observation innovation; when tripped it caps the speed at 3 m/s for 3 s |
 
