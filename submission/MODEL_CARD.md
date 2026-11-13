@@ -1,116 +1,63 @@
-# Model card — DHAV-Hy high-speed locomotion
+# F2 router v1: Stride v3 + spike600, hard switch, Stride step-warmup
 
-> **This is a worked example, not a baseline.** It ships so you can see the
-> shape of a filled-in card and so the submission folder has something the
-> eval can load. The policy is deliberately undertrained and tracks only one
-> axis — see **Known limitations**. Replace every section with your own.
+One TorchScript `final.pt` for the DHAV-1W. Input: the standard 360-value deploy observation. Output: 16 actions
+(12 leg position targets + 4 wheel velocity targets) at 50 Hz. The deploy contract (`deploy.yaml`) is Stride v3's,
+unchanged: vx -1..8.5, vy ±0.5, wz ±1, same observation order, gains and default pose.
 
-A forward velocity-tracking policy for DHAV-Hy, trained as an end-to-end check
-that the repository's train → evaluate loop works.
+## Architecture
 
-## Overview
+```
+360-d observation ──┬──> slow net: spike600 (it21b fine-tune, 1 MLP)            ──┐
+                    │                                                              ├─> (1-w)*slow + w*fast -> 16 actions
+                    └──> fast net: Stride v3 (5 actors + 6 classifiers, PR #14) ──┘
+                              wrapped by step-warmup
 
-- **Task:** `xTerra-Mjlab-Velocity-HighSpeed-Dhav1w-Phase1`
-- **Robot:** DHAV-Hy wheeled quadruped, 16 DoF — 12 leg joints
-  (FL/FR/RL/RR × hip/thigh/calf) + 4 driven wheels
-- **Algorithm:** `rsl_rl` PPO (rsl-rl-lib 5.4.0) via `XTerraOnPolicyRunner`;
-  actor and critic MLP `[512, 256, 128]`, ELU, adaptive-KL LR schedule
-- **Control:** 50 Hz. Leg joints take position targets, wheels take velocity
-  targets. Action scales: hip 0.125, thigh/calf 0.25, wheel 5.0.
-
-## Interfaces
-
-**Actor observation — 360 dims.** A 6-frame history, **term-major**: each term
-holds its own 6 frames contiguously, oldest first. Per frame, 60 dims:
-
-| term | dims |
-|---|---|
-| velocity command | 3 |
-| base angular velocity | 3 |
-| projected gravity | 3 |
-| joint positions (rel. to default, wheels zeroed) | 16 |
-| joint velocities | 16 |
-| last action | 16 |
-| base-pose command (height, pitch, roll) | 3 |
-
-Term-major matters. A step-major layout of the same numbers is a different
-input and the policy will behave like noise with no error raised.
-
-**Action — 16 dims**, interleaved per leg in order FL, FR, RL, RR; within each
-leg hip, thigh, calf, wheel. The first three are position targets, the fourth
-is a wheel velocity target.
-
-**Critic observation — 414 dims**, privileged: proprioception plus true base
-linear velocity and terrain features. Not available at deploy time.
-
-The authoritative machine-readable version of all of this is `deploy.yaml`.
-
-## Training
-
-- **Command:** `scripts/train_hs_dhav1w.sh` (task above), `--num_envs 1024`
-- **Stages:** 40 iterations from scratch → warm-started → 200 → resumed to
-  1000. Total ~1040 iterations, ~35 min wall clock.
-- **Seed:** 42 · **num_steps_per_env:** 24 · **LR:** 1e-3 adaptive-KL
-  (`desired_kl` 0.01) · **epochs:** 5 · **minibatches:** 8 · **γ** 0.99 ·
-  **λ** 0.95 · **entropy** 0.01 · **clip** 0.2
-- **Curriculum:** terrain levels (distance-based) and a fleet-wide forward
-  speed cap scaling 0.5 → 1.0 m/s with mean terrain level.
-- **Stack:** mjlab 1.5.3, MuJoCo 3.10.1, MuJoCo-Warp 3.10.0.3, Warp 1.15.0,
-  rsl-rl-lib 5.4.0, PyTorch 2.13.0, NumPy 2.4.6, Python 3.12.13
-- **Hardware:** 1× NVIDIA RTX 3060 Laptop (6 GB)
-
-## Artifacts
-
-| File | Purpose | SHA256 |
-|---|---|---|
-| `final.pt` | rsl_rl checkpoint, iteration 1000 | `886715d9b2f1590dd43fc55468d804b59e035efa65f05ecacd0ed3e629e35e58` |
-| `deploy.yaml` | action/observation/gain contract (schema v2) | `53cf4105e144f4cbb8959f145f1252783ff446b2913465666a725a1803a83f54` |
-| `agent.yaml` | runner config, incl. the activation function | `5d2e89e412d71712fba799bc6851690efc1abdd6924f81f6383e1c3a9b5f502b` |
-
-## Evaluation
-
-`scripts/eval_policy_dhav1w.py`, flat terrain, 8 s per command, 2.5 s
-transient discarded. Nominal stance height 0.44049 m.
-
-| Command | Measured | Height (m) | Fell |
-|---|---|---|---|
-| vx −1.00 | vx −0.912 (err 0.088) | 0.414 | no |
-| vx −0.50 | vx −0.525 (err 0.028) | 0.406 | no |
-| vx 0.00 | vx −0.013 (err 0.013) | 0.430 | no |
-| vx +0.50 | vx +0.498 (err 0.006) | 0.398 | no |
-| vx +1.00 | vx +0.976 (err 0.024) | 0.427 | no |
-| vy −0.50 | vy −0.000 | 0.427 | no |
-| vy +0.50 | vy +0.001 | 0.426 | no |
-| ωz −0.50 | yaw err RMS 0.493 | 0.419 | no |
-| ωz +0.50 | yaw err RMS 0.490 | 0.414 | no |
-
-Aggregate over 9 runs: `vx_err_rms` 0.031 m/s, `track_lin_exp` 0.854,
-CoT 0.259, `alive_frac` 1.00, no falls.
-
-## Known limitations
-
-- **Lateral and yaw are not tracked at all.** A ±0.5 m/s lateral command
-  produces 0.000 m/s, and a ±0.5 rad/s yaw command yields a yaw error RMS of
-  ~0.49 — the entire command. The policy learned forward and backward driving
-  and nothing else. Controllability and yaw-at-speed are judged, so this alone
-  would score poorly.
-- **Undertrained.** ~1040 iterations is far short of convergence; the run was
-  stopped deliberately once the loop was verified.
-- **Top speed is 1.0 m/s**, the curriculum ceiling, not the plant's. Rolling
-  alone reaches 3.44 m/s and the legs can take the robot beyond that.
-- **Flat terrain only in the table above.** It trained on the mixed terrain but
-  was not evaluated on it.
-- **Not hardware-validated.** Simulation only.
-- **Zero-command stance sits ~0.011 m below nominal** (0.430 vs 0.44049).
-  Within tolerance, but see the stance note in the main README.
-
-## Reproducing
-
-```bash
-scripts/eval_hs_dhav1w.sh submission/final.pt
+speed memory s = max(cmd_x, min(s_prev, max(v_wheels, s_prev - 3 m/s^2 * 0.02 s)))
+selection: fast when s >= 0.65, slow when s <= 0.45, otherwise keep the previous selection (hysteresis)
+w moves to the selected net at 1/0.2 s (timed 0.2 s crossfade; never rests half-and-half)
+amendments: Stride keeps control when cmd_x < -0.5 or any pose command is non-zero
 ```
 
-## Provenance
+Both nets run every tick. 13 networks in total (spike600 + Stride's nominal, pose, robust, sprint and recovery actors
++ 3 sprint-confidence and 3 grip classifiers), ~2.24 M parameters.
 
-Config and code: this repository. Robot description (MJCF/STL/URDF):
-xTerra Robotics.
+**Slow net, spike600** (`router_f2/inputs/spike600`): it21b (PR #12's it21_b model 1600) fine-tuned for 600
+iterations with one change: the 1.5 cm self-clearance penalty also covers the 8 trunk-front-spike x front-thigh pairs
+(`XTC_SPIKE=1`, `iterations/self_clearance.py`). Stage `spike_a` in `scripts/chain/chain_stage.sh`.
+
+**Fast net, Stride v3** (`router_f2/inputs/stride_v3`): byte-identical to PR #14's `submission/final.pt`, wrapped by
+`router_f2/build/stride_retry.py --retry_s 0`. Stride's low-confidence recovery route (above a 7 m/s request,
+10 ticks of filtered sprint score < 0.35 -> 3 s at 3 m/s) used to fire after any command step above 7 (the score is an
+EMA that starts near 0 after a stand), and the slow gait kept it locked at 3.7-4.7 m/s. The wrapper suppresses that
+route for 75 ticks after the command crosses 7, which is what Stride already does at episode start. Stride's
+tilt/rate/innovation guard is untouched.
+
+## Results (arena, MuJoCo RK4 5 ms, 4 levels = 480 runs per seed)
+
+| policy | falls s42 / s43 | unsafe runs (fall or self-collision) s42 / s43 | flat dash cmd 8.5, best 2 s |
+|---|---|---|---|
+| **this (F2 + spike600 + step-warmup)** | **24 / 25** | **63 / 56** | **8.73 m/s** |
+| router A (smooth blend, it21b slow net) | 29 / 33 | 76 / 74 | 8.73 |
+| Stride v3 alone | — | 96 (s42) | 8.73 |
+| spike600 alone (deploy limit 7.0) | 32 / 33 | 45 / 47 | 6.54 |
+
+Versus router A, per case: strict clean->fall 1 / 0, fall->clean 4 / 8; clean->unsafe 2 / 0, unsafe->clean 15 / 18.
+Progress on cmd >= 2 runs unchanged. Step-warmup is arena-neutral (identical on all 960 cases) and fixes flat
+stand->8.5 (best 2 s 4.58 -> 8.65 m/s, laptop backtester). Levels: `arena/levels` (L0a holdout, L0b hard terrain,
+L1 rubble + payload/push/motor stress, L2 router seams; L3 speed-change level added, not yet scored).
+
+## Known limitations
+- Cruise 6.2 -> 8.5 still holds ~6.9 m/s: a one-tick Stride guard trip (body rate 8.2 > 8.0) at the step. A command
+  slew (4 m/s^2, `stride_retry.py --slew 4`) fixes it locally (8.61) and is under arena evaluation, not included here.
+- Entering rubble at 8+ m/s: the guard detects it 0.2-0.5 s after entry and braking to < 4.5 m/s takes ~1 s;
+  2/5 such local runs self-collide. No proprioceptive signal found that detects rubble earlier.
+- Low-speed sideways (vy) and turn-in-place are weaker than Stride alone (spike600 ignores vy).
+- Down-switch seam: braking through 0.45 (handover_brake) is where the remaining router falls are.
+
+## Reproduce
+```
+# exact rebuild from the two inputs (verified: max action diff 0.0, deploy.yaml identical)
+python -I router_f2/build/stride_retry.py router_f2/inputs/stride_v3 /tmp/stride_sw --step_warmup 75 --retry_s 0
+python -I router_f2/build/lowspeed_router.py router_f2/inputs/spike600 /tmp/stride_sw out --amend --switch 0.45,0.65 --fade_s 0.2
+```
+Retraining spike600 and the arena: see `router_f2/README.md` and `arena/README.md`.

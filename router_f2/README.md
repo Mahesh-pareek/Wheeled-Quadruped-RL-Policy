@@ -1,0 +1,36 @@
+# router_f2: everything needed to rebuild and retrain `submission/final.pt`
+
+| path | what |
+|---|---|
+| `build/lowspeed_router.py` | builds the router .pt from a slow and a fast policy dir (`--switch lo,hi --fade_s` = F2 hard switch; without it, the older smoothstep blend "router A") |
+| `build/stride_retry.py` | Stride v3 wrapper: `--step_warmup` (used, 75), `--retry_s` (0 = off; sprint-retry was rejected: rubble contacts), `--slew` (command slew, experimental) |
+| `build/selfcheck.py`, `build/trace.py` | check a wrapper/router against its inputs on recorded backtester traces |
+| `inputs/spike600/` | slow net as exported (`policy.pt` md5 428f9f0f, debug info stripped, deploy limit vx 7.0) + its card |
+| `inputs/stride_v3/` | fast net, byte-identical to PR #14 `submission/final.pt` (md5 913ed761), with its MODEL_CARD |
+| `training/spike600/model_600.pt`, `params/` | the spike600 training checkpoint and its env/agent params |
+| `training/warm/it21b_r3_model_1600.pt` | spike600's parent (it21b, PR #12 lineage; md5 43abfae9) |
+| `CARD_router.md` | candidate card from the arena |
+
+## Retrain spike600 (from repo root, mjlab venv)
+```
+cp router_f2/training/warm/it21b_r3_model_1600.pt logs/warm/
+CHAIN_TAG=spike HARD=1 bash scripts/chain/chain_stage.sh spike_a logs/warm/it21b_r3_model_1600.pt 4096 cuda:0
+# export exactly like inputs/spike600:
+python iterations/it10_heading/make_submission.py <run>/model_600.pt <run>/params spike_600 --add_gI 12 --vx 7.0 --out_root pkgs
+```
+Stage recipe (`spike_a` in `scripts/chain/chain_stage.sh`): it21_b's recipe (it20_cheetah task, 7.0 ceiling, hard
+conditions: motors 0.85-1.0, low grip 0.25, side-wheel collision terms, heavy payloads, 1.5 cm self-clearance) + `XTC_SPIKE=1`,
+anchored to the parent (1.0 -> 0.2 over 300 it), LR 1e-4, 600 it, 4096 envs (~25 min on one GPU).
+Training card: `training/spike600/TRAINING_CARD.md`.
+
+it21b's own lineage (v6w5 -> it10_sfw -> it11_b -> it16_c -> it17_a -> it18_f -> it21_b) uses the same
+`chain_stage.sh` stages; the start checkpoint and stage-0 code are in PRs #11 / #12. Stride v3's full ancestry
+(training code, all stage checkpoints) is in PR #14.
+
+## Notes for future training (found while building this)
+- mjlab trains with implicitfast at 5 ms; the scoring sim is RK4 at 5 ms. implicitfast at 5 ms under-reproduces sprints
+  (it21b plain dash cmd 7: RK4 6.63 vs implicitfast 5.84 best 2 s). `XT_SIM_DT=0.0025` (`iterations/sim_dt.py`) trains
+  at 2.5 ms / decimation 8 with the actuator delay rescaled. A2 retrained at 2.5 ms did NOT beat spike600 (more falls).
+- The it17/it20 sprint commands were drawn on [6, max(curriculum cap, 6)] and the tracking curriculum cap hovers
+  5.5-6.75, so raising the ceiling never reached the commands. `XT17_SPRINT_HI` (`iterations/it17_fastcap/commands.py`)
+  sets the sprint top directly (experimental, under evaluation).
