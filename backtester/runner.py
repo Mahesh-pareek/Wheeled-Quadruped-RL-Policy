@@ -21,6 +21,7 @@ from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
 
 import numpy as np
+from backtester.noise_model import ObservationNoiseModel
 from backtester.scenario import validate_scenario
 
 
@@ -35,8 +36,24 @@ CHANNEL_DIMS = {
 RANDOMIZABLE = {
     "payload_kg", "payload_com_z", "friction_scale", "actuator_scale",
     "push_force_n", "push_vel_mps", "payload_com_x", "payload_com_y",
-    "wheel_loss_scale",
+    "wheel_loss_scale", "action_delay_s", "wheel_action_delay_s", "obs_delay_s",
+    "rolling_scale", "soil_scale",
 }
+DELAY_FIELDS = ("action_delay_s", "wheel_action_delay_s", "obs_delay_s")
+SENSOR_RANDOMIZATION = ("sensor_std", "sensor_bias", "sensor_walk")
+# Solver settings per --physics preset. "organisers" is what the organisers'
+# scripts/sim2sim_mujoco_dhav1w.py on main runs: dhav1w.xml's own
+# <option timestep="0.0005" integrator="RK4" impratio="100"/>, untouched.
+# "team" is this backtester's old default; "training" is mjlab's
+# (implicitfast, 5 ms, impratio 10 in env_cfgs.py).
+PHYSICS_PRESETS = {
+    "organisers": {"sim_timestep": 0.0005, "impratio": 100.0, "integrator": "rk4", "solver": "newton"},
+    "team": {"sim_timestep": 0.005, "impratio": 10.0, "integrator": "rk4", "solver": "newton"},
+    "training": {"sim_timestep": 0.005, "impratio": 10.0, "integrator": "implicitfast", "solver": "newton"},
+}
+INTEGRATOR_CHOICES = ("mjcf", "rk4", "implicitfast", "implicit", "euler")
+SOLVER_CHOICES = ("mjcf", "newton", "cg", "pgs")
+FALL_RULES = ("roll_pitch", "tilt", "either")
 SUMMARY_FIELDS = [
     "case_id", "scenario_id", "mode", "trial", "seed", "status",
     "return_code", "fell", "fell_at_s", "cmd_vx", "achieved_vx_mean",
@@ -60,6 +77,11 @@ SUMMARY_FIELDS = [
     "command_envelope_status", "max_roll_abs_deg", "max_pitch_abs_deg",
     "hw_strict", "calf_no_load_ratio_max", "no_load_overspeed_fraction",
     "joint_limit_violation_max_rad",
+    "integrator", "solver", "solver_iterations", "ls_iterations", "impratio", "fall_rule", "fell_roll_pitch_rule_at_s",
+    "fell_tilt_rule_at_s", "action_delay_s", "wheel_action_delay_s", "obs_delay_s",
+    "attitude_estimator", "attitude_error_max_deg", "attitude_error_mean_deg",
+    "rolling_scale", "soil_scale", "media", "media_wheel_sinkage_max_m",
+    "media_compaction_resistance_mean_N", "media_plough_steps",
 ]
 
 
@@ -180,9 +202,20 @@ def load_suite(path: Path) -> dict:
                       "impratio",
                       "friction_scale", "actuator_scale", "wheel_loss_scale",
                       "push_force_n", "push_start_s", "push_dur_s",
-                      "push_vel_mps", "push_vel_start_s"):
+                      "push_vel_mps", "push_vel_start_s", "rolling_scale", "soil_scale", *DELAY_FIELDS):
             if field in item and item[field] is not None and not math.isfinite(float(item[field])):
                 raise ValueError(f"scenario {item['id']!r} {field} must be finite")
+        for field in DELAY_FIELDS:
+            if field in item and not 0 <= float(item[field]) <= 0.5:
+                raise ValueError(f"scenario {item['id']!r} {field} must be within [0, 0.5] s")
+        if item.get("solver") not in (None, *SOLVER_CHOICES):
+            raise ValueError(f"scenario {item['id']!r} solver must be one of {SOLVER_CHOICES}")
+        if item.get("integrator") not in (None, *INTEGRATOR_CHOICES):
+            raise ValueError(f"scenario {item['id']!r} integrator must be one of {INTEGRATOR_CHOICES}")
+        if item.get("attitude_estimator") not in (None, "truth", "mahony"):
+            raise ValueError(f"scenario {item['id']!r} attitude_estimator must be truth/mahony")
+        if item.get("fall_rule") not in (None, *FALL_RULES):
+            raise ValueError(f"scenario {item['id']!r} fall_rule must be one of {FALL_RULES}")
         if float(item.get("payload_kg", 0.0)) < 0:
             raise ValueError(f"scenario {item['id']!r} payload_kg cannot be negative")
         if float(item.get("friction_scale", 1.0)) <= 0:
@@ -218,6 +251,8 @@ def load_suite(path: Path) -> dict:
             "terminate_on_safety", "min_progress_fraction",
             "coverage_bounds_m",
             "terrain_family", "surface_types", "terrain_profile_evidence",
+            "integrator", "solver", "attitude_estimator", "fall_rule", *DELAY_FIELDS,
+            "rolling_scale", "soil_scale",
         }
         if extra:
             raise ValueError(f"scenario {item['id']!r} has unsupported fields: {sorted(extra)}")
@@ -232,7 +267,7 @@ def load_suite(path: Path) -> dict:
         randomize = item.get("randomize", {})
         if not isinstance(randomize, dict):
             raise ValueError(f"scenario {item['id']!r} randomize must be an object")
-        allowed = RANDOMIZABLE | {"sensor_std", "sensor_bias"}
+        allowed = RANDOMIZABLE | set(SENSOR_RANDOMIZATION)
         unknown = set(randomize) - allowed
         if unknown:
             raise ValueError(f"scenario {item['id']!r} has unsupported randomization: {sorted(unknown)}")
@@ -241,15 +276,21 @@ def load_suite(path: Path) -> dict:
                 low, high = _range(bounds, name)
                 if name in ("friction_scale", "actuator_scale", "wheel_loss_scale") and low <= 0:
                     raise ValueError(f"{name} randomization must stay positive")
-                if name in ("payload_kg", "push_force_n", "push_vel_mps") and low < 0:
+                if name == "soil_scale" and low <= 0:
+                    raise ValueError("soil_scale randomization must stay positive")
+                if name == "rolling_scale" and low < 0:
+                    raise ValueError("rolling_scale randomization must stay non-negative")
+                if name in ("payload_kg", "push_force_n", "push_vel_mps", *DELAY_FIELDS) and low < 0:
                     raise ValueError(f"{name} randomization must stay non-negative")
+                if name in DELAY_FIELDS and high > 0.5:
+                    raise ValueError(f"{name} randomization must stay within 0.5 s")
             else:
                 if not isinstance(bounds, dict) or set(bounds) - CHANNEL_DIMS.keys():
                     raise ValueError(f"invalid sensor channels in {name}")
                 for channel, channel_range in bounds.items():
                     low, high = _range(channel_range, channel)
-                    if name == "sensor_std" and low < 0:
-                        raise ValueError("sensor noise std cannot be negative")
+                    if name in ("sensor_std", "sensor_walk") and low < 0:
+                        raise ValueError(f"{name} cannot be negative")
     if len(ids) != len(set(ids)):
         raise ValueError("scenario IDs must be unique")
     gate_rate = float(suite.get("terrain_gate_min_pass_rate", 0.90))
@@ -257,6 +298,27 @@ def load_suite(path: Path) -> dict:
         raise ValueError("terrain_gate_min_pass_rate must be in (0, 1]")
     suite["terrain_gate_min_pass_rate"] = gate_rate
     return suite
+
+
+def resolve_physics(args) -> dict:
+    """Solver settings for this run: the preset, with explicit flags on top."""
+    if args.physics == "scenario":
+        base = {"sim_timestep": 0.005, "impratio": 10.0, "integrator": "mjcf", "solver": "mjcf"}
+    else:
+        base = dict(PHYSICS_PRESETS[args.physics])
+    for key in ("sim_timestep", "impratio", "integrator", "solver"):
+        if getattr(args, key) is not None:
+            base[key] = getattr(args, key)
+    if not math.isfinite(base["sim_timestep"]) or base["sim_timestep"] <= 0:
+        raise ValueError("sim-timestep must be positive and finite")
+    if not math.isfinite(base["impratio"]) or base["impratio"] <= 0:
+        raise ValueError("impratio must be positive and finite")
+    if base["sim_timestep"] > 0.01:
+        raise ValueError("sim-timestep above 10 ms is not a usable contact step")
+    base["sim_timestep"] = float(base["sim_timestep"])
+    base["impratio"] = float(base["impratio"])
+    base["forced"] = args.physics != "scenario"
+    return base
 
 
 def _range(value, label: str) -> tuple[float, float]:
@@ -295,7 +357,7 @@ def realize_scenario(scenario: dict, mode: str, trial: int,
                     raise ValueError(f"randomized {name} must be positive")
             result[name] = value
             realized[name] = value
-        elif name in ("sensor_std", "sensor_bias"):
+        elif name in SENSOR_RANDOMIZATION:
             if not isinstance(bounds, dict):
                 raise ValueError(f"randomize.{name} must map channels to ranges")
             sensor_ranges[name] = bounds
@@ -304,7 +366,8 @@ def realize_scenario(scenario: dict, mode: str, trial: int,
     channels = {}
     sensor_std = sensor_ranges.get("sensor_std", {})
     sensor_bias = sensor_ranges.get("sensor_bias", {})
-    for channel in sorted(set(sensor_std) | set(sensor_bias)):
+    sensor_walk = sensor_ranges.get("sensor_walk", {})
+    for channel in sorted(set(sensor_std) | set(sensor_bias) | set(sensor_walk)):
         if channel not in CHANNEL_DIMS:
             raise ValueError(f"unknown sensor channel {channel!r}")
         dim = CHANNEL_DIMS[channel]
@@ -324,9 +387,16 @@ def realize_scenario(scenario: dict, mode: str, trial: int,
                     low if (trial + len(realized) + j) % 2 == 0 else high
                     for j in range(dim)
                 ], dtype=np.float64)
-        if std_level or np.any(bias):
+        walk_level = 0.0
+        if channel in sensor_walk:
+            # Drawn after std/bias so suites without sensor_walk keep their draws.
+            stream = len(realized) + len(channels) + 1
+            walk_level = _draw(sensor_walk[channel], rng, mode, trial, stream)
+        if std_level or np.any(bias) or walk_level:
             channels[channel] = {"std": [std_level] * dim,
                                  "bias": bias.tolist()}
+            if walk_level:
+                channels[channel]["walk"] = [walk_level] * dim
     if channels:
         noise_config = {"seed": int(seed), "channels": channels}
         realized["sensor_noise"] = noise_config
@@ -665,9 +735,24 @@ def _build_driver_command(args, case: dict, case_dir: Path, model: Path,
                       ("spawn_surface_z", "--spawn-surface-z")):
         if scenario.get(key) is not None:
             command.extend([flag, str(float(scenario[key]))])
-    sim_timestep = scenario.get("sim_timestep") or args.sim_timestep
+    sim_timestep = scenario.get("sim_timestep")
     if sim_timestep is not None:
         command.extend(["--sim-timestep", str(float(sim_timestep))])
+    command.extend([
+        "--integrator", str(scenario.get("integrator", "mjcf")),
+        "--solver", str(scenario.get("solver", "mjcf")),
+        *(["--solver-iterations", str(int(args.solver_iterations))] if args.solver_iterations else []),
+        *(["--ls-iterations", str(int(args.ls_iterations))] if args.ls_iterations else []),
+        "--rolling-scale", str(float(scenario.get("rolling_scale", 1.0))),
+        "--soil-scale", str(float(scenario.get("soil_scale", 1.0))),
+        "--action-delay-s", str(float(scenario.get("action_delay_s", 0.0))),
+        "--wheel-action-delay-s", str(float(scenario.get("wheel_action_delay_s", 0.0))),
+        "--obs-delay-s", str(float(scenario.get("obs_delay_s", 0.0))),
+        "--attitude-estimator", str(scenario.get("attitude_estimator", "truth")),
+        "--mahony-kp", str(float(args.mahony_kp)),
+        "--mahony-ki", str(float(args.mahony_ki)),
+        "--accel-noise-std", str(float(args.accel_noise_std)),
+    ])
     for key, flag in (("push_force_n", "--push-force-n"),
                       ("push_start_s", "--push-start-s"),
                       ("push_dur_s", "--push-dur-s"),
@@ -720,11 +805,24 @@ def _load_previous(out: Path, expected: dict, resume: bool) -> dict[str, dict]:
 
 
 def run(args) -> int:
+    if args.workers is None:
+        args.workers = max(1, (os.cpu_count() or 2) // 2)
+    if args.workers < 1:
+        raise ValueError("--workers must be at least 1")
     if args.analyze_decim < 1 or (args.case_timeout is not None and (not math.isfinite(args.case_timeout) or args.case_timeout <= 0)):
         raise ValueError("analyze-decim and case-timeout must be positive")
-    if (not math.isfinite(args.sim_timestep) or args.sim_timestep <= 0 or
-            not math.isfinite(args.impratio) or args.impratio <= 0):
-        raise ValueError("sim-timestep and impratio must be positive and finite")
+    physics = resolve_physics(args)
+    for name in ("action_delay_s", "wheel_action_delay_s", "obs_delay_s"):
+        value = getattr(args, name)
+        if not math.isfinite(value) or not 0 <= value <= 0.5:
+            raise ValueError(f"{name.replace('_', '-')} must be within [0, 0.5] s")
+    for name in ("mahony_kp", "mahony_ki", "accel_noise_std"):
+        if not math.isfinite(getattr(args, name)) or getattr(args, name) < 0:
+            raise ValueError(f"{name.replace('_', '-')} must be finite and non-negative")
+    global_sensor_noise = None
+    if args.sensor_noise_json:
+        global_sensor_noise = json.loads(resolve_path(args.sensor_noise_json).read_text(encoding="utf-8"))
+        ObservationNoiseModel(global_sensor_noise)  # validate before any case runs
     if not math.isfinite(args.wheel_loss_scale) or args.wheel_loss_scale <= 0:
         raise ValueError("wheel-loss-scale must be positive and finite")
     if not math.isfinite(args.motor_noise_std) or not 0 <= args.motor_noise_std <= 1:
@@ -801,8 +899,32 @@ def run(args) -> int:
             realized.setdefault("spawn_yaw", 0.0)
             realized.setdefault("spawn_z", None)
             realized.setdefault("spawn_surface_z", 0.0)
-            realized.setdefault("sim_timestep", args.sim_timestep)
-            realized.setdefault("impratio", args.impratio)
+            if physics["forced"]:
+                # A preset wins over the suite's own solver fields (every arena
+                # level pins sim_timestep 0.005); keep what the suite asked for.
+                for key in ("sim_timestep", "impratio", "integrator", "solver"):
+                    if key in source and source[key] != physics[key]:
+                        realized[f"suite_{key}"] = source[key]
+                    realized[key] = physics[key]
+            else:
+                realized.setdefault("sim_timestep", physics["sim_timestep"])
+                realized.setdefault("impratio", physics["impratio"])
+                realized.setdefault("integrator", physics["integrator"])
+                realized.setdefault("solver", physics["solver"])
+            realized["physics_preset"] = args.physics
+            for key in DELAY_FIELDS:
+                realized.setdefault(key, float(getattr(args, key)))
+            realized.setdefault("attitude_estimator", args.attitude_estimator)
+            realized.setdefault("rolling_scale", float(args.rolling_scale))
+            realized.setdefault("soil_scale", float(args.soil_scale))
+            realized.setdefault("fall_rule", args.fall_rule)
+            if global_sensor_noise is not None:
+                # The global sensor model is the base; a scenario's own sensor
+                # randomization overrides it channel by channel.
+                merged = {"seed": int(seed), "channels": {
+                    **global_sensor_noise.get("channels", {}),
+                    **((random_meta or {}).get("sensor_noise") or {}).get("channels", {})}}
+                random_meta = {**(random_meta or {}), "sensor_noise": merged}
             realized["physics_timestep_s"] = float(
                 realized["sim_timestep"] or timestep_cache[model])
             realized["policy_dt_s"] = policy_dt_s
@@ -862,8 +984,25 @@ def run(args) -> int:
         "source_sha256s": {str(p.relative_to(ROOT)): sha256(p) for p in source_files},
         "asset_sha256s": {str(p.relative_to(ROOT)): sha256(p) for p in asset_files},
         "execution_options": {"video": args.video, "plots": args.plots,
-                              "sim_timestep": args.sim_timestep,
-                              "impratio": args.impratio,
+                              "physics": args.physics,
+                              "sim_timestep": physics["sim_timestep"],
+                              "impratio": physics["impratio"],
+                              "integrator": physics["integrator"],
+                              "solver": physics["solver"],
+                              "solver_iterations": args.solver_iterations,
+                              "ls_iterations": args.ls_iterations,
+                              "physics_forced": physics["forced"],
+                              "action_delay_s": args.action_delay_s,
+                              "wheel_action_delay_s": args.wheel_action_delay_s,
+                              "obs_delay_s": args.obs_delay_s,
+                              "attitude_estimator": args.attitude_estimator,
+                              "mahony_kp": args.mahony_kp, "mahony_ki": args.mahony_ki,
+                              "accel_noise_std": args.accel_noise_std,
+                              "fall_rule": args.fall_rule,
+                              "rolling_scale": args.rolling_scale,
+                              "soil_scale": args.soil_scale,
+                              "sensor_noise_json_sha256": (sha256(resolve_path(args.sensor_noise_json))
+                                                           if args.sensor_noise_json else None),
                               "analyze_decim": args.analyze_decim,
                               "actuator_model": args.actuator_model,
                               "hw_strict": args.hw_strict,
@@ -933,10 +1072,7 @@ def run(args) -> int:
     cases_root = out / "cases"
     cases_root.mkdir(parents=True, exist_ok=True)
 
-    for case in cases:
-        if case["case_id"] in previous:
-            print(f"[backtester] skip completed {case['case_id']}", flush=True)
-            continue
+    def prepare(case):
         case_dir = cases_root / case["case_id"]
         if case_dir.exists() and any(case_dir.iterdir()):
             archive = out / "attempts" / f"{case['case_id']}_{time.time_ns()}"
@@ -962,46 +1098,9 @@ def run(args) -> int:
         json_write(case_dir / "command.json", {"argv": command, "cwd": str(ROOT)})
         print(f"[backtester] {case['case_id']} mode={case['mode']} seed={case['seed']}",
               flush=True)
-        error = None
-        try:
-            with (case_dir / "logs" / "console.log").open("w", encoding="utf-8") as log:
-                child = subprocess.Popen(command, cwd=ROOT, stdout=log,
-                                         stderr=subprocess.STDOUT, start_new_session=True)
-                started = time.monotonic()
-                timeout = args.case_timeout or max(120, float(case["scenario"]["duration_s"]) * 15)
-                try:
-                    while True:
-                        remaining = timeout - (time.monotonic() - started)
-                        if remaining <= 0:
-                            raise subprocess.TimeoutExpired(command, timeout)
-                        try:
-                            return_code = child.wait(timeout=min(15, remaining))
-                            break
-                        except subprocess.TimeoutExpired:
-                            print(f"[backtester] {case['case_id']} running, wall={time.monotonic() - started:.0f}s", flush=True)
-                finally:
-                    if child.poll() is None:
-                        child.send_signal(signal.SIGINT)
-                        try:
-                            child.wait(timeout=5)
-                        except subprocess.TimeoutExpired:
-                            child.kill()
-                            child.wait()
-            if return_code != 0:
-                error = f"sim2sim exited with status {return_code}"
-        except OSError as exc:
-            return_code = None
-            error = f"failed to start sim2sim: {exc}"
-        except subprocess.TimeoutExpired:
-            return_code = -9
-            error = "scenario exceeded its wall-clock timeout"
-        except KeyboardInterrupt:
-            manifest["status"] = "interrupted"
-            manifest["updated_at_utc"] = utc_now()
-            json_write(manifest_path, manifest)
-            append_jsonl(out / "events.jsonl", {"event_type": "batch_interrupted", "timestamp_utc": utc_now(), "case_id": case["case_id"]})
-            print(f"[backtester] interrupted; resume matching inputs at {out}", flush=True)
-            return 130
+        return case_dir, command
+
+    def finish(case, case_dir, return_code, error):
         metrics_path = case_dir / "analysis" / "metrics.json"
         metrics = None
         if metrics_path.is_file():
@@ -1024,6 +1123,8 @@ def run(args) -> int:
         summary = _case_summary(case, status, return_code, metrics, error)
         summary["category"] = case["scenario"].get("category", "legacy")
         summary.update({key: mission.get(key) for key in SUMMARY_FIELDS if key in mission})
+        summary.update({key: value for key, value in (mission.get("realism") or {}).items()
+                        if key in SUMMARY_FIELDS})
         summary["mission_success"] = status == "completed" and mission.get("mission_success") is True
         summary["safety_pass"] = status == "completed" and mission.get("safety_pass") is True
         summary["terrain_gate_pass"] = bool(
@@ -1062,6 +1163,8 @@ def run(args) -> int:
             "status": status, "return_code": return_code, "error": error,
         })
         rows.append(summary)
+        # Keep rows in case order whatever order parallel workers finish in.
+        rows.sort(key=lambda r: r["case_id"])
         _write_summary_csv(out, rows)
         _write_aggregate(out, manifest, rows)
         manifest["cases_completed"] = [r["case_id"] for r in rows if r["status"] == "completed"]
@@ -1070,6 +1173,75 @@ def run(args) -> int:
             "completed" if all(r["status"] == "completed" for r in rows) else "completed_with_errors")
         manifest["updated_at_utc"] = utc_now()
         json_write(manifest_path, manifest)
+
+    def stop_child(child):
+        if child.poll() is None:
+            child.send_signal(signal.SIGINT)
+            try:
+                child.wait(timeout=5)
+            except subprocess.TimeoutExpired:
+                child.kill()
+                child.wait()
+
+    child_env = None
+    args.workers = min(args.workers, max(1, sum(1 for c in cases if c["case_id"] not in previous)))
+    if args.workers > 1:
+        # One math thread per driver: N processes on N cores beat N processes
+        # each spawning a full torch / BLAS thread pool.
+        child_env = {**os.environ, "OMP_NUM_THREADS": "1", "MKL_NUM_THREADS": "1",
+                     "OPENBLAS_NUM_THREADS": "1"}
+    pending = [case for case in cases if case["case_id"] not in previous]
+    for case in cases:
+        if case["case_id"] in previous:
+            print(f"[backtester] skip completed {case['case_id']}", flush=True)
+    running = []   # (case, case_dir, child, log_handle, started, timeout, last_note)
+    try:
+        while pending or running:
+            while pending and len(running) < args.workers:
+                case = pending.pop(0)
+                case_dir, command = prepare(case)
+                log = (case_dir / "logs" / "console.log").open("w", encoding="utf-8")
+                timeout = args.case_timeout or max(120, float(case["scenario"]["duration_s"]) * 15)
+                try:
+                    child = subprocess.Popen(command, cwd=ROOT, stdout=log, env=child_env,
+                                             stderr=subprocess.STDOUT, start_new_session=True)
+                except OSError as exc:
+                    log.close()
+                    finish(case, case_dir, None, f"failed to start sim2sim: {exc}")
+                    continue
+                now = time.monotonic()
+                running.append([case, case_dir, child, log, now, timeout, now])
+            time.sleep(0.05 if args.workers > 1 else 0.01)
+            for item in list(running):
+                case, case_dir, child, log, started, timeout, last_note = item
+                return_code = child.poll()
+                elapsed = time.monotonic() - started
+                if return_code is None and elapsed > timeout:
+                    stop_child(child)
+                    log.close()
+                    running.remove(item)
+                    finish(case, case_dir, -9, "scenario exceeded its wall-clock timeout")
+                    continue
+                if return_code is None:
+                    if time.monotonic() - last_note >= 15:
+                        print(f"[backtester] {case['case_id']} running, wall={elapsed:.0f}s", flush=True)
+                        item[6] = time.monotonic()
+                    continue
+                log.close()
+                running.remove(item)
+                finish(case, case_dir, return_code,
+                       None if return_code == 0 else f"sim2sim exited with status {return_code}")
+    except KeyboardInterrupt:
+        for case, case_dir, child, log, *_ in running:
+            stop_child(child)
+            log.close()
+        manifest["status"] = "interrupted"
+        manifest["updated_at_utc"] = utc_now()
+        json_write(manifest_path, manifest)
+        append_jsonl(out / "events.jsonl", {"event_type": "batch_interrupted", "timestamp_utc": utc_now(),
+                                            "case_ids": [item[0]["case_id"] for item in running]})
+        print(f"[backtester] interrupted; resume matching inputs at {out}", flush=True)
+        return 130
 
     manifest["cases_completed"] = [r["case_id"] for r in rows if r["status"] == "completed"]
     manifest["cases_failed"] = [r["case_id"] for r in rows if r["status"] == "failed"]
@@ -1102,16 +1274,59 @@ def parser() -> argparse.ArgumentParser:
                    help="Torque above no-load speed: brake (training law) or coast (driver drops out)")
     p.add_argument("--wheel-loss-scale", type=float, default=1.0,
                    help="Default scale on wheel damping and frictionloss (grass bracket)")
-    p.add_argument("--sim-timestep", type=float, default=0.005,
-                   help="Default MuJoCo substep in seconds (default 5 ms / 200 Hz); a scenario can override it")
-    p.add_argument("--impratio", type=float, default=10.0,
-                   help="Default MuJoCo friction cone impedance ratio (default matches training)")
+    p.add_argument("--physics", choices=(*PHYSICS_PRESETS, "scenario"), default="organisers",
+                   help="Solver preset applied to EVERY case, overriding suite values: "
+                        "organisers (default) = 0.5 ms RK4 impratio 100, as the organisers' "
+                        "sim2sim on main runs dhav1w.xml; team = 5 ms RK4 impratio 10 (this "
+                        "backtester's old default); training = 5 ms implicitfast impratio 10 "
+                        "(mjlab). 'scenario' restores the old rule: a suite's own "
+                        "sim_timestep/impratio win, else the flags below / 5 ms / 10.")
+    p.add_argument("--sim-timestep", type=float, default=None,
+                   help="Override the preset's solver step in seconds")
+    p.add_argument("--impratio", type=float, default=None,
+                   help="Override the preset's friction cone impedance ratio")
+    p.add_argument("--integrator", choices=INTEGRATOR_CHOICES, default=None,
+                   help="Override the preset's integrator ('mjcf' keeps the scene's own)")
+    p.add_argument("--solver", choices=SOLVER_CHOICES, default=None,
+                   help="Override the preset's constraint solver (presets use Newton, MuJoCo's "
+                        "default); cg measured ~1.9x faster per step on this robot")
+    p.add_argument("--solver-iterations", type=int, default=None,
+                   help="Override solver iterations for every case (mjlab training uses 10)")
+    p.add_argument("--ls-iterations", type=int, default=None,
+                   help="Override line-search iterations for every case (mjlab training uses 20)")
+    p.add_argument("--action-delay-s", type=float, default=0.0,
+                   help="Leg actuator delay in seconds for every case (training: 0.005-0.020)")
+    p.add_argument("--wheel-action-delay-s", type=float, default=0.0,
+                   help="Wheel actuator delay in seconds for every case")
+    p.add_argument("--obs-delay-s", type=float, default=0.0,
+                   help="Age of encoder/gyro/attitude readings the policy sees, seconds")
+    p.add_argument("--attitude-estimator", choices=("truth", "mahony"), default="truth",
+                   help="Projected gravity from the true orientation or a Mahony IMU filter")
+    p.add_argument("--mahony-kp", type=float, default=0.5,
+                   help="Mahony accelerometer gain; results are sensitive to it (see README)")
+    p.add_argument("--mahony-ki", type=float, default=0.0)
+    p.add_argument("--accel-noise-std", type=float, default=0.0,
+                   help="Accelerometer white noise for the Mahony filter, m/s^2")
+    p.add_argument("--sensor-noise-json",
+                   help="Sensor model (std/bias/walk per channel) applied to every case; "
+                        "a scenario's own sensor randomization overrides it per channel")
+    p.add_argument("--rolling-scale", type=float, default=1.0,
+                   help="Default multiplier on terrain rolling resistance (randomizable per scenario)")
+    p.add_argument("--soil-scale", type=float, default=1.0,
+                   help="Soft-ground scenes: multiply soil stiffness and cohesion (randomizable)")
+    p.add_argument("--fall-rule", choices=FALL_RULES, default="roll_pitch",
+                   help="What fails a run at 70 degrees: |roll| or |pitch| (problem-statement "
+                        "wording, default), total tilt, or either. Both are always reported.")
     p.add_argument("--motor-noise-std", type=float, default=0.01,
                    help="RMS correlated torque disturbance as a fraction of motor capacity; 0 disables")
     p.add_argument("--motor-noise-correlation-s", type=float, default=0.02,
                    help="First-order torque-noise correlation time in seconds")
     p.add_argument("--analyze-decim", type=int, default=1)
     p.add_argument("--case-timeout", type=float, default=None)
+    p.add_argument("--workers", type=int, default=None,
+                   help="Cases run concurrently. Default: half the logical CPUs (about the "
+                        "physical core count), capped at the number of cases. With N > 1 each "
+                        "driver gets one math thread; results are identical to --workers 1.")
     p.add_argument("--plots", action="store_true", help="Write per-run plots and PDF (slower).")
     p.add_argument("--video", action="store_true", help="Save a rollout MP4 for every case.")
     p.add_argument("--viewer", action="store_true", help="Show the MuJoCo viewer while each case runs.")

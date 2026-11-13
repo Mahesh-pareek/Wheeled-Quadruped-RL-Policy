@@ -17,10 +17,15 @@ CHANNEL_DIMS = {
 
 
 class ObservationNoiseModel:
-    """Apply per-policy-tick Gaussian noise plus fixed calibration bias.
+    """Apply per-policy-tick Gaussian noise, a fixed calibration bias and bias drift.
 
     The config is deliberately expressed in physical sensor units, before the
     deployment descriptor's observation scaling and clipping are applied.
+
+    Per channel: ``std`` (white noise per sample), ``bias`` (fixed for the run)
+    and ``walk`` (bias random walk, units per sqrt(second); e.g. a gyro whose
+    bias wanders ``walk * sqrt(t)`` after t seconds). ``dt`` is the time between
+    ``apply`` calls for one channel -- the policy period -- and is set by the driver.
     """
 
     def __init__(self, config: dict | None = None):
@@ -33,16 +38,28 @@ class ObservationNoiseModel:
         unknown = set(self.channels) - set(CHANNEL_DIMS)
         if unknown:
             raise ValueError(f"unknown sensor-noise channels: {sorted(unknown)}")
+        self.dt = 0.02
         self._vectors: dict[str, tuple[np.ndarray, np.ndarray]] = {}
+        self._walk: dict[str, np.ndarray] = {}
+        self._walk_state: dict[str, np.ndarray] = {}
         for name, values in self.channels.items():
             if not isinstance(values, dict):
                 raise ValueError(f"sensor channel {name!r} must be an object")
             dim = CHANNEL_DIMS[name]
             std = self._vector(values.get("std", 0.0), dim, f"{name}.std")
             bias = self._vector(values.get("bias", 0.0), dim, f"{name}.bias")
+            walk = self._vector(values.get("walk", 0.0), dim, f"{name}.walk")
             if np.any(std < 0):
                 raise ValueError(f"sensor channel {name!r} std must be non-negative")
+            if np.any(walk < 0):
+                raise ValueError(f"sensor channel {name!r} walk must be non-negative")
+            unknown_keys = set(values) - {"std", "bias", "walk"}
+            if unknown_keys:
+                raise ValueError(f"sensor channel {name!r} has unknown keys {sorted(unknown_keys)}")
             self._vectors[name] = (std, bias)
+            if np.any(walk > 0):
+                self._walk[name] = walk
+                self._walk_state[name] = np.zeros(dim, dtype=np.float64)
 
     @staticmethod
     def _vector(value, dim: int, label: str) -> np.ndarray:
@@ -67,9 +84,25 @@ class ObservationNoiseModel:
         if pair is None:
             return value
         std, bias = pair
+        if channel in self._walk:
+            # Advance the drifting part of the bias by one call period.
+            self._walk_state[channel] += self.rng.normal(
+                0.0, self._walk[channel] * np.sqrt(self.dt))
+            bias = bias + self._walk_state[channel]
         sample = self.rng.normal(0.0, std, size=np.asarray(value).shape)
         return (np.asarray(value, dtype=np.float64) + bias + sample).astype(
             np.asarray(value).dtype, copy=False)
+
+    def bias_for(self, channel: str) -> np.ndarray:
+        """Current bias (fixed + drift, no white noise) of a channel, or zeros."""
+        dim = CHANNEL_DIMS[channel]
+        pair = self._vectors.get(channel)
+        if pair is None:
+            return np.zeros(dim)
+        bias = pair[1].copy()
+        if channel in self._walk_state:
+            bias = bias + self._walk_state[channel]
+        return bias
 
     def metadata(self) -> dict:
         return self.config

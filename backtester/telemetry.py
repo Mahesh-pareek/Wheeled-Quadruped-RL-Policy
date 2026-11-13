@@ -73,6 +73,15 @@ class MissionMonitor:
         self.roll_abs_max = 0.0
         self.pitch_abs_max = 0.0
         self.fell_at_s = None
+        # Two readings of "70 degrees": the problem statement's |roll| or |pitch|
+        # (default) and total tilt of the body z axis. Both are always measured;
+        # scenario["fall_rule"] picks which one fails the run.
+        self.fall_rule = str(scenario.get("fall_rule", "roll_pitch"))
+        if self.fall_rule not in ("roll_pitch", "tilt", "either"):
+            raise ValueError("fall_rule must be roll_pitch, tilt or either")
+        self.fell_roll_pitch_rule_at_s = None
+        self.fell_tilt_rule_at_s = None
+        self.extra = {}
         self.lateral_max = 0.0
         self.speed_max = 0.0
         self.sustained_forward = 0.0
@@ -172,15 +181,29 @@ class MissionMonitor:
         self.pitch_abs_max = max(self.pitch_abs_max, abs(pitch))
         reasons = []
         contact_pair = None
-        if abs(roll) > 70.0 + 1e-9 or abs(pitch) > 70.0 + 1e-9:
+        over_roll_pitch = abs(roll) > 70.0 + 1e-9 or abs(pitch) > 70.0 + 1e-9
+        over_tilt = tilt > 70.0 + 1e-9
+        if over_roll_pitch and self.fell_roll_pitch_rule_at_s is None:
+            self.fell_roll_pitch_rule_at_s = now
+        if over_tilt and self.fell_tilt_rule_at_s is None:
+            self.fell_tilt_rule_at_s = now
+        fallen = {"roll_pitch": over_roll_pitch, "tilt": over_tilt,
+                  "either": over_roll_pitch or over_tilt}[self.fall_rule]
+        if fallen:
             reasons.append("tilt_over_70_deg")
             if self.fell_at_s is None:
                 self.fell_at_s = now
-        for contact in data.contact:
-            if contact.dist <= 0 and self.model.geom_bodyid[contact.geom1] != 0 and self.model.geom_bodyid[contact.geom2] != 0:
+        # Vectorised over the contact arrays (a Python loop over data.contact
+        # cost ~10x more per physics step); the first hit is the same contact.
+        if data.ncon:
+            contacts = data.contact
+            pairs = contacts.geom
+            bodies = self.model.geom_bodyid
+            hit = (contacts.dist <= 0) & (bodies[pairs[:, 0]] != 0) & (bodies[pairs[:, 1]] != 0)
+            if hit.any():
+                first = pairs[int(np.argmax(hit))]
                 reasons.append("self_collision")
-                contact_pair = [mujoco.mj_id2name(self.model, mujoco.mjtObj.mjOBJ_GEOM, int(i)) or str(i) for i in (contact.geom1, contact.geom2)]
-                break
+                contact_pair = [mujoco.mj_id2name(self.model, mujoco.mjtObj.mjOBJ_GEOM, int(i)) or str(i) for i in first]
         if reasons:
             for reason in reasons:
                 details = ({"geom_pair": contact_pair} if reason == "self_collision" else
@@ -230,8 +253,16 @@ class MissionMonitor:
         world_velocity = data.qvel[self.root_dof:self.root_dof + 2]
         self.acceleration_max = max(self.acceleration_max, float(np.linalg.norm(world_velocity - self.previous_velocity) / dt))
         self.previous_velocity = world_velocity.copy()
-        limited = self.model.jnt_limited[self.joint_ids].astype(bool)
-        ranges = self.model.jnt_range[self.joint_ids]
+        if not hasattr(self, "_limited"):
+            # Constant model data, read once instead of every physics step.
+            self._limited = self.model.jnt_limited[self.joint_ids].astype(bool)
+            self._ranges = self.model.jnt_range[self.joint_ids].copy()
+            self._kind_index = {}
+            for index, kind in enumerate(self.joint_kinds):
+                self._kind_index.setdefault(kind, []).append(index)
+            self._kind_index = {k: np.asarray(v) for k, v in self._kind_index.items()}
+        limited = self._limited
+        ranges = self._ranges
         q = data.qpos[self.qpos_ids]
         violations = np.maximum(ranges[:, 0] - q, q - ranges[:, 1])
         self.joint_violation_max = max(self.joint_violation_max, float(np.maximum(violations[limited], 0).max(initial=0)))
@@ -239,9 +270,10 @@ class MissionMonitor:
         measured_limit = np.isfinite(self.no_load_speed)
         if measured_limit.any():
             ratio = np.where(measured_limit, np.abs(dq) / np.where(measured_limit, self.no_load_speed, 1.0), 0.0)
-            for kind, value in zip(self.joint_kinds, ratio):
+            for kind, index in self._kind_index.items():
+                value = float(ratio[index].max())
                 if value > self.no_load_ratio_max.get(kind, 0.0):
-                    self.no_load_ratio_max[kind] = float(value)
+                    self.no_load_ratio_max[kind] = value
             over = ratio > 1.0
             if over.any():
                 self.overspeed_time += dt
@@ -406,7 +438,10 @@ class MissionMonitor:
         first_moving_response = next((r for r in responses if np.linalg.norm(r["command"][:2]) > 0.05), None)
         result = {
             "schema_version": 2, "safety_pass": safe, "mission_success": bool(success),
-            "safety_scope": "absolute roll or pitch over 70 degrees, modeled robot self-contact, non-finite states/outputs and execution errors; subjective erratic-motion judging requires review"
+            "safety_scope": {"roll_pitch": "absolute roll or pitch over 70 degrees",
+                             "tilt": "total body tilt over 70 degrees",
+                             "either": "absolute roll or pitch, or total tilt, over 70 degrees"}[self.fall_rule]
+                            + ", modeled robot self-contact, non-finite states/outputs and execution errors; subjective erratic-motion judging requires review"
                             + ("; hw-strict: any joint above its measured no-load speed or more than "
                                f"{HW_STOP_TOLERANCE_RAD} rad past its range" if self.hw_strict else ""),
             "hw_strict": self.hw_strict,
@@ -418,6 +453,9 @@ class MissionMonitor:
             "first_failure_s": self.first_failure,
             "coverage_pass": self.terrain_exit is None, "terrain_exit_s": self.terrain_exit,
             "fell": self.fell_at_s is not None, "fell_at_s": self.fell_at_s,
+            "fall_rule": self.fall_rule,
+            "fell_roll_pitch_rule_at_s": self.fell_roll_pitch_rule_at_s,
+            "fell_tilt_rule_at_s": self.fell_tilt_rule_at_s,
             "measured_duration_s": self.elapsed, "finish_100m_s": self.finish_time if self.scenario.get("target_distance_m") == 100 else None,
             "finish_time_s": self.finish_time, "progress_fraction": fraction,
             "useful_progress_m": progress, "path_distance_m": self.path,
@@ -460,5 +498,6 @@ class MissionMonitor:
                 "rigid"
             ),
         }
+        result.update(self.extra)
         (self.output / "mission_metrics.json").write_text(json.dumps(result, indent=2, allow_nan=False) + "\n")
         return result
