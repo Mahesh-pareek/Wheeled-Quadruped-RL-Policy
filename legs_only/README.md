@@ -14,7 +14,6 @@ adaptive forward-speed command (`acs_command.py`, `speed_curriculum.py`) and yaw
 | `scripts/train_legs_only.sh` | crash-tolerant launcher (resumes from the newest intact checkpoint, saves a code snapshot per run) |
 | `scripts/eval_full.sh`, `scripts/grade.sh`, `scripts/calib_rewards.py`, `eval_strip.py` | evaluation helpers |
 | `VERSIONS.md` | every legs-only run, its knobs and what was measured |
-| `docs/speed_limit/` | the speed-limit / toppling note and its checks |
 | `checkpoints/v6w5_model_2999.pt`, `checkpoints/v6w5_params/` | the v6w5 checkpoint the chain starts from, with its env / agent / deploy params |
 | `checkpoints/v5lim_model_3999.pt`, `checkpoints/v5lim_params/` | v6w5's donor (warm start): v5lim, trained from scratch, final checkpoint; byte-identical to PR #11's `iterations/legs_v5lim/run/model_3999.pt` |
 

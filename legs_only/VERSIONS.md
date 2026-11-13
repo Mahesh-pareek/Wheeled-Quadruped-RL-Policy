@@ -77,7 +77,6 @@ anything but `v6scratch model_2400` and `model_3700` (no falls).
   warm start `checkpoints/v5lim_model_3999.pt` with `checkpoints/v5lim_params/`.
 - Always keep a checkpoint's `params/` folder next to it: `env.yaml` carries the wheel armature the
   evaluator needs to reproduce the locked wheel.
-- Speed-limit and toppling note: `docs/speed_limit/`.
 
 
 ## Stage-2 iterations of 2026-11-06 (wheels free)
