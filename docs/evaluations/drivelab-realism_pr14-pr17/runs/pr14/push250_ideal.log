@@ -1,0 +1,10 @@
+scripts/sim2sim_mujoco_dhav1w.py:696: UserWarning: 'torch.load' received a zip file that looks like a TorchScript archive dispatching to 'torch.jit.load' (call 'torch.jit.load' directly to silence this warning)
+  ckpt = torch.load(policy_path, map_location="cpu", weights_only=False)
+[backtest] push: world scene_flat, vx 8.5 m/s, payload 0.0 kg, push 250 N left for 0.1 s at x=50.0 m  -> runs/pr14/push250_ideal/20261113_235831_push_scene_flat_push250
+  t=  10.0s x=  68.4m v=+8.36 tilt=15.5  (2.80x real time)
+  end: finish   V_max 8.66 m/s   V_avg 7.29 m/s   time to 100 m 13.7 s
+  drift: lateral 2.45 m, heading 0.6 deg, veer 0.24 m/10 m
+  max tilt 19.9 deg (margin 50.1), fell: False
+  eps_self min 9.7 mm (trunk | FL_calf2), eps_ground min 159.1 mm
+  COT (mech, robot mass) 1.000   (with payload) 1.000   mean power 1639.4 W
+[backtest] report: runs/pr14/push250_ideal/20261113_235831_push_scene_flat_push250/report.html
