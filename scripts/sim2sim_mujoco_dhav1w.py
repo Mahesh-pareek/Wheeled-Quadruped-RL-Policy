@@ -1238,9 +1238,10 @@ def build_context(args, existing_teleop_server=None):
         # Set before the decimation is derived below, so the policy rate is
         # preserved and only the solver substep changes.
         model.opt.timestep = float(args.sim_timestep)
-    if not np.isfinite(args.impratio) or args.impratio <= 0:
-        raise ValueError(f"--impratio must be positive, got {args.impratio!r}")
-    model.opt.impratio = float(args.impratio)
+    if args.impratio is not None:
+        if not np.isfinite(args.impratio) or args.impratio <= 0:
+            raise ValueError(f"--impratio must be positive, got {args.impratio!r}")
+        model.opt.impratio = float(args.impratio)
     validate_realism_args(args)
     apply_integrator(model, args.integrator)
     apply_solver(model, args.solver, args.solver_iterations, args.ls_iterations)

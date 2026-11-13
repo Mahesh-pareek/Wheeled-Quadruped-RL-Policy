@@ -203,10 +203,11 @@ def add_scene_args(parser) -> None:
                              "decimation is re-derived from this, so the "
                              "policy still runs at its own rate. Changes "
                              "contact-solver fidelity - measure before using.")
-    parser.add_argument("--impratio", type=float, default=10.0,
-                        help="MuJoCo friction cone impedance ratio (default 10, "
-                             "matching the training configuration). Override "
-                             "only for a documented solver-sensitivity run.")
+    parser.add_argument("--impratio", type=float, default=None,
+                        help="MuJoCo friction cone impedance ratio. Default: keep the "
+                             "scene's own (dhav1w.xml: 100, what the organisers' "
+                             "evaluator runs). The backtester always passes its preset's "
+                             "value explicitly.")
     parser.add_argument("--scenario-json", type=str, default=None,
                         help="JSON blob of this rollout's terrain context "
                              "(family, riser_m, height_m, "
