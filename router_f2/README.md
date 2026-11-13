@@ -24,8 +24,8 @@ anchored to the parent (1.0 -> 0.2 over 300 it), LR 1e-4, 600 it, 4096 envs (~25
 Training card: `training/spike600/TRAINING_CARD.md`.
 
 it21b's own lineage (v6w5 -> it10_sfw -> it11_b -> it16_c -> it17_a -> it18_f -> it21_b) uses the same
-`chain_stage.sh` stages; the start checkpoint and stage-0 code are in PRs #11 / #12. Stride v3's full ancestry
-(training code, all stage checkpoints) is in PR #14.
+`chain_stage.sh` stages; the stage-0 code and the v6w5 start checkpoint are in `legs_only/` (README there).
+Stride v3's training code is in `stride_v3_training/` (an overlay on `main`); its stage checkpoints are in PR #14.
 
 ## Notes for future training (found while building this)
 - mjlab trains with implicitfast at 5 ms; the scoring sim is RK4 at 5 ms. implicitfast at 5 ms under-reproduces sprints

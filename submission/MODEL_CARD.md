@@ -70,4 +70,5 @@ L1 rubble + payload/push/motor stress, L2 router seams at 0.3-0.8, L3 speed chan
 python -I router_f2/build/stride_retry.py router_f2/inputs/stride_v3 /tmp/stride_sw --step_warmup 75 --retry_s 0
 python -I router_f2/build/lowspeed_router.py router_f2/inputs/spike600 /tmp/stride_sw out --amend --switch 2.0,2.5 --fade_s 0.2
 ```
-Retraining spike600 and the arena: see `router_f2/README.md` and `arena/README.md`.
+Retraining spike600 and the arena: see `router_f2/README.md` and `arena/README.md`. Further back: v6w5 (the start of
+the slow net's chain) in `legs_only/`, and Stride v3's training code in `stride_v3_training/`.
