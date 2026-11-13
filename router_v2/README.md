@@ -1,4 +1,4 @@
-# router_f2: everything needed to rebuild and retrain `submission/final.pt`
+# router_v2: everything needed to rebuild and retrain `submission/final.pt`
 
 | path | what |
 |---|---|
@@ -19,7 +19,7 @@ The code each model was actually trained with is kept with it: `training/<model>
 
 ## Retrain spike600 (from repo root, mjlab venv)
 ```
-cp router_f2/training/it21b/model_1600.pt logs/warm/it21b_r3_model_1600.pt
+cp router_v2/training/it21b/model_1600.pt logs/warm/it21b_r3_model_1600.pt
 CHAIN_TAG=spike HARD=1 bash scripts/chain/chain_stage.sh spike_a logs/warm/it21b_r3_model_1600.pt 4096 cuda:0
 # export exactly like inputs/spike600:
 python iterations/it10_heading/make_submission.py <run>/model_600.pt <run>/params spike_600 --add_gI 12 --vx 7.0 --out_root pkgs
@@ -31,7 +31,7 @@ Training card: `training/spike600/TRAINING_CARD.md`.
 
 ## Retrain spikepush600 (the v3 slow net)
 ```
-cp router_f2/training/spike600/model_600.pt logs/warm/spike600_model_600.pt
+cp router_v2/training/spike600/model_600.pt logs/warm/spike600_model_600.pt
 CHAIN_TAG=spike_push HARD=1 bash scripts/chain/chain_stage.sh spike_push logs/warm/spike600_model_600.pt 4096 cuda:0
 python iterations/it10_heading/make_submission.py <run>/model_600.pt <run>/params spikepush600 --add_gI 12 --vx 7.0 --out_root pkgs
 ```

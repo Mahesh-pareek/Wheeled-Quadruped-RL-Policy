@@ -2,7 +2,7 @@
 
 Stride v3 = five PPO actors (nominal/control, pose, robust, sprint, recovery) plus 3 sprint-confidence and 3 grip
 classifiers with arbitration, exported as one TorchScript mixture. The exact policy used here is
-`router_f2/inputs/stride_v3/policy.pt` (md5 913ed761, identical to PR #14's `submission/final.pt`).
+`router_v2/inputs/stride_v3/policy.pt` (md5 913ed761, identical to PR #14's `submission/final.pt`).
 
 **This folder is an overlay, not a standalone repo.** It holds only the files that Stride's training tree adds to,
 or changes in, this repository's starter code (`main`); files identical to `main` are not repeated. Stride's tree

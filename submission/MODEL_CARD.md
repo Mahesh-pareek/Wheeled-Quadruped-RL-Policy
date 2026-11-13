@@ -26,15 +26,15 @@ amendments: Stride keeps control when cmd_x < -0.5 or any pose command is non-ze
 Both nets run every tick. 13 networks in total (spikepush600 + Stride's nominal, pose, robust, sprint and recovery actors
 + 3 sprint-confidence and 3 grip classifiers), ~2.24 M parameters.
 
-**Slow net, spikepush600** (`router_f2/inputs/spikepush600`): two fine-tunes on top of it21b (PR #12's it21_b model 1600).
-First spike600 (`router_f2/inputs/spike600`, the slow net of v1 / v2): 600 iterations with the 1.5 cm self-clearance
+**Slow net, spikepush600** (`router_v2/inputs/spikepush600`): two fine-tunes on top of it21b (PR #12's it21_b model 1600).
+First spike600 (`router_v2/inputs/spike600`, the slow net of v1 / v2): 600 iterations with the 1.5 cm self-clearance
 penalty extended to the 8 trunk-front-spike x front-thigh pairs (`XTC_SPIKE=1`, stage `spike_a`). Then 600 more
 iterations with stronger training pushes, ±1.6 instead of ±1.1 m/s (`XT_PUSH_XY=1.6`, stage `spike_push`), because the
 router uses this net only at 2.5 m/s and below, where shoves were its weak spot. Checkpoints 200 / 400 / 600 / 800 were
 each built into the router and run on the whole arena; 600 had the fewest falls.
 
-**Fast net, Stride v3** (`router_f2/inputs/stride_v3`): byte-identical to PR #14's `submission/final.pt`, wrapped by
-`router_f2/build/stride_retry.py --step_warmup 75 --retry_s 1.5`. Stride's low-confidence recovery route (above a 7 m/s request,
+**Fast net, Stride v3** (`router_v2/inputs/stride_v3`): byte-identical to PR #14's `submission/final.pt`, wrapped by
+`router_v2/build/stride_retry.py --step_warmup 75 --retry_s 1.5`. Stride's low-confidence recovery route (above a 7 m/s request,
 10 ticks of filtered sprint score < 0.35 -> 3 s at 3 m/s) used to fire after any command step above 7 (the score is an
 EMA that starts near 0 after a stand), and the slow gait kept it locked at 3.7-4.7 m/s. The wrapper suppresses that
 route for 75 ticks after the command crosses 7, which is what Stride already does at episode start (step-warmup).
@@ -46,7 +46,7 @@ Arena effect of the retry (same router, retry off vs on): falls unchanged, unsaf
 full speed on rubble: hard0_full8, dense5_full8, vhard10), mean progress +1 point, and sprint runs that start from
 rest or re-sprint after a stop / speed change / turn gain 0.5-1 m/s in best 2 s (L3 sprint_yaw029_straight 5.05 -> 6.02).
 
-**Input clip** (`router_f2/build/input_clip.py`, outermost layer): out-of-range inputs are clipped to the limits in
+**Input clip** (`router_v2/build/input_clip.py`, outermost layer): out-of-range inputs are clipped to the limits in
 `deploy.yaml` before either net sees them, so an absurd request (vx 1e6, a 5 m crouch) behaves exactly like the
 largest one the policy was built for, and a non-finite sensor value cannot reach the networks. Inside the limits the
 observation passes through unchanged: actions are bit-identical to the unclipped router (checked over 400-tick
@@ -93,9 +93,9 @@ L1 rubble + payload/push/motor stress, L2 router seams at 0.3-0.8, L3 speed chan
 ## Reproduce
 ```
 # exact rebuild from the two inputs (verified: max action diff 0.0, deploy.yaml identical; TorchScript debug info stripped from the shipped file)
-python -I router_f2/build/stride_retry.py router_f2/inputs/stride_v3 /tmp/stride_sw --step_warmup 75 --retry_s 1.5
-python -I router_f2/build/lowspeed_router.py router_f2/inputs/spikepush600 /tmp/stride_sw /tmp/router --amend --switch 2.0,2.5 --fade_s 0.2
-python -I router_f2/build/input_clip.py /tmp/router out
+python -I router_v2/build/stride_retry.py router_v2/inputs/stride_v3 /tmp/stride_sw --step_warmup 75 --retry_s 1.5
+python -I router_v2/build/lowspeed_router.py router_v2/inputs/spikepush600 /tmp/stride_sw /tmp/router --amend --switch 2.0,2.5 --fade_s 0.2
+python -I router_v2/build/input_clip.py /tmp/router out
 ```
-Retraining spike600 / spikepush600 and the arena: see `router_f2/README.md` and `arena/README.md`. Further back: v6w5 (the start of
+Retraining spike600 / spikepush600 and the arena: see `router_v2/README.md` and `arena/README.md`. Further back: v6w5 (the start of
 the slow net's chain) in `legs_only/`, and Stride v3's training code in `stride_v3_training/`.

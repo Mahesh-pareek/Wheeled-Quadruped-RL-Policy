@@ -1,7 +1,7 @@
 # Glossary
 
-Terms used in `submission/MODEL_CARD.md`, `router_f2/`, `arena/` and the PR description. Definitions follow what the
-code computes (`backtester/telemetry.py`, `arena/scripts/arena_score.py`, `router_f2/build/*.py`).
+Terms used in `submission/MODEL_CARD.md`, `router_v2/`, `arena/` and the PR description. Definitions follow what the
+code computes (`backtester/telemetry.py`, `arena/scripts/arena_score.py`, `router_v2/build/*.py`).
 
 ## Policies and networks
 
