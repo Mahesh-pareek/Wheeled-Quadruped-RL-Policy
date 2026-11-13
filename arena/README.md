@@ -1,5 +1,7 @@
 # arena: the levels and scorer used to pick this policy
 
+Terms (run, fall, unsafe, progress, clean -> fall, ...): see `submission/GLOSSARY.md`.
+
 Run a level with the bundled backtester (repo root):
 ```
 python -m backtester --policy submission/final.pt --deploy-cfg submission/deploy.yaml \

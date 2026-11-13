@@ -1,5 +1,7 @@
 # F2 router v2: Stride v3 + spike600, hard switch at 2.0 / 2.5 m/s, Stride step-warmup
 
+Terms (unsafe run, flat dash, best 2 s, speed memory, Stride, spike600, levels L0a-L4mid, ...) are defined in [`GLOSSARY.md`](GLOSSARY.md).
+
 One TorchScript `final.pt` for the DHAV-1W. Input: the standard 360-value deploy observation. Output: 16 actions
 (12 leg position targets + 4 wheel velocity targets) at 50 Hz. The deploy contract (`deploy.yaml`) is Stride v3's,
 unchanged: vx -1..8.5, vy ±0.5, wz ±1, same observation order, gains and default pose.
