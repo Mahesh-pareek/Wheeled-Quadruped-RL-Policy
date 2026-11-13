@@ -1,0 +1,13 @@
+scripts/sim2sim_mujoco_dhav1w.py:696: UserWarning: 'torch.load' received a zip file that looks like a TorchScript archive dispatching to 'torch.jit.load' (call 'torch.jit.load' directly to silence this warning)
+  ckpt = torch.load(policy_path, map_location="cpu", weights_only=False)
+[backtest] sprint: world w19_football_field, vx 8.5 m/s, payload 0.0 kg, realism {'action_delay_s': 0.005, 'overspeed': 'brake', 'target_clamp': False, 'imu_tau_s': 1.0, 'gyro_bias': (0.0, 0.0, 0.01), 'integrator': None, 'impratio': None}  -> runs/pr14/field_realistic/20261113_235841_sprint_w19_football_field_realistic
+  t=  10.0s x=  22.7m v=+3.38 tilt= 5.9  (0.53x real time)
+  t=  20.0s x=  39.9m v=+2.18 tilt= 2.1  (0.42x real time)
+  t=  30.0s x=  58.9m v=+2.73 tilt= 5.4  (0.47x real time)
+  t=  40.0s x=  82.5m v=+2.75 tilt= 0.5  (0.49x real time)
+  end: timeout   V_max 3.61 m/s   V_avg 2.12 m/s   time to 100 m - s
+  drift: lateral -3.41 m, heading -1.8 deg, veer -0.35 m/10 m
+  max tilt 51.4 deg (margin 18.6), fell: False
+  eps_self min -4.3 mm (FL_wheel | RL_wheel), eps_ground min 1.3 mm
+  COT (mech, robot mass) 2.158   (with payload) 2.158   mean power 1069.1 W
+[backtest] report: runs/pr14/field_realistic/20261113_235841_sprint_w19_football_field_realistic/report.html
