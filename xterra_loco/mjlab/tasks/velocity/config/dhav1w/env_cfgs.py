@@ -106,7 +106,10 @@ def dhav1w_rough_env_cfg(play: bool = False) -> ManagerBasedRlEnvCfg:
     # Contact budgets sized for the cylinder wheel primitives. Measured on rough
     # @4096 envs: ccd 500->50 is +6% steps/s, maxmatch 500->100 is +8%.
     cfg.sim.mujoco.ccd_iterations = 50
-    cfg.sim.mujoco.impratio = 10
+    # 100 = dhav1w.xml's own value, which the organisers' evaluator runs (it was 10).
+    # Measured -7% env steps/s on an RTX 4060; see docs/SIM_SPEED.md. Override with
+    # train.py --impratio to reproduce runs trained before 2026-11-14.
+    cfg.sim.mujoco.impratio = 100
     cfg.sim.mujoco.cone = "elliptic"
     cfg.sim.contact_sensor_maxmatch = 100
 
