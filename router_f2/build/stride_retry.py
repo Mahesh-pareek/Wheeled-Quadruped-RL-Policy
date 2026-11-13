@@ -1,4 +1,4 @@
-"""Stride v3 sprint-retry wrapper (arena r3, critic r2b item 6). Two knobs.
+"""Stride v3 sprint-retry wrapper. Shipped build: --step_warmup 75 --retry_s 1.5 (the defaults).
 
 Stride's low-confidence recovery route: above cmd 7, 10 ticks of filtered sprint score < 0.35 -> 150-tick hold
 on the recovery actor capped at 3 m/s; the hold re-arms while the score stays low. The score is an EMA (0.96)
@@ -8,6 +8,7 @@ can rise, and the 3 m/s gait keeps the score low (self-locking: flat 3.7-4.7 m/s
 
   --step_warmup N : after the command crosses above recovery_min_speed (from <=), the confidence route is
                     suppressed for N ticks (stock Stride does this only at episode start: warmup_ticks 75).
+  --slew A        : (not used) the forward command fed to Stride rises at most A m/s^2.
   --retry_s S     : if the confidence hold has lasted S seconds with the guard quiet the whole time, clear the
                     hold and grant another N-tick window (a sprint retry). 0 disables.
 Suppression = zeroing Stride's recovery_score_ticks (and hold, on a retry) before its forward.
@@ -22,7 +23,7 @@ ap = argparse.ArgumentParser()
 ap.add_argument("stride")
 ap.add_argument("out")
 ap.add_argument("--step_warmup", type=int, default=75)
-ap.add_argument("--retry_s", type=float, default=3.0)
+ap.add_argument("--retry_s", type=float, default=1.5)
 ap.add_argument("--slew", type=float, default=0.0,
                 help="m/s^2: forward command fed to Stride rises at most this fast (falls instantly); 0 = off")
 a = ap.parse_args()

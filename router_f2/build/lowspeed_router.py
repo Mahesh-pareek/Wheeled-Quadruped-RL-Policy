@@ -1,22 +1,26 @@
-"""Low-speed hand-over router (arena r1 fixer, method C): one TorchScript policy.pt.
+"""Speed router: puts a slow and a fast TorchScript policy into one policy.pt.
 
-    python -I lowspeed_router.py <slow_dir> <fast_dir> <out_dir> [--lo 0.3] [--hi 0.8] [--wheel_gain 2.0]
-                                 [--decay 3.0] [--deploy_from fast]
+Shipped build (submission/final.pt):
+    python -I lowspeed_router.py <slow_dir> <fast_dir> <out_dir> --amend --switch 2.0,2.5 --fade_s 0.2
 
-Cause (r1): stride_v3 fell 5/8 and self-collided 3/8 in upright_flat_shoves_10kg (cmd 0, 10 kg at
-COM z 0.24, three 350-400 N base shoves); it21b was clean 16/16 in both cmd-0 10 kg scenarios.
-Router: both nets are called every tick (their heading integrators only read the observation, so both
-stay in step) and blended with
+Why: under shoves at low speed with a payload, Stride v3 (fast net) falls where the it21b line (slow net) stays up;
+from 2.5 m/s up Stride is the stronger one (submission/MODEL_CARD.md).
+Both nets are called every tick (their heading integrators only read the observation, so both stay in step).
     v_w   = wheel_gain * 0.086 * mean|wheel speed|                 newest frame, obs[230+{3,7,11,15}]
     s_mem = max(cmd_x, min(s_prev, max(v_w, s_prev - decay*0.02)))  cmd_x = obs[15]
-            -> raised only by the command; after a brake it decays at <= decay m/s^2 (>= 0.3 s hysteresis)
-               and wheels can only hold it, never raise it (a shove at cmd 0 keeps the slow net)
-    w     = smoothstep((s_mem - lo) / (hi - lo))                  0 -> slow net, 1 -> fast net
+            -> raised only by the command; after a brake it decays at <= decay m/s^2 and the wheels can only
+               hold it, never raise it (a shove at cmd 0 keeps the slow net)
+    --switch lo,hi (used): fast net once s_mem >= hi, slow net once s_mem <= lo, otherwise keep the current one;
+               the weight w moves to the selected net at 1/fade_s per second (never rests half-and-half)
     action = (1 - w) * slow(obs) + w * fast(obs)
-s_mem restarts from cmd_x when the observation history is backfilled (all 6 joint_pos frames identical)
-or on the first call. The wheel term keeps the fast net while the robot is still rolling after
-a brake to 0, so the slow net is never handed a 7-8 m/s state.
-deploy.yaml is copied from --deploy_from (default: the fast net, so the candidate keeps its base's envelope).
+    --amend (used): the fast net keeps control when cmd_x < --rev_min or any pose command is non-zero
+s_mem restarts from cmd_x when the observation history is backfilled (all 6 joint_pos frames identical) or on
+the first call. The wheel term keeps the fast net while the robot is still rolling after a brake, so the slow
+net is never handed a 7-8 m/s state. deploy.yaml and agent.yaml are copied from the fast net (--deploy_from).
+
+Not used by the shipped build (kept because these exact scripts produced final.pt): without --switch, w is a
+smoothstep blend over [--lo, --hi] (the first router, 0.3 / 0.8 with it21b as the slow net; more falls);
+--planar_max; --deploy_from slow.
 """
 import argparse
 import shutil
@@ -30,13 +34,13 @@ ap.add_argument("slow"); ap.add_argument("fast"); ap.add_argument("out")
 ap.add_argument("--lo", type=float, default=0.3); ap.add_argument("--hi", type=float, default=0.8)
 ap.add_argument("--wheel_gain", type=float, default=2.0); ap.add_argument("--decay", type=float, default=3.0)
 ap.add_argument("--deploy_from", choices=["slow", "fast"], default="fast")
-# critic r1 amendments: the fast net keeps control when cmd_x < --rev_min (outside the slow net's training
+# --amend: the fast net keeps control when cmd_x < --rev_min (outside the slow net's training
 # range) or when any pose command is non-zero (only the fast net's pose expert serves crouch/pitch/roll)
 ap.add_argument("--amend", action="store_true")
 ap.add_argument("--rev_min", type=float, default=-0.5)
-# critic r1 F1: the slow net (it21b) ignores lateral commands, so it may drive only when |vy| and |wz| are ~0
+# --planar_max (not used): the slow net ignores lateral commands, so it may drive only when |vy| and |wz| are ~0
 ap.add_argument("--planar_max", type=float, default=0.0, help="> 0: fast net whenever |vy| or |wz| exceeds this")
-# critic r2 F2: hard switch with hysteresis instead of the smoothstep blend; the weight then moves toward the
+# --switch: hard switch with hysteresis instead of the smoothstep blend; the weight then moves toward the
 # selected net at a fixed rate (timed crossfade of --fade_s seconds), so it never rests half-and-half
 ap.add_argument("--switch", default="", help="'lo,hi' e.g. 0.45,0.65: hard switch (fast above hi, slow below lo)")
 ap.add_argument("--fade_s", type=float, default=0.2)
