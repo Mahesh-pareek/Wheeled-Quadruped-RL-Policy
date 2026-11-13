@@ -20,6 +20,12 @@ routers.
 ## Retrain
 From the rebuilt tree: `CHAIN_TAG=spike HARD=1 bash scripts/chain/chain_stage.sh spike_a <it21b model_1600.pt> 4096 cuda:0`
 
+## Export (as for the v1 / v2 routers)
+```
+python iterations/it10_heading/make_submission.py model_600.pt params spike600 --add_gI 12 --vx 7.0
+python iterations/it10_heading/strip_debug.py submissions/final/spike600/policy.pt spike600_policy.pt
+```
+
 ## Code
 
 The exact tree it trained with is the repo root plus this folder's `code_overrides/` (22 files, the ones that differ

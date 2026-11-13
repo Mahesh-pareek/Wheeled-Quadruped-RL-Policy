@@ -19,9 +19,11 @@ From the rebuilt tree, whose `chain_stage.sh` is the one that ran (`spike_push` 
 CHAIN_TAG=spike_push HARD=1 bash scripts/chain/chain_stage.sh spike_push <spike600 model_600.pt> 4096 cuda:0       # 0-400
 CHAIN_TAG=spike_push HARD=1 bash scripts/chain/chain_stage.sh spike_push <spike600 model_600.pt> 4096 cuda:0 801   # resumes 400-800
 ```
-The second call finds the stage's own run at model_400 and resumes it to 800 (the iteration counter, and with it the
-anchor schedule, continues from 400). Its stage output is model_800; the pick is `model_600.pt` in the same run folder.
-The root `chain_stage.sh` instead trains 601 iterations in one call: close, not identical.
+The second call finds the stage's own run at model_400 and resumes it to 800. Its stage output is model_800; the pick
+is `model_600.pt` in the same run folder. On resume rsl_rl restores the iteration counter, so the anchor weight
+(`iterations/it16_sprint/rl.py`: 1 - it/300, floor 0.2) is computed from 400 on; it sits at its floor from iteration 240
+either way. The root `chain_stage.sh` instead trains 601 iterations in one call: same recipe and anchor, but the
+random-number streams and environment states do not restart at 400, so the result is close, not identical.
 
 ## Export
 ```

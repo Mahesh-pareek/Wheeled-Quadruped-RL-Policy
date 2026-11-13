@@ -98,10 +98,11 @@ python -I router_v2/build/lowspeed_router.py router_v2/inputs/spikepush600 /tmp/
 python -I router_v2/build/input_clip.py /tmp/router /tmp/clip
 python -I iterations/it10_heading/strip_debug.py /tmp/clip/policy.pt final.pt    # drops *.debug_pkl, which record local paths
 ```
-`deploy.yaml` is Stride v3's (the build copies it); the shipped copy only adds 3 header comment lines.
+`deploy.yaml` is Stride v3's (the build copies it); the shipped copy only adds 2 header comment lines.
 Arena: `python -m backtester --policy submission/final.pt --deploy-cfg submission/deploy.yaml --suite arena/levels/L2.suite.json --mode stress --seed 42 --out results/L2`
 (see [`arena/README.md`](../arena/README.md)). A fresh clone gives L2 seed 42 within machine noise of the table above
-(15 vs 14 falls; median best-2 s difference 0.00 m/s; the stored results come from a different machine).
+(15 vs 14 falls; median best-2 s difference 0.00 m/s). The one flipped run falls the same way through the original
+backtester release on the same laptop, so the difference is between machines, not code.
 
 ## Where everything is
 | document | covers |
