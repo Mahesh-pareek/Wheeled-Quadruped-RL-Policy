@@ -15,6 +15,6 @@
   </asset>
   <worldbody>
     <light pos="0 0 3.5" dir="0 0 -1" directional="true"/>
-    <geom name="floor" type="plane" size="0 0 0.05" material="groundplane" contype="1" conaffinity="1"/>
+    <geom name="floor" type="plane" size="0 0 0.05" material="groundplane" priority="2" condim="6" friction="0.8 0.02 0.01" solref="0.02 1" solimp="0.95 0.99 0.001" contype="1" conaffinity="1"/>
   </worldbody>
 </mujoco>
