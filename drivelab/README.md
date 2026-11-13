@@ -7,6 +7,11 @@ It runs on the laptop and is driven from the laptop or from a phone on the same 
 measured HTML report) and a football-field world (w19). See [`document.md`](document.md) for how everything works,
 what was added, and the assumptions and open questions.
 
+**Realism options:** `backtest.py --profile realistic` adds 5 ms command latency, an IMU attitude filter and a gyro
+bias to the organisers' loop. `--delay-ms`, `--overspeed coast|clamp`, `--target-clamp`, `--imu-tau`, `--gyro-bias`,
+`--integrator` and `--impratio` set one option at a time. Without them the loop is unchanged.
+[`realism.md`](realism.md) gives the mechanics, the reasons for each choice and the references.
+
 ## How it differs from the Stride dashboard
 
 - **Physics is the organisers' evaluator.** The setup comes from the organisers' `build_context()`, imported from your repo's `scripts/sim2sim_mujoco_dhav1w.py`. That covers the deploy.yaml, the obs clips and scales, the history, the raw-action clip, the DC-motor torque–speed curve, spawn and payload. The per-step loop copies their `_rollout` line for line. Nothing is added: no motor noise and no command filter.

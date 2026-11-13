@@ -50,6 +50,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 from events import KINDS, EventLog, SelfCollisionDetector, TiltDetector  # noqa: E402
 from media import Media  # noqa: E402
+from realism import RealismState  # noqa: E402
 
 WEB = HERE / "web"
 LOGS = HERE / "logs"
@@ -149,7 +150,8 @@ def decimate_mesh(v: np.ndarray, f: np.ndarray, cell: float) -> tuple[np.ndarray
 class Sim:
     """One episode on one world. Built by the organisers' build_context(); stepped by step()."""
 
-    def __init__(self, smod, policy: str, world: str, payload_kg: float, spawn_surface_z: float):
+    def __init__(self, smod, policy: str, world: str, payload_kg: float, spawn_surface_z: float,
+                 realism=None):
         import mujoco  # noqa: F401  (imported by the driver too)
 
         self.smod = smod
@@ -184,6 +186,8 @@ class Sim:
             with contextlib.suppress(Exception):
                 self.policy.reset()
         self._index_geoms()
+        # realism.Realism options (backtest.py --profile); None = the organisers' loop exactly
+        self.rs = RealismState(realism, self) if realism is not None else None
         self.media = Media.from_model(self)       # sand / water physics if the world declares it
         if self.media is not None:
             print(f"[drivelab] media world: {len(self.media.sand)} sand patch(es), "
@@ -260,8 +264,9 @@ class Sim:
     def step(self, cmd_vel: np.ndarray, cmd_pose: np.ndarray, kick: np.ndarray | None, on_substep=None,
              before_substep=None):
         """Exactly the organisers' _rollout(): obs -> policy -> targets, then `decimation`
-        physics substeps of PD + DC-motor clip. Only additions: optional base velocity kick, and
-        optional hooks around each substep (backtest.py uses `before_substep` for timed pushes)."""
+        physics substeps of PD + DC-motor clip. Only additions: optional base velocity kick, optional
+        hooks around each substep (backtest.py uses `before_substep` for timed pushes), and the
+        realism options (self.rs; None leaves every line as the organisers wrote it)."""
         import mujoco
         import torch
 
@@ -274,6 +279,7 @@ class Sim:
         jpr = jpos - self.default_q
         jpr[self.wheel_cols] = 0.0
         jv_obs = jvel[c.legacy_jvel_perm] if c.legacy_jvel_perm is not None else jvel
+        g_obs, w_obs = self.rs.observe(proj_grav, ang_vel) if self.rs else (proj_grav, ang_vel)
 
         def term(name, raw, scale=1.0):
             clip = c.term_clips.get(name)
@@ -281,8 +287,8 @@ class Sim:
                 raw = np.clip(raw, clip[0], clip[1])
             return raw * scale
 
-        parts = [term("velocity_commands", cmd_vel), term("base_ang_vel", ang_vel, c.ang_vel_scale),
-                 term("projected_gravity", proj_grav), term("joint_pos_rel", jpr),
+        parts = [term("velocity_commands", cmd_vel), term("base_ang_vel", w_obs, c.ang_vel_scale),
+                 term("projected_gravity", g_obs), term("joint_pos_rel", jpr),
                  term("joint_vel_rel", jv_obs, c.joint_vel_scale), term("last_action", self.last_action)]
         if c.has_pose_cmd:
             parts.append(term("pose_commands", cmd_pose))
@@ -321,9 +327,10 @@ class Sim:
             d.qvel[self.base_dof:self.base_dof + 3] += kick
         for _ in range(self.decimation):
             q, dq = d.qpos[self.qpos_idx], d.qvel[self.dof_idx]
-            tau_des = np.where(self.is_pos, self.kp * (self.targets - q) + self.kd * (-dq),
-                               self.kd * (self.targets - dq))
-            tau, _, _ = c.actuator.clip(tau_des, dq)
+            tgt = self.rs.targets(self.targets) if self.rs else self.targets
+            tau_des = np.where(self.is_pos, self.kp * (tgt - q) + self.kd * (-dq),
+                               self.kd * (tgt - dq))
+            tau = self.rs.clip(c.actuator, tau_des, dq) if self.rs else c.actuator.clip(tau_des, dq)[0]
             ok = np.isfinite(tau) & (self.act_idx >= 0)
             d.ctrl[self.act_idx[ok]] = tau[ok]
             if self.media is not None:
@@ -331,6 +338,10 @@ class Sim:
             if before_substep is not None:
                 before_substep()      # e.g. an external push force, added after the media forces
             mujoco.mj_step(self.model, d)
+            if self.rs is not None:
+                r = smod._rot_from_quat(d.xquat[self.base_id])
+                self.rs.after_substep(r, r.T @ d.cvel[self.base_id][:3], d.qvel[self.base_dof:self.base_dof + 3],
+                                      self.model.opt.gravity)
             if on_substep is not None:
                 on_substep()          # event detectors (self-collision, tilt), every 0.5 ms substep
         self.tau_app = tau

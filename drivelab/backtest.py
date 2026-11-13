@@ -9,6 +9,8 @@ build_context and per-step loop), driven by a fixed command script instead of a 
     python drivelab/backtest.py sprint --vx 0.3                # controlled run at a set speed
     python drivelab/backtest.py sprint --world flat --payload 10
     python drivelab/backtest.py push --push-n 250 400 600      # lateral push mid-sprint, one run per force
+    python drivelab/backtest.py sprint --world flat --profile realistic   # latency + IMU filter + gyro bias
+    python drivelab/backtest.py sprint --world flat --overspeed coast     # one realism option on its own
 
 Tests
   sprint  stand still for --settle s (zero command: standing start), then step the command to
@@ -17,7 +19,11 @@ Tests
   push    a sprint with a lateral force on the base: --push-n N for --push-dur s when the base
           passes --push-at m. Several forces = several runs (find where it falls).
 
-Output: drivelab/logs/backtest/<time>_<test>_<world>[_push<N>]/
+Realism (drivelab/realism.md): --profile ideal is the organisers' loop as received (default);
+--profile realistic adds 5 ms command latency, an IMU attitude filter and a 0.01 rad/s yaw-gyro bias.
+Any option can be set on its own and overrides the profile.
+
+Output: drivelab/logs/backtest/<time>_<test>_<world>[_push<N>][_<profile>]/
   report.html  metrics.json  timeseries.csv  fig_*.png
 """
 
@@ -33,6 +39,7 @@ import math
 import os
 import sys
 import time
+from dataclasses import replace
 from datetime import datetime
 from pathlib import Path
 
@@ -46,6 +53,7 @@ if sys.platform == "darwin":
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parent
 sys.path.insert(0, str(HERE))
+from realism import PROFILES  # noqa: E402
 
 
 # ============================================================================ one run
@@ -57,9 +65,11 @@ def run_one(a, push_n: float = 0.0) -> Path:
     from metrics import Recorder
 
     world = resolve_world(a.world, a)
+    realism = make_realism(a)
     buf = io.StringIO()
     with contextlib.redirect_stdout(buf):
-        sim = drivelab.Sim(smod, str(Path(a.policy).expanduser().resolve()), world, a.payload, 0.0)
+        sim = drivelab.Sim(smod, str(Path(a.policy).expanduser().resolve()), world, a.payload, 0.0,
+                           realism=None if realism == PROFILES["ideal"] else realism)
     for line in buf.getvalue().splitlines():
         if line.startswith(("[WARN]", "[ERROR]")):
             print(line)
@@ -92,11 +102,13 @@ def run_one(a, push_n: float = 0.0) -> Path:
             push["applied"] = False
         rec.on_substep()
 
-    tag = f"{datetime.now():%Y%m%d_%H%M%S}_{a.test}_{Path(world).stem}" + (f"_push{push_n:g}" if push_n else "")
+    tag = (f"{datetime.now():%Y%m%d_%H%M%S}_{a.test}_{Path(world).stem}" + (f"_push{push_n:g}" if push_n else "")
+           + ("" if realism == PROFILES["ideal"] else f"_{a.label or a.profile}"))
     out = Path(a.out).expanduser() / tag
     out.mkdir(parents=True, exist_ok=True)
     print(f"[backtest] {a.test}: world {Path(world).stem}, vx {vx} m/s, payload {a.payload} kg"
           + (f", push {push_n:g} N {a.push_side} for {a.push_dur} s at x={a.push_at} m" if push_n else "")
+          + ("" if realism == PROFILES["ideal"] else f", realism {realism.as_dict()}")
           + f"  -> {out}")
     # standing start: zero command while the robot settles; the spawn frame is taken after it
     n_settle = int(round(a.settle / dt))
@@ -139,6 +151,7 @@ def run_one(a, push_n: float = 0.0) -> Path:
             "push": ({"force_N": push_n, "duration_s": a.push_dur, "at_x_m": a.push_at, "side": a.push_side,
                       "applied_at_s": push["t_on"], "frame": "horizontal, perpendicular to the base heading, at the base body"}
                      if push_n else None),
+            "realism": {"profile": a.profile, **realism.as_dict()},
             "sim_dt_s": float(sim.model.opt.timestep), "policy_dt_s": dt, "wall_s": time.perf_counter() - wall0,
             "joint_limits_soft_factor": rec.soft_factor}
     res = {"meta": meta, "summary": summ}
@@ -157,6 +170,16 @@ def _json_default(o):
     if isinstance(o, float) and not math.isfinite(o):
         return None
     return str(o)
+
+
+def make_realism(a):
+    """The --profile preset, with any explicitly given option overriding it."""
+    over = {k: v for k, v in {
+        "action_delay_s": None if a.delay_ms is None else a.delay_ms / 1000.0,
+        "overspeed": a.overspeed, "target_clamp": True if a.target_clamp else None,
+        "imu_tau_s": a.imu_tau, "gyro_bias": None if a.gyro_bias is None else tuple(a.gyro_bias),
+        "integrator": a.integrator, "impratio": a.impratio}.items() if v is not None}
+    return replace(PROFILES[a.profile], **over)
 
 
 def resolve_world(w: str, a) -> str:
@@ -510,7 +533,7 @@ pre{{background:var(--panel);padding:8px;border-radius:6px;overflow-x:auto;font-
 </style></head><body>
 <h1>DriveLab backtest · {e(m['test'])} · {e(m['world'])}</h1>
 <div class="dim">policy {e(m['policy'])}<br>command vx {m['command']['vx']} m/s ({e(m['command']['profile'])}),
-payload {m['payload_kg']} kg, settle {m['settle_s']} s, finish {m['finish_m']:g} m
+payload {m['payload_kg']} kg, settle {m['settle_s']} s, finish {m['finish_m']:g} m<br>realism {e(json.dumps(m['realism']))}
 {('<br>push ' + str(m['push']['force_N']) + ' N ' + m['push']['side'] + ' for ' + str(m['push']['duration_s']) + ' s at x = ' + str(m['push']['at_x_m']) + ' m (shaded red on the charts)') if m['push'] else ''}</div>
 <div class="tiles">{tile_html}</div>
 <h2>Stability</h2><div class="dim">fall rule A (tilt ≥ 70°): {st['fell_tilt_ge_70']} · fall rule B (|roll| or |pitch| ≥ 70°, problem-statement wording): {st['fell_roll_or_pitch_ge_70']} ·
@@ -542,6 +565,18 @@ def main():
     ap.add_argument("--push-side", choices=["left", "right"], default="left")
     ap.add_argument("--no-eps", action="store_true", help="skip the ε clearance checks (faster)")
     ap.add_argument("--out", default=str(HERE / "logs" / "backtest"))
+    g = ap.add_argument_group("realism (drivelab/realism.md); an option given here overrides --profile")
+    g.add_argument("--profile", choices=sorted(PROFILES), default="ideal",
+                   help="ideal = the organisers' loop as received; realistic = latency + IMU filter + gyro bias")
+    g.add_argument("--delay-ms", type=float, help="command latency: targets reach the motor PD this late [ms]")
+    g.add_argument("--overspeed", choices=["brake", "coast", "clamp"],
+                   help="torque above no-load speed: brake (organisers), coast (driver tripped), clamp (full brake)")
+    g.add_argument("--target-clamp", action="store_true", help="clip leg position targets to the joint range")
+    g.add_argument("--imu-tau", type=float, help="IMU attitude-filter time constant [s]; 0 = true orientation")
+    g.add_argument("--gyro-bias", type=float, nargs=3, metavar=("X", "Y", "Z"), help="gyro bias [rad/s]")
+    g.add_argument("--integrator", choices=["euler", "implicitfast", "rk4"], help="override the MJCF integrator")
+    g.add_argument("--impratio", type=float, help="override the MJCF impratio")
+    g.add_argument("--label", help="output-folder suffix for a custom realism mix (default: the profile name)")
     a = ap.parse_args()
     if a.test == "sprint":
         run_one(a)
