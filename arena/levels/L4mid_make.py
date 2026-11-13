@@ -15,11 +15,17 @@ L3 = {s["id"]: s for s in json.load(open(src))["scenarios"]}
 base = L3["handover_up_300N_10kg_noswitch_ctrl"]
 FLAT = base["model"]
 HARD = L3["hard0_full8"]["model"]
+# The hard scene's rubble covers x, y in [-14.8, 14.8] m and the ground plane continues beyond it. The mid_hard runs
+# travel 20-40 m, so they carry the rubble's extent as coverage bounds: leaving it is reported as a
+# terrain_coverage_exit mission failure (falls and self-collisions are scored as before, also after the exit).
+HARD_BOUNDS = [-14.8, 14.8, -14.8, 14.8]
 
 
-def sc(id_, timeline, dur, shoves=(), model=FLAT):
+def sc(id_, timeline, dur, shoves=(), model=FLAT, bounds=None):
     s = copy.deepcopy(base)
     s["id"], s["model"], s["duration_s"] = id_, model, dur
+    if bounds:
+        s["coverage_bounds_m"] = list(bounds)
     s["cmd_vel"] = list(timeline[0][1])
     s["command_timeline"] = [{"time_s": t, "cmd_vel": list(c)} for t, c in timeline]
     s["impulses"] = [{"duration_s": 0.15, "force_n": f, "direction": [0, d, 0], "frame": "base",
@@ -47,9 +53,9 @@ S.append(sc("mid_toggle_band_shoves", tog, 9, [(3.1, 300, 1), (6.1, 300, -1)]))
 ramp = [(0.5 * i, v(min(7.0, 3.0 + 0.25 * i) if i <= 16 else max(3.0, 7.0 - 0.25 * (i - 16)))) for i in range(33)]
 S.append(sc("mid_ramp_3_7_3", ramp, 17))
 # the same on the hard terrain scene
-S.append(sc("mid_hard_up3_7", [(0, v(3.0)), (3.0, v(7.0))], 8, model=HARD))
-S.append(sc("mid_hard_brake7_3", [(0, v(7.0)), (4.0, v(3.0))], 9, model=HARD))
-S.append(sc("mid_hard_cruise50", [(0, v(5.0))], 8, model=HARD))
+S.append(sc("mid_hard_up3_7", [(0, v(3.0)), (3.0, v(7.0))], 8, model=HARD, bounds=HARD_BOUNDS))
+S.append(sc("mid_hard_brake7_3", [(0, v(7.0)), (4.0, v(3.0))], 9, model=HARD, bounds=HARD_BOUNDS))
+S.append(sc("mid_hard_cruise50", [(0, v(5.0))], 8, model=HARD, bounds=HARD_BOUNDS))
 
 json.dump({"name": "L4mid", "schema_version": 2, "split": "arena",
            "notes": "router seams at 4-6 m/s, 10 kg, 300 N shoves; see L4mid_make.py", "scenarios": S},

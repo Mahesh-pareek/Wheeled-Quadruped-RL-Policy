@@ -1,11 +1,11 @@
 """L3: speed-change / sprint-lock / switch-seam level.
     python -I L3_make_spec.py L1.spec.json L2.spec.json L3.spec.json
-Blocks are copied from L1/L2 so control cases stay byte-identical to the earlier levels."""
+Blocks are copied from L1/L2 so control cases stay byte-identical to the earlier levels.
+Reproduces the checked-in L3.spec.json exactly, whatever the output location."""
 import copy, json, os, sys
 L1 = {s["id"]: s for s in json.load(open(sys.argv[1]))["scenarios"]}
 L2 = {s["id"]: s for s in json.load(open(sys.argv[2]))["scenarios"]}
-HERE = os.path.dirname(os.path.abspath(sys.argv[3]))
-SC = os.path.abspath(os.path.join(HERE, "../../controller/scenes/xmls"))
+SC = "xterra_loco/mjlab/assets/dhav1w/xmls"   # repo-relative, as the backtester resolves scene paths from the repo root
 STOCK = copy.deepcopy(L1["full8_double_shove"]["randomize"])          # template block: 0-5 kg, mu .35/1.25, motors .85/1
 R10 = copy.deepcopy(L1["upright_flat_shoves_10kg"]["randomize"])      # 10 kg, COM z .24
 SH = {"duration_s": 0.15, "force_n": 400, "direction": [0, 1, 0], "frame": "base", "point_base_m": [0.15, 0, 0.15]}

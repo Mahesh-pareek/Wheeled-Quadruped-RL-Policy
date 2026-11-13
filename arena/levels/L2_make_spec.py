@@ -1,3 +1,9 @@
+"""L2: router seams around the first routers' hand-over (0.3-0.8 m/s), shoves at the hand-over, braking into the band.
+
+    python -I L2_make_spec.py L1.spec.json L2.spec.json
+
+Reproduces the checked-in L2.spec.json exactly (L2.suite.json is built from it).
+"""
 import copy, json, sys
 L1 = {s["id"]: s for s in json.load(open(sys.argv[1]))["scenarios"]}
 STOCK = copy.deepcopy(L1["full8_double_shove"]["randomize"])
@@ -12,7 +18,11 @@ STAIRS = {"category": "terrain", "model": L1["stairs_3ms_heavy"]["model"],
           "coverage_bounds_m": L1["stairs_3ms_heavy"]["coverage_bounds_m"]}
 sc = []
 # --- router seams: 10 kg standing shove block, one command axis changed each
-up = copy.deepcopy(L1["upright_flat_shoves_10kg"]); up["id"] = "upright_flat_shoves_10kg_ctrl"; sc.append(up)
+# the L1 shove block with a yaw command switched on just before the shoves and off after them
+up = copy.deepcopy(L1["upright_flat_shoves_10kg"]); up["id"] = "seam_wz_toggle_shoves_10kg"
+up["command_timeline"] = [{"time_s": 0, "cmd_vel": [0, 0, 0]}, {"time_s": 2.9, "cmd_vel": [0, 0, 0.6]},
+                          {"time_s": 4.6, "cmd_vel": [0, 0, 0]}]
+sc.append(up)
 for sid, cmd in (("seam_vy_shoves_10kg", [0, 0.5, 0]), ("seam_wz_shoves_10kg", [0, 0, 0.6]),
                  ("seam_blend55_shoves_10kg", [0.55, 0, 0])):
     s = copy.deepcopy(L1["upright_flat_shoves_10kg"]); s["id"] = sid; s["cmd_vel"] = cmd
@@ -46,20 +56,18 @@ sc.append({"id": "seam_handover_brake_shove_10kg", "category": "stress", "cmd_ve
 # --- full speed into the band (8 = stride / it21b_spd envelope; 7 twin for the 7.0 policies)
 for v0 in (8.0, 7.0):
     sc.append({"id": f"full{int(v0)}_brake_into_band", "category": "stress", "cmd_vel": [v0, 0, 0], "duration_s": 12,
-               "randomize": rz(), "command_timeline": stair([0, 6.0], [[v0, 0, 0], [0.5, 0, 0]]),
-               "impulses": [{"start_s": 8.0, "duration_s": 0.12, "force_n": 300, "direction": [0, 1, 0], "frame": "world"}]})
-# --- D2 hip_calf: control + mirrored shove
-c = copy.deepcopy(L1["full7_offcentre_loaded"]); c["id"] = "full7_offcentre_loaded_ctrl"; sc.append(c)
+               "randomize": rz(), "command_timeline": stair([0, 6.0], [[v0, 0, 0], [0.25, 0, 0]]),
+               "impulses": [{"start_s": 9.5, "duration_s": 0.12, "force_n": 300, "direction": [0, 1, 0], "frame": "world"}]})
+# --- hip_calf contacts: L1's off-centre loaded case with the shove mirrored
 m = copy.deepcopy(L1["full7_offcentre_loaded"]); m["id"] = "full7_offcentre_loaded_mirror"
 m["impulses"][0]["direction"] = [0, -1, 0]; sc.append(m)
-# --- wheel_hip / spike_thigh escalation: hard0_weakmotor_shove on denser terrain, shove -> turn
-w = copy.deepcopy(L1["hard0_weakmotor_shove"]); w["id"] = "dense11_weakmotor_turn"; w.pop("model", None)
-w["scene"] = "dense11"; w["cmd_vel"] = [3.0, 0, 0.6]; w.pop("impulses"); w.pop("coverage_bounds_m", None); w.pop("category", None)
+# --- wheel_hip / spike_thigh contacts: L1's hard0_weakmotor_shove with the shove replaced by a turn
+w = copy.deepcopy(L1["hard0_weakmotor_shove"]); w["id"] = "hard0_weakmotor_turn"; w.pop("model", None)
+w["scene"] = "hard0"; w["cmd_vel"] = [3.0, 0, 0.6]; w.pop("impulses"); w.pop("coverage_bounds_m", None); w.pop("category", None)
 sc.append(w)
 spec = {"name": "L2",
         "terrain": [{"key": "hard3", "args": ["--hard", "--seed", "3", "--size", "30"]},
-                    {"key": "dense11", "args": ["--hard", "--seed", "11", "--size", "30", "--density", "10",
-                                                "--gap", "0.03", "--rocks", "1.6"]}],
+                    {"key": "hard0", "args": ["--hard", "--seed", "0", "--size", "30"]}],
         "scenarios": sc}
 json.dump(spec, open(sys.argv[2], "w"), indent=1)
 print(len(sc), [s["id"] for s in sc])
