@@ -6,8 +6,10 @@
 Fields (per suite): n, fell, safe, mission, self_collisions by pair type (spike_thigh, wheel_hip,
 hip_calf, wheel_wheel, wheel_calf, other), tilt falls, mean/peak speed, mean 100 m time, progress, worst
 torque-saturation fraction, tracking (vx_err_rms, yaw_rmse) -- tracking is reported, not ranked.
-With --vmax (the policy's deploy lin_vel_x max), runs whose cmd_vx exceeds it are excluded from every
-field and only counted under over_envelope.
+With --vmax (the policy's deploy lin_vel_x max), runs whose largest forward command (the initial cmd_vx and every
+command_timeline entry) exceeds it are excluded from every field and only counted under over_envelope.
+Runs that did not complete (summary status other than "completed") are never scored silently: they are listed
+under "incomplete" with their status, and "complete" is false for that suite.
 """
 import csv
 import glob
@@ -39,10 +41,23 @@ def mean(x):
     return round(sum(x) / len(x), 3) if x else None
 
 
+def max_cmd_vx(d, r):
+    """Largest forward command of a run: the initial cmd_vx and every command_timeline entry."""
+    vals = [float(r["cmd_vx"])] if r.get("cmd_vx") not in (None, "") else []
+    f = os.path.join(d, "cases", r["case_id"], "scenario.json")
+    if os.path.exists(f):
+        sc = json.load(open(f)).get("scenario", {})
+        vals += [float(sc["cmd_vel"][0])] if sc.get("cmd_vel") else []
+        vals += [float(t["cmd_vel"][0]) for t in sc.get("command_timeline", []) if t.get("cmd_vel")]
+    return max(vals) if vals else None
+
+
 def score(label, d, vmax=None):
-    allrows = [r for r in csv.DictReader(open(os.path.join(d, "summary.csv"))) if r["status"] == "completed"]
-    # runs commanded above the policy's own deploy limit are reported apart, never counted
-    over = lambda r: vmax is not None and r.get("cmd_vx") not in (None, "") and float(r["cmd_vx"]) > vmax + 1e-6
+    every = list(csv.DictReader(open(os.path.join(d, "summary.csv"))))
+    allrows = [r for r in every if r["status"] == "completed"]
+    incomplete = [{"case_id": r["case_id"], "status": r["status"]} for r in every if r["status"] != "completed"]
+    # runs commanded above the policy's own deploy limit (at any time) are reported apart, never counted
+    over = lambda r: vmax is not None and (max_cmd_vx(d, r) or 0.0) > vmax + 1e-6
     rows = [r for r in allrows if not over(r)]
     out = [r for r in allrows if over(r)]
     fl = lambda k: [float(r[k]) for r in rows if r.get(k) not in (None, "")]
@@ -64,6 +79,7 @@ def score(label, d, vmax=None):
         pairs.update(seen)                      # count cases, not contact steps
     return {
         "label": label, "suite": os.path.basename(os.path.normpath(d)), "n": len(rows),
+        "complete": not incomplete, "incomplete": incomplete,
         "fell": sum(r["fell"] == "True" for r in rows),
         "safe": sum(r["safety_pass"] == "True" for r in rows),
         "mission": sum(r["mission_success"] == "True" for r in rows),
