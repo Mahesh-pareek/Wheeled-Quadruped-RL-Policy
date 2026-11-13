@@ -282,10 +282,7 @@ def dump_deploy_descriptor(
                 axis: [float(getattr(ranges, axis)[0]), float(getattr(ranges, axis)[1])]
                 for axis in ("lin_vel_x", "lin_vel_y", "ang_vel_z")
             }
-            # The x range is rewritten during training by speed_levels. Export
-            # its final configured ceiling instead of the narrow initialization
-            # interval, so the deployment contract describes the curriculum's
-            # reachable command envelope.
+            # speed_levels rewrites the x range during training: export its ceiling (+-x_max), not the initial range.
             curriculum = getattr(cfg, "curriculum", None) or {}
             terms = curriculum.items() if hasattr(curriculum, "items") else ()
             for _name, term in terms:

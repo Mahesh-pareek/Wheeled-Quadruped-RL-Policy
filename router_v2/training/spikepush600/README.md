@@ -32,7 +32,7 @@ deploy.yaml: vx -0.5..7.0, the rest identical to Stride v3's contract (the route
 
 ## Code
 
-The exact tree it trained with is the repo root plus this folder's `code_overrides/` (20 files, the ones that differ
+The exact tree it trained with is the repo root plus this folder's `code_overrides/` (22 files, the ones that differ
 from the root). `TREE.sha256` lists all 181 files of that tree (code, robot model and the 30 meshes), so a rebuild
 proves itself:
 ```
@@ -42,5 +42,5 @@ The tree was copied from the run's training folder, whose last code edit came be
 comments, docstrings, names and machine paths were cleaned (Python files whose text changed were checked to have
 identical syntax trees, ignoring comments and docstrings); the stage-script folder is `scripts/chain/`; job-submission
 files are left out. If the root code is edited later, the rebuild reports the changed files as FAILED.
-Overrides that matter for training: older `iterations/hard_conditions.py`, `iterations/it17_fastcap/commands.py`, `iterations/self_clearance.py`, `iterations/knee_margin.py`, `xterra_loco/deploy/mjlab_writer.py` and `scripts/chain/chain_stage.sh` as run (`spike_push` with PICK=400). The rest (older simulator driver, scene files, README and warm-start
-params) are not used by training.
+Overrides that matter for training: older `iterations/hard_conditions.py`, `iterations/it17_fastcap/commands.py`, `iterations/self_clearance.py`, `iterations/knee_margin.py`, `xterra_loco/deploy/mjlab_writer.py` and `scripts/chain/chain_stage.sh` as run (`spike_push` with PICK=400). The rest (older simulator driver, scene files, README, warm-start params,
+`requirements.txt` without Pillow, `pyproject.toml` without the `iterations` package) are not used by training.
