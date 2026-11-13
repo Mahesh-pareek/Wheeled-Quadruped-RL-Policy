@@ -72,6 +72,17 @@ def _build_parity_parser() -> argparse.ArgumentParser:
     parser.add_argument("--decimation", type=int, default=None,
                         help="Override control decimation (physics substeps per "
                              "control step). Benchmarking knob; see --sim_dt.")
+    parser.add_argument("--impratio", type=float, default=None,
+                        help="Override the friction-cone impedance ratio. The organisers' "
+                             "evaluator runs dhav1w.xml's impratio 100; this task trains at 10. "
+                             "Measured free on GPU (no throughput change).")
+    parser.add_argument("--solver", choices=("newton", "cg", "pgs"), default=None,
+                        help="Override the MuJoCo constraint solver (task default: newton).")
+    parser.add_argument("--solver_iterations", type=int, default=None,
+                        help="Override solver iterations. Too few (4) measurably changes the "
+                             "physics on this robot; see backtester/README.md.")
+    parser.add_argument("--ls_iterations", type=int, default=None,
+                        help="Override line-search iterations (5 went unstable in testing).")
     parser.add_argument("--num_learning_epochs", type=int, default=None,
                         help="Override PPO num_learning_epochs (benchmarking knob).")
     parser.add_argument("--num_mini_batches", type=int, default=None,
@@ -170,6 +181,37 @@ def _reject_removed_flags(args: argparse.Namespace) -> None:
     # runners as runner_cls(env, train_cfg, log_dir, device) with no route for
     # extra arguments. Handled in _parity_main, not here.
     return
+
+
+def _rescale_delay_to_seconds(env_cfg, factor: float) -> None:
+    """Keep actuator delay constant in SECONDS when the physics step changes.
+
+    mjlab counts delay lag in physics steps (1-4 steps = 5-20 ms at 5 ms); without
+    this, --sim_dt 0.0025 would silently halve the delay to 2.5-10 ms.
+    """
+    n_set = 0
+    for entity in (env_cfg.scene.entities or {}).values():
+        articulation = getattr(entity, "articulation", None)
+        actuators = getattr(articulation, "actuators", None)
+        if not actuators:
+            continue
+        new_actuators = []
+        for act in actuators:
+            if getattr(act, "delay_max_lag", 0):
+                lo = int(round(act.delay_min_lag * factor))
+                hi = int(round(act.delay_max_lag * factor))
+                try:
+                    act.delay_min_lag, act.delay_max_lag = lo, hi
+                except dataclasses.FrozenInstanceError:
+                    act = dataclasses.replace(act, delay_min_lag=lo, delay_max_lag=hi)
+                n_set += 1
+            new_actuators.append(act)
+        try:
+            articulation.actuators = tuple(new_actuators)
+        except dataclasses.FrozenInstanceError:
+            entity.articulation = dataclasses.replace(articulation, actuators=tuple(new_actuators))
+    print(f"[INFO] actuator delay lags x{factor:g} so the delay in seconds is unchanged "
+          f"({n_set} delayed actuator group(s))")
 
 
 def _apply_max_delay(env_cfg, max_delay: int | None) -> None:
@@ -410,8 +452,11 @@ def _parity_main(argv: list[str]) -> None:
     if args.sim_dt is not None or args.decimation is not None:
         new_dt = args.sim_dt if args.sim_dt is not None else env_cfg.sim.mujoco.timestep
         new_dec = args.decimation if args.decimation is not None else env_cfg.decimation
+        old_dt = float(env_cfg.sim.mujoco.timestep)
         env_cfg.sim.mujoco.timestep = new_dt
         env_cfg.decimation = new_dec
+        if args.max_delay is None and abs(new_dt - old_dt) > 1e-12:
+            _rescale_delay_to_seconds(env_cfg, old_dt / new_dt)
         period = new_dt * new_dec
         print(f"[INFO][benchmark] sim.dt={new_dt}, decimation={new_dec}, "
               f"control period={period:.4f}s")
@@ -419,6 +464,12 @@ def _parity_main(argv: list[str]) -> None:
             print(f"[WARN] control period {period:.4f}s != 0.02s — the policy rate "
                   "differs from the deployment assumption.")
     _apply_max_delay(env_cfg, args.max_delay)
+    for flag, field in (("impratio", "impratio"), ("solver", "solver"),
+                        ("solver_iterations", "iterations"), ("ls_iterations", "ls_iterations")):
+        value = getattr(args, flag)
+        if value is not None:
+            setattr(env_cfg.sim.mujoco, field, value)
+            print(f"[INFO] sim.mujoco.{field} = {value}")
     _apply_base_contact_termination(env_cfg, args.base_contact_termination)
     _sync_contact_sensor_history(env_cfg)
 
