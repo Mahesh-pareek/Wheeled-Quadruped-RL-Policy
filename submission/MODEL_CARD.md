@@ -27,7 +27,7 @@ Both nets run every tick. 13 networks in total (spikepush600 + Stride's nominal,
 + 3 sprint-confidence and 3 grip classifiers), ~2.24 M parameters.
 
 **Slow net, spikepush600** (`router_v2/inputs/spikepush600`): two fine-tunes on top of it21b (PR #12's it21_b model 1600).
-First spike600 (`router_v2/inputs/spike600`, the slow net of v1 / v2): 600 iterations with the 1.5 cm self-clearance
+First spike600 (`router_v2/training/spike600`, the slow net of v1 / v2): 600 iterations with the 1.5 cm self-clearance
 penalty extended to the 8 trunk-front-spike x front-thigh pairs (`XTC_SPIKE=1`, stage `spike_a`). Then 600 more
 iterations with stronger training pushes, ±1.6 instead of ±1.1 m/s (`XT_PUSH_XY=1.6`, stage `spike_push`), because the
 router uses this net only at 2.5 m/s and below, where shoves were its weak spot. Checkpoints 200 / 400 / 600 / 800 were
