@@ -291,7 +291,8 @@ Summary rows add these columns:
 The filter's angle error against the truth is reported even though the policy only sees the estimate.
 
 **The Mahony gain matters.** On an 8 s, 8.5 m/s dash with the F2 router, kp 0.2 and 0.5
-reached 6.8 m/s best-2 s, with up to 4-8° of attitude error. kp 1 and 3 reached only
+reached 6.8 m/s best-2 s, with up to 4-8° of attitude error (measured before the flat floor
+carried the wheel's contact values, so absolute speeds are from μ 1.0 / no rolling drag). kp 1 and 3 reached only
 2.0-2.2 m/s, with 12-24° of error: the router never left slow mode. The real robot's
 attitude filter and gain are unknown, so treat a gain sweep as a robustness check rather
 than one number.
@@ -368,10 +369,14 @@ COT):
 
 | Surface | Best-2 s speed | Max sinkage | COT |
 |---|---|---|---|
-| Flat | 5.81 m/s | - | 0.66 |
+| Flat (organisers' floor: rolling 0.01 m) | 5.57 m/s | - | 0.81 |
 | Wet sand | 5.65 m/s | 2.3 cm | 0.72 |
 | Firm mud | 5.33 m/s | 2.9 cm | 0.78 |
 | Dry sand | 4.92 m/s | 4.2 cm | 0.83 |
+
+Wet sand comes out faster than the hard floor because the organisers' wheel rolling value
+(0.01 m, Crr about 0.12) is high for a hard surface. Compare soils with each other, not with
+the floor, until the real wheel's rolling resistance is known.
 
 **The organisers' battery.** `python -m backtester.organisers_battery --deploy-cfg <deploy.yaml>`
 writes `examples/organisers_battery.json`: 92 cases with the exact commands, durations and
