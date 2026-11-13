@@ -28,7 +28,9 @@ DEVICE="${DEVICE:-cuda:0}"
 # sensor set; 2048 OOMs in warp's graph creation. warp and torch contend for
 # the same memory, so an OOM here is intermittent rather than deterministic --
 # drop to 1024 if it bites.
-NUM_ENVS="${NUM_ENVS:-1536}"
+# 4096: +16% steps/s over 2048 on an 8 GB RTX 4060 (docs/SIM_SPEED.md); lower it
+# if your GPU runs out of memory.
+NUM_ENVS="${NUM_ENVS:-4096}"
 # From scratch, not warm-started: the speed curriculum still has to walk x from
 # 1.0 to 3.0, so this needs far more than phase1's inherited 5000.
 MAX_ITER="${MAX_ITER:-20000}"
