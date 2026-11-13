@@ -8,6 +8,11 @@ python -m backtester --policy submission/final.pt --deploy-cfg submission/deploy
     --suite arena/levels/L1.suite.json --mode stress --seed 42 --out results/L1
 python -I arena/scripts/arena_score.py <label> --vmax 8.5 results/L1    # one JSON line: falls, unsafe, pairs, speed
 ```
+**Physics:** the levels pin `sim_timestep: 0.005`. The backtester's default `--physics organisers`
+overrides that with the organisers' 0.5 ms / RK4 / impratio 100 solver. Every arena number recorded
+before that change, including those in `submission/MODEL_CARD.md`, was measured at 5 ms / impratio 10.
+Reproduce them with `--physics team`, and compare old and new results only under the same preset.
+
 Rules used: compare policies only on results from the same machine; seeds 42 and 43; a difference of <= 4 safety
 events per 120 runs is a tie unless repeated on the second seed; reject a candidate if per-case clean->fall exceeds
 fall->clean on both seeds; runs commanded above a policy's deploy vx limit are excluded from its totals.

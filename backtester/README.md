@@ -9,9 +9,11 @@ when one aggregate policy score is needed. Read [the metric contract](../docs/VE
 before comparing policies.
 
 Generated terrain and legacy scene contact parameters now override the wheel
-defaults, so named surface friction profiles reach wheel contacts. Default runs use 5 ms physics,
-`impratio=10`, and a 20 ms policy interval. Safety follows the challenge's
-absolute 70 degree pitch/roll and self-contact limits. See
+defaults, so named surface friction profiles reach wheel contacts. Default runs use the
+**organisers' solver** (`--physics organisers`: 0.5 ms, RK4, `impratio=100`, exactly what
+their `scripts/sim2sim_mujoco_dhav1w.py` on `main` runs from `dhav1w.xml`) and a 20 ms
+policy interval; see [Physics presets and hardware realism](#physics-presets-and-hardware-realism).
+Safety follows the challenge's absolute 70 degree pitch/roll and self-contact limits. See
 [working assumptions and open questions](../docs/clarifs.md) before treating a
 proxy material or load as calibrated hardware physics.
 
@@ -199,8 +201,9 @@ The standard profiles are `quick`, `full`, `dash`, `long`, `visual` and
 `holdout` split. Use the holdout suite for final paired comparisons, keeping
 the policy, seed, mode, number of trials and solver timestep fixed. Use
 `--video` on runs you want to inspect visually; videos are emitted per case.
-Use `--sim-timestep 0.0005` for a finer solver step or set `--impratio` for a
-solver sensitivity run. Both values are recorded in the run manifest.
+Solver step, `impratio` and integrator come from `--physics` (default `organisers`), which
+overrides the suite's own values; `--sim-timestep`, `--impratio` and `--integrator` override
+the preset. All three are recorded in the run manifest and in every summary row.
 
 Terrain tokens include `flat`, `uneven:0.06`, `potholes:0.14`, `stairs:0.10`,
 `drop:1.0`, `surface:grass`, `surface:wet_marble`, `surface:gravel`, `transition:grass:wood` and
@@ -218,6 +221,170 @@ Tune or disable it with `--motor-noise-std 0.02` or `--motor-noise-std 0`;
 change its correlation time with `--motor-noise-correlation-s 0.05`. The
 separate `sensor_std` / `sensor_bias` scenario options add noise directly to
 policy observations and do not represent motor noise.
+
+### Physics presets and hardware realism
+
+Training, this backtester and the organisers' evaluator used to run different physics.
+Three settings changed between them. A policy's speed can depend on the first two:
+
+| | Organisers' evaluator (`main`) | mjlab training | Old backtester default |
+|---|---|---|---|
+| Physics step | 0.5 ms (`dhav1w.xml:24`) | 5 ms | 5 ms |
+| Integrator | RK4 | implicitfast | RK4 |
+| `impratio` | 100 | 10 (`env_cfgs.py:109`; Stride trains at 100) | 10 |
+
+`--physics` picks one solver for **every** case and overrides the suite's own
+`sim_timestep` / `impratio` (all arena levels pin 0.005). When a suite asked for
+something else, its value is kept in the case scenario as `suite_sim_timestep` /
+`suite_impratio` / `suite_integrator`.
+
+| `--physics` | Step | Integrator | `impratio` | Use |
+|---|---|---|---|---|
+| `organisers` (default) | 0.5 ms | RK4 | 100 | The organisers' published evaluator; the reference for decisions |
+| `team` | 5 ms | RK4 | 10 | The old default; reproduces earlier arena numbers bit for bit |
+| `training` | 5 ms | implicitfast | 10 | What mjlab trains in; shows what the policy learned against |
+| `scenario` | suite value, else 5 ms | scene's own | suite value, else 10 | The old rule |
+
+`organisers` is about 2.7x slower than `team` (an 8 s dash: 27 s vs 10 s of wall time on one CPU).
+
+**Timestep convergence gate.** The real robot is the limit of the simulation as the
+step goes to zero, so a result that changes with the step is a numerical artefact, not
+something the policy can rely on. `backtester.convergence` runs one suite at several steps
+(default 5, 2.5 and 0.5 ms) and compares every case with the finest. A case **diverges** when:
+
+- best-2 s speed or finish time moves more than 5%;
+- progress moves more than 0.05;
+- max roll, pitch or tilt moves more than 10 degrees;
+- yaw RMSE moves more than 0.1 rad/s;
+- safety pass/fail flips.
+
+Exit code 3 means at least one case diverged. Any other backtester flag passes through.
+
+```bash
+python -m backtester.convergence --policy submission/final.pt --deploy-cfg submission/deploy.yaml \
+    --suite arena/levels/spd_flat.suite.json --out results/convergence/spd_flat
+python -m backtester.convergence ... --physics training --timesteps 0.005 0.0025   # training solver
+```
+
+It writes `<out>/dt_<step>/` (ordinary runs), `convergence.json` and `convergence.md`.
+
+**Hardware realism.** These options are all off by default, matching the organisers'
+evaluator. Each is a CLI default for every case and a scenario field of the same name. The
+three delays are also randomizable in `robustness` / `stress` mode.
+
+| Option / scenario field | What it models |
+|---|---|
+| `--action-delay-s` / `action_delay_s` | Leg actuator delay in **seconds**: the PD law uses targets this old. Training uses 1-4 physics steps = 5-20 ms at 5 ms, but because it counts steps, changing the step changes it. This option counts seconds, so it doesn't |
+| `--wheel-action-delay-s` / `wheel_action_delay_s` | The same for the wheels. Training has none |
+| `--obs-delay-s` / `obs_delay_s` | The policy sees encoder, gyro and attitude readings this old (bus and filter latency). Command and last action are never delayed |
+| `--attitude-estimator mahony` / `attitude_estimator` | Projected gravity from a Mahony filter on the simulated IMU (gyro + `imu_lin_acc` accelerometer, every physics step), replacing the simulator's true orientation. Under hard acceleration the accelerometer stops pointing along gravity and the estimate tilts: 4 m/s² forward reads as ~22° of pitch. `--mahony-kp` (default 0.5, the reference Mahony gain), `--mahony-ki`, `--accel-noise-std` |
+| `--sensor-noise-json FILE` | One sensor model for every case. Per channel it sets white noise (`std`), a fixed calibration bias (`bias`) and a bias random walk (`walk`, units per √s). The gyro bias also drives the Mahony filter. A scenario's own `sensor_std` / `sensor_bias` / `sensor_walk` randomization overrides it per channel. Example: `backtester/examples/sensors_hardware.json` (an engineering guess, not a measurement) |
+| `--fall-rule roll_pitch\|tilt\|either` / `fall_rule` | What fails a run at 70°. The default is the problem statement's wording, \|roll\| or \|pitch\|. Total tilt can exceed 70° while both are under it (DriveLab saw 72° tilt with roll 67° and pitch 37°). Both rule times are always reported: `fell_roll_pitch_rule_at_s` and `fell_tilt_rule_at_s` |
+
+Summary rows add these columns:
+
+- `integrator`, `impratio`
+- `fall_rule`, `fell_roll_pitch_rule_at_s`, `fell_tilt_rule_at_s`
+- `action_delay_s`, `wheel_action_delay_s`, `obs_delay_s`
+- `attitude_estimator`, `attitude_error_max_deg`, `attitude_error_mean_deg`
+
+The filter's angle error against the truth is reported even though the policy only sees the estimate.
+
+**The Mahony gain matters.** On an 8 s, 8.5 m/s dash with the F2 router, kp 0.2 and 0.5
+reached 6.8 m/s best-2 s, with up to 4-8° of attitude error. kp 1 and 3 reached only
+2.0-2.2 m/s, with 12-24° of error: the router never left slow mode. The real robot's
+attitude filter and gain are unknown, so treat a gain sweep as a robustness check rather
+than one number.
+
+```bash
+python -m backtester --policy submission/final.pt --suite arena/levels/L1.suite.json --mode stress \
+    --action-delay-s 0.015 --wheel-action-delay-s 0.01 --obs-delay-s 0.005 \
+    --attitude-estimator mahony --sensor-noise-json backtester/examples/sensors_hardware.json \
+    --fall-rule either --out results/L1_hw
+```
+
+### Running faster
+
+| Option | Effect (measured on this repo's F2 router, i7-14700HX) |
+|---|---|
+| `--workers N` (default: half the logical CPUs, capped at the number of cases) | Runs N cases at once, each driver with one math thread (`OMP_NUM_THREADS=1`). 16 eight-second cases: 107 s sequential, 9 s with `--workers 8`, every summary value identical. Use up to the number of physical cores |
+| `--solver cg` | MuJoCo's CG solver instead of Newton. Same convex problem: on 19 router cases at the organisers' physics, at most 0.7% difference in any metric (mean 0.04-0.08%) and no safety flips. Physics per step is ~1.9x faster, but the driver's own per-step Python (safety and metric checks at 2 kHz) is now about as costly as `mj_step`, so wall time barely moves. Presets keep Newton, as the organisers run |
+
+Where an 8 s case at 0.5 ms (16,000 physics steps) spends its time after these changes:
+
+| Part | Time |
+|---|---|
+| `mj_step` | 3.2 s |
+| Mission telemetry (`observe`) | 2.7 s (was 4.2 s, before vectorising its contact scan and caching constants) |
+| Contact and analytics probes | about 1 s |
+| Startup (imports, policy load) | about 1.5 s |
+
+A suite is bounded by its longest case once `--workers` covers it.
+
+
+**How good the surfaces are.** Obstacle geometry is accurate rigid-body MuJoCo contact: bumps,
+potholes, stairs, slopes and rubble. The named materials in `terrain_catalog.py` (grass, wet
+grass, dirt, gravel, sand, mud, wet marble, wood, pavement) are **not** material simulations.
+Each one is a MuJoCo contact setting (friction, softness, small roughness bumps), labelled
+`engineering_proxy_uncalibrated`. None of them sink or shear.
+
+**Rolling resistance.** The third friction value is rolling resistance. The resisting torque
+is that value times the normal force, so the rolling coefficient is the value divided by the
+0.086 m wheel radius. Values are anchored on the organisers' own wheel value, 0.01 m, used on
+hard ground:
+
+| Surface | Value (m) |
+|---|---|
+| pavement, wood, wet marble | 0.01 |
+| dirt | 0.013 |
+| grass, wet grass | 0.015 |
+| gravel | 0.018 |
+| sand | 0.025 |
+| mud | 0.03 |
+
+These are estimates, not measurements. Before this change every named surface used 0.002, so
+grass, sand and mud rolled **5x more easily than the plain floor**, which flattered every
+off-pavement result. `--rolling-scale` (also a randomizable scenario field, `rolling_scale`)
+multiplies the terrain's value.
+
+**Real soft ground (terramechanics).** `soft:<soil>[:seed]` scenes (`build_soft_scene`;
+committed: `scene_soft_{dry_sand,wet_sand,soft_sand,mud,mud_firm,gravel_loose}_s1.xml`) are a
+hard start pad followed by a 40 m soil strip. `scripts/_media.py`, ported from DriveLab (PR #19),
+computes for each wheel:
+
+- Bekker-Wong pressure-sinkage;
+- compaction rolling resistance;
+- slip-dependent Mohr-Coulomb traction;
+- ploughing forces on any other body part that sinks.
+
+The soils are textbook (Wong) sets: dry, soft and wet sand, loose and packed gravel, firm and
+sticky mud, fresh and packed snow. `--soil-scale` (randomizable, `soil_scale`) multiplies the
+soil stiffness and cohesion. Results report `media_wheel_sinkage_max_m`,
+`media_compaction_resistance_mean_N` and `media_plough_steps`.
+
+The forces use the state at the start of each physics step, so run soft ground at the
+organisers' 0.5 ms step. Example, F2 router, 5 m/s command, 8 s (best-2 s speed / max sinkage /
+COT):
+
+| Surface | Best-2 s speed | Max sinkage | COT |
+|---|---|---|---|
+| Flat | 5.81 m/s | - | 0.66 |
+| Wet sand | 5.65 m/s | 2.3 cm | 0.72 |
+| Firm mud | 5.33 m/s | 2.9 cm | 0.78 |
+| Dry sand | 4.92 m/s | 4.2 cm | 0.83 |
+
+**The organisers' battery.** `python -m backtester.organisers_battery --deploy-cfg <deploy.yaml>`
+writes `examples/organisers_battery.json`: 92 cases with the exact commands, durations and
+terrains of `main:scripts/eval_hs_dhav1w.sh` (`TERRAIN=1`):
+
+- flat, at vx -2..3, vy +-1.5 and wz +-2;
+- the pose sweeps;
+- 6 cm uneven and 8 cm stairs at reduced speed, with the spawn turned toward the stairs.
+
+It runs on the organisers' own scenes (`scene_org_{flat,uneven,stairs}.xml`, generated by
+`main`'s scene builder). The wheel's contact parameters (0.8 / 0.02 / 0.01, default softness)
+are written onto the terrain, because `main`'s evaluator lets the wheel supply them. The
+metrics are this backtester's, not their steady-state summary.
 
 ### Hardware brackets
 

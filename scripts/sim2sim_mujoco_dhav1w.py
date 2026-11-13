@@ -79,6 +79,11 @@ from _chase_cam import AutoChaseCam, add_auto_cam_args  # noqa: E402
 from _contacts import ContactProbe, SelfContactProbe  # noqa: E402
 from _replay_recorder import ReplayRecorder  # noqa: E402
 from backtester.noise_model import ObservationNoiseModel  # noqa: E402
+from _media import Media  # noqa: E402
+from _hw_realism import (MahonyAttitude, SensorDelay, TargetDelay,  # noqa: E402
+                         add_realism_args, apply_integrator, apply_solver, find_accelerometer,
+                         solver_name,
+                         integrator_name, tilt_error_deg, validate_realism_args)
 
 
 # --- Joint / actuator naming (must match the training cfg) --------------
@@ -988,6 +993,7 @@ def _build_parser():
     add_auto_cam_args(parser)
     add_actuator_args(parser)
     add_scene_args(parser)
+    add_realism_args(parser)
     add_analytics_args(parser)
     return parser
 
@@ -1015,6 +1021,17 @@ def _teleop_terrain_options(current_model: str) -> tuple[dict, str]:
             return options, key
     options["current"] = {"label": "Current terrain", "path": str(current_path)}
     return options, "current"
+
+
+def _count_self_contacts(model, data) -> int:
+    """Penetrating robot-robot contacts, vectorised over MuJoCo's contact arrays."""
+    if not data.ncon:
+        return 0
+    contacts = data.contact
+    pairs = contacts.geom
+    bodies = model.geom_bodyid
+    return int(np.count_nonzero((contacts.dist <= 0) & (bodies[pairs[:, 0]] != 0)
+                                & (bodies[pairs[:, 1]] != 0)))
 
 
 def build_context(args, existing_teleop_server=None):
@@ -1224,6 +1241,12 @@ def build_context(args, existing_teleop_server=None):
     if not np.isfinite(args.impratio) or args.impratio <= 0:
         raise ValueError(f"--impratio must be positive, got {args.impratio!r}")
     model.opt.impratio = float(args.impratio)
+    validate_realism_args(args)
+    apply_integrator(model, args.integrator)
+    apply_solver(model, args.solver, args.solver_iterations, args.ls_iterations)
+    # Terrain supplies wheel contact parameters (prioritize_terrain_contacts), so
+    # scaling the terrain's rolling column scales wheel rolling resistance.
+    model.geom_friction[terrain_geoms, 2] *= float(args.rolling_scale)
     if not np.isfinite(args.wheel_loss_scale) or args.wheel_loss_scale <= 0:
         raise ValueError(f"--wheel-loss-scale must be positive, got {args.wheel_loss_scale!r}")
     data = mujoco.MjData(model)
@@ -1286,6 +1309,10 @@ def build_context(args, existing_teleop_server=None):
     _last_contact_w = np.zeros((len(FOOT_GEOM_NAMES), 3))
     _NAN_SLIP = np.full(len(FOOT_GEOM_NAMES), np.nan)
     analytics = None
+    # Only the analytics path reads these; defined here so a run without
+    # --analyze does not fail on _rollout's keyword list.
+    contact_probe = None
+    self_probe = None
     if args.analyze:
         # Unlimited joints (the wheels spin continuously) carry a meaningless
         # jnt_range of [0, 0]; report them unbounded so the margin-to-hard-stop
@@ -1440,6 +1467,55 @@ def build_context(args, existing_teleop_server=None):
     sim_dt = model.opt.timestep
     decimation = max(1, int(round(policy_dt / sim_dt)))
     max_steps = int(args.duration / sim_dt) if args.duration is not None else None
+
+    # ----- Hardware realism (all off by default; see scripts/_hw_realism.py) -----
+    sensor_noise_model.dt = decimation * sim_dt
+    target_delay = TargetDelay(
+        np.where(_is_position_joint, float(args.action_delay_s),
+                 float(args.wheel_action_delay_s)),
+        targets)
+    sensor_delay = SensorDelay(args.obs_delay_s)
+    attitude_filter = None
+    accel_sensor = None
+    accel_rng = np.random.default_rng(int(args.seed) + 7919)
+    if args.attitude_estimator == "mahony":
+        accel_sensor = find_accelerometer(model)
+        if accel_sensor is None:
+            raise ValueError("--attitude-estimator mahony needs an accelerometer "
+                             "(imu_lin_acc) in the MJCF")
+    realism_stats = {
+        "integrator": integrator_name(model),
+        "solver": solver_name(model),
+        "solver_iterations": int(model.opt.iterations),
+        "ls_iterations": int(model.opt.ls_iterations),
+        "impratio": float(model.opt.impratio),
+        "physics_timestep_s": float(model.opt.timestep),
+        "action_delay_s": float(args.action_delay_s),
+        "wheel_action_delay_s": float(args.wheel_action_delay_s),
+        "obs_delay_s": float(args.obs_delay_s),
+        "attitude_estimator": args.attitude_estimator,
+        "mahony_kp": float(args.mahony_kp), "mahony_ki": float(args.mahony_ki),
+        "accel_noise_std": float(args.accel_noise_std),
+        "rolling_scale": float(args.rolling_scale),
+        "attitude_error_max_deg": 0.0, "attitude_error_sum_deg": 0.0,
+        "attitude_error_n": 0,
+    }
+    # Soft ground / water: scenes that declare a drivelab_media block get
+    # terramechanics forces (scripts/_media.py); every other scene is untouched.
+    _robot_root = int(model.body_rootid[base_id])
+    media = Media.from_model(SimpleNamespace(
+        model=model, data=data, base_id=base_id,
+        smod=SimpleNamespace(FOOT_GEOM_NAMES=list(FOOT_GEOM_NAMES)),
+        robot_geom=model.body_rootid[model.geom_bodyid] == _robot_root),
+        soil_scale=float(args.soil_scale))
+    realism_stats["soil_scale"] = float(args.soil_scale)
+    if media is not None:
+        print(f"[INFO] Soft-ground media '{media.name}': {len(media.sand)} soil patch(es), "
+              f"{len(media.water)} water zone(s), soil x{args.soil_scale:g}")
+    print(f"[INFO] Physics: integrator={realism_stats['integrator']} "
+          f"dt={sim_dt}s impratio={model.opt.impratio:g}; delays leg="
+          f"{args.action_delay_s * 1000:.1f} ms wheel={args.wheel_action_delay_s * 1000:.1f} ms "
+          f"obs={args.obs_delay_s * 1000:.1f} ms; attitude={args.attitude_estimator}")
 
     if args.video_out and args.duration is None:
         raise ValueError("--video-out requires --duration to bound the recording.")
@@ -1638,7 +1714,9 @@ def _rollout(*, _NAN_SLIP, _WHEEL_BODY_IDS, _act_hist, _is_position_joint,
         push_vel_vec, qpos_idx, raw_action_clip, recorder, renderer, self_probe,
         motor_noise, sensor_noise_model, sim_anchor, target_hi, target_lo, targets, term_clips, torch_policy,
         torch_policy_kind, trace_rows, video_hud, viewer, wall_start, history_layout,
-        mission_monitor=None, scenario_runtime=None, teleop_server=None, **_unused):
+        mission_monitor=None, scenario_runtime=None, teleop_server=None,
+        target_delay=None, sensor_delay=None, attitude_filter=None, accel_sensor=None,
+        accel_rng=None, realism_stats=None, media=None, **_unused):
     """The serial rollout loop.
 
     Keywords are build_context's locals; **_unused swallows the setup-only ones.
@@ -1672,7 +1750,16 @@ def _rollout(*, _NAN_SLIP, _WHEEL_BODY_IDS, _act_hist, _is_position_joint,
                 if per_joint_kind[i] == "velocity":
                     targets[i] = 0.0
             ps = 0
+            if target_delay is not None:
+                target_delay.entries.clear()
+            if sensor_delay is not None:
+                sensor_delay.samples.clear()
+            attitude_filter = None
         last_sim_time = data.time
+        if args.attitude_estimator == "mahony" and attitude_filter is None:
+            # Calibrated on the stand: the filter starts at the true attitude.
+            attitude_filter = MahonyAttitude(data.xquat[base_id].copy(),
+                                             args.mahony_kp, args.mahony_ki)
 
         if step % decimation == 0:
             if teleop_server is not None:
@@ -1689,7 +1776,32 @@ def _rollout(*, _NAN_SLIP, _WHEEL_BODY_IDS, _act_hist, _is_position_joint,
             for j in WHEEL_COLUMN_IDX:
                 joint_pos_rel[j] = 0.0
 
-            jvel_for_obs = jvel[legacy_jvel_perm] if legacy_jvel_perm is not None else jvel
+            # Hardware realism: attitude from the IMU filter, then the reading
+            # the policy actually gets is obs_delay_s old. True jpos / jvel /
+            # rot stay untouched for logging and metrics.
+            if attitude_filter is not None:
+                _est_grav = attitude_filter.projected_gravity()
+                _err = tilt_error_deg(proj_grav, _est_grav)
+                realism_stats["attitude_error_max_deg"] = max(
+                    realism_stats["attitude_error_max_deg"], _err)
+                realism_stats["attitude_error_sum_deg"] += _err
+                realism_stats["attitude_error_n"] += 1
+                _obs_grav = _est_grav
+            else:
+                _obs_grav = proj_grav
+            _seen = sensor_delay.read(data.time, {
+                "jpos": jpos, "jvel": jvel, "ang_vel": ang_vel, "proj_grav": _obs_grav})
+            if _seen is not None:
+                joint_pos_rel = _seen["jpos"] - default_joint_pos
+                for j in WHEEL_COLUMN_IDX:
+                    joint_pos_rel[j] = 0.0
+                ang_vel = np.asarray(_seen["ang_vel"], dtype=np.float32)
+                proj_grav = np.asarray(_seen["proj_grav"], dtype=np.float32)
+                _jvel_seen = np.asarray(_seen["jvel"], dtype=np.float32)
+            else:
+                _jvel_seen = jvel
+            jvel_for_obs = (_jvel_seen[legacy_jvel_perm] if legacy_jvel_perm is not None
+                            else _jvel_seen)
             ang_vel = sensor_noise_model.apply("base_ang_vel", ang_vel)
             proj_grav = sensor_noise_model.apply("projected_gravity", proj_grav)
             joint_pos_rel = sensor_noise_model.apply("joint_pos_rel", joint_pos_rel)
@@ -1824,6 +1936,7 @@ def _rollout(*, _NAN_SLIP, _WHEEL_BODY_IDS, _act_hist, _is_position_joint,
                     raw = float(actions[a])
                     raw_target = raw * float(per_joint_scale[j])
                     targets[j] = float(np.clip(raw_target, target_lo[j], target_hi[j]))
+            target_delay.push(data.time, targets)
 
             if recorder is not None:
                 recorder.record(
@@ -1926,10 +2039,11 @@ def _rollout(*, _NAN_SLIP, _WHEEL_BODY_IDS, _act_hist, _is_position_joint,
         _dq = data.qvel[dof_idx]
         # Velocity joints: targets[i] is a velocity target and stiffness is 0,
         # so the kp term drops out and kd alone tracks velocity.
+        _targets_now = target_delay.current(data.time, targets)
         tau_des = np.where(
             _is_position_joint,
-            kp_arr * (targets - _q) + kd_arr * (-_dq),
-            kd_arr * (targets - _dq),
+            kp_arr * (_targets_now - _q) + kd_arr * (-_dq),
+            kd_arr * (_targets_now - _dq),
         )
         _tau_lo, _tau_hi = actuator.limits(_dq)
         torque_capacity = np.maximum(np.abs(_tau_lo), np.abs(_tau_hi))
@@ -1994,7 +2108,13 @@ def _rollout(*, _NAN_SLIP, _WHEEL_BODY_IDS, _act_hist, _is_position_joint,
                     push["record"]["end_sim_time_s"] = float(data.time)
                     push["record"]["complete"] = True
             active_teleop_pushes = live_pushes
-        if (push_vec is not None or teleop_server is not None or
+        if media is not None:
+            # Soil forces on every body, then pushes ADDED on the base (assigning
+            # them would erase the soil force on a ploughing trunk).
+            data.xfrc_applied[:] = media.wrench()
+            data.xfrc_applied[base_id, :3] += applied_force
+            data.xfrc_applied[base_id, 3:] += applied_torque
+        elif (push_vec is not None or teleop_server is not None or
                 (scenario_runtime is not None and scenario_runtime.impulses)):
             data.xfrc_applied[base_id, :3] = applied_force
             data.xfrc_applied[base_id, 3:] = applied_torque
@@ -2004,6 +2124,26 @@ def _rollout(*, _NAN_SLIP, _WHEEL_BODY_IDS, _act_hist, _is_position_joint,
             push_vel_applied = True
 
         mujoco.mj_step(model, data)
+        if attitude_filter is not None or sensor_delay.active:
+            _rot_now = _rot_from_quat(data.xquat[base_id])
+            _gyro_now = _rot_now.T @ data.cvel[base_id][:3]
+            if attitude_filter is not None:
+                _adr = accel_sensor[0]
+                _acc = np.array(data.sensordata[_adr:_adr + 3], dtype=np.float64)
+                if args.accel_noise_std > 0:
+                    _acc += accel_rng.normal(0.0, args.accel_noise_std, 3)
+                attitude_filter.update(
+                    _gyro_now + sensor_noise_model.bias_for("base_ang_vel"),
+                    _acc, model.opt.timestep)
+            if sensor_delay.active:
+                sensor_delay.record(data.time, {
+                    "jpos": data.qpos[qpos_idx].astype(np.float32),
+                    "jvel": data.qvel[dof_idx].astype(np.float32),
+                    "ang_vel": _gyro_now.astype(np.float32),
+                    "proj_grav": (attitude_filter.projected_gravity()
+                                  if attitude_filter is not None else
+                                  (_rot_now.T @ np.array([0.0, 0.0, -1.0])).astype(np.float32)),
+                })
         if mission_monitor is not None:
             mission_monitor.observe(data, cmd_vel,
                                     friction_scale=scenario_runtime.current_friction_scale,
@@ -2019,11 +2159,7 @@ def _rollout(*, _NAN_SLIP, _WHEEL_BODY_IDS, _act_hist, _is_position_joint,
             base_rotation = data.xmat[base_id].reshape(3, 3)
             roll_deg = float(np.degrees(np.arctan2(base_rotation[2, 1], base_rotation[2, 2])))
             pitch_deg = float(np.degrees(np.arcsin(np.clip(-base_rotation[2, 0], -1.0, 1.0))))
-            self_contact_count = sum(
-                contact.dist <= 0 and
-                model.geom_bodyid[contact.geom1] != 0 and
-                model.geom_bodyid[contact.geom2] != 0
-                for contact in data.contact
+            self_contact_count = _count_self_contacts(model, data
             )
             analytics.log_safety_state(data.time, roll_deg, pitch_deg, self_contact_count)
 
@@ -2093,6 +2229,15 @@ def _rollout(*, _NAN_SLIP, _WHEEL_BODY_IDS, _act_hist, _is_position_joint,
         frames.close()
         print(f"[INFO] Video written: {args.video_out}")
     if mission_monitor is not None:
+        if realism_stats is not None:
+            n = realism_stats.pop("attitude_error_n", 0)
+            total = realism_stats.pop("attitude_error_sum_deg", 0.0)
+            realism_stats["attitude_error_mean_deg"] = (total / n) if n else None
+            if args.attitude_estimator != "mahony":
+                realism_stats["attitude_error_max_deg"] = None
+            if media is not None:
+                realism_stats.update(media.summary())
+            mission_monitor.extra["realism"] = realism_stats
         mission_monitor.write()
 
     mean_v = data.xpos[base_id][:2] / max(data.time, 1e-6)
