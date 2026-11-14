@@ -1,0 +1,14 @@
+format: stride_sprint_composite_v1
+architecture: preserved three-expert v1 controller plus adapted sprint expert
+gate:
+  low: 7.0
+  high: 7.5
+  innovation_limit: 0.085
+  tilt_limit: 0.3
+  rate_limit: 8.0
+sprint_adapter:
+  wheel_gain: 1.45
+  calf_gain: 1.2
+  thigh_gain: 1.1
+source_agent_parameters: Retained in each source expert package; top-level descriptor
+  is derived.
