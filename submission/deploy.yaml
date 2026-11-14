@@ -1,3 +1,4 @@
+# stride-realism v1: PR #17 v3 with the realism-trained sprint actor (it29_n model_2300) and the sprint-confidence gate lowered (threshold 0.9 -> 0.7, recovery threshold 0.35 -> 0); see stride_realism/README.md.
 # final.pt deploy contract (F2 router v3 = Stride v3 + spikepush600): Stride v3's file, copied by the router build; only these 2 lines added.
 # Limits vx -1..8.5 m/s (best 2 s on flat at cmd 8.5: 8.73), vy +-0.5, wz +-1 (vx +-6 with a pose command); 360 obs (7 terms x 6 frames), 16 actions, 50 Hz.
 schema_version: 2
@@ -423,7 +424,7 @@ pose_gate:
   roll_scale: 0.06
   crouch_only: true
 traction_gate:
-  threshold: 0.9
+  threshold: 0.7
   warmup_s: 1.5
   noise_fallback: true
   reset_on_backfill: true
@@ -450,7 +451,7 @@ traction_gate:
   grip_confidence: Separate preserved classifier ensemble controls the terrain fallback
     ceiling
   recovery_min_speed: 7.0
-  recovery_confidence_threshold: 0.35
+  recovery_confidence_threshold: 0.0
   recovery_expert: Separate terrain-trained actor during disturbance cooldown or sustained
     low sprint confidence, above recovery_min_speed; explicit pose and noisy-observation
     fallback retain priority

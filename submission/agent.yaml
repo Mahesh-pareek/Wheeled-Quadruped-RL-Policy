@@ -1,3 +1,4 @@
+# stride-realism v1: PR #17 v3 with the realism-trained sprint actor (it29_n model_2300) and the sprint-confidence gate lowered (threshold 0.9 -> 0.7, recovery threshold 0.35 -> 0); see stride_realism/README.md.
 # Fast net (Stride v3) only: how its experts, classifiers and traction gate were assembled (format stride_traction_policy_v1).
 # Not read at run time; final.pt is self-contained. The slow net's runner config is router_v2/training/spikepush600/params/agent.yaml.
 format: stride_traction_policy_v1
@@ -7,7 +8,7 @@ classifier_hidden:
 - 64
 - 32
 gate:
-  threshold: 0.9
+  threshold: 0.7
   warmup_s: 1.5
   noise_fallback: true
   reset_on_backfill: true
@@ -22,6 +23,6 @@ gate:
   sprint_guard_innovation: 0.095
   recovery_use_baseline: true
   recovery_min_speed: 7.0
-  recovery_confidence_threshold: 0.35
+  recovery_confidence_threshold: 0.0
 source_configs: Preserved per expert and training lineage
 grip_classifier_ensemble: 3
