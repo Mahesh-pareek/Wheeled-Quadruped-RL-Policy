@@ -1,0 +1,15 @@
+format: stride_traction_policy_v1
+rebuild: scripts.stride_control.export_traction.build_traction
+classifier_ensemble: 3
+classifier_hidden:
+- 64
+- 32
+gate:
+  threshold: 0.995
+  warmup_s: 1.5
+  noise_fallback: true
+  reset_on_backfill: true
+  low_grip_cap: 5.5
+  terrain_low: 7.0
+  terrain_high: 7.5
+source_configs: Preserved per expert and training lineage

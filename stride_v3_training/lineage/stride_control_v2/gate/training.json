@@ -1,0 +1,393 @@
+{
+  "sources": [
+    {
+      "path": "analysis/stride_control/traction_data/robust_train/cases/0001_traction_train_mu0-04_load0-0_t001/streams/policy.csv",
+      "sha256": "f7481c0f3079c08bcbf96cd9479d9ee2036b53e97bf1330735af260f80018828",
+      "label": 0.0,
+      "rows": 140
+    },
+    {
+      "path": "analysis/stride_control/traction_data/robust_train/cases/0002_traction_train_mu0-04_load5-0_t001/streams/policy.csv",
+      "sha256": "a460ca388edeb4707c61243b06db641daa7f5a91d5687d193b83759d20b7958e",
+      "label": 0.0,
+      "rows": 250
+    },
+    {
+      "path": "analysis/stride_control/traction_data/robust_train/cases/0003_traction_train_mu0-08_load0-0_t001/streams/policy.csv",
+      "sha256": "0889382a2bbeba6142fe07d914e62b0f247ca45c5dd07fc9db47fc8dcdb8c6f1",
+      "label": 0.0,
+      "rows": 250
+    },
+    {
+      "path": "analysis/stride_control/traction_data/robust_train/cases/0004_traction_train_mu0-08_load5-0_t001/streams/policy.csv",
+      "sha256": "a0e844a69f3a9829b5d869a49c11375073f3663de6267df99ccfebf0d0a74f01",
+      "label": 0.0,
+      "rows": 250
+    },
+    {
+      "path": "analysis/stride_control/traction_data/robust_train/cases/0005_traction_train_mu0-12_load0-0_t001/streams/policy.csv",
+      "sha256": "fe44dea575b9929a7ad1a03a3beefc54803e2a8fff6cf1cc0cfd5991d15cbec0",
+      "label": 0.0,
+      "rows": 250
+    },
+    {
+      "path": "analysis/stride_control/traction_data/robust_train/cases/0006_traction_train_mu0-12_load5-0_t001/streams/policy.csv",
+      "sha256": "7fe55ca767563bc851fe76b58628a223dac8e8e08ff1960d5db0b3e4dafc0b2b",
+      "label": 0.0,
+      "rows": 250
+    },
+    {
+      "path": "analysis/stride_control/traction_data/robust_train/cases/0007_traction_train_mu0-16_load0-0_t001/streams/policy.csv",
+      "sha256": "09c692a915fa7581698fe113c87fe5e43a0a33fc55c8805990451dc4764a98c6",
+      "label": 0.0,
+      "rows": 250
+    },
+    {
+      "path": "analysis/stride_control/traction_data/robust_train/cases/0008_traction_train_mu0-16_load5-0_t001/streams/policy.csv",
+      "sha256": "6ac26e41f43f81842bf180c8678a99a1f759a40852ec9f5ea64898e70d642c4a",
+      "label": 0.0,
+      "rows": 250
+    },
+    {
+      "path": "analysis/stride_control/traction_data/robust_train/cases/0009_traction_train_mu0-40_load0-0_t001/streams/policy.csv",
+      "sha256": "24594ce23492fd04a9b49ccbdd5ffa83be4ec0f5eb100176f62b1b8b4a0d8115",
+      "label": 1.0,
+      "rows": 250
+    },
+    {
+      "path": "analysis/stride_control/traction_data/robust_train/cases/0010_traction_train_mu0-40_load5-0_t001/streams/policy.csv",
+      "sha256": "78c5a98062ed4c920c171763340595e4600480fa8e5fe85cab6b9c5a029f97c0",
+      "label": 1.0,
+      "rows": 250
+    },
+    {
+      "path": "analysis/stride_control/traction_data/robust_train/cases/0011_traction_train_mu0-60_load0-0_t001/streams/policy.csv",
+      "sha256": "04b139076f0224f93915daa939f6938989347b3b505c66d1560256b7e6c613ff",
+      "label": 1.0,
+      "rows": 250
+    },
+    {
+      "path": "analysis/stride_control/traction_data/robust_train/cases/0012_traction_train_mu0-60_load5-0_t001/streams/policy.csv",
+      "sha256": "01bcdcc281b1a4ed437d01647a2e14abeaa18a5fa7becdc15470c26ea87661b3",
+      "label": 1.0,
+      "rows": 250
+    },
+    {
+      "path": "analysis/stride_control/traction_data/robust_train/cases/0013_traction_train_mu0-80_load0-0_t001/streams/policy.csv",
+      "sha256": "a925f5949b9d747a0f7a0ebfa18cec83f643cab0b38e50e7c591665528c18483",
+      "label": 1.0,
+      "rows": 250
+    },
+    {
+      "path": "analysis/stride_control/traction_data/robust_train/cases/0014_traction_train_mu0-80_load5-0_t001/streams/policy.csv",
+      "sha256": "3b2cbc6cf276d564ded90d7e4365f0c39e67d7a50f45999fbd90de9ac6c52fe4",
+      "label": 1.0,
+      "rows": 250
+    },
+    {
+      "path": "analysis/stride_control/traction_data/robust_train/cases/0015_traction_train_mu1-00_load0-0_t001/streams/policy.csv",
+      "sha256": "ba7340955690df7d5cc58b584556939f90d920ac5dc12a649fe89a4519a2f0d9",
+      "label": 1.0,
+      "rows": 250
+    },
+    {
+      "path": "analysis/stride_control/traction_data/robust_train/cases/0016_traction_train_mu1-00_load5-0_t001/streams/policy.csv",
+      "sha256": "6d81693bbcc0d913117b9c9c93fd065197e8c3fe2ba631731cf00857d34afec9",
+      "label": 1.0,
+      "rows": 250
+    },
+    {
+      "path": "analysis/stride_control/traction_data/sprint_train/cases/0001_traction_train_mu0-04_load0-0_t001/streams/policy.csv",
+      "sha256": "6d055341e3d9fd53ec4ec33716bcc3e27a6086b707571d2314c897374f1c79a7",
+      "label": 0.0,
+      "rows": 6
+    },
+    {
+      "path": "analysis/stride_control/traction_data/sprint_train/cases/0002_traction_train_mu0-04_load5-0_t001/streams/policy.csv",
+      "sha256": "bd4ab6a98a6a0ee87824f4660cca8e6cac17ba0e0b2101ba61115b72b1aa3b45",
+      "label": 0.0,
+      "rows": 250
+    },
+    {
+      "path": "analysis/stride_control/traction_data/sprint_train/cases/0003_traction_train_mu0-08_load0-0_t001/streams/policy.csv",
+      "sha256": "8b945b4540047fbdd8a281b4c56aeda06e0e190267cd6dc807d08d6e65e6062a",
+      "label": 0.0,
+      "rows": 5
+    },
+    {
+      "path": "analysis/stride_control/traction_data/sprint_train/cases/0004_traction_train_mu0-08_load5-0_t001/streams/policy.csv",
+      "sha256": "66d8d069e3db54067ec4f6e9ca496fb176472088644e6b8288f1010b07747570",
+      "label": 0.0,
+      "rows": 250
+    },
+    {
+      "path": "analysis/stride_control/traction_data/sprint_train/cases/0005_traction_train_mu0-12_load0-0_t001/streams/policy.csv",
+      "sha256": "35348da1a6193ea39105b45eb971e60be808aebb133e9d4c60e374e5198b12ea",
+      "label": 0.0,
+      "rows": 6
+    },
+    {
+      "path": "analysis/stride_control/traction_data/sprint_train/cases/0006_traction_train_mu0-12_load5-0_t001/streams/policy.csv",
+      "sha256": "15a47d74b85eab41687bdd9b6d93850f5d8b7e6b7ba72e82cad129c0acf79692",
+      "label": 0.0,
+      "rows": 250
+    },
+    {
+      "path": "analysis/stride_control/traction_data/sprint_train/cases/0007_traction_train_mu0-16_load0-0_t001/streams/policy.csv",
+      "sha256": "32e4d62da93892ef787ca39874da1ed994121194969be04a3b81948cc505025e",
+      "label": 0.0,
+      "rows": 250
+    },
+    {
+      "path": "analysis/stride_control/traction_data/sprint_train/cases/0008_traction_train_mu0-16_load5-0_t001/streams/policy.csv",
+      "sha256": "c4c5c6dfd17a101e03aeb180912cf962db2abcb35a1b566e7b6329574f3611d0",
+      "label": 0.0,
+      "rows": 250
+    },
+    {
+      "path": "analysis/stride_control/traction_data/sprint_train/cases/0009_traction_train_mu0-40_load0-0_t001/streams/policy.csv",
+      "sha256": "d9e9548b1d6d291dc2616ce122e08f5cfb148e8e727183f4d8b62aa8f3c365a6",
+      "label": 1.0,
+      "rows": 250
+    },
+    {
+      "path": "analysis/stride_control/traction_data/sprint_train/cases/0010_traction_train_mu0-40_load5-0_t001/streams/policy.csv",
+      "sha256": "ca563c9ff932683bea4b3ff329cbdb805146296f2546d3cb8efda215cfe115f1",
+      "label": 1.0,
+      "rows": 250
+    },
+    {
+      "path": "analysis/stride_control/traction_data/sprint_train/cases/0011_traction_train_mu0-60_load0-0_t001/streams/policy.csv",
+      "sha256": "d98bf1bef4e79538f3016e1d36c0c07cb17ce5b7805f9b2089b2b4c41db00174",
+      "label": 1.0,
+      "rows": 250
+    },
+    {
+      "path": "analysis/stride_control/traction_data/sprint_train/cases/0012_traction_train_mu0-60_load5-0_t001/streams/policy.csv",
+      "sha256": "4d8e38deb1fc804f4e65323438e7e52d741c069930c925e8683bd5ac91edb1e9",
+      "label": 1.0,
+      "rows": 250
+    },
+    {
+      "path": "analysis/stride_control/traction_data/sprint_train/cases/0013_traction_train_mu0-80_load0-0_t001/streams/policy.csv",
+      "sha256": "45ec89ca8e5ffb2d34c51af23b25fcf61fb70f0550c8e1effc2d2d61a29e730f",
+      "label": 1.0,
+      "rows": 250
+    },
+    {
+      "path": "analysis/stride_control/traction_data/sprint_train/cases/0014_traction_train_mu0-80_load5-0_t001/streams/policy.csv",
+      "sha256": "5d28ac916f52213acee85601a0d8950f185cb3f3e0fbc7f27902bcc82490714e",
+      "label": 1.0,
+      "rows": 250
+    },
+    {
+      "path": "analysis/stride_control/traction_data/sprint_train/cases/0015_traction_train_mu1-00_load0-0_t001/streams/policy.csv",
+      "sha256": "858e943372d96ece47d6c43e24fe7c330928c97e3b88a76b79459e7d3ff46c32",
+      "label": 1.0,
+      "rows": 250
+    },
+    {
+      "path": "analysis/stride_control/traction_data/sprint_train/cases/0016_traction_train_mu1-00_load5-0_t001/streams/policy.csv",
+      "sha256": "e5d011958145c21427211e462b45631709adf142cbc1e0da8fad8fad71f7caac",
+      "label": 1.0,
+      "rows": 250
+    },
+    {
+      "path": "analysis/stride_control/team_results/surface100_stress/cases/0001_nominal_fast_t001/streams/policy.csv",
+      "sha256": "2e76e2a6b1c23dd74a65a85d314b67c3bb0f20739f3c92f09ec14a7c64b3d34a",
+      "label": 1.0,
+      "rows": 250
+    },
+    {
+      "path": "analysis/stride_control/team_results/surface100_stress/cases/0002_ice_mu0-05_cruise_t001/streams/policy.csv",
+      "sha256": "4dbabcee73df25a3e23e80d74e39836fc9f3b0fbe204bb3a42adba050943ce69",
+      "label": 0.0,
+      "rows": 150
+    },
+    {
+      "path": "analysis/stride_control/team_results/surface100_stress/cases/0003_ice_mu0-05_maneuver_t001/streams/policy.csv",
+      "sha256": "71f2148dda528d6ca5662dd0b13979f001167f121e7081eab69e13136e1c2eb8",
+      "label": 0.0,
+      "rows": 200
+    },
+    {
+      "path": "analysis/stride_control/team_results/surface100_stress/cases/0004_ice_mu0-05_fast_t001/streams/policy.csv",
+      "sha256": "191b7a5363393c18b84fc18c49d3d2003ec8915d2b4fe3e6155761455857f47c",
+      "label": 0.0,
+      "rows": 300
+    },
+    {
+      "path": "analysis/stride_control/team_results/surface100_stress/cases/0005_ice_mu0-10_cruise_t001/streams/policy.csv",
+      "sha256": "c88a8059a0985ccc661f3c0a8acdce640dcbfaa7655644b3fce55d763685d815",
+      "label": 0.0,
+      "rows": 150
+    },
+    {
+      "path": "analysis/stride_control/team_results/surface100_stress/cases/0006_ice_mu0-10_maneuver_t001/streams/policy.csv",
+      "sha256": "1bcdbfb87681ae2940a13486a5c3123bd0139ed632b733b73a992f7de2560135",
+      "label": 0.0,
+      "rows": 200
+    },
+    {
+      "path": "analysis/stride_control/team_results/surface100_stress/cases/0007_ice_mu0-10_fast_t001/streams/policy.csv",
+      "sha256": "ca8cebd1aa7e2534e0ad824b963fa4dcca78630074700f5a2fed1e81a091f0c1",
+      "label": 0.0,
+      "rows": 300
+    },
+    {
+      "path": "analysis/stride_control/team_results/surface100_stress/cases/0008_ice_mu0-18_cruise_t001/streams/policy.csv",
+      "sha256": "fce363fe35bb1e2c3d49e6ebce4dea2646733d8ad1ceeb005806d5580c175438",
+      "label": 0.0,
+      "rows": 150
+    },
+    {
+      "path": "analysis/stride_control/team_results/surface100_stress/cases/0009_ice_mu0-18_maneuver_t001/streams/policy.csv",
+      "sha256": "3caee2cefb6fc7847925a172c90c91cb1ccdc54b5bad37675469b2c698e85916",
+      "label": 0.0,
+      "rows": 200
+    },
+    {
+      "path": "analysis/stride_control/team_results/surface100_stress/cases/0010_ice_mu0-18_fast_t001/streams/policy.csv",
+      "sha256": "c4d3098ac55c3ddc21eef9071731394d59859c8010d348fc284e36e3fc7d270b",
+      "label": 0.0,
+      "rows": 300
+    },
+    {
+      "path": "analysis/stride_control/team_results/surface100_stress/cases/0011_sand_long_v5-5_t001/streams/policy.csv",
+      "sha256": "7ee2d6c525eb4c746908649596d4213cf094c4c147d05aa39469276558273aa7",
+      "label": 1.0,
+      "rows": 300
+    },
+    {
+      "path": "analysis/stride_control/team_results/surface100_stress/cases/0012_sand_long_v8-0_t001/streams/policy.csv",
+      "sha256": "d9ffe1d8199b89142e39f604215c717b9736561c7deda6e7db183bbf60bb97ca",
+      "label": 1.0,
+      "rows": 300
+    },
+    {
+      "path": "analysis/stride_control/team_results/surface100_stress/cases/0013_sand_long_loaded_t001/streams/policy.csv",
+      "sha256": "57a9589e52abeefc7f6813e051d4ae2490e6f0ac8993f64783ecfff864811a4a",
+      "label": 1.0,
+      "rows": 300
+    },
+    {
+      "path": "analysis/stride_control/team_results/guard25b_surfaces/cases/0001_nominal_fast_t001/streams/policy.csv",
+      "sha256": "597d028702e46052a3592e60c639606fb61eca5790b20bdae381bfe3f6c57be5",
+      "label": 1.0,
+      "rows": 250
+    },
+    {
+      "path": "analysis/stride_control/team_results/guard25b_surfaces/cases/0002_ice_mu0-05_cruise_t001/streams/policy.csv",
+      "sha256": "342603c06aaffaf299715cf969952709acd76de9430075e8ba5889c6c3b56ab6",
+      "label": 0.0,
+      "rows": 150
+    },
+    {
+      "path": "analysis/stride_control/team_results/guard25b_surfaces/cases/0003_ice_mu0-05_maneuver_t001/streams/policy.csv",
+      "sha256": "4487914083cda66ba1bea5ef1cc38ed3d7391ab43b70067bcaa1f40bd43b7e63",
+      "label": 0.0,
+      "rows": 200
+    },
+    {
+      "path": "analysis/stride_control/team_results/guard25b_surfaces/cases/0004_ice_mu0-05_fast_t001/streams/policy.csv",
+      "sha256": "a0235c31e745e628b7e6d72e6aeffd02790219244c84de2a3c02a5b39c951dd4",
+      "label": 0.0,
+      "rows": 6
+    },
+    {
+      "path": "analysis/stride_control/team_results/guard25b_surfaces/cases/0005_ice_mu0-10_cruise_t001/streams/policy.csv",
+      "sha256": "049b5ff78ac7aab99740526318377d9425491876f23e8a003a07efb6e884f598",
+      "label": 0.0,
+      "rows": 150
+    },
+    {
+      "path": "analysis/stride_control/team_results/guard25b_surfaces/cases/0006_ice_mu0-10_maneuver_t001/streams/policy.csv",
+      "sha256": "ccf40a08db9a9b45a5782d1baef57848c918f43eb3351a4a97752e430012fc85",
+      "label": 0.0,
+      "rows": 200
+    },
+    {
+      "path": "analysis/stride_control/team_results/guard25b_surfaces/cases/0007_ice_mu0-10_fast_t001/streams/policy.csv",
+      "sha256": "22d62fb93115c999b78c41504bc4a7f42089b3ac05c79f1cee2e8ac022ad01f5",
+      "label": 0.0,
+      "rows": 49
+    },
+    {
+      "path": "analysis/stride_control/team_results/guard25b_surfaces/cases/0008_ice_mu0-18_cruise_t001/streams/policy.csv",
+      "sha256": "db1affcb422a703fc39c5fe75b21a0662a7608f75ce3c3b404e2f12cfff1c76f",
+      "label": 0.0,
+      "rows": 150
+    },
+    {
+      "path": "analysis/stride_control/team_results/guard25b_surfaces/cases/0009_ice_mu0-18_maneuver_t001/streams/policy.csv",
+      "sha256": "c74215818f15dba65caacec587ce52a58ccc5176d5ace173df1f9d4b320130e9",
+      "label": 0.0,
+      "rows": 200
+    },
+    {
+      "path": "analysis/stride_control/team_results/guard25b_surfaces/cases/0010_ice_mu0-18_fast_t001/streams/policy.csv",
+      "sha256": "c5aa123989c30d0a5cbf54af14b4fd901d6475fcc095d55c82e046af6bf9e9ee",
+      "label": 0.0,
+      "rows": 300
+    },
+    {
+      "path": "analysis/stride_control/team_results/guard25b_surfaces/cases/0011_sand_long_v5-5_t001/streams/policy.csv",
+      "sha256": "b9cc47b99a5e8522937aa5fbd74d11fcc5a3821140f02c1e1b8211598f1cc0dd",
+      "label": 1.0,
+      "rows": 290
+    },
+    {
+      "path": "analysis/stride_control/team_results/guard25b_surfaces/cases/0012_sand_long_v8-0_t001/streams/policy.csv",
+      "sha256": "e27cb3fe2a90f5fccfd8bc032d71ac9edcb6169ebbed10c6223b5792dd9bdd61",
+      "label": 1.0,
+      "rows": 266
+    },
+    {
+      "path": "analysis/stride_control/team_results/guard25b_surfaces/cases/0013_sand_long_loaded_t001/streams/policy.csv",
+      "sha256": "0349b1e113566497255218cd3a70725b88d7afdc9728d9fbfad11c49faaa68df",
+      "label": 1.0,
+      "rows": 296
+    }
+  ],
+  "validation_group_ids": [
+    2,
+    6,
+    10,
+    14,
+    18,
+    22,
+    26,
+    30,
+    34,
+    38,
+    42,
+    46,
+    50,
+    54
+  ],
+  "reports": [
+    {
+      "seed": 7611,
+      "accuracy": 0.8920437097549438,
+      "false_safe_samples": 104,
+      "safe_confident_fraction": 0.7107692360877991
+    },
+    {
+      "seed": 7613,
+      "accuracy": 0.8836193680763245,
+      "false_safe_samples": 93,
+      "safe_confident_fraction": 0.6607692241668701
+    },
+    {
+      "seed": 7619,
+      "accuracy": 0.8786271214485168,
+      "false_safe_samples": 120,
+      "safe_confident_fraction": 0.755384624004364
+    }
+  ],
+  "training_samples": 9559,
+  "validation_samples": 3205,
+  "epochs": 160,
+  "history_conversion": "step_major_newest_first to term_major_oldest_first using deployment converter",
+  "features": "existing gyro, gravity, joint position and velocity histories; no simulator truth at inference"
+}

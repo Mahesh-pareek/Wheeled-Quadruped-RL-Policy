@@ -16,6 +16,7 @@ Kinds built here:
   step is a solid box from the ground up to its tread, so the wheels get a real
   riser to climb.
 * **uneven** — a flat plane studded with half-buried spheres (see below).
+* **potholes** — a finite course with two smoothly concave, tiled depressions.
 
 Scenes MUST sit next to the robot XML: MuJoCo resolves ``meshdir`` /
 ``texturedir`` relative to the *main* model file (the scene), not the included
@@ -94,11 +95,23 @@ _SCENE_VISUAL = """\
 
 _SCENE_LIGHT = '    <light pos="0 0 3.5" dir="0 0 -1" directional="true"/>\n'
 
+# Terrain geoms use priority 2 because the robot's wheel collision geoms use
+# priority 1. MuJoCo otherwise selects the wheel's friction/contact parameters
+# and silently ignores the selected terrain profile. Keep condim=6 so the
+# wheel's rolling/torsional contact terms remain active.
+_TERRAIN_CONTACT = (
+    'priority="2" condim="6"'
+)
+_TERRAIN_DEFAULT = (
+    f'{_TERRAIN_CONTACT} friction="0.8 0.02 0.01" '
+    'solref="0.02 1" solimp="0.95 0.99 0.001"'
+)
+
 # An infinite checker ground plane. ``contype``/``conaffinity`` 1 so the wheel
 # collision geoms (also 1) hit it.
 _FLOOR_GEOM = (
     '    <geom name="floor" type="plane" size="0 0 0.05" material="groundplane"'
-    ' contype="1" conaffinity="1"/>\n'
+    f' {_TERRAIN_DEFAULT} contype="1" conaffinity="1"/>\n'
 )
 
 
@@ -120,6 +133,129 @@ def build_flat_scene(robot: str = "dhav1w") -> str:
         + _FLOOR_GEOM
         + "  </worldbody>\n"
         + "</mujoco>\n"
+    )
+
+
+def _surface_geom(name: str, profile: dict, *, half_length: float = 12.0,
+                  half_width: float = 4.0, x: float = 0.0) -> str:
+    friction = " ".join(f"{value:g}" for value in profile["friction"])
+    solref = " ".join(f"{value:g}" for value in profile["solref"])
+    solimp = " ".join(f"{value:g}" for value in profile["solimp"])
+    return (
+        f'    <geom name="{name}" type="box" size="{half_length:.4f} {half_width:.4f} 0.05" '
+        f'pos="{x:.4f} 0 -0.05" rgba="0.38 0.42 0.35 1" '
+        f'friction="{friction}" solref="{solref}" solimp="{solimp}" '
+        f'{_TERRAIN_CONTACT} '
+        'contype="1" conaffinity="1"/>\n'
+    )
+
+
+def _surface_bumps(profile: dict, *, half_length: float, half_width: float,
+                   seed: int, prefix: str = "grain", x_offset: float = 0.0) -> str:
+    height = float(profile["roughness_m"])
+    if height <= 0:
+        return ""
+    rng = np.random.default_rng(seed)
+    friction = " ".join(f"{value:g}" for value in profile["friction"])
+    solref = " ".join(f"{value:g}" for value in profile["solref"])
+    solimp = " ".join(f"{value:g}" for value in profile["solimp"])
+    spacing = 0.48 if height > 0.04 else 0.62
+    count_x = int(half_length / spacing)
+    count_y = int(half_width / spacing)
+    bumps = []
+    index = 0
+    for i in range(-count_x, count_x + 1):
+        for j in range(-count_y, count_y + 1):
+            x = i * spacing + float(rng.uniform(-0.25, 0.25)) * spacing
+            y = j * spacing + float(rng.uniform(-0.25, 0.25)) * spacing
+            radius = float(rng.uniform(0.16, 0.24))
+            rise = float(rng.uniform(0.25, 1.0)) * height
+            bumps.append(
+                f'    <geom name="{prefix}_{index}" type="sphere" size="{radius:.3f}" '
+                f'pos="{x + x_offset:.3f} {y:.3f} {rise-radius:.4f}" rgba="0.35 0.38 0.29 1" '
+                f'friction="{friction}" solref="{solref}" solimp="{solimp}" '
+                f'{_TERRAIN_CONTACT} '
+                'contype="1" conaffinity="1"/>\n'
+            )
+            index += 1
+    return "".join(bumps)
+
+
+def build_surface_scene(surface: str, *, seed: int = 0,
+                        robot: str = "dhav1w") -> str:
+    """Build a named surface proxy using MuJoCo friction/contact/geometry."""
+    from backtester.terrain_catalog import surface_profile
+
+    profile = surface_profile(surface)
+    half_length, half_width = 12.0, 4.0
+    content = (
+        _scene_header(f"{robot}_{surface}", robot)
+        + "  <worldbody>\n" + _SCENE_LIGHT
+        + _surface_geom(f"surface_{surface}", profile,
+                        half_length=half_length, half_width=half_width)
+    )
+    if profile["geometry"] == "board_seams":
+        # Short transverse joints create repeatable wheel-scale seam contacts.
+        friction = " ".join(f"{value:g}" for value in profile["friction"])
+        solref = " ".join(f"{value:g}" for value in profile["solref"])
+        solimp = " ".join(f"{value:g}" for value in profile["solimp"])
+        for index, x in enumerate(np.arange(-11.5, 12.0, 0.5)):
+            content += (
+                f'    <geom name="board_seam_{index}" type="box" '
+                f'size="0.008 3.95 0.003" pos="{x:.3f} 0 0.002" '
+                f'rgba="0.28 0.19 0.1 1" friction="{friction}" '
+                f'solref="{solref}" solimp="{solimp}" '
+                f'{_TERRAIN_CONTACT} '
+                'contype="1" conaffinity="1"/>\n'
+            )
+    else:
+        content += _surface_bumps(profile, half_length=half_length,
+                                  half_width=half_width, seed=seed)
+    return content + "  </worldbody>\n</mujoco>\n"
+
+
+def build_transition_scene(surface_a: str, surface_b: str, *, seed: int = 0,
+                           robot: str = "dhav1w") -> str:
+    """Build a finite two-surface course with a seam at x=0."""
+    from backtester.terrain_catalog import surface_profile
+
+    left = surface_profile(surface_a)
+    right = surface_profile(surface_b)
+    half_length, half_width = 10.0, 3.0
+    content = (
+        _scene_header(f"{robot}_{surface_a}_to_{surface_b}", robot)
+        + "  <worldbody>\n" + _SCENE_LIGHT
+        + _surface_geom(f"surface_{surface_a}", left, half_length=half_length,
+                        half_width=half_width, x=-half_length)
+        + _surface_geom(f"surface_{surface_b}", right, half_length=half_length,
+                        half_width=half_width, x=half_length)
+    )
+    content += _surface_bumps(left, half_length=half_length, half_width=half_width,
+                              seed=seed, prefix=f"{surface_a}_grain", x_offset=-half_length)
+    content += _surface_bumps(right, half_length=half_length, half_width=half_width,
+                              seed=seed + 1, prefix=f"{surface_b}_grain", x_offset=half_length)
+    return content + "  </worldbody>\n</mujoco>\n"
+
+
+def build_sloped_surface_scene(surface: str, angle_deg: float, *,
+                               robot: str = "dhav1w") -> str:
+    """Build a smooth infinite grade with one catalog surface's contact model."""
+    from backtester.terrain_catalog import surface_profile
+
+    profile = surface_profile(surface)
+    half_angle = math.radians(float(angle_deg)) / 2.0
+    quat = f"{math.cos(half_angle):.8f} 0 {-math.sin(half_angle):.8f} 0"
+    friction = " ".join(f"{value:g}" for value in profile["friction"])
+    solref = " ".join(f"{value:g}" for value in profile["solref"])
+    solimp = " ".join(f"{value:g}" for value in profile["solimp"])
+    return (
+        _scene_header(f"{robot}_{surface}_slope_{angle_deg:g}", robot)
+        + "  <worldbody>\n" + _SCENE_LIGHT
+        + f'    <geom name="surface_{surface}_slope" type="plane" size="0 0 0.05" '
+        + f'quat="{quat}" rgba="0.38 0.42 0.35 1" friction="{friction}" '
+        + f'solref="{solref}" solimp="{solimp}" {_TERRAIN_CONTACT} '
+        + 'contype="1" conaffinity="1"/>\n'
+        + "  </worldbody>\n</mujoco>\n"
     )
 
 
@@ -173,14 +309,14 @@ def build_stairs_scene(
         cx = start_x + (k - 0.5) * step_run
         half_x = step_run / 2.0
         boxes.append(
-            f'    <geom name="stair_{k}" type="box" material="stair" contype="1" conaffinity="1"\n'
+            f'    <geom name="stair_{k}" type="box" material="stair" {_TERRAIN_DEFAULT} contype="1" conaffinity="1"\n'
             f'          size="{half_x:.4f} {hw:.4f} {half_z:.4f}" pos="{cx:.4f} 0 {half_z:.4f}"/>'
         )
     # Flat landing on top so the robot has somewhere to finish.
     top_z = n_steps * step_height
     landing_cx = start_x + n_steps * step_run + landing_depth / 2.0
     boxes.append(
-        f'    <geom name="stair_landing" type="box" material="stair" contype="1" conaffinity="1"\n'
+        f'    <geom name="stair_landing" type="box" material="stair" {_TERRAIN_DEFAULT} contype="1" conaffinity="1"\n'
         f'          size="{landing_depth/2.0:.4f} {hw:.4f} {top_z/2.0:.4f}"'
         f' pos="{landing_cx:.4f} 0 {top_z/2.0:.4f}"/>'
     )
@@ -261,7 +397,7 @@ def build_uneven_scene(
             bumps.append(
                 f'    <geom name="bump_{k}" type="sphere" size="{r:.3f}"'
                 f' pos="{x:.3f} {y:.3f} {h - r:.4f}" material="stair"'
-                f' contype="1" conaffinity="1"/>'
+                f' {_TERRAIN_DEFAULT} contype="1" conaffinity="1"/>'
             )
             k += 1
     return (
@@ -277,6 +413,68 @@ def build_uneven_scene(
 
 def uneven_scene_name(noise_height: float) -> str:
     return f"scene_uneven_h{int(round(noise_height*100)):02d}.xml"
+
+
+# --------------------------------------------------------------------------- #
+# Concave potholes — a shallow tiled height profile with smooth bowl contours.
+# --------------------------------------------------------------------------- #
+def build_concave_potholes_scene(
+    depth_m: float = 0.14,
+    half_width: float = 1.2,
+    tile_m: float = 0.25,
+    robot: str = "dhav1w",
+) -> str:
+    """Build two finite, concave bowl-shaped potholes on a 12 m course.
+
+    The bowl profile is sampled onto touching box tiles. This keeps the
+    concavity as a real collision surface without convexifying a mesh; the
+    25 cm default tiles create small, explicit height transitions.
+    """
+    if not math.isfinite(depth_m) or not 0.04 <= depth_m <= 0.24:
+        raise ValueError("pothole depth must be between 0.04 m and 0.24 m")
+    if not math.isfinite(half_width) or half_width < 0.8:
+        raise ValueError("pothole course half-width must be at least 0.8 m")
+    if not math.isfinite(tile_m) or not 0.12 <= tile_m <= 0.4:
+        raise ValueError("pothole tile size must be between 0.12 m and 0.4 m")
+
+    x_min, x_max = -2.0, 10.0
+    y_min, y_max = -half_width, half_width
+    n_x = math.ceil((x_max - x_min) / tile_m)
+    n_y = math.ceil((y_max - y_min) / tile_m)
+    dx, dy = (x_max - x_min) / n_x, (y_max - y_min) / n_y
+    bowls = ((2.5, -0.05, 0.78, 0.55, depth_m),
+             (5.7, 0.18, 0.72, 0.50, depth_m * 0.78))
+    tiles = []
+    geom_id = 0
+    for ix in range(n_x):
+        x = x_min + (ix + 0.5) * dx
+        for iy in range(n_y):
+            y = y_min + (iy + 0.5) * dy
+            surface_z = 0.0
+            for cx, cy, rx, ry, depth in bowls:
+                radius_sq = ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2
+                if radius_sq < 1.0:
+                    surface_z = min(surface_z, -depth * (1.0 - radius_sq) ** 2)
+            tiles.append(
+                f'    <geom name="pothole_tile_{geom_id}" type="box" '
+                f'size="{dx * 0.5:.4f} {dy * 0.5:.4f} 0.025" '
+                f'pos="{x:.4f} {y:.4f} {surface_z - 0.025:.4f}" '
+                f'material="stair" {_TERRAIN_DEFAULT} contype="1" conaffinity="1"/>'
+            )
+            geom_id += 1
+    foundation = (
+        '    <geom name="pothole_foundation" type="plane" size="0 0 0.05" '
+        f'pos="0 0 -0.22" rgba="0.18 0.21 0.25 1" {_TERRAIN_DEFAULT} contype="1" conaffinity="1"/>\n'
+    )
+    return (
+        _scene_header(f"{robot}_concave_potholes_{int(round(depth_m * 100)):02d}cm", robot)
+        + "  <worldbody>\n" + _SCENE_LIGHT + foundation
+        + "\n".join(tiles) + "\n  </worldbody>\n</mujoco>\n"
+    )
+
+
+def concave_potholes_scene_name(depth_m: float = 0.14) -> str:
+    return f"scene_concave_potholes_h{int(round(depth_m * 100)):02d}.xml"
 
 
 # --------------------------------------------------------------------------- #
@@ -324,7 +522,7 @@ def build_drop_scene(
     half_x = (x1 - x0) / 2.0
     half_z = drop_height / 2.0
     deck = (
-        f'    <geom name="drop_deck" type="box" material="stair" contype="1" conaffinity="1"\n'
+        f'    <geom name="drop_deck" type="box" material="stair" {_TERRAIN_DEFAULT} contype="1" conaffinity="1"\n'
         f'          size="{half_x:.4f} {hw:.4f} {half_z:.4f}" pos="{cx:.4f} 0 {half_z:.4f}"/>\n'
     )
     return (
@@ -366,6 +564,9 @@ def resolve_scene(token: str, robot: str = "dhav1w") -> Path:
       * ``drop``                  -> scene_drop.xml, the default 2 m cliff
       * ``drop:1.5``              -> scene_drop_h150.xml — the value is ALWAYS
         metres here, never cm (see the branch below)
+      * ``potholes`` / ``potholes:0.18`` -> two concave bowls at the given depth
+      * ``surface:gravel``        -> named outdoor material proxy
+      * ``transition:pavement:gravel`` -> finite two-surface transition course
       * any path ending in ``.xml`` -> used verbatim
     """
     if token.endswith(".xml"):
@@ -376,6 +577,49 @@ def resolve_scene(token: str, robot: str = "dhav1w") -> Path:
 
     if token == "flat":
         return write_scene(build_flat_scene(robot=robot), "scene_flat.xml", robot=robot)
+
+    if token.startswith("surface:"):
+        from backtester.terrain_catalog import surface_profile
+
+        parts = token.split(":")
+        if len(parts) not in (2, 3):
+            raise ValueError("surface token must be surface:<name>[:seed]")
+        surface = parts[1]
+        surface_profile(surface)  # Validate before materializing a file.
+        seed = int(parts[2]) if len(parts) == 3 else 0
+        name = f"scene_surface_{surface}_s{seed}.xml"
+        return write_scene(build_surface_scene(surface, seed=seed, robot=robot),
+                           name, robot=robot)
+
+    if token.startswith("transition:"):
+        from backtester.terrain_catalog import surface_profile
+
+        parts = token.split(":")
+        if len(parts) not in (3, 4):
+            raise ValueError("transition token must be transition:<surface_a>:<surface_b>[:seed]")
+        _, surface_a, surface_b, *seed_text = parts
+        surface_profile(surface_a)
+        surface_profile(surface_b)
+        seed = int(seed_text[0]) if seed_text else 0
+        name = f"scene_transition_{surface_a}_{surface_b}_s{seed}.xml"
+        return write_scene(build_transition_scene(surface_a, surface_b, seed=seed, robot=robot),
+                           name, robot=robot)
+
+    if token.startswith("slope:"):
+        from backtester.terrain_catalog import surface_profile
+
+        parts = token.split(":")
+        if len(parts) != 3:
+            raise ValueError("slope token must be slope:<surface>:<angle_degrees>")
+        _, surface, angle_text = parts
+        surface_profile(surface)
+        angle = float(angle_text)
+        if not math.isfinite(angle) or abs(angle) >= 45:
+            raise ValueError("slope angle must be finite and between -45 and 45 degrees")
+        angle_slug = str(abs(angle)).replace(".", "p")
+        name = f"scene_slope_{surface}_{'up' if angle >= 0 else 'down'}_{angle_slug}.xml"
+        return write_scene(build_sloped_surface_scene(surface, angle, robot=robot),
+                           name, robot=robot)
 
     if token == "stairs" or token.startswith("stairs:"):
         step_run = STAIR_RUN
@@ -410,6 +654,12 @@ def resolve_scene(token: str, robot: str = "dhav1w") -> Path:
         return write_scene(build_uneven_scene(noise_height=h, robot=robot),
                            name, robot=robot)
 
+    if token == "potholes" or token.startswith("potholes:"):
+        depth = float(token.split(":", 1)[1]) if ":" in token else 0.14
+        name = concave_potholes_scene_name(depth)
+        return write_scene(build_concave_potholes_scene(depth_m=depth, robot=robot),
+                           name, robot=robot)
+
     if token == "drop" or token.startswith("drop:"):
         # Height is ALWAYS metres here, unlike stairs/uneven: the ">= 1 means
         # cm" heuristic those use would read 'drop:2' as a 2 cm kerb.
@@ -420,7 +670,9 @@ def resolve_scene(token: str, robot: str = "dhav1w") -> Path:
 
     raise ValueError(
         f"unrecognised scene token {token!r}; expected 'flat', 'uneven', 'stairs', "
-        "'drop', 'stairs:<height>[:<angle>]', 'uneven:<height>', "
+        "'drop', 'surface:<name>[:seed]', 'transition:<surface_a>:<surface_b>[:seed]', "
+        "'slope:<surface>:<angle_degrees>', "
+        "'stairs:<height>[:<angle>]', 'uneven:<height>', 'potholes[:<depth_m>]', "
         "'drop:<height_m>', or a "
         "path to a .xml"
     )
@@ -457,6 +709,12 @@ def main() -> None:
     p_uneven.add_argument("--half-extent", type=float, default=8.0, help="half field side [m]")
     p_uneven.add_argument("--seed", type=int, default=0)
     p_uneven.add_argument("--name", default=None)
+
+    p_potholes = sub.add_parser("potholes", help="concave tiled bowl potholes")
+    p_potholes.add_argument("--depth", type=float, default=0.14, help="maximum bowl depth [m]")
+    p_potholes.add_argument("--half-width", type=float, default=1.2, help="half course width [m]")
+    p_potholes.add_argument("--tile", type=float, default=0.25, help="terrain tile width [m]")
+    p_potholes.add_argument("--name", default=None)
 
     p_drop = sub.add_parser("drop", help="sudden-drop scene (deck ending in a cliff)")
     p_drop.add_argument("--drop-height", type=float, default=DROP_HEIGHT, help="cliff height [m]")
@@ -496,6 +754,12 @@ def main() -> None:
             else drop_scene_name(args.drop_height)
         )
         path = write_scene(content, name, robot=args.robot)
+    elif args.kind == "potholes":
+        content = build_concave_potholes_scene(
+            depth_m=args.depth, half_width=args.half_width, tile_m=args.tile,
+            robot=args.robot,
+        )
+        path = write_scene(content, args.name or concave_potholes_scene_name(args.depth), robot=args.robot)
     else:  # uneven
         content = build_uneven_scene(
             noise_height=args.noise_height, half_extent=args.half_extent, seed=args.seed,
