@@ -1,0 +1,638 @@
+{
+ "about": "PR #14 (Stride Control v3) training chain, replayed per variant. Roots: it21_a model 1400 (control, robust, sprint, recovery); pose (it11 model 600) is kept as shipped. 'pr14' names the original stage; 'pr14_pick' is the checkpoint PR #14 handed on (used only if no candidate passes the stage's test).",
+ "steps": [
+  {
+   "id": "C0",
+   "driver": "control",
+   "kind": "export",
+   "pr14": "sweep_packages/it21_g12_tau4",
+   "source": "lineage/stride_control_v2/prior_control/references/it21/model_1400.pt",
+   "params": "lineage/stride_control_v2/prior_control/references/it21/params",
+   "gain": 12.0,
+   "tau_i": 4.0,
+   "yaw_rate_blend": 0.0
+  },
+  {
+   "id": "C1",
+   "driver": "control",
+   "kind": "train",
+   "pr14": "it21_anchor_a",
+   "warm": "C0",
+   "snapshot": "lineage/stride_control_v2/prior_control/it21_anchor_a/source_snapshot/stride_control",
+   "iterations": 200,
+   "envs": 2048,
+   "sim_dt": 0.005,
+   "decimation": 4,
+   "env": {
+    "STRIDE_ANCHOR": "0.2",
+    "STRIDE_SYMMETRY": "0.1",
+    "STRIDE_HEADING_TAU": "4",
+    "STRIDE_SAVE_INTERVAL": "50"
+   },
+   "select": {
+    "mode": "triage",
+    "commands": [
+     5.5,
+     6.5,
+     7.0
+    ],
+    "pr14_pick": "model_199"
+   }
+  },
+  {
+   "id": "C2",
+   "driver": "control",
+   "kind": "train",
+   "pr14": "control_a",
+   "warm": "C1",
+   "snapshot": "lineage/stride_control_v2/prior_control/control_a/source_snapshot/stride_control",
+   "iterations": 400,
+   "envs": 2048,
+   "sim_dt": 0.005,
+   "decimation": 4,
+   "env": {
+    "STRIDE_PROFILE": "control",
+    "STRIDE_ANCHOR": "0.05",
+    "STRIDE_SYMMETRY": "0.1",
+    "STRIDE_HEADING_TAU": "4",
+    "STRIDE_SAVE_INTERVAL": "50"
+   },
+   "select": {
+    "mode": "control",
+    "pr14_pick": "model_399"
+   }
+  },
+  {
+   "id": "C3",
+   "driver": "control",
+   "kind": "train",
+   "pr14": "control_surface240",
+   "warm": "C2",
+   "snapshot": "lineage/stride_control_v2/control_training/source_snapshot/stride_control",
+   "iterations": 240,
+   "envs": 512,
+   "sim_dt": 0.0025,
+   "decimation": 8,
+   "env": {
+    "STRIDE_ANCHOR": "0.02",
+    "STRIDE_DECIMATION": "8",
+    "STRIDE_HEADING_TAU": "4",
+    "STRIDE_LR": "0.0001",
+    "STRIDE_NOMINAL_FRACTION": "0.65",
+    "STRIDE_PROFILE": "control",
+    "STRIDE_PROGRESS": "3.0",
+    "STRIDE_SAVE_INTERVAL": "100",
+    "STRIDE_SIM_DT": "0.0025",
+    "STRIDE_SPEED_CAP": "7",
+    "STRIDE_SURFACES": "mixed",
+    "STRIDE_SYMMETRY": "0.1",
+    "STRIDE_TRAIN_DELAY": "8",
+    "STRIDE_YAW_RATE": "1"
+   },
+   "select": {
+    "mode": "control",
+    "pr14_pick": "model_239"
+   }
+  },
+  {
+   "id": "S0",
+   "driver": "sprint",
+   "kind": "export",
+   "pr14": "scheduled_packages/it21_scheduled6_24_tau20",
+   "source": "lineage/stride_control_v2/prior_control/references/it21/model_1400.pt",
+   "params": "lineage/stride_control_v2/prior_control/references/it21/params",
+   "gain": 6.0,
+   "turn_gain": 24.0,
+   "tau_i": 20.0,
+   "yaw_rate_blend": 1.0
+  },
+  {
+   "id": "S1",
+   "driver": "sprint",
+   "kind": "train",
+   "pr14": "sprint_training (v2 sprint 600)",
+   "warm": "S0",
+   "snapshot": "lineage/stride_control_v2/sprint_training/source_snapshot/stride_control",
+   "iterations": 600,
+   "envs": 2048,
+   "sim_dt": 0.005,
+   "decimation": 4,
+   "env": {
+    "STRIDE_PROFILE": "fast",
+    "STRIDE_SPEED_CAP": "8.0",
+    "STRIDE_ANCHOR": "0.05",
+    "STRIDE_SYMMETRY": "0.1",
+    "STRIDE_HEADING_TAU": "20",
+    "STRIDE_YAW_RATE": "1",
+    "STRIDE_SAVE_INTERVAL": "50"
+   },
+   "select": {
+    "mode": "triage",
+    "commands": [
+     5.5,
+     6.5,
+     7.0,
+     7.5,
+     8.0
+    ],
+    "pr14_pick": "model_599"
+   }
+  },
+  {
+   "id": "S2",
+   "driver": "robust",
+   "kind": "fold_scale",
+   "pr14": "adapted25_warm",
+   "source": "S1",
+   "adapter": {
+    "thigh_gain": 1.1,
+    "calf_gain": 1.2,
+    "wheel_gain": 1.45
+   }
+  },
+  {
+   "id": "R1",
+   "driver": "robust",
+   "kind": "train",
+   "pr14": "surface_smoke_b",
+   "warm": "S2",
+   "snapshot": "lineage/stride_control_v2/terrain_smoke/source_snapshot/stride_control",
+   "iterations": 40,
+   "envs": 512,
+   "sim_dt": 0.0025,
+   "decimation": 8,
+   "env": {
+    "STRIDE_ANCHOR": "0.02",
+    "STRIDE_DECIMATION": "8",
+    "STRIDE_HEADING_TAU": "20",
+    "STRIDE_LR": "0.0001",
+    "STRIDE_NOMINAL_FRACTION": "0.65",
+    "STRIDE_PROFILE": "fast",
+    "STRIDE_PROGRESS": "3.0",
+    "STRIDE_SAVE_INTERVAL": "100",
+    "STRIDE_SIM_DT": "0.0025",
+    "STRIDE_SPEED_CAP": "8.5",
+    "STRIDE_SURFACES": "mixed",
+    "STRIDE_SYMMETRY": "0.1",
+    "STRIDE_TRAIN_DELAY": "8",
+    "STRIDE_YAW_RATE": "1"
+   },
+   "select": {
+    "mode": "triage",
+    "commands": [
+     5.5,
+     6.5,
+     7.0,
+     7.5,
+     8.0,
+     8.5
+    ],
+    "pr14_pick": "model_39"
+   }
+  },
+  {
+   "id": "R2",
+   "driver": "robust",
+   "kind": "train",
+   "pr14": "surface400",
+   "warm": "R1",
+   "snapshot": "lineage/stride_control_v2/terrain_training/source_snapshot/stride_control",
+   "iterations": 400,
+   "envs": 512,
+   "sim_dt": 0.0025,
+   "decimation": 8,
+   "env": {
+    "STRIDE_ANCHOR": "0.02",
+    "STRIDE_DECIMATION": "8",
+    "STRIDE_HEADING_TAU": "20",
+    "STRIDE_LR": "0.0001",
+    "STRIDE_NOMINAL_FRACTION": "0.65",
+    "STRIDE_PROFILE": "fast",
+    "STRIDE_PROGRESS": "3.0",
+    "STRIDE_SAVE_INTERVAL": "100",
+    "STRIDE_SIM_DT": "0.0025",
+    "STRIDE_SPEED_CAP": "8.5",
+    "STRIDE_SURFACES": "mixed",
+    "STRIDE_SYMMETRY": "0.1",
+    "STRIDE_TRAIN_DELAY": "8",
+    "STRIDE_YAW_RATE": "1"
+   },
+   "select": {
+    "mode": "triage",
+    "commands": [
+     5.5,
+     6.5,
+     7.0,
+     7.5,
+     8.0,
+     8.5
+    ],
+    "pr14_pick": "model_100"
+   }
+  },
+  {
+   "id": "SA",
+   "driver": "sprint",
+   "kind": "adapter_search",
+   "pr14": "seed_adapter + search_seed02",
+   "composition": "lineage/stride_control_v3/frozen_v2",
+   "control": "C3",
+   "robust": "R2",
+   "sprint": "S1",
+   "generations": 3,
+   "population": 40,
+   "seed": 854211
+  },
+  {
+   "id": "S4",
+   "driver": "sprint",
+   "kind": "train",
+   "pr14": "rigid_seed02_smoke40",
+   "warm": "SA",
+   "snapshot": "lineage/stride_control_v3/rigid_initial/source_snapshot/stride_control",
+   "iterations": 40,
+   "envs": 512,
+   "sim_dt": 0.0025,
+   "decimation": 8,
+   "env": {
+    "STRIDE_ANCHOR": "0.01",
+    "STRIDE_CLEARANCE_WEIGHT": "200",
+    "STRIDE_DECIMATION": "8",
+    "STRIDE_ENTROPY": "0.001",
+    "STRIDE_HEADING_TAU": "20",
+    "STRIDE_LEG_STD": "0.3",
+    "STRIDE_LR": "0.0001",
+    "STRIDE_NOMINAL_FRACTION": "0.65",
+    "STRIDE_PAYLOAD": "rigid",
+    "STRIDE_PROFILE": "fast",
+    "STRIDE_PROGRESS": "4.0",
+    "STRIDE_SAVE_INTERVAL": "50",
+    "STRIDE_SIM_DT": "0.0025",
+    "STRIDE_SPEED_CAP": "9.5",
+    "STRIDE_SURFACES": "none",
+    "STRIDE_SYMMETRY": "0.1",
+    "STRIDE_TRAIN_DELAY": "4",
+    "STRIDE_TRIAGE": "speed",
+    "STRIDE_WHEEL_STD": "0.2",
+    "STRIDE_YAW_RATE": "1"
+   },
+   "select": {
+    "mode": "speed",
+    "pr14_pick": "model_initial"
+   }
+  },
+  {
+   "id": "S5",
+   "driver": "sprint",
+   "kind": "train",
+   "pr14": "rigid_seed02_drive600",
+   "warm": "S4",
+   "snapshot": "lineage/stride_control_v3/drive599/source_snapshot/stride_control",
+   "iterations": 600,
+   "envs": 512,
+   "sim_dt": 0.0025,
+   "decimation": 8,
+   "env": {
+    "STRIDE_ANCHOR": "0.005",
+    "STRIDE_CLEARANCE_WEIGHT": "200",
+    "STRIDE_DECIMATION": "8",
+    "STRIDE_ENTROPY": "0.001",
+    "STRIDE_HEADING_TAU": "20",
+    "STRIDE_LEG_STD": "0.3",
+    "STRIDE_LR": "0.0001",
+    "STRIDE_NOMINAL_FRACTION": "0.65",
+    "STRIDE_PAYLOAD": "rigid",
+    "STRIDE_PROFILE": "fast",
+    "STRIDE_PROGRESS": "6.0",
+    "STRIDE_SAVE_INTERVAL": "50",
+    "STRIDE_SIM_DT": "0.0025",
+    "STRIDE_SPEED_CAP": "9.5",
+    "STRIDE_SURFACES": "none",
+    "STRIDE_SYMMETRY": "0.1",
+    "STRIDE_TRAIN_DELAY": "4",
+    "STRIDE_TRIAGE": "speed",
+    "STRIDE_WHEEL_STD": "0.2",
+    "STRIDE_YAW_RATE": "1"
+   },
+   "select": {
+    "mode": "speed",
+    "pr14_pick": "model_599"
+   }
+  },
+  {
+   "id": "S6",
+   "driver": "sprint",
+   "kind": "train",
+   "pr14": "focus_drive599_dt25_smoke40",
+   "warm": "S5",
+   "snapshot": "lineage/stride_control_v3/focus_smoke/source_snapshot/stride_control",
+   "iterations": 40,
+   "envs": 1024,
+   "sim_dt": 0.0025,
+   "decimation": 8,
+   "env": {
+    "STRIDE_ANCHOR": "0.1",
+    "STRIDE_CLEARANCE_WEIGHT": "200",
+    "STRIDE_DECIMATION": "8",
+    "STRIDE_DEFAULT_POSE": "1",
+    "STRIDE_ENTROPY": "0.0005",
+    "STRIDE_FAST_BAND": "0.5",
+    "STRIDE_HEADING_TAU": "20",
+    "STRIDE_IMPRATIO": "100",
+    "STRIDE_LEG_STD": "0.15",
+    "STRIDE_LR": "0.00005",
+    "STRIDE_NOMINAL_FRACTION": "1.0",
+    "STRIDE_PAYLOAD": "rigid",
+    "STRIDE_PROFILE": "fast",
+    "STRIDE_PROGRESS": "6.0",
+    "STRIDE_SAVE_INTERVAL": "50",
+    "STRIDE_SIM_DT": "0.0025",
+    "STRIDE_SPEED_CAP": "9.5",
+    "STRIDE_STRAIGHT_LANES": "18",
+    "STRIDE_SURFACES": "none",
+    "STRIDE_SYMMETRY": "0.1",
+    "STRIDE_TRAIN_DELAY": "0",
+    "STRIDE_TRIAGE": "speed",
+    "STRIDE_WHEEL_STD": "0.15",
+    "STRIDE_YAW_RATE": "1"
+   },
+   "select": {
+    "mode": "speed",
+    "pr14_pick": "model_0"
+   }
+  },
+  {
+   "id": "S7",
+   "driver": "sprint",
+   "kind": "train",
+   "pr14": "focus_drive599_dt25_600",
+   "warm": "S6",
+   "snapshot": "lineage/stride_control_v3/focus550/source_snapshot/stride_control",
+   "iterations": 600,
+   "envs": 1024,
+   "sim_dt": 0.0025,
+   "decimation": 8,
+   "env": {
+    "STRIDE_ANCHOR": "0.1",
+    "STRIDE_CLEARANCE_WEIGHT": "200",
+    "STRIDE_DECIMATION": "8",
+    "STRIDE_DEFAULT_POSE": "1",
+    "STRIDE_ENTROPY": "0.0005",
+    "STRIDE_FAST_BAND": "0.5",
+    "STRIDE_HEADING_TAU": "20",
+    "STRIDE_IMPRATIO": "100",
+    "STRIDE_LEG_STD": "0.15",
+    "STRIDE_LR": "0.00005",
+    "STRIDE_NOMINAL_FRACTION": "1.0",
+    "STRIDE_PAYLOAD": "rigid",
+    "STRIDE_PROFILE": "fast",
+    "STRIDE_PROGRESS": "6.0",
+    "STRIDE_SAVE_INTERVAL": "50",
+    "STRIDE_SIM_DT": "0.0025",
+    "STRIDE_SPEED_CAP": "9.5",
+    "STRIDE_STRAIGHT_LANES": "18",
+    "STRIDE_SURFACES": "none",
+    "STRIDE_SYMMETRY": "0.1",
+    "STRIDE_TRAIN_DELAY": "0",
+    "STRIDE_TRIAGE": "speed",
+    "STRIDE_WHEEL_STD": "0.15",
+    "STRIDE_YAW_RATE": "1"
+   },
+   "select": {
+    "mode": "speed",
+    "pr14_pick": "model_550"
+   }
+  },
+  {
+   "id": "S8",
+   "driver": "sprint",
+   "kind": "train",
+   "pr14": "focus_push10_smoke40",
+   "warm": "S7",
+   "snapshot": "lineage/stride_control_v3/push_initial/source_snapshot/stride_control",
+   "iterations": 40,
+   "envs": 1024,
+   "sim_dt": 0.0025,
+   "decimation": 8,
+   "env": {
+    "STRIDE_ANCHOR": "0.02",
+    "STRIDE_CLEARANCE_WEIGHT": "200",
+    "STRIDE_DECIMATION": "8",
+    "STRIDE_DEFAULT_POSE": "1",
+    "STRIDE_ENTROPY": "0.0005",
+    "STRIDE_FAST_BAND": "0.5",
+    "STRIDE_HEADING_TAU": "20",
+    "STRIDE_IMPRATIO": "100",
+    "STRIDE_LEG_STD": "0.15",
+    "STRIDE_LR": "0.00008",
+    "STRIDE_NOMINAL_FRACTION": "1.0",
+    "STRIDE_PAYLOAD": "rigid",
+    "STRIDE_PROFILE": "fast",
+    "STRIDE_PROGRESS": "10.0",
+    "STRIDE_SAVE_INTERVAL": "50",
+    "STRIDE_SIM_DT": "0.0025",
+    "STRIDE_SPEED_CAP": "9.5",
+    "STRIDE_STRAIGHT_LANES": "18",
+    "STRIDE_SURFACES": "none",
+    "STRIDE_SYMMETRY": "0.1",
+    "STRIDE_TRAIN_DELAY": "0",
+    "STRIDE_TRIAGE": "speed",
+    "STRIDE_WHEEL_STD": "0.15",
+    "STRIDE_YAW_RATE": "1"
+   },
+   "select": {
+    "mode": "speed",
+    "pr14_pick": "model_initial"
+   }
+  },
+  {
+   "id": "S9",
+   "driver": "sprint",
+   "kind": "train",
+   "pr14": "focus_push10_600",
+   "warm": "S8",
+   "snapshot": "lineage/stride_control_v3/selected_sprint/source_snapshot/stride_control",
+   "iterations": 600,
+   "envs": 1024,
+   "sim_dt": 0.0025,
+   "decimation": 8,
+   "env": {
+    "STRIDE_ANCHOR": "0.02",
+    "STRIDE_CLEARANCE_WEIGHT": "200",
+    "STRIDE_DECIMATION": "8",
+    "STRIDE_DEFAULT_POSE": "1",
+    "STRIDE_ENTROPY": "0.0005",
+    "STRIDE_FAST_BAND": "0.5",
+    "STRIDE_HEADING_TAU": "20",
+    "STRIDE_IMPRATIO": "100",
+    "STRIDE_LEG_STD": "0.15",
+    "STRIDE_LR": "0.00008",
+    "STRIDE_NOMINAL_FRACTION": "1.0",
+    "STRIDE_PAYLOAD": "rigid",
+    "STRIDE_PROFILE": "fast",
+    "STRIDE_PROGRESS": "10.0",
+    "STRIDE_SAVE_INTERVAL": "50",
+    "STRIDE_SIM_DT": "0.0025",
+    "STRIDE_SPEED_CAP": "9.5",
+    "STRIDE_STRAIGHT_LANES": "18",
+    "STRIDE_SURFACES": "none",
+    "STRIDE_SYMMETRY": "0.1",
+    "STRIDE_TRAIN_DELAY": "0",
+    "STRIDE_TRIAGE": "speed",
+    "STRIDE_WHEEL_STD": "0.15",
+    "STRIDE_YAW_RATE": "1"
+   },
+   "select": {
+    "mode": "speed",
+    "pr14_pick": "model_400"
+   }
+  },
+  {
+   "id": "V1",
+   "driver": "recovery",
+   "kind": "train",
+   "pr14": "recovery_terrain_smoke40",
+   "warm": "R2",
+   "snapshot": "lineage/stride_control_v3/recovery_smoke/source_snapshot/stride_control",
+   "iterations": 40,
+   "envs": 512,
+   "sim_dt": 0.005,
+   "decimation": 4,
+   "env": {
+    "STRIDE_ANCHOR": "0.02",
+    "STRIDE_CLEARANCE_WEIGHT": "200",
+    "STRIDE_CONTACT_WEIGHT": "750",
+    "STRIDE_DECIMATION": "4",
+    "STRIDE_DEFAULT_POSE": "1",
+    "STRIDE_ENTROPY": "0.001",
+    "STRIDE_HEADING_TAU": "20",
+    "STRIDE_IMPRATIO": "10",
+    "STRIDE_LEG_STD": "0.25",
+    "STRIDE_LR": "0.00008",
+    "STRIDE_NOMINAL_FRACTION": "0.5",
+    "STRIDE_PAYLOAD": "rigid",
+    "STRIDE_PROFILE": "recovery",
+    "STRIDE_PROGRESS": "0.75",
+    "STRIDE_SAVE_INTERVAL": "100",
+    "STRIDE_SIM_DT": "0.005",
+    "STRIDE_SPEED_CAP": "5.5",
+    "STRIDE_STRAIGHT_LANES": "16",
+    "STRIDE_SURFACES": "mixed",
+    "STRIDE_SYMMETRY": "0.1",
+    "STRIDE_TRAIN_DELAY": "1",
+    "STRIDE_TRIAGE": "recovery",
+    "STRIDE_WHEEL_STD": "0.2",
+    "STRIDE_YAW_RATE": "1"
+   },
+   "select": {
+    "mode": "recovery",
+    "pr14_pick": "model_39"
+   }
+  },
+  {
+   "id": "V2",
+   "driver": "recovery",
+   "kind": "train",
+   "pr14": "recovery_terrain_600",
+   "warm": "V1",
+   "snapshot": "lineage/stride_control_v3/selected_recovery/source_snapshot/stride_control",
+   "iterations": 600,
+   "envs": 512,
+   "sim_dt": 0.005,
+   "decimation": 4,
+   "env": {
+    "STRIDE_ANCHOR": "0.02",
+    "STRIDE_CLEARANCE_WEIGHT": "200",
+    "STRIDE_CONTACT_WEIGHT": "750",
+    "STRIDE_DECIMATION": "4",
+    "STRIDE_DEFAULT_POSE": "1",
+    "STRIDE_ENTROPY": "0.001",
+    "STRIDE_HEADING_TAU": "20",
+    "STRIDE_IMPRATIO": "10",
+    "STRIDE_LEG_STD": "0.25",
+    "STRIDE_LR": "0.00008",
+    "STRIDE_NOMINAL_FRACTION": "0.5",
+    "STRIDE_PAYLOAD": "rigid",
+    "STRIDE_PROFILE": "recovery",
+    "STRIDE_PROGRESS": "0.75",
+    "STRIDE_SAVE_INTERVAL": "100",
+    "STRIDE_SIM_DT": "0.005",
+    "STRIDE_SPEED_CAP": "5.5",
+    "STRIDE_STRAIGHT_LANES": "16",
+    "STRIDE_SURFACES": "mixed",
+    "STRIDE_SYMMETRY": "0.1",
+    "STRIDE_TRAIN_DELAY": "1",
+    "STRIDE_TRIAGE": "recovery",
+    "STRIDE_WHEEL_STD": "0.2",
+    "STRIDE_YAW_RATE": "1"
+   },
+   "select": {
+    "mode": "recovery",
+    "pr14_pick": "model_200"
+   }
+  },
+  {
+   "id": "A_control",
+   "driver": "control",
+   "kind": "rma_adapt",
+   "stage": "C3",
+   "iterations": 300,
+   "only": "RMA"
+  },
+  {
+   "id": "A_robust",
+   "driver": "robust",
+   "kind": "rma_adapt",
+   "stage": "R2",
+   "iterations": 300,
+   "only": "RMA"
+  },
+  {
+   "id": "A_sprint",
+   "driver": "sprint",
+   "kind": "rma_adapt",
+   "stage": "S9",
+   "iterations": 300,
+   "only": "RMA"
+  },
+  {
+   "id": "A_recovery",
+   "driver": "recovery",
+   "kind": "rma_adapt",
+   "stage": "V2",
+   "iterations": 300,
+   "only": "RMA"
+  },
+  {
+   "id": "F",
+   "kind": "compose",
+   "base": "submission",
+   "control": {
+    "step": "A_control|C3",
+    "gain": 8.0,
+    "tau_i": 4.0,
+    "yaw_rate_blend": 1.0
+   },
+   "robust": {
+    "step": "A_robust|R2",
+    "tau_i": 20.0,
+    "yaw_rate_blend": 1.0
+   },
+   "sprint": {
+    "step": "A_sprint|S9",
+    "tau_i": 20.0,
+    "yaw_rate_blend": 1.0
+   },
+   "recovery": {
+    "step": "A_recovery|V2",
+    "tau_i": 20.0,
+    "yaw_rate_blend": 1.0
+   }
+  },
+  {
+   "id": "E",
+   "kind": "evaluate",
+   "policy": "F"
+  }
+ ]
+}

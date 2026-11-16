@@ -57,7 +57,7 @@ echo "[eval] out    : $OUT"
   --wz -2.0 -1.5 -1.0 -0.5 0.0 0.5 1.0 1.5 2.0 \
   --duration 8 --transient 2.5 \
   --out "$OUT/flat" \
-  "${VIEW[@]}" "$@"
+  ${VIEW[@]+"${VIEW[@]}"} "$@"
 
 # --- pass 2: terrain, reduced speed ---
 if [[ -n "${TERRAIN:-}" ]]; then
@@ -70,7 +70,7 @@ if [[ -n "${TERRAIN:-}" ]]; then
     --wz -1.5 -0.5 0.0 0.5 1.5 \
     --duration 6 --transient 2.0 \
     --out "$OUT/terrain" \
-    "${VIEW[@]}" "$@"
+    ${VIEW[@]+"${VIEW[@]}"} "$@"
 fi
 
 echo

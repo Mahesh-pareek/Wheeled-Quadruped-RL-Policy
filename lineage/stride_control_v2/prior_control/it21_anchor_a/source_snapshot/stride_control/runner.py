@@ -1,0 +1,83 @@
+import json
+import os
+import hashlib
+import shutil
+from pathlib import Path
+
+import torch
+
+from xterra_loco.mjlab.tasks.velocity.config.dhav1w.rl_cfg import Dhav1wVelocityRunner, dhav1w_phase1_ppo_runner_cfg
+from .regularizer import PriorRegularizer
+
+
+def runner_cfg():
+    cfg = dhav1w_phase1_ppo_runner_cfg()
+    cfg.experiment_name = "mjlab/stride_control"
+    cfg.save_interval = 50
+    cfg.num_steps_per_env = 24
+    cfg.max_iterations = 500
+    cfg.algorithm.learning_rate = 5.0e-5
+    cfg.algorithm.schedule = "fixed"
+    cfg.algorithm.clip_param = 0.1
+    cfg.algorithm.entropy_coef = 0.0
+    cfg.algorithm.num_learning_epochs = 3
+    cfg.algorithm.num_mini_batches = 4
+    cfg.algorithm.desired_kl = 0.005
+    cfg.actor.distribution_cfg.update(init_std=0.25, std_range=(0.05, 0.5))
+    return cfg
+
+
+class StrideRunner(Dhav1wVelocityRunner):
+    def __init__(self, env, train_cfg, log_dir=None, device="cpu", **kwargs):
+        super().__init__(env, train_cfg, log_dir, device, **kwargs)
+        if not os.environ.get("XTERRA_WARM_START"):
+            raise ValueError("This experiment requires an explicit warm-start checkpoint")
+        if self.alg.actor.obs_dim != 372 or self.alg.critic.obs_dim != 416:
+            raise ValueError("Unexpected heading-augmented observation contract")
+        self.alg.symmetry = PriorRegularizer(self.alg.actor,
+            anchor=float(os.environ.get("STRIDE_ANCHOR", "0.05")),
+            symmetry=float(os.environ.get("STRIDE_SYMMETRY", "0.1")))
+        self.run_directory = Path(log_dir) if log_dir else None
+        if log_dir:
+            source = Path(__file__).parent
+            shutil.copytree(source, Path(log_dir, "source_snapshot", "stride_control"),
+                            ignore=shutil.ignore_patterns("__pycache__"))
+            warm = Path(os.environ["XTERRA_WARM_START"])
+            Path(log_dir, "experiment.json").write_text(json.dumps({
+                "warm_start": str(warm.relative_to(Path.cwd())),
+                "warm_start_sha256": hashlib.sha256(warm.read_bytes()).hexdigest(),
+                "source_sha256": {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in source.glob("*.py")},
+                "anchor": self.alg.symmetry.anchor, "symmetry": self.alg.symmetry.symmetry,
+                "train_physics_dt": env.unwrapped.step_dt / env.unwrapped.cfg.decimation,
+                "control_dt": env.unwrapped.step_dt,
+                "note": "Training uses implicitfast at 5 ms; candidate selection uses the official XML RK4 at 0.5 ms."
+            }, indent=2) + "\n")
+
+    def learn(self, *args, **kwargs):
+        if self.run_directory and not (self.run_directory / "model_initial.pt").exists():
+            self.save(str(self.run_directory / "model_initial.pt"))
+        return super().learn(*args, **kwargs)
+
+    def warm_start(self, path):
+        super().warm_start(path)
+        with torch.no_grad():
+            std = self.alg.actor.distribution.std_param
+            std.fill_(0.3)
+            std[3::4] = 0.2
+
+    def save(self, path, infos=None):
+        temporary = str(Path(path).with_suffix(".pending"))
+        super().save(temporary, infos)
+        checkpoint = torch.load(temporary, map_location="cpu", weights_only=False)
+        if hasattr(self.alg.symmetry, "teacher"):
+            checkpoint["stride_teacher"] = self.alg.symmetry.teacher.state_dict()
+        torch.save(checkpoint, temporary)
+        os.replace(temporary, path)
+
+    def load(self, path, load_cfg=None, strict=True, map_location=None):
+        result = super().load(path, load_cfg, strict, map_location)
+        if load_cfg is None or load_cfg.get("iteration", False):
+            checkpoint = torch.load(path, map_location=self.device, weights_only=False)
+            if "stride_teacher" in checkpoint and hasattr(self.alg.symmetry, "teacher"):
+                self.alg.symmetry.teacher.load_state_dict(checkpoint["stride_teacher"])
+        return result

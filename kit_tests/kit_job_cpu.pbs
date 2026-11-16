@@ -1,0 +1,17 @@
+#!/bin/bash
+#PBS -S /bin/bash
+#PBS -l select=1:ncpus=16
+# Teammate test kits (DriveLab grass dash, gauntlet, envsuite) on one policy: kit_tests/kit_run.py.
+# qsub -v: ITER (run folder), LABEL, POLICY (relative to ITER), PARTS (colon-separated, optional), SMOKE (1 = smoke).
+# Safe to resubmit: finished runs are skipped.
+set -uo pipefail
+module load Apptainer/1.4.5 2>/dev/null || true
+echo "[job] $(hostname) $(date -Is) label=$LABEL parts=${PARTS:-default} smoke=${SMOKE:-0}"
+W="$ITER/scripts/stride_rmaid/run.sh"
+ARGS=(--label "$LABEL" --policy "$POLICY" --workers 14)
+[ -n "${PARTS:-}" ] && ARGS+=(--parts ${PARTS//:/ })
+[ "${SMOKE:-0}" = 1 ] && ARGS+=(--smoke)
+"$W" python -u kit_tests/kit_run.py "${ARGS[@]}"
+rc=$?
+echo "[job] $(date -Is) exit $rc"
+exit $rc

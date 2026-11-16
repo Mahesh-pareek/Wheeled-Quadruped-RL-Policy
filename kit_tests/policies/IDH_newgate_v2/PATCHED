@@ -1,0 +1,5 @@
+{
+ "variant": "IDH",
+ "gate": null,
+ "classifier": "/workspace/xterra/analysis/rmaid/gatefix/gates/IDH_v2/gate.pt"
+}

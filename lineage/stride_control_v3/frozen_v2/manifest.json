@@ -1,0 +1,12 @@
+{
+  "status": "validated_candidate_for_team_review",
+  "policy_sha256": "d5cc0b522059fef297b5b3b35db556ec3cda9b3fa4631c58ddb7f86860ae049d",
+  "weights_sha256": "493612a75d3b3ebbe2f7ca8a692f4f365243fe1959ad47ab8f2c06fa13788bc0",
+  "verification_inputs": 1024,
+  "maximum_action_error": 0.0,
+  "original_policy_sha256": "2c023407b584cfaf87b9b41583422d464fac85f121d2b98f7462931e362373ee",
+  "validation_runs": 201,
+  "detected_falls": 0,
+  "detected_self_collisions": 0,
+  "limitation": "Safety counts do not imply mission success; see MODEL_CARD.md and individual cases."
+}
