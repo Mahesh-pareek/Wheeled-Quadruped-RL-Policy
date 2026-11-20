@@ -136,7 +136,7 @@ def compose_swaps(part="swap"):
         if not (dest / "final.pt").exists():
             slots = {s: RMAID / base_variant / "slots" / f"F_{s}" for s in ("control", "robust", "sprint", "recovery")}
             slots[slot] = RMAID / donor / "slots" / f"F_{slot}"
-            compose(ROOT / "submission", slots, dest)
+            compose(ROOT / "lineage/stride_control_v3/submission", slots, dest)
             say(f"composed {name}")
         made[name] = dest / "final.pt"
     return made
@@ -146,7 +146,7 @@ def fine_pr14(workers):
     out = OUT / "fine_pr14"
     if (out / "summary.json").exists():
         say("fine: already done"); return
-    subprocess.run([PY, "scripts/stride_control/speed_campaign.py", "--policies", "submission/final.pt",
+    subprocess.run([PY, "scripts/stride_control/speed_campaign.py", "--policies", "lineage/stride_control_v3/submission/final.pt",
                     "--jobs", str(BENCH / "fine_jobs.json"), "--out", str(out), "--workers", str(workers)],
                    cwd=ROOT, check=True)
 
@@ -179,7 +179,7 @@ def main():
     os.environ.setdefault("OMP_NUM_THREADS", "1")
     OUT.mkdir(parents=True, exist_ok=True)
     final = {v: RMAID / v / "final" / "final.pt" for v in ("K", "RMA", "IDH", "BOTH")}
-    pr14 = ROOT / "submission" / "final.pt"
+    pr14 = ROOT / "lineage/stride_control_v3/submission" / "final.pt"
     if "scenes" in args.parts:
         scenes()
     if "fine" in args.parts:

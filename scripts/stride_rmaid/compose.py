@@ -1,6 +1,6 @@
 """Build PR #14-format compositions from driver packages.
 
-``compose(base, slots, out)`` takes a PR #14 bundle package (``submission`` for v3,
+``compose(base, slots, out)`` takes a PR #14 bundle package (``lineage/stride_control_v3/submission`` for v3,
 ``lineage/stride_control_v3/frozen_v2`` for v2), swaps in new drivers and writes
 a complete deployable package (final.pt, final_weights.pt, deploy.yaml,
 agent.yaml, manifest.json). Pose, classifiers, gate settings and the sprint

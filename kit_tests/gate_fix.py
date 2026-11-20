@@ -56,7 +56,7 @@ def package(name, variant, gate=None, classifier=None):
     if (dest / "final.pt").exists() and (dest / "PATCHED").exists():
         return dest / "final.pt"
     if not (dest / "final.pt").exists():
-        compose(ROOT / "submission", {s: RMAID / variant / "slots" / f"F_{s}" for s in SLOTS}, dest)
+        compose(ROOT / "lineage/stride_control_v3/submission", {s: RMAID / variant / "slots" / f"F_{s}" for s in SLOTS}, dest)
     if gate or classifier:
         bundle = torch.load(dest / "final_weights.pt", map_location="cpu", weights_only=False)
         if gate:
@@ -78,7 +78,7 @@ def package(name, variant, gate=None, classifier=None):
         scripted.reset()
         scripted.save(str(dest / "final.pt"))
         torch.save(bundle, dest / "final_weights.pt")
-        contract = yaml.safe_load((ROOT / "submission" / "deploy.yaml").read_text())
+        contract = yaml.safe_load((ROOT / "lineage/stride_control_v3/submission" / "deploy.yaml").read_text())
         (dest / "deploy.yaml").write_text(yaml.safe_dump(describe_composition(contract, bundle), sort_keys=False))
     (dest / "PATCHED").write_text(json.dumps(dict(variant=variant, gate=gate, classifier=str(classifier)), indent=1))
     say(f"built {name}")
@@ -206,7 +206,7 @@ def main():
                     f"steady={row.get('steady_forward_world_mps')} collision={row.get('self_collision')}")
     if "safety" in a.stages:
         s = suite("holdout")
-        pols = {"PR14": ROOT / "submission" / "final.pt"}
+        pols = {"PR14": ROOT / "lineage/stride_control_v3/submission" / "final.pt"}
         for v in V:
             pols[v] = RMAID / v / "final" / "final.pt"
             pols[f"{v}_newgate{a.tag}"] = OUT / "policies" / f"{v}_newgate{a.tag}" / "final.pt"

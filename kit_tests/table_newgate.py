@@ -5,7 +5,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "scripts" / "stride_rmaid")]
 import diagnose as d
-pol = {"IDH_ng2": ROOT / "kit_tests/policies/IDH_newgate_v2/final.pt"}
+pol = {"IDH_ng2": ROOT / "submission/final.pt"}
 d.team_batch("team_newgate", pol, d.OLD_SEEDS + d.NEW_SEEDS, 14)
 d.suites(pol, 6)
 d.say("table benchmarks finished")

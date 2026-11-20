@@ -1,19 +1,26 @@
 {
-  "source_policy_sha256": "5b6e12ff756e924d4526fbbe6fdec869160b32b62f968f807ae5e884e363169a",
-  "config": {
-    "gate": {
-      "recovery_min_speed": 7.0
+  "base": "/workspace/xterra/submission",
+  "base_policy_sha256": "939c7ec4f6dec998ae45d926476f1150945b37c47e66354a8a0a60e831c4e8f3",
+  "replaced": {
+    "control": {
+      "package": "/workspace/xterra/analysis/rmaid/IDH/slots/F_control",
+      "policy_sha256": "0dfd4c9ab4b26ae0960b3988a49f8c1c4cbf6fcd9f4a20467d50a0f102667d8d"
+    },
+    "robust": {
+      "package": "/workspace/xterra/analysis/rmaid/IDH/slots/F_robust",
+      "policy_sha256": "d0cd61dc7839c0fc605d76881cca12e4f749d6cf5b55bdd3bc7d071008bd5332"
+    },
+    "sprint": {
+      "package": "/workspace/xterra/analysis/rmaid/IDH/slots/F_sprint",
+      "policy_sha256": "cea3b31020c0ac9a91f78b8416a31724559e4722f667fc585b7caddfcbdbd7f0"
+    },
+    "recovery": {
+      "package": "/workspace/xterra/analysis/rmaid/IDH/slots/F_recovery",
+      "policy_sha256": "5ff22be5dad903504bd955b33500d86214099fdeae8a9461f1ea7c794e36b979"
     }
   },
-  "policy_sha256": "939c7ec4f6dec998ae45d926476f1150945b37c47e66354a8a0a60e831c4e8f3",
-  "weights_sha256": "90abe88764ca774cc54efc55ce0a03cd49a8d5d4656eb053c5f6a08314831e69",
-  "classifier_sha256": "04a2bd103bc4793af75d98fc58d83fcc1d50cb750ab0763e71d3ef91501358de",
-  "recovery_policy_sha256": "884a05b5061d30af6d5ad6d8d887e4b7a052c2b1c66ea40ce0db29ddb50401c2",
+  "policy_sha256": "cb89092ad78bccc7bcb6efebe0473b7108648071936a33f4727c3c5e765c193d",
+  "weights_sha256": "b5efb1b7d3c781c09f22dcbb311e36a62ee271cae3512dd35b9006dbfedddee5",
   "maximum_export_error": 0.0,
-  "export_inputs": 128,
-  "status": "qualified_for_review_not_official_leaderboard",
-  "original_policy_sha256": "ba65d1ea4f3d32d91d067104b84d0cc0902c6112cc6bb0a28a56b9dd0e49ae85",
-  "qualification": "iterations/stride_control/benchmarks/v3/review.json",
-  "lineage_verification": "submission/verification/raw_lineage.json",
-  "training_lineage": "lineage/stride_control_v3/README.md"
+  "status": "rmaid composition; requires evaluation"
 }

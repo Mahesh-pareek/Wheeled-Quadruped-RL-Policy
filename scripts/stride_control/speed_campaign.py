@@ -112,7 +112,7 @@ def run_one(policy, job):
 
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument("--source", type=Path, default=Path("submission"))
+    p.add_argument("--source", type=Path, default=Path("lineage/stride_control_v3/submission"))
     p.add_argument("--configs", type=Path)
     p.add_argument("--policies", nargs="+", type=Path)
     p.add_argument("--jobs", type=Path)

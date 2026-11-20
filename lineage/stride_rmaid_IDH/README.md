@@ -1,6 +1,6 @@
 # Lineage: IDH drivers behind IDH_newgate_v2
 
-The training records for the four drivers in `kit_tests/policies/IDH_newgate_v2/`.
+The training records for the four drivers in `submission/` (IDH_newgate_v2).
 They come from one run of `scripts/stride_rmaid/chain.py --variant IDH` (15 Nov 2026), which replays PR #14's whole
 driver chain with the Intrinsic Dynamics Head switched on (see `iterations/stride_rmaid/README.md`).
 
@@ -14,10 +14,10 @@ driver chain with the Intrinsic Dynamics Head switched on (see `iterations/strid
 
 The other files the policy depends on are elsewhere in the repo:
 
-* Driver packages actually composed: `kit_tests/policies/IDH_newgate_v2/slots/F_{control,robust,sprint,recovery}/`
+* Driver packages actually composed: `submission/slots/F_{control,robust,sprint,recovery}/`
 * Retrained gate classifiers and the exact dataset they were trained on: `kit_tests/policies/gates/IDH_v2/{gate.pt,training.json,dataset.npz}`
 * PR #14's original classifier dataset (the gate fix's starting point): `lineage/stride_control_v3/classifier/dataset.npz`
-* PR #14's package, the base of every composition: `submission/`; PR #14's own lineage: `lineage/stride_control_v{2,3}/`
+* PR #14's package, the base of every composition: `lineage/stride_control_v3/submission/`; PR #14's own lineage: `lineage/stride_control_v{2,3}/`
 
 ## Chain as it ran
 

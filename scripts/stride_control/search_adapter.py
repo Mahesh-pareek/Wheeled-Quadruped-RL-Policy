@@ -83,7 +83,7 @@ def evaluate(source, work, trial, values, jobs, sprint_only=False):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--source", type=Path, default=Path("submission"))
+    parser.add_argument("--source", type=Path, default=Path("lineage/stride_control_v3/submission"))
     parser.add_argument("--initial", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--generations", type=int, default=8)

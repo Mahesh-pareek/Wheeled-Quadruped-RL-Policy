@@ -84,7 +84,7 @@ def verify(lineage, package):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--lineage", type=Path, default=Path("lineage/stride_control_v2"))
-    parser.add_argument("--package", type=Path, default=Path("submission"))
+    parser.add_argument("--package", type=Path, default=Path("lineage/stride_control_v3/submission"))
     parser.add_argument("--out", type=Path)
     args = parser.parse_args()
     result = json.dumps(verify(args.lineage, args.package), indent=2) + "\n"

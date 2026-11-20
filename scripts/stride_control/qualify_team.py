@@ -23,7 +23,7 @@ if __name__ == "__main__":
     args=parser.parse_args()
     out=args.out.resolve()
     out.mkdir(parents=True, exist_ok=False)
-    policies = {"v3": ROOT / "submission/final.pt",
+    policies = {"v3": ROOT / "lineage/stride_control_v3/submission/final.pt",
                 "v2": ROOT / "lineage/stride_control_v3/frozen_v2/final.pt"}
     if args.policy_spec:
         policies={name:(ROOT/path).resolve() for name,path in json.loads(args.policy_spec.read_text()).items()}

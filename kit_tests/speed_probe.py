@@ -1,7 +1,7 @@
 """Why are K / IDH slower than shipped PR #14? Gate probe + driver-swap test (evaluation only).
 
 Each variant is built in memory exactly like scripts/stride_rmaid/compose.py does (PR #14's
-submission/final_weights.pt bundle, with some driver slots replaced by a run's F_<slot> package),
+lineage/stride_control_v3/submission/final_weights.pt bundle, with some driver slots replaced by a run's F_<slot> package),
 optionally with gate changes, and driven through DriveLab's copy of the organisers' rollout on the
 organisers' flat floor (kit_tests/base, no motor noise). DriveLab reproduces the gap seen in the team
 test (8 m/s: PR #14 14.24 s, K 15.26 s). Every 20 ms the gate's internal state is recorded, so we see
@@ -72,7 +72,7 @@ def build(name):
     from scripts.stride_control.export_mixture import expert_spec
     from scripts.stride_control.export_traction import build_traction
     slots, gate = VARIANTS[name]
-    bundle = torch.load(ROOT / "submission" / "final_weights.pt", map_location="cpu", weights_only=False)
+    bundle = torch.load(ROOT / "lineage/stride_control_v3/submission" / "final_weights.pt", map_location="cpu", weights_only=False)
     for slot, run in slots.items():
         spec, _ = expert_spec(RMAID / run / "slots" / f"F_{slot}")
         if slot == "control":
@@ -107,7 +107,7 @@ def run_one(name, cmd, out):
     dl = load_by_path("drivelab", DL / "drivelab.py")
     model, gate = build(name)
     with contextlib.redirect_stdout(io.StringIO()):
-        sim = dl.Sim(smod, str(ROOT / "submission" / "final.pt"), str(WORLD), 0.0, 0.0)
+        sim = dl.Sim(smod, str(ROOT / "lineage/stride_control_v3/submission" / "final.pt"), str(WORLD), 0.0, 0.0)
     sim.policy = model                     # same rollout, our in-memory policy
     model.reset()
     d, c = sim.data, sim.c

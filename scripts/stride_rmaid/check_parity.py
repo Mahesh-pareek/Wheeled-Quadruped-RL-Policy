@@ -1,5 +1,5 @@
 """Rebuild PR #14's submitted policy from its raw checkpoints with this codebase's
-exporter and composer, and check it equals submission/final.pt exactly.
+exporter and composer, and check it equals PR #14's final.pt (lineage/stride_control_v3/submission/) exactly.
 
     python scripts/stride_rmaid/check_parity.py
 """
@@ -27,8 +27,8 @@ with tempfile.TemporaryDirectory() as tmp:
     tmp = Path(tmp)
     slots = {slot: export(L / ckpt, L / params, tmp / slot, symmetry=0.5, gain=gain, tau_i=tau,
                           yaw_rate_blend=1.0).parent for slot, (ckpt, params, gain, tau) in DRIVERS.items()}
-    rebuilt = torch.jit.load(str(compose(ROOT / "submission", slots, tmp / "rebuilt")))
-    shipped = torch.jit.load(str(ROOT / "submission" / "final.pt"))
+    rebuilt = torch.jit.load(str(compose(ROOT / "lineage/stride_control_v3/submission", slots, tmp / "rebuilt")))
+    shipped = torch.jit.load(str(ROOT / "lineage/stride_control_v3/submission" / "final.pt"))
     generator = torch.Generator().manual_seed(11)
     worst = 0.0
     with torch.inference_mode():

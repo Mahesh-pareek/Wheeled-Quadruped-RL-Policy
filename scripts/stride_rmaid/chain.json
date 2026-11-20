@@ -606,7 +606,7 @@
   {
    "id": "F",
    "kind": "compose",
-   "base": "submission",
+   "base": "lineage/stride_control_v3/submission",
    "control": {
     "step": "A_control|C3",
     "gain": 8.0,

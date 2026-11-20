@@ -29,7 +29,7 @@ def verify():
     torch.set_num_threads(1)
     line = ROOT / "lineage/stride_control_v3"
     prior = ROOT / "lineage/stride_control_v2"
-    package = ROOT / "submission"
+    package = ROOT / "lineage/stride_control_v3/submission"
     bundle = load(package / "final_weights.pt")
     manifest = json.loads((package / "manifest.json").read_text())
     assert sha(package / "final.pt") == manifest["policy_sha256"]
