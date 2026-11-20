@@ -1,0 +1,23 @@
+{
+  "warm_start": "analysis/rmaid/IDH/C1/packages/model_199/final_weights.pt",
+  "warm_start_sha256": "203ab17afa51f1b321032562117578ec75ee5cdf48232fb15771a30a640a0667",
+  "source_sha256": {
+    "events.py": "d1096b71e5a57f8ed8677cef8c1b23a10b6513857f0987a4ee6580792e710e25",
+    "observations.py": "6f0b5eea45bd120e1e1128c52630040a386da88ef8349981bd280c577d2094b0",
+    "__init__.py": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+    "env_cfg.py": "34888ffc24f14cbe82839c49a7e5e0da39865aad766bd939ef435bd6469c00f7",
+    "commands.py": "bfe531ef175cafdf01daa45b78cefce248ae244c0b7454d3e6dc8d18f2493801",
+    "policy.py": "9f57622fcece92bf0359a461df8577938036ba9fa98613c1ef0712b981b68f5d",
+    "runner.py": "2e816d031ddbaf1eff41a0c750e7dc560730ba98207b5f7a2d6d5ef35e1ab5c9",
+    "regularizer.py": "f0b3c6c72aefce4c20682862e9cc3061f565b1027c2d981e2a763c352dc1ecd3",
+    "rewards.py": "4d5c082fb58e610a900c6f8a7864735596f4d033d0cbc4c585f9579ce32d1cc6"
+  },
+  "anchor": 0.05,
+  "symmetry": 0.1,
+  "profile": "control",
+  "speed_cap": 7.0,
+  "heading_tau": 4.0,
+  "train_physics_dt": 0.005,
+  "control_dt": 0.02,
+  "note": "Training uses implicitfast at 5 ms; candidate selection uses the official XML RK4 at 0.5 ms."
+}

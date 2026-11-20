@@ -20,9 +20,9 @@ Everything here is **evaluation plus a small classifier retrain**; no PPO traini
 | `scripts/gate_fix.py` | **Gate fix.** Records a run's drivers on PR #14's traction tracks, then adds those drives to PR #14's classifier dataset. Retrains the classifiers with PR #14's own `augment_traction.py` / `train_traction.py`, builds `<V>_newgate`, and runs the team dashes and the 14-track safety check |
 | `scripts/*.pbs` | PBS job files for the cluster. `kit_job.pbs` uses a GPU (needed for the dash videos); `kit_job_cpu.pbs` is CPU-only (gauntlet + envsuite) |
 | `scripts/skip_parts.json` | Tells `kit_run.py` to skip the gauntlet and envsuite parts, which separate CPU jobs ran. **Delete it or empty it to `{}`** before using `kit_run.py` for every part in one job |
-| `policies/IDH_newgate_v2/` | **IDH with the retrained gate (round 2, recorded at 7.5/8/8.5/9 m/s).** Full deployable package: `final.pt`, `deploy.yaml`, … |
-| `policies/IDH_newgate/`, `policies/K_newgate/` | Round 1 (recorded at 8 m/s only) |
-| `policies/gates/<V>/gate.pt` | The retrained classifier ensembles, with `training.json` (accuracy, false-safe counts) |
+| `policies/IDH_newgate_v2/` | **IDH with the retrained gate (round 2, recorded at 7.5/8/8.5/9 m/s).** Full deployable package: `final.pt`, `final_weights.pt`, `deploy.yaml`, `agent.yaml`, `MODEL_CARD.md`, and the four driver packages in `slots/F_*` |
+| `policies/gates/IDH_v2/` | The retrained classifier ensemble (`gate.pt`), its `training.json` (accuracy, false-safe counts) and the exact dataset it was trained on (`dataset.npz`) |
+| `../lineage/stride_rmaid_IDH/` | Training record of the IDH drivers: each chain step's handed-on checkpoint, `params/` and triage log |
 
 Test videos and the kit result summary are in `../kit_test_videos/`.
 
@@ -36,8 +36,7 @@ The scripts run inside the team container through our checkout's `scripts/stride
   submission/                      shipped PR #14 package (base for every composition)
   analysis/rmaid/<V>/final/        K, RMA, IDH, BOTH final policies
   analysis/rmaid/<V>/slots/F_*     their driver packages (used by the probe / gate fix)
-  lineage/stride_control_v3/classifier/dataset.npz   PR #14's gate dataset (34 MB; was missing from
-                                                      the zip upload, copy it from a full checkout)
+  lineage/stride_control_v3/classifier/dataset.npz   PR #14's gate dataset (34 MB, in this repo)
   kit_tests/
     base/        grass_env.zip -> xterra_gauntlet/ contents, without its runs/ folder
     drivelab/    drivelab.zip -> drivelab/ contents, plus scripts/selfcol.py

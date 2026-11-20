@@ -1,0 +1,1474 @@
+{
+ "C0": {
+  "package": "analysis/rmaid/IDH/C0/package",
+  "warm": "analysis/rmaid/IDH/C0/package/final_weights.pt",
+  "seconds": 55.2
+ },
+ "C1": {
+  "run": "logs/him_rsl_rl/mjlab/stride_control/2026-11-15_03-42-31_rmaid_IDH_C1",
+  "pick": "model_199",
+  "selection": {
+   "rule": "best passing candidate",
+   "fallback": false
+  },
+  "results": {
+   "model_initial": {
+    "valid": true,
+    "score": 2.7832908064314887,
+    "detail": {
+     "cases": 12,
+     "fell": false
+    }
+   },
+   "model_0": {
+    "valid": true,
+    "score": 2.794837945330195,
+    "detail": {
+     "cases": 12,
+     "fell": false
+    }
+   },
+   "model_50": {
+    "valid": true,
+    "score": 2.7937953479772277,
+    "detail": {
+     "cases": 12,
+     "fell": false
+    }
+   },
+   "model_100": {
+    "valid": true,
+    "score": 2.827439741298307,
+    "detail": {
+     "cases": 12,
+     "fell": false
+    }
+   },
+   "model_150": {
+    "valid": true,
+    "score": 2.8309696521461323,
+    "detail": {
+     "cases": 12,
+     "fell": false
+    }
+   },
+   "model_199": {
+    "valid": true,
+    "score": 2.840097101097485,
+    "detail": {
+     "cases": 12,
+     "fell": false
+    }
+   }
+  },
+  "checkpoint": "logs/him_rsl_rl/mjlab/stride_control/2026-11-15_03-42-31_rmaid_IDH_C1/model_199.pt",
+  "params": "logs/him_rsl_rl/mjlab/stride_control/2026-11-15_03-42-31_rmaid_IDH_C1/params",
+  "package": "analysis/rmaid/IDH/C1/packages/model_199",
+  "warm": "analysis/rmaid/IDH/C1/packages/model_199/final_weights.pt",
+  "env": {
+   "XT_RMA_PHASE": "policy",
+   "STRIDE_ANCHOR": "0.2",
+   "STRIDE_SYMMETRY": "0.1",
+   "STRIDE_HEADING_TAU": "4",
+   "STRIDE_SAVE_INTERVAL": "50",
+   "XT_VARIANT": "IDH",
+   "STRIDE_SIM_DT": "0.005",
+   "STRIDE_DECIMATION": "4"
+  },
+  "seconds": 579.3
+ },
+ "C2": {
+  "run": "logs/him_rsl_rl/mjlab/stride_control/2026-11-15_03-54-55_rmaid_IDH_C2",
+  "pick": "model_399",
+  "selection": {
+   "rule": "best passing candidate",
+   "fallback": false
+  },
+  "results": {
+   "model_initial": {
+    "valid": true,
+    "score": 0.8702577361068976,
+    "detail": {
+     "cases": 20,
+     "fell": false
+    }
+   },
+   "model_0": {
+    "valid": true,
+    "score": 0.8715499337368354,
+    "detail": {
+     "cases": 20,
+     "fell": false
+    }
+   },
+   "model_50": {
+    "valid": true,
+    "score": 0.9317926008730776,
+    "detail": {
+     "cases": 20,
+     "fell": false
+    }
+   },
+   "model_100": {
+    "valid": false,
+    "score": 0.8553997533748726,
+    "detail": {
+     "cases": 20,
+     "fell": true
+    }
+   },
+   "model_150": {
+    "valid": false,
+    "score": 0.8640109050999754,
+    "detail": {
+     "cases": 20,
+     "fell": true
+    }
+   },
+   "model_200": {
+    "valid": false,
+    "score": 0.9212997607158042,
+    "detail": {
+     "cases": 20,
+     "fell": true
+    }
+   },
+   "model_250": {
+    "valid": true,
+    "score": 0.9773777011871322,
+    "detail": {
+     "cases": 20,
+     "fell": false
+    }
+   },
+   "model_300": {
+    "valid": true,
+    "score": 0.9747331717011345,
+    "detail": {
+     "cases": 20,
+     "fell": false
+    }
+   },
+   "model_350": {
+    "valid": true,
+    "score": 0.9795637936642396,
+    "detail": {
+     "cases": 20,
+     "fell": false
+    }
+   },
+   "model_399": {
+    "valid": true,
+    "score": 0.9817711982295872,
+    "detail": {
+     "cases": 20,
+     "fell": false
+    }
+   }
+  },
+  "checkpoint": "logs/him_rsl_rl/mjlab/stride_control/2026-11-15_03-54-55_rmaid_IDH_C2/model_399.pt",
+  "params": "logs/him_rsl_rl/mjlab/stride_control/2026-11-15_03-54-55_rmaid_IDH_C2/params",
+  "package": "analysis/rmaid/IDH/C2/packages/model_399",
+  "warm": "analysis/rmaid/IDH/C2/packages/model_399/final_weights.pt",
+  "env": {
+   "XT_RMA_PHASE": "policy",
+   "STRIDE_PROFILE": "control",
+   "STRIDE_ANCHOR": "0.05",
+   "STRIDE_SYMMETRY": "0.1",
+   "STRIDE_HEADING_TAU": "4",
+   "STRIDE_SAVE_INTERVAL": "50",
+   "XT_VARIANT": "IDH",
+   "STRIDE_SIM_DT": "0.005",
+   "STRIDE_DECIMATION": "4"
+  },
+  "seconds": 854.3
+ },
+ "C3": {
+  "run": "logs/him_rsl_rl/mjlab/stride_control/2026-11-15_04-09-09_rmaid_IDH_C3",
+  "pick": "model_initial",
+  "selection": {
+   "rule": "best passing candidate",
+   "fallback": false
+  },
+  "results": {
+   "model_initial": {
+    "valid": true,
+    "score": 0.9817272973360126,
+    "detail": {
+     "cases": 20,
+     "fell": false
+    }
+   },
+   "model_0": {
+    "valid": true,
+    "score": 0.9811148932384995,
+    "detail": {
+     "cases": 20,
+     "fell": false
+    }
+   },
+   "model_100": {
+    "valid": true,
+    "score": 0.9483765477471797,
+    "detail": {
+     "cases": 20,
+     "fell": false
+    }
+   },
+   "model_200": {
+    "valid": true,
+    "score": 0.955075155529914,
+    "detail": {
+     "cases": 20,
+     "fell": false
+    }
+   },
+   "model_239": {
+    "valid": true,
+    "score": 0.9666794000233869,
+    "detail": {
+     "cases": 20,
+     "fell": false
+    }
+   }
+  },
+  "checkpoint": "logs/him_rsl_rl/mjlab/stride_control/2026-11-15_04-09-09_rmaid_IDH_C3/model_initial.pt",
+  "params": "logs/him_rsl_rl/mjlab/stride_control/2026-11-15_04-09-09_rmaid_IDH_C3/params",
+  "package": "analysis/rmaid/IDH/C3/packages/model_initial",
+  "warm": "analysis/rmaid/IDH/C3/packages/model_initial/final_weights.pt",
+  "env": {
+   "XT_RMA_PHASE": "policy",
+   "STRIDE_ANCHOR": "0.02",
+   "STRIDE_DECIMATION": "8",
+   "STRIDE_HEADING_TAU": "4",
+   "STRIDE_LR": "0.0001",
+   "STRIDE_NOMINAL_FRACTION": "0.65",
+   "STRIDE_PROFILE": "control",
+   "STRIDE_PROGRESS": "3.0",
+   "STRIDE_SAVE_INTERVAL": "100",
+   "STRIDE_SIM_DT": "0.0025",
+   "STRIDE_SPEED_CAP": "7",
+   "STRIDE_SURFACES": "mixed",
+   "STRIDE_SYMMETRY": "0.1",
+   "STRIDE_TRAIN_DELAY": "8",
+   "STRIDE_YAW_RATE": "1",
+   "XT_VARIANT": "IDH"
+  },
+  "seconds": 553.9
+ },
+ "S0": {
+  "package": "analysis/rmaid/IDH/S0/package",
+  "warm": "analysis/rmaid/IDH/S0/package/final_weights.pt",
+  "seconds": 0.1
+ },
+ "S1": {
+  "run": "logs/him_rsl_rl/mjlab/stride_control/2026-11-15_04-18-23_rmaid_IDH_S1",
+  "pick": "model_0",
+  "selection": {
+   "rule": "best passing candidate",
+   "fallback": false
+  },
+  "results": {
+   "model_initial": {
+    "valid": true,
+    "score": 2.7481129464459793,
+    "detail": {
+     "cases": 14,
+     "fell": false
+    }
+   },
+   "model_0": {
+    "valid": true,
+    "score": 2.752260959138205,
+    "detail": {
+     "cases": 14,
+     "fell": false
+    }
+   },
+   "model_50": {
+    "valid": true,
+    "score": 2.7356058584185363,
+    "detail": {
+     "cases": 14,
+     "fell": false
+    }
+   },
+   "model_100": {
+    "valid": true,
+    "score": 2.7154532366360757,
+    "detail": {
+     "cases": 14,
+     "fell": false
+    }
+   },
+   "model_150": {
+    "valid": true,
+    "score": 2.694448383743478,
+    "detail": {
+     "cases": 14,
+     "fell": false
+    }
+   },
+   "model_200": {
+    "valid": true,
+    "score": 2.694088589281175,
+    "detail": {
+     "cases": 14,
+     "fell": false
+    }
+   },
+   "model_250": {
+    "valid": true,
+    "score": 2.6967282104472217,
+    "detail": {
+     "cases": 14,
+     "fell": false
+    }
+   },
+   "model_300": {
+    "valid": true,
+    "score": 2.693113902910846,
+    "detail": {
+     "cases": 14,
+     "fell": false
+    }
+   },
+   "model_350": {
+    "valid": true,
+    "score": 2.686564338587926,
+    "detail": {
+     "cases": 14,
+     "fell": false
+    }
+   },
+   "model_400": {
+    "valid": true,
+    "score": 2.701063683532936,
+    "detail": {
+     "cases": 14,
+     "fell": false
+    }
+   },
+   "model_450": {
+    "valid": true,
+    "score": 2.6945002377346228,
+    "detail": {
+     "cases": 14,
+     "fell": false
+    }
+   },
+   "model_500": {
+    "valid": true,
+    "score": 2.7014959884498113,
+    "detail": {
+     "cases": 14,
+     "fell": false
+    }
+   },
+   "model_550": {
+    "valid": true,
+    "score": 2.7072071034383285,
+    "detail": {
+     "cases": 14,
+     "fell": false
+    }
+   },
+   "model_599": {
+    "valid": true,
+    "score": 2.7137809416445418,
+    "detail": {
+     "cases": 14,
+     "fell": false
+    }
+   }
+  },
+  "checkpoint": "logs/him_rsl_rl/mjlab/stride_control/2026-11-15_04-18-23_rmaid_IDH_S1/model_0.pt",
+  "params": "logs/him_rsl_rl/mjlab/stride_control/2026-11-15_04-18-23_rmaid_IDH_S1/params",
+  "package": "analysis/rmaid/IDH/S1/packages/model_0",
+  "warm": "analysis/rmaid/IDH/S1/packages/model_0/final_weights.pt",
+  "env": {
+   "XT_RMA_PHASE": "policy",
+   "STRIDE_PROFILE": "fast",
+   "STRIDE_SPEED_CAP": "8.0",
+   "STRIDE_ANCHOR": "0.05",
+   "STRIDE_SYMMETRY": "0.1",
+   "STRIDE_HEADING_TAU": "20",
+   "STRIDE_YAW_RATE": "1",
+   "STRIDE_SAVE_INTERVAL": "50",
+   "XT_VARIANT": "IDH",
+   "STRIDE_SIM_DT": "0.005",
+   "STRIDE_DECIMATION": "4"
+  },
+  "seconds": 1142.4
+ },
+ "S2": {
+  "warm": "analysis/rmaid/IDH/S2/final_weights.pt",
+  "adapter": {
+   "thigh_gain": 1.1,
+   "calf_gain": 1.2,
+   "wheel_gain": 1.45
+  },
+  "seconds": 0.1
+ },
+ "R1": {
+  "run": "logs/him_rsl_rl/mjlab/stride_control/2026-11-15_04-37-26_rmaid_IDH_R1",
+  "pick": "model_39",
+  "selection": {
+   "rule": "best passing candidate",
+   "fallback": false
+  },
+  "results": {
+   "model_initial": {
+    "valid": false,
+    "score": 2.6889229855683174,
+    "detail": {
+     "cases": 15,
+     "fell": true
+    }
+   },
+   "model_0": {
+    "valid": false,
+    "score": 2.5949297722971467,
+    "detail": {
+     "cases": 15,
+     "fell": true
+    }
+   },
+   "model_39": {
+    "valid": true,
+    "score": 2.791220821129827,
+    "detail": {
+     "cases": 15,
+     "fell": false
+    }
+   }
+  },
+  "checkpoint": "logs/him_rsl_rl/mjlab/stride_control/2026-11-15_04-37-26_rmaid_IDH_R1/model_39.pt",
+  "params": "logs/him_rsl_rl/mjlab/stride_control/2026-11-15_04-37-26_rmaid_IDH_R1/params",
+  "package": "analysis/rmaid/IDH/R1/packages/model_39",
+  "warm": "analysis/rmaid/IDH/R1/packages/model_39/final_weights.pt",
+  "env": {
+   "XT_RMA_PHASE": "policy",
+   "STRIDE_ANCHOR": "0.02",
+   "STRIDE_DECIMATION": "8",
+   "STRIDE_HEADING_TAU": "20",
+   "STRIDE_LR": "0.0001",
+   "STRIDE_NOMINAL_FRACTION": "0.65",
+   "STRIDE_PROFILE": "fast",
+   "STRIDE_PROGRESS": "3.0",
+   "STRIDE_SAVE_INTERVAL": "100",
+   "STRIDE_SIM_DT": "0.0025",
+   "STRIDE_SPEED_CAP": "8.5",
+   "STRIDE_SURFACES": "mixed",
+   "STRIDE_SYMMETRY": "0.1",
+   "STRIDE_TRAIN_DELAY": "8",
+   "STRIDE_YAW_RATE": "1",
+   "XT_VARIANT": "IDH"
+  },
+  "seconds": 138.3
+ },
+ "R2": {
+  "run": "logs/him_rsl_rl/mjlab/stride_control/2026-11-15_04-39-44_rmaid_IDH_R2",
+  "pick": "model_0",
+  "selection": {
+   "rule": "best passing candidate",
+   "fallback": false
+  },
+  "results": {
+   "model_initial": {
+    "valid": true,
+    "score": 2.791220821129827,
+    "detail": {
+     "cases": 15,
+     "fell": false
+    }
+   },
+   "model_0": {
+    "valid": true,
+    "score": 2.793413912124297,
+    "detail": {
+     "cases": 15,
+     "fell": false
+    }
+   },
+   "model_100": {
+    "valid": true,
+    "score": 2.766632899719259,
+    "detail": {
+     "cases": 15,
+     "fell": false
+    }
+   },
+   "model_200": {
+    "valid": true,
+    "score": 2.7147547303169453,
+    "detail": {
+     "cases": 15,
+     "fell": false
+    }
+   },
+   "model_300": {
+    "valid": true,
+    "score": 2.695014414079691,
+    "detail": {
+     "cases": 15,
+     "fell": false
+    }
+   },
+   "model_399": {
+    "valid": true,
+    "score": 2.6847733278817216,
+    "detail": {
+     "cases": 15,
+     "fell": false
+    }
+   }
+  },
+  "checkpoint": "logs/him_rsl_rl/mjlab/stride_control/2026-11-15_04-39-44_rmaid_IDH_R2/model_0.pt",
+  "params": "logs/him_rsl_rl/mjlab/stride_control/2026-11-15_04-39-44_rmaid_IDH_R2/params",
+  "package": "analysis/rmaid/IDH/R2/packages/model_0",
+  "warm": "analysis/rmaid/IDH/R2/packages/model_0/final_weights.pt",
+  "env": {
+   "XT_RMA_PHASE": "policy",
+   "STRIDE_ANCHOR": "0.02",
+   "STRIDE_DECIMATION": "8",
+   "STRIDE_HEADING_TAU": "20",
+   "STRIDE_LR": "0.0001",
+   "STRIDE_NOMINAL_FRACTION": "0.65",
+   "STRIDE_PROFILE": "fast",
+   "STRIDE_PROGRESS": "3.0",
+   "STRIDE_SAVE_INTERVAL": "100",
+   "STRIDE_SIM_DT": "0.0025",
+   "STRIDE_SPEED_CAP": "8.5",
+   "STRIDE_SURFACES": "mixed",
+   "STRIDE_SYMMETRY": "0.1",
+   "STRIDE_TRAIN_DELAY": "8",
+   "STRIDE_YAW_RATE": "1",
+   "XT_VARIANT": "IDH"
+  },
+  "seconds": 821.2
+ },
+ "SA": {
+  "warm": "analysis/rmaid/IDH/SA/final_weights.pt",
+  "adapter": {
+   "thigh_gain": 1.0,
+   "calf_gain": 1.0,
+   "thigh_bias": 0.0,
+   "calf_bias": 0.0,
+   "front_thigh_scale": 1.191106913336183,
+   "rear_thigh_scale": 1.1367284609665114,
+   "front_calf_scale": 1.3021667404494701,
+   "rear_calf_scale": 1.1132969200637195,
+   "wheel_gain": 1.4576193721585118,
+   "command_gain": 1.112070947235087,
+   "front_thigh_bias": 0.01321784349856037,
+   "rear_thigh_bias": -0.009962158173561077,
+   "front_calf_bias": -0.00010681556756333236,
+   "rear_calf_bias": 0.018194133042923458,
+   "hip_bias": 0.007949598598062728,
+   "hip_gain": 1.006461119127776
+  },
+  "search_start": {
+   "adapter": {
+    "thigh_gain": 1.0,
+    "calf_gain": 1.0,
+    "thigh_bias": 0.0,
+    "calf_bias": 0.0,
+    "front_thigh_scale": 1.1,
+    "rear_thigh_scale": 1.1,
+    "front_calf_scale": 1.2,
+    "rear_calf_scale": 1.2,
+    "wheel_gain": 1.45,
+    "command_gain": 1.05,
+    "front_thigh_bias": 0.0,
+    "rear_thigh_bias": 0.0,
+    "front_calf_bias": 0.0,
+    "rear_calf_bias": 0.0,
+    "hip_bias": 0.0,
+    "hip_gain": 1.0
+   }
+  },
+  "score": 8.45894297777401,
+  "valid": true,
+  "seconds": 430.2
+ },
+ "S4": {
+  "run": "logs/him_rsl_rl/mjlab/stride_control/2026-11-15_05-00-36_rmaid_IDH_S4",
+  "pick": "model_initial",
+  "selection": {
+   "rule": "best passing candidate",
+   "fallback": false
+  },
+  "results": {
+   "model_initial": {
+    "valid": true,
+    "score": 7.461592956838764,
+    "detail": {
+     "nominal_cmd9.5": 7.488702611587813,
+     "nominal_cmd8.5": 7.461592956838764
+    }
+   },
+   "model_0": {
+    "valid": true,
+    "score": 7.39970504824078,
+    "detail": {
+     "nominal_cmd8.5": 7.39970504824078,
+     "nominal_cmd9.5": 7.432851606653412
+    }
+   },
+   "model_39": {
+    "valid": false,
+    "score": 7.263609040525468,
+    "detail": {
+     "nominal_cmd8.5": 7.263609040525468,
+     "nominal_cmd9.5": 7.27882561718267
+    }
+   }
+  },
+  "checkpoint": "logs/him_rsl_rl/mjlab/stride_control/2026-11-15_05-00-36_rmaid_IDH_S4/model_initial.pt",
+  "params": "logs/him_rsl_rl/mjlab/stride_control/2026-11-15_05-00-36_rmaid_IDH_S4/params",
+  "package": "analysis/rmaid/IDH/S4/packages/model_initial",
+  "warm": "analysis/rmaid/IDH/S4/packages/model_initial/final_weights.pt",
+  "env": {
+   "XT_RMA_PHASE": "policy",
+   "STRIDE_ANCHOR": "0.01",
+   "STRIDE_CLEARANCE_WEIGHT": "200",
+   "STRIDE_DECIMATION": "8",
+   "STRIDE_ENTROPY": "0.001",
+   "STRIDE_HEADING_TAU": "20",
+   "STRIDE_LEG_STD": "0.3",
+   "STRIDE_LR": "0.0001",
+   "STRIDE_NOMINAL_FRACTION": "0.65",
+   "STRIDE_PAYLOAD": "rigid",
+   "STRIDE_PROFILE": "fast",
+   "STRIDE_PROGRESS": "4.0",
+   "STRIDE_SAVE_INTERVAL": "50",
+   "STRIDE_SIM_DT": "0.0025",
+   "STRIDE_SPEED_CAP": "9.5",
+   "STRIDE_SURFACES": "none",
+   "STRIDE_SYMMETRY": "0.1",
+   "STRIDE_TRAIN_DELAY": "4",
+   "STRIDE_TRIAGE": "speed",
+   "STRIDE_WHEEL_STD": "0.2",
+   "STRIDE_YAW_RATE": "1",
+   "XT_VARIANT": "IDH"
+  },
+  "seconds": 83.3
+ },
+ "S5": {
+  "run": "logs/him_rsl_rl/mjlab/stride_control/2026-11-15_05-01-59_rmaid_IDH_S5",
+  "pick": "model_450",
+  "selection": {
+   "rule": "best passing candidate",
+   "fallback": false
+  },
+  "results": {
+   "model_initial": {
+    "valid": true,
+    "score": 7.461592956838764,
+    "detail": {
+     "nominal_cmd9.5": 7.488702611587813,
+     "nominal_cmd8.5": 7.461592956838764
+    }
+   },
+   "model_50": {
+    "valid": false,
+    "score": 7.267929514171717,
+    "detail": {
+     "nominal_cmd9.5": 7.308390147293862,
+     "nominal_cmd8.5": 7.267929514171717
+    }
+   },
+   "model_0": {
+    "valid": true,
+    "score": 7.366794447126229,
+    "detail": {
+     "nominal_cmd8.5": 7.366794447126229,
+     "nominal_cmd9.5": 7.393600796285976
+    }
+   },
+   "model_100": {
+    "valid": false,
+    "score": 7.256032120674078,
+    "detail": {
+     "nominal_cmd9.5": 7.313195923215055,
+     "nominal_cmd8.5": 7.256032120674078
+    }
+   },
+   "model_150": {
+    "valid": false,
+    "score": 7.19835336075913,
+    "detail": {
+     "nominal_cmd9.5": 7.254620479988617,
+     "nominal_cmd8.5": 7.19835336075913
+    }
+   },
+   "model_200": {
+    "valid": false,
+    "score": 7.116773026589975,
+    "detail": {
+     "nominal_cmd9.5": 7.1941834872701715,
+     "nominal_cmd8.5": 7.116773026589975
+    }
+   },
+   "model_250": {
+    "valid": false,
+    "score": 7.148347820934941,
+    "detail": {
+     "nominal_cmd9.5": 7.192214721055132,
+     "nominal_cmd8.5": 7.148347820934941
+    }
+   },
+   "model_350": {
+    "valid": true,
+    "score": 7.490800308679445,
+    "detail": {
+     "nominal_cmd8.5": 7.490800308679445,
+     "nominal_cmd9.5": 7.542997442995582
+    }
+   },
+   "model_450": {
+    "valid": true,
+    "score": 7.594865196379761,
+    "detail": {
+     "nominal_cmd9.5": 7.6376555546899825,
+     "nominal_cmd8.5": 7.594865196379761
+    }
+   },
+   "model_400": {
+    "valid": true,
+    "score": 7.531078361573314,
+    "detail": {
+     "nominal_cmd9.5": 7.607672821722753,
+     "nominal_cmd8.5": 7.531078361573314
+    }
+   },
+   "model_300": {
+    "valid": false,
+    "score": 7.229372064119265,
+    "detail": {
+     "nominal_cmd8.5": 7.229372064119265,
+     "nominal_cmd9.5": 7.292230922445071
+    }
+   },
+   "model_500": {
+    "valid": true,
+    "score": 7.572706482082558,
+    "detail": {
+     "nominal_cmd9.5": 7.609273025278651,
+     "nominal_cmd8.5": 7.572706482082558
+    }
+   },
+   "model_599": {
+    "valid": true,
+    "score": 7.525630386143983,
+    "detail": {
+     "nominal_cmd8.5": 7.525630386143983,
+     "nominal_cmd9.5": 7.558369352678141
+    }
+   },
+   "model_550": {
+    "valid": true,
+    "score": 7.483082042608594,
+    "detail": {
+     "nominal_cmd9.5": 7.522593358777583,
+     "nominal_cmd8.5": 7.483082042608594
+    }
+   }
+  },
+  "checkpoint": "logs/him_rsl_rl/mjlab/stride_control/2026-11-15_05-01-59_rmaid_IDH_S5/model_450.pt",
+  "params": "logs/him_rsl_rl/mjlab/stride_control/2026-11-15_05-01-59_rmaid_IDH_S5/params",
+  "package": "analysis/rmaid/IDH/S5/packages/model_450",
+  "warm": "analysis/rmaid/IDH/S5/packages/model_450/final_weights.pt",
+  "env": {
+   "XT_RMA_PHASE": "policy",
+   "STRIDE_ANCHOR": "0.005",
+   "STRIDE_CLEARANCE_WEIGHT": "200",
+   "STRIDE_DECIMATION": "8",
+   "STRIDE_ENTROPY": "0.001",
+   "STRIDE_HEADING_TAU": "20",
+   "STRIDE_LEG_STD": "0.3",
+   "STRIDE_LR": "0.0001",
+   "STRIDE_NOMINAL_FRACTION": "0.65",
+   "STRIDE_PAYLOAD": "rigid",
+   "STRIDE_PROFILE": "fast",
+   "STRIDE_PROGRESS": "6.0",
+   "STRIDE_SAVE_INTERVAL": "50",
+   "STRIDE_SIM_DT": "0.0025",
+   "STRIDE_SPEED_CAP": "9.5",
+   "STRIDE_SURFACES": "none",
+   "STRIDE_SYMMETRY": "0.1",
+   "STRIDE_TRAIN_DELAY": "4",
+   "STRIDE_TRIAGE": "speed",
+   "STRIDE_WHEEL_STD": "0.2",
+   "STRIDE_YAW_RATE": "1",
+   "XT_VARIANT": "IDH"
+  },
+  "seconds": 802.4
+ },
+ "S6": {
+  "run": "logs/him_rsl_rl/mjlab/stride_control/2026-11-15_05-15-21_rmaid_IDH_S6",
+  "pick": "model_initial",
+  "selection": {
+   "rule": "best passing candidate",
+   "fallback": false
+  },
+  "results": {
+   "model_initial": {
+    "valid": true,
+    "score": 7.594865196379761,
+    "detail": {
+     "nominal_cmd9.5": 7.6376555546899825,
+     "nominal_cmd8.5": 7.594865196379761
+    }
+   },
+   "model_39": {
+    "valid": true,
+    "score": 7.557637803132375,
+    "detail": {
+     "nominal_cmd9.5": 7.557637803132375,
+     "nominal_cmd8.5": 7.601032345148932
+    }
+   },
+   "model_0": {
+    "valid": true,
+    "score": 7.594091589414677,
+    "detail": {
+     "nominal_cmd9.5": 7.630372690185236,
+     "nominal_cmd8.5": 7.594091589414677
+    }
+   }
+  },
+  "checkpoint": "logs/him_rsl_rl/mjlab/stride_control/2026-11-15_05-15-21_rmaid_IDH_S6/model_initial.pt",
+  "params": "logs/him_rsl_rl/mjlab/stride_control/2026-11-15_05-15-21_rmaid_IDH_S6/params",
+  "package": "analysis/rmaid/IDH/S6/packages/model_initial",
+  "warm": "analysis/rmaid/IDH/S6/packages/model_initial/final_weights.pt",
+  "env": {
+   "XT_RMA_PHASE": "policy",
+   "STRIDE_ANCHOR": "0.1",
+   "STRIDE_CLEARANCE_WEIGHT": "200",
+   "STRIDE_DECIMATION": "8",
+   "STRIDE_DEFAULT_POSE": "1",
+   "STRIDE_ENTROPY": "0.0005",
+   "STRIDE_FAST_BAND": "0.5",
+   "STRIDE_HEADING_TAU": "20",
+   "STRIDE_IMPRATIO": "100",
+   "STRIDE_LEG_STD": "0.15",
+   "STRIDE_LR": "0.00005",
+   "STRIDE_NOMINAL_FRACTION": "1.0",
+   "STRIDE_PAYLOAD": "rigid",
+   "STRIDE_PROFILE": "fast",
+   "STRIDE_PROGRESS": "6.0",
+   "STRIDE_SAVE_INTERVAL": "50",
+   "STRIDE_SIM_DT": "0.0025",
+   "STRIDE_SPEED_CAP": "9.5",
+   "STRIDE_STRAIGHT_LANES": "18",
+   "STRIDE_SURFACES": "none",
+   "STRIDE_SYMMETRY": "0.1",
+   "STRIDE_TRAIN_DELAY": "0",
+   "STRIDE_TRIAGE": "speed",
+   "STRIDE_WHEEL_STD": "0.15",
+   "STRIDE_YAW_RATE": "1",
+   "XT_VARIANT": "IDH"
+  },
+  "seconds": 88.9
+ },
+ "S7": {
+  "run": "logs/him_rsl_rl/mjlab/stride_control/2026-11-15_05-16-50_rmaid_IDH_S7",
+  "pick": "model_599",
+  "selection": {
+   "rule": "best passing candidate",
+   "fallback": false
+  },
+  "results": {
+   "model_250": {
+    "valid": true,
+    "score": 7.679686508994118,
+    "detail": {
+     "nominal_cmd9.5": 7.725175473782859,
+     "nominal_cmd8.5": 7.679686508994118
+    }
+   },
+   "model_150": {
+    "valid": true,
+    "score": 7.583793955461687,
+    "detail": {
+     "nominal_cmd9.5": 7.657756880675942,
+     "nominal_cmd8.5": 7.583793955461687
+    }
+   },
+   "model_200": {
+    "valid": true,
+    "score": 7.623604899836746,
+    "detail": {
+     "nominal_cmd9.5": 7.672322449725368,
+     "nominal_cmd8.5": 7.623604899836746
+    }
+   },
+   "model_100": {
+    "valid": true,
+    "score": 7.60952806037879,
+    "detail": {
+     "nominal_cmd9.5": 7.653430954076157,
+     "nominal_cmd8.5": 7.60952806037879
+    }
+   },
+   "model_50": {
+    "valid": true,
+    "score": 7.592150751360814,
+    "detail": {
+     "nominal_cmd9.5": 7.63419845880223,
+     "nominal_cmd8.5": 7.592150751360814
+    }
+   },
+   "model_0": {
+    "valid": true,
+    "score": 7.59233263856709,
+    "detail": {
+     "nominal_cmd8.5": 7.59233263856709,
+     "nominal_cmd9.5": 7.6324296042212705
+    }
+   },
+   "model_initial": {
+    "valid": true,
+    "score": 7.594865196379761,
+    "detail": {
+     "nominal_cmd9.5": 7.6376555546899825,
+     "nominal_cmd8.5": 7.594865196379761
+    }
+   },
+   "model_350": {
+    "valid": true,
+    "score": 7.773085320246999,
+    "detail": {
+     "nominal_cmd9.5": 7.818051951062629,
+     "nominal_cmd8.5": 7.773085320246999
+    }
+   },
+   "model_500": {
+    "valid": true,
+    "score": 7.8696625493100525,
+    "detail": {
+     "nominal_cmd9.5": 7.928398673611176,
+     "nominal_cmd8.5": 7.8696625493100525
+    }
+   },
+   "model_450": {
+    "valid": true,
+    "score": 7.801323563595374,
+    "detail": {
+     "nominal_cmd9.5": 7.8622964870904255,
+     "nominal_cmd8.5": 7.801323563595374
+    }
+   },
+   "model_300": {
+    "valid": true,
+    "score": 7.725630654374464,
+    "detail": {
+     "nominal_cmd9.5": 7.772762233733879,
+     "nominal_cmd8.5": 7.725630654374464
+    }
+   },
+   "model_400": {
+    "valid": true,
+    "score": 7.7632012917967375,
+    "detail": {
+     "nominal_cmd9.5": 7.810860015924545,
+     "nominal_cmd8.5": 7.7632012917967375
+    }
+   },
+   "model_599": {
+    "valid": true,
+    "score": 7.909960738656079,
+    "detail": {
+     "nominal_cmd9.5": 7.975209449204488,
+     "nominal_cmd8.5": 7.909960738656079
+    }
+   },
+   "model_550": {
+    "valid": true,
+    "score": 7.884596983171112,
+    "detail": {
+     "nominal_cmd9.5": 7.942088140168373,
+     "nominal_cmd8.5": 7.884596983171112
+    }
+   }
+  },
+  "checkpoint": "logs/him_rsl_rl/mjlab/stride_control/2026-11-15_05-16-50_rmaid_IDH_S7/model_599.pt",
+  "params": "logs/him_rsl_rl/mjlab/stride_control/2026-11-15_05-16-50_rmaid_IDH_S7/params",
+  "package": "analysis/rmaid/IDH/S7/packages/model_599",
+  "warm": "analysis/rmaid/IDH/S7/packages/model_599/final_weights.pt",
+  "env": {
+   "XT_RMA_PHASE": "policy",
+   "STRIDE_ANCHOR": "0.1",
+   "STRIDE_CLEARANCE_WEIGHT": "200",
+   "STRIDE_DECIMATION": "8",
+   "STRIDE_DEFAULT_POSE": "1",
+   "STRIDE_ENTROPY": "0.0005",
+   "STRIDE_FAST_BAND": "0.5",
+   "STRIDE_HEADING_TAU": "20",
+   "STRIDE_IMPRATIO": "100",
+   "STRIDE_LEG_STD": "0.15",
+   "STRIDE_LR": "0.00005",
+   "STRIDE_NOMINAL_FRACTION": "1.0",
+   "STRIDE_PAYLOAD": "rigid",
+   "STRIDE_PROFILE": "fast",
+   "STRIDE_PROGRESS": "6.0",
+   "STRIDE_SAVE_INTERVAL": "50",
+   "STRIDE_SIM_DT": "0.0025",
+   "STRIDE_SPEED_CAP": "9.5",
+   "STRIDE_STRAIGHT_LANES": "18",
+   "STRIDE_SURFACES": "none",
+   "STRIDE_SYMMETRY": "0.1",
+   "STRIDE_TRAIN_DELAY": "0",
+   "STRIDE_TRIAGE": "speed",
+   "STRIDE_WHEEL_STD": "0.15",
+   "STRIDE_YAW_RATE": "1",
+   "XT_VARIANT": "IDH"
+  },
+  "seconds": 953.4
+ },
+ "S8": {
+  "run": "logs/him_rsl_rl/mjlab/stride_control/2026-11-15_05-32-43_rmaid_IDH_S8",
+  "pick": "model_initial",
+  "selection": {
+   "rule": "best passing candidate",
+   "fallback": false
+  },
+  "results": {
+   "model_39": {
+    "valid": true,
+    "score": 7.898710771639872,
+    "detail": {
+     "nominal_cmd9.5": 7.951054985918074,
+     "nominal_cmd8.5": 7.898710771639872
+    }
+   },
+   "model_initial": {
+    "valid": true,
+    "score": 7.909960738656079,
+    "detail": {
+     "nominal_cmd9.5": 7.975209449204488,
+     "nominal_cmd8.5": 7.909960738656079
+    }
+   },
+   "model_0": {
+    "valid": true,
+    "score": 7.865917953364945,
+    "detail": {
+     "nominal_cmd9.5": 7.915067223504559,
+     "nominal_cmd8.5": 7.865917953364945
+    }
+   }
+  },
+  "checkpoint": "logs/him_rsl_rl/mjlab/stride_control/2026-11-15_05-32-43_rmaid_IDH_S8/model_initial.pt",
+  "params": "logs/him_rsl_rl/mjlab/stride_control/2026-11-15_05-32-43_rmaid_IDH_S8/params",
+  "package": "analysis/rmaid/IDH/S8/packages/model_initial",
+  "warm": "analysis/rmaid/IDH/S8/packages/model_initial/final_weights.pt",
+  "env": {
+   "XT_RMA_PHASE": "policy",
+   "STRIDE_ANCHOR": "0.02",
+   "STRIDE_CLEARANCE_WEIGHT": "200",
+   "STRIDE_DECIMATION": "8",
+   "STRIDE_DEFAULT_POSE": "1",
+   "STRIDE_ENTROPY": "0.0005",
+   "STRIDE_FAST_BAND": "0.5",
+   "STRIDE_HEADING_TAU": "20",
+   "STRIDE_IMPRATIO": "100",
+   "STRIDE_LEG_STD": "0.15",
+   "STRIDE_LR": "0.00008",
+   "STRIDE_NOMINAL_FRACTION": "1.0",
+   "STRIDE_PAYLOAD": "rigid",
+   "STRIDE_PROFILE": "fast",
+   "STRIDE_PROGRESS": "10.0",
+   "STRIDE_SAVE_INTERVAL": "50",
+   "STRIDE_SIM_DT": "0.0025",
+   "STRIDE_SPEED_CAP": "9.5",
+   "STRIDE_STRAIGHT_LANES": "18",
+   "STRIDE_SURFACES": "none",
+   "STRIDE_SYMMETRY": "0.1",
+   "STRIDE_TRAIN_DELAY": "0",
+   "STRIDE_TRIAGE": "speed",
+   "STRIDE_WHEEL_STD": "0.15",
+   "STRIDE_YAW_RATE": "1",
+   "XT_VARIANT": "IDH"
+  },
+  "seconds": 88.4
+ },
+ "S9": {
+  "run": "logs/him_rsl_rl/mjlab/stride_control/2026-11-15_05-34-12_rmaid_IDH_S9",
+  "pick": "model_599",
+  "selection": {
+   "rule": "best passing candidate",
+   "fallback": false
+  },
+  "results": {
+   "model_100": {
+    "valid": true,
+    "score": 7.985430025837097,
+    "detail": {
+     "nominal_cmd9.5": 8.093541442532304,
+     "nominal_cmd8.5": 7.985430025837097
+    }
+   },
+   "model_200": {
+    "valid": true,
+    "score": 8.03389565037009,
+    "detail": {
+     "nominal_cmd9.5": 8.106236006372706,
+     "nominal_cmd8.5": 8.03389565037009
+    }
+   },
+   "model_250": {
+    "valid": true,
+    "score": 8.033024946127219,
+    "detail": {
+     "nominal_cmd9.5": 8.08851228038133,
+     "nominal_cmd8.5": 8.033024946127219
+    }
+   },
+   "model_initial": {
+    "valid": true,
+    "score": 7.909960738656079,
+    "detail": {
+     "nominal_cmd9.5": 7.975209449204488,
+     "nominal_cmd8.5": 7.909960738656079
+    }
+   },
+   "model_150": {
+    "valid": true,
+    "score": 8.021800349230059,
+    "detail": {
+     "nominal_cmd8.5": 8.021800349230059,
+     "nominal_cmd9.5": 8.11109170298924
+    }
+   },
+   "model_0": {
+    "valid": true,
+    "score": 7.879562052490728,
+    "detail": {
+     "nominal_cmd9.5": 7.928391448336895,
+     "nominal_cmd8.5": 7.879562052490728
+    }
+   },
+   "model_50": {
+    "valid": true,
+    "score": 7.935050992127386,
+    "detail": {
+     "nominal_cmd9.5": 7.986792897400792,
+     "nominal_cmd8.5": 7.935050992127386
+    }
+   },
+   "model_300": {
+    "valid": true,
+    "score": 8.039568238427565,
+    "detail": {
+     "nominal_cmd9.5": 8.109322918360364,
+     "nominal_cmd8.5": 8.039568238427565
+    }
+   },
+   "model_599": {
+    "valid": true,
+    "score": 8.22150637257186,
+    "detail": {
+     "nominal_cmd9.5": 8.256042191057272,
+     "nominal_cmd8.5": 8.22150637257186
+    }
+   },
+   "model_550": {
+    "valid": true,
+    "score": 8.189542611103857,
+    "detail": {
+     "nominal_cmd9.5": 8.23027915921768,
+     "nominal_cmd8.5": 8.189542611103857
+    }
+   },
+   "model_350": {
+    "valid": true,
+    "score": 8.032449847254846,
+    "detail": {
+     "nominal_cmd9.5": 8.094690911745682,
+     "nominal_cmd8.5": 8.032449847254846
+    }
+   },
+   "model_450": {
+    "valid": true,
+    "score": 8.105007310218513,
+    "detail": {
+     "nominal_cmd8.5": 8.105007310218513,
+     "nominal_cmd9.5": 8.16101956970805
+    }
+   },
+   "model_500": {
+    "valid": true,
+    "score": 8.11563342147933,
+    "detail": {
+     "nominal_cmd8.5": 8.11563342147933,
+     "nominal_cmd9.5": 8.166622911035542
+    }
+   },
+   "model_400": {
+    "valid": true,
+    "score": 8.071262853074973,
+    "detail": {
+     "nominal_cmd9.5": 8.126584922428263,
+     "nominal_cmd8.5": 8.071262853074973
+    }
+   }
+  },
+  "checkpoint": "logs/him_rsl_rl/mjlab/stride_control/2026-11-15_05-34-12_rmaid_IDH_S9/model_599.pt",
+  "params": "logs/him_rsl_rl/mjlab/stride_control/2026-11-15_05-34-12_rmaid_IDH_S9/params",
+  "package": "analysis/rmaid/IDH/S9/packages/model_599",
+  "warm": "analysis/rmaid/IDH/S9/packages/model_599/final_weights.pt",
+  "env": {
+   "XT_RMA_PHASE": "policy",
+   "STRIDE_ANCHOR": "0.02",
+   "STRIDE_CLEARANCE_WEIGHT": "200",
+   "STRIDE_DECIMATION": "8",
+   "STRIDE_DEFAULT_POSE": "1",
+   "STRIDE_ENTROPY": "0.0005",
+   "STRIDE_FAST_BAND": "0.5",
+   "STRIDE_HEADING_TAU": "20",
+   "STRIDE_IMPRATIO": "100",
+   "STRIDE_LEG_STD": "0.15",
+   "STRIDE_LR": "0.00008",
+   "STRIDE_NOMINAL_FRACTION": "1.0",
+   "STRIDE_PAYLOAD": "rigid",
+   "STRIDE_PROFILE": "fast",
+   "STRIDE_PROGRESS": "10.0",
+   "STRIDE_SAVE_INTERVAL": "50",
+   "STRIDE_SIM_DT": "0.0025",
+   "STRIDE_SPEED_CAP": "9.5",
+   "STRIDE_STRAIGHT_LANES": "18",
+   "STRIDE_SURFACES": "none",
+   "STRIDE_SYMMETRY": "0.1",
+   "STRIDE_TRAIN_DELAY": "0",
+   "STRIDE_TRIAGE": "speed",
+   "STRIDE_WHEEL_STD": "0.15",
+   "STRIDE_YAW_RATE": "1",
+   "XT_VARIANT": "IDH"
+  },
+  "seconds": 956.1
+ },
+ "V1": {
+  "run": "logs/him_rsl_rl/mjlab/stride_control/2026-11-15_05-50-08_rmaid_IDH_V1",
+  "pick": "model_0",
+  "selection": {
+   "rule": "best passing candidate",
+   "fallback": false
+  },
+  "results": {
+   "model_0": {
+    "valid": true,
+    "score": 11.825204856307524,
+    "detail": {
+     "recovery_flat_5.5": 6.457910294790047,
+     "recovery_lane:0.08_3.5": 4.694614009091455,
+     "recovery_lane:0.12_3.5": 4.422476347170016
+    }
+   },
+   "model_39": {
+    "valid": true,
+    "score": 11.752259644289888,
+    "detail": {
+     "recovery_flat_5.5": 6.508504360192174,
+     "recovery_lane:0.12_3.5": 4.168463491807669,
+     "recovery_lane:0.08_3.5": 4.726336580964827
+    }
+   },
+   "model_initial": {
+    "valid": true,
+    "score": 11.666628277505524,
+    "detail": {
+     "recovery_flat_5.5": 6.431772485619965,
+     "recovery_lane:0.08_3.5": 4.658975860359515,
+     "recovery_lane:0.12_3.5": 4.315840247540032
+    }
+   }
+  },
+  "checkpoint": "logs/him_rsl_rl/mjlab/stride_control/2026-11-15_05-50-08_rmaid_IDH_V1/model_0.pt",
+  "params": "logs/him_rsl_rl/mjlab/stride_control/2026-11-15_05-50-08_rmaid_IDH_V1/params",
+  "package": "analysis/rmaid/IDH/V1/packages/model_0",
+  "warm": "analysis/rmaid/IDH/V1/packages/model_0/final_weights.pt",
+  "env": {
+   "XT_RMA_PHASE": "policy",
+   "STRIDE_ANCHOR": "0.02",
+   "STRIDE_CLEARANCE_WEIGHT": "200",
+   "STRIDE_CONTACT_WEIGHT": "750",
+   "STRIDE_DECIMATION": "4",
+   "STRIDE_DEFAULT_POSE": "1",
+   "STRIDE_ENTROPY": "0.001",
+   "STRIDE_HEADING_TAU": "20",
+   "STRIDE_IMPRATIO": "10",
+   "STRIDE_LEG_STD": "0.25",
+   "STRIDE_LR": "0.00008",
+   "STRIDE_NOMINAL_FRACTION": "0.5",
+   "STRIDE_PAYLOAD": "rigid",
+   "STRIDE_PROFILE": "recovery",
+   "STRIDE_PROGRESS": "0.75",
+   "STRIDE_SAVE_INTERVAL": "100",
+   "STRIDE_SIM_DT": "0.005",
+   "STRIDE_SPEED_CAP": "5.5",
+   "STRIDE_STRAIGHT_LANES": "16",
+   "STRIDE_SURFACES": "mixed",
+   "STRIDE_SYMMETRY": "0.1",
+   "STRIDE_TRAIN_DELAY": "1",
+   "STRIDE_TRIAGE": "recovery",
+   "STRIDE_WHEEL_STD": "0.2",
+   "STRIDE_YAW_RATE": "1",
+   "XT_VARIANT": "IDH"
+  },
+  "seconds": 285.6
+ },
+ "V2": {
+  "run": "logs/him_rsl_rl/mjlab/stride_control/2026-11-15_05-54-54_rmaid_IDH_V2",
+  "pick": "model_100",
+  "selection": {
+   "rule": "best passing candidate",
+   "fallback": false
+  },
+  "results": {
+   "model_100": {
+    "valid": true,
+    "score": 12.117788437264926,
+    "detail": {
+     "recovery_flat_5.5": 6.521120038710697,
+     "recovery_lane:0.08_3.5": 5.179407830569166,
+     "recovery_lane:0.12_3.5": 4.486590241900795
+    }
+   },
+   "model_200": {
+    "valid": true,
+    "score": 11.999385995942353,
+    "detail": {
+     "recovery_flat_5.5": 6.484972490483423,
+     "recovery_lane:0.08_3.5": 5.048242614263195,
+     "recovery_lane:0.12_3.5": 4.578413018943439
+    }
+   },
+   "model_initial": {
+    "valid": true,
+    "score": 11.825204856307524,
+    "detail": {
+     "recovery_flat_5.5": 6.457910294790047,
+     "recovery_lane:0.08_3.5": 4.694614009091455,
+     "recovery_lane:0.12_3.5": 4.422476347170016
+    }
+   },
+   "model_0": {
+    "valid": true,
+    "score": 11.701639700401865,
+    "detail": {
+     "recovery_flat_5.5": 6.443349786728902,
+     "recovery_lane:0.08_3.5": 4.6560727212408235,
+     "recovery_lane:0.12_3.5": 4.343649879705889
+    }
+   },
+   "model_300": {
+    "valid": false,
+    "score": 9.44093167257979,
+    "detail": {
+     "recovery_flat_5.5": 6.472445508340837,
+     "recovery_lane:0.08_3.5": 5.050783027998163,
+     "recovery_lane:0.12_3.5": 4.655511618708871
+    }
+   },
+   "model_400": {
+    "valid": true,
+    "score": 11.64335116785626,
+    "detail": {
+     "recovery_flat_5.5": 6.431135590726759,
+     "recovery_lane:0.08_3.5": 4.773845380763503,
+     "recovery_lane:0.12_3.5": 4.834097676530088
+    }
+   },
+   "model_500": {
+    "valid": true,
+    "score": 11.565148306547643,
+    "detail": {
+     "recovery_flat_5.5": 6.388530604425749,
+     "recovery_lane:0.08_3.5": 4.953637022829683,
+     "recovery_lane:0.12_3.5": 4.736609765403177
+    }
+   },
+   "model_599": {
+    "valid": true,
+    "score": 11.499892905157948,
+    "detail": {
+     "recovery_flat_5.5": 6.356488152612572,
+     "recovery_lane:0.08_3.5": 5.017957112790467,
+     "recovery_lane:0.12_3.5": 4.716539536504432
+    }
+   }
+  },
+  "checkpoint": "logs/him_rsl_rl/mjlab/stride_control/2026-11-15_05-54-54_rmaid_IDH_V2/model_100.pt",
+  "params": "logs/him_rsl_rl/mjlab/stride_control/2026-11-15_05-54-54_rmaid_IDH_V2/params",
+  "package": "analysis/rmaid/IDH/V2/packages/model_100",
+  "warm": "analysis/rmaid/IDH/V2/packages/model_100/final_weights.pt",
+  "env": {
+   "XT_RMA_PHASE": "policy",
+   "STRIDE_ANCHOR": "0.02",
+   "STRIDE_CLEARANCE_WEIGHT": "200",
+   "STRIDE_CONTACT_WEIGHT": "750",
+   "STRIDE_DECIMATION": "4",
+   "STRIDE_DEFAULT_POSE": "1",
+   "STRIDE_ENTROPY": "0.001",
+   "STRIDE_HEADING_TAU": "20",
+   "STRIDE_IMPRATIO": "10",
+   "STRIDE_LEG_STD": "0.25",
+   "STRIDE_LR": "0.00008",
+   "STRIDE_NOMINAL_FRACTION": "0.5",
+   "STRIDE_PAYLOAD": "rigid",
+   "STRIDE_PROFILE": "recovery",
+   "STRIDE_PROGRESS": "0.75",
+   "STRIDE_SAVE_INTERVAL": "100",
+   "STRIDE_SIM_DT": "0.005",
+   "STRIDE_SPEED_CAP": "5.5",
+   "STRIDE_STRAIGHT_LANES": "16",
+   "STRIDE_SURFACES": "mixed",
+   "STRIDE_SYMMETRY": "0.1",
+   "STRIDE_TRAIN_DELAY": "1",
+   "STRIDE_TRIAGE": "recovery",
+   "STRIDE_WHEEL_STD": "0.2",
+   "STRIDE_YAW_RATE": "1",
+   "XT_VARIANT": "IDH"
+  },
+  "seconds": 3625.8
+ },
+ "A_control": {
+  "skipped": "variant has no RMA",
+  "seconds": 0.0
+ },
+ "A_robust": {
+  "skipped": "variant has no RMA",
+  "seconds": 0.0
+ },
+ "A_sprint": {
+  "skipped": "variant has no RMA",
+  "seconds": 0.0
+ },
+ "A_recovery": {
+  "skipped": "variant has no RMA",
+  "seconds": 0.0
+ },
+ "F": {
+  "policy": "analysis/rmaid/IDH/final/final.pt",
+  "slots": {
+   "control": "analysis/rmaid/IDH/slots/F_control",
+   "robust": "analysis/rmaid/IDH/slots/F_robust",
+   "sprint": "analysis/rmaid/IDH/slots/F_sprint",
+   "recovery": "analysis/rmaid/IDH/slots/F_recovery"
+  },
+  "seconds": 1.4
+ },
+ "E": {
+  "results": {
+   "fine": "ok",
+   "team": "ok",
+   "terrain": "failed (2); see E_terrain.log",
+   "surfaces": "failed (2); see E_surfaces.log"
+  },
+  "folder": "analysis/rmaid/IDH/evaluation",
+  "seconds": 189.0
+ }
+}

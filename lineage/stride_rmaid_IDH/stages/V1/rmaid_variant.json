@@ -1,0 +1,15 @@
+{
+  "variant": "IDH",
+  "rma": false,
+  "idh": true,
+  "z_dim": 8,
+  "hist": 25,
+  "phase": "policy",
+  "adapt_coef": 1.0,
+  "adapt_lr": 0.0005,
+  "idh_alpha": 0.003,
+  "idh_rho": 0.05,
+  "idh_calib_iters": 10,
+  "idh_warm_alpha": 0.1,
+  "idh_w": null
+}
