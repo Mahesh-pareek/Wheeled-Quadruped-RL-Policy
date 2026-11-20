@@ -1,0 +1,94 @@
+{
+  "runs": [
+    {
+      "name": "fresh_team_cmd8.5_s43703",
+      "cmd_vx": 8.5,
+      "job": {
+        "name": "fresh_team_cmd8.5_s43703",
+        "cmd_vx": 8.5,
+        "seed": 43703
+      },
+      "protocol": "team backtester5ms,impratio10,motor noise1%; last4s world displacement/time",
+      "policy": "submission/final.pt",
+      "accepted_dash": true,
+      "steady_forward_world_mps": 8.700519716958269,
+      "dash_avg_v": 7.508264559770819,
+      "dash_time": 13.318656955136966,
+      "fell": false,
+      "self_collision": false,
+      "fall_reason": null,
+      "lost_lane": false,
+      "max_abs_y": 0.355502911950323,
+      "useful_progress_m": 99.56742844797446,
+      "max_tilt_deg": 23.881221768344982,
+      "mission_success": false,
+      "mission_failure_reasons": [
+        "tracking_tolerance_exceeded"
+      ],
+      "max_sustained_forward_2s_mps": 8.67830897118572,
+      "realized_seed": 2648802105,
+      "version": "v3",
+      "within_command_envelope": true
+    },
+    {
+      "name": "fresh_team_cmd8.5_s43701",
+      "cmd_vx": 8.5,
+      "job": {
+        "name": "fresh_team_cmd8.5_s43701",
+        "cmd_vx": 8.5,
+        "seed": 43701
+      },
+      "protocol": "team backtester5ms,impratio10,motor noise1%; last4s world displacement/time",
+      "policy": "submission/final.pt",
+      "accepted_dash": true,
+      "steady_forward_world_mps": 8.708805307658775,
+      "dash_avg_v": 7.433552469592282,
+      "dash_time": 13.452518215087656,
+      "fell": false,
+      "self_collision": false,
+      "fall_reason": null,
+      "lost_lane": false,
+      "max_abs_y": 0.338861625179911,
+      "useful_progress_m": 99.61739211513833,
+      "max_tilt_deg": 21.647786797027738,
+      "mission_success": false,
+      "mission_failure_reasons": [
+        "tracking_tolerance_exceeded"
+      ],
+      "max_sustained_forward_2s_mps": 8.685371086216515,
+      "realized_seed": 2560144237,
+      "version": "v3",
+      "within_command_envelope": true
+    },
+    {
+      "name": "fresh_team_cmd8.5_s43711",
+      "cmd_vx": 8.5,
+      "job": {
+        "name": "fresh_team_cmd8.5_s43711",
+        "cmd_vx": 8.5,
+        "seed": 43711
+      },
+      "protocol": "team backtester5ms,impratio10,motor noise1%; last4s world displacement/time",
+      "policy": "submission/final.pt",
+      "accepted_dash": true,
+      "steady_forward_world_mps": 8.747832394442817,
+      "dash_avg_v": 7.490881341920968,
+      "dash_time": 13.349564014633813,
+      "fell": false,
+      "self_collision": false,
+      "fall_reason": null,
+      "lost_lane": false,
+      "max_abs_y": 0.7108882422435312,
+      "useful_progress_m": 99.5709433588891,
+      "max_tilt_deg": 22.147418237230646,
+      "mission_success": false,
+      "mission_failure_reasons": [
+        "tracking_tolerance_exceeded"
+      ],
+      "max_sustained_forward_2s_mps": 8.723362157494352,
+      "realized_seed": 1278015548,
+      "version": "v3",
+      "within_command_envelope": true
+    }
+  ]
+}

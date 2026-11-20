@@ -1,0 +1,152 @@
+diff --git a/legs_only/pair_rewards.py b/legs_only/pair_rewards.py
+index 925ab41..acafbcf 100644
+--- a/legs_only/pair_rewards.py
++++ b/legs_only/pair_rewards.py
+@@ -26,36 +26,3 @@ def pair_similarity(env, command_name: str, std: float = 0.5, asset_cfg=_ROBOT):
+     v = asset.data.root_link_lin_vel_b[:, 0]
+     progress = (v / cmd.clamp(min=0.5)).clamp(0.0, 1.0)          # standing still earns nothing
+     return torch.exp(-err / std ** 2) * progress
+-
+-
+-def pair_antiphase(env, command_name: str, sensor_name: str = "wheels_ground_contact",
+-                   asset_cfg=_ROBOT):
+-    """1 when only the front pair or only the rear pair is on the ground, else 0; times progress.
+-    Trot (one front + one rear down), pronk (all down) and flight all score 0."""
+-    c = env.scene[sensor_name].data.found > 0                    # [N, 4]: FL FR RL RR
+-    front, rear = c[:, 0] | c[:, 1], c[:, 2] | c[:, 3]
+-    cmd = env.command_manager.get_command(command_name)[:, 0]
+-    v = env.scene[asset_cfg.name].data.root_link_lin_vel_b[:, 0]
+-    progress = (v / cmd.clamp(min=0.5)).clamp(0.0, 1.0)          # standing still earns nothing
+-    return (front ^ rear).float() * progress
+-
+-
+-def roll_level(env, rate_w: float = 0.01, asset_cfg=_ROBOT):
+-    """Roll only: g_y^2 (sideways lean) + rate_w * wx^2 (roll rate). Pitch is left free."""
+-    d = env.scene[asset_cfg.name].data
+-    return d.projected_gravity_b[:, 1].square() + rate_w * d.root_link_ang_vel_b[:, 0].square()
+-
+-
+-def gallop_gap(env, command_name: str, sensor_name: str = "wheels_ground_contact",
+-               target: float = 0.04, std: float = 0.02, command_threshold: float = 0.1):
+-    """At each touchdown, exp(-((t - target) / std)^2), t = time since the same pair's
+-    other foot touched down. 40 ms = ~14% of v1's 280 ms stride (gallop: 10-20%)."""
+-    d = env.scene[sensor_name].data
+-    first = env.scene[sensor_name].compute_first_contact(env.step_dt)        # [N, 4]
+-    down = d.found > 0
+-    since_td = torch.where(down, d.current_contact_time,                     # mate still down
+-                           d.last_contact_time + d.current_air_time)         # mate already up
+-    mate = since_td[:, [1, 0, 3, 2]]                                         # FL<->FR, RL<->RR
+-    r = torch.exp(-((mate - target) / std).square()) * first.float()
+-    cmd = env.command_manager.get_command(command_name)[:, :2].norm(dim=1)
+-    return r.sum(dim=1) * (cmd > command_threshold)
+diff --git a/legs_only/register.py b/legs_only/register.py
+index c4a6ad2..56ad7fd 100644
+--- a/legs_only/register.py
++++ b/legs_only/register.py
+@@ -82,14 +82,8 @@ def legs_only_cfg(play: bool = False):
+     # Each wheel action computes target = scale * action. Scale 0 => target is 0 rad/s
+     # whatever the network outputs. The action is KEPT (not deleted) so the network
+     # stays 16 outputs / 60x6 inputs, which lets stage 2 warm-start these weights.
+-    free = os.environ.get("LEGS_FREE_WHEELS", "0") == "1"    # v10: starter wheels, driven by the policy
+-    if not free:
+-        for leg in LEG_ORDER:
+-            cfg.actions[f"Vel_{leg}"].scale = {".*_wheel_joint": 0.0}
+-    if free:                                                  # it10_sfw: 10 rad/s per action unit
+-        ws = float(os.environ.get("LEGS_WHEEL_SCALE", "10.0"))
+-        for leg in LEG_ORDER:
+-            cfg.actions[f"Vel_{leg}"].scale = {".*_wheel_joint": ws}
++    for leg in LEG_ORDER:
++        cfg.actions[f"Vel_{leg}"].scale = {".*_wheel_joint": 0.0}
+ 
+     # ---- 2. lock the wheel with armature, not damping ----
+     # The stock wheel has damping 0.5, so a zero target is a viscous brake: at 1 m/s
+@@ -97,7 +91,7 @@ def legs_only_cfg(play: bool = False):
+     # Armature (rotor inertia) 20: friction can only apply ~2.9 N.m to a wheel, so it
+     # never spins up -- it becomes a rigid round foot with no rolling drag.
+     # A PHYSICS DEVIATION, stage 1 only. LEGS_WHEEL_ARMATURE=0.01 restores the stock wheel.
+-    arm = float(os.environ.get("LEGS_WHEEL_ARMATURE", "0.01" if free else "20.0"))
++    arm = float(os.environ.get("LEGS_WHEEL_ARMATURE", "20.0"))
+     art = cfg.scene.entities["robot"].articulation
+     new_acts = tuple(
+         dataclasses.replace(a, armature=arm)
+@@ -206,14 +200,6 @@ def legs_only_cfg(play: bool = False):
+             func=yaw_rewards.abad_mirror,
+             weight=float(os.environ.get("LEGS_W_ABAD", "-0.5")),
+         )
+-        cfg.rewards["yaw_rate"] = RewardTermCfg(              # v12: v6w5's command-relative pair
+-            func=yaw_rewards.yaw_rate_rel_l2,
+-            weight=float(os.environ.get("LEGS_W_YAWRATE", "-0.5")),
+-            params={"command_name": "twist"})
+-        cfg.rewards["yaw_hold"] = RewardTermCfg(
+-            func=yaw_rewards.yaw_hold_rel,
+-            weight=float(os.environ.get("LEGS_W_YAWHOLD", "-1.5")),
+-            params={"command_name": "twist"})
+     # v6: bound test. Reward matching front/rear pairs; drop every wobble/tilt term.
+     if os.environ.get("LEGS_BOUND", "0") == "1":
+         cfg.rewards["pair_similarity"] = RewardTermCfg(
+@@ -222,20 +208,6 @@ def legs_only_cfg(play: bool = False):
+             params={"command_name": "twist"})
+         for k in ("tilt_barrier", "ang_vel_xy", "flat_orientation", "lin_vel_z"):
+             cfg.rewards.pop(k, None)
+-    # v8: Raibert 1986 (tables 6.2/6.3): front and rear pairs out of step, roll levelled.
+-    if os.environ.get("LEGS_BOUND_V2", "0") == "1":                # used with LEGS_BOUND=1
+-        cfg.rewards["pair_antiphase"] = RewardTermCfg(
+-            func=pair_rewards.pair_antiphase,
+-            weight=float(os.environ.get("LEGS_W_ANTI", "1.0")),
+-            params={"command_name": "twist"})
+-        cfg.rewards["roll_level"] = RewardTermCfg(func=pair_rewards.roll_level, weight=-1.0)
+-    # v9: gallop. Pay each pair's trailing foot for landing ~40 ms after its mate.
+-    if os.environ.get("LEGS_GALLOP", "0") == "1":
+-        cfg.rewards["gallop_gap"] = RewardTermCfg(
+-            func=pair_rewards.gallop_gap,
+-            weight=float(os.environ.get("LEGS_W_GALLOP", "2.0")),
+-            params={"command_name": "twist",
+-                    "target": float(os.environ.get("LEGS_GALLOP_GAP", "0.04"))})
+     # Widen tracking kernels so high commands still pay and standing still doesn't.
+     for name, k in (("track_lin_vel_x", 0.4), ("track_avg_lin_vel_xy", 0.27)):
+         r = cfg.rewards.get(name)
+@@ -304,18 +276,10 @@ def legs_only_cfg(play: bool = False):
+ 
+     return cfg
+ 
+-def _rl_cfg():                                                # it10: XT_ENTROPY / XT_STD_MAX
+-    rl = dhav1w_phase1_ppo_runner_cfg()
+-    rl.algorithm.entropy_coef = float(os.environ.get("LEGS_ENTROPY", "0.01"))
+-    std_max = os.environ.get("LEGS_STD_MAX")
+-    if std_max is not None:
+-        rl.actor.distribution_cfg["std_range"] = (1.0e-6, float(std_max))
+-    return rl
+-
+ register_mjlab_task(
+     task_id=TASK_ID,
+     env_cfg=legs_only_cfg(),
+     play_env_cfg=legs_only_cfg(play=True),
+-    rl_cfg=_rl_cfg(),
++    rl_cfg=dhav1w_phase1_ppo_runner_cfg(),
+     runner_cls=Dhav1wVelocityRunner,
+ )
+\ No newline at end of file
+diff --git a/legs_only/yaw_rewards.py b/legs_only/yaw_rewards.py
+index 2bd759f..21d0fd1 100644
+--- a/legs_only/yaw_rewards.py
++++ b/legs_only/yaw_rewards.py
+@@ -26,19 +26,3 @@ def abad_mirror(env: "ManagerBasedRlEnv", asset_cfg: SceneEntityCfg = _ROBOT) ->
+     for left, right in ids:
+         out = out + torch.sum(torch.square(q[:, left] + q[:, right]), dim=-1)
+     return out
+-
+-
+-def yaw_rate_rel_l2(env, command_name: str, asset_cfg: SceneEntityCfg = _ROBOT):
+-    """(w_z - cmd_wz)^2, body frame. Zero when the robot turns exactly as asked."""
+-    asset = env.scene[asset_cfg.name]
+-    cmd = env.command_manager.get_command(command_name)
+-    return torch.square(asset.data.root_link_ang_vel_b[:, 2] - cmd[:, 2])
+-
+-
+-def yaw_hold_rel(env, command_name: str, speed_threshold: float = 0.5,
+-                 asset_cfg: SceneEntityCfg = _ROBOT):
+-    """|w_z - cmd_wz| while driving forward; L1 so a small steady drift still costs."""
+-    asset = env.scene[asset_cfg.name]
+-    cmd = env.command_manager.get_command(command_name)
+-    gate = (cmd[:, 0].abs() > speed_threshold).float()
+-    return (asset.data.root_link_ang_vel_b[:, 2] - cmd[:, 2]).abs() * gate

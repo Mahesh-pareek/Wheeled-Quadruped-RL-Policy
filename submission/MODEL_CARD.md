@@ -1,116 +1,68 @@
-# Model card — DHAV-Hy high-speed locomotion
+# Model card: speed bands v1 (`final.pt`)
 
-> **This is a worked example, not a baseline.** It ships so you can see the
-> shape of a filled-in card and so the submission folder has something the
-> eval can load. The policy is deliberately undertrained and tracks only one
-> axis — see **Known limitations**. Replace every section with your own.
+One TorchScript policy for the DHAV-1W that holds two complete policies and picks one by the commanded forward speed:
 
-A forward velocity-tracking policy for DHAV-Hy, trained as an end-to-end check
-that the repository's train → evaluate loop works.
-
-## Overview
-
-- **Task:** `xTerra-Mjlab-Velocity-HighSpeed-Dhav1w-Phase1`
-- **Robot:** DHAV-Hy wheeled quadruped, 16 DoF — 12 leg joints
-  (FL/FR/RL/RR × hip/thigh/calf) + 4 driven wheels
-- **Algorithm:** `rsl_rl` PPO (rsl-rl-lib 5.4.0) via `XTerraOnPolicyRunner`;
-  actor and critic MLP `[512, 256, 128]`, ELU, adaptive-KL LR schedule
-- **Control:** 50 Hz. Leg joints take position targets, wheels take velocity
-  targets. Action scales: hip 0.125, thigh/calf 0.25, wheel 5.0.
-
-## Interfaces
-
-**Actor observation — 360 dims.** A 6-frame history, **term-major**: each term
-holds its own 6 frames contiguously, oldest first. Per frame, 60 dims:
-
-| term | dims |
-|---|---|
-| velocity command | 3 |
-| base angular velocity | 3 |
-| projected gravity | 3 |
-| joint positions (rel. to default, wheels zeroed) | 16 |
-| joint velocities | 16 |
-| last action | 16 |
-| base-pose command (height, pitch, roll) | 3 |
-
-Term-major matters. A step-major layout of the same numbers is a different
-input and the policy will behave like noise with no error raised.
-
-**Action — 16 dims**, interleaved per leg in order FL, FR, RL, RR; within each
-leg hip, thigh, calf, wheel. The first three are position targets, the fourth
-is a wheel velocity target.
-
-**Critic observation — 414 dims**, privileged: proprioception plus true base
-linear velocity and terrain features. Not available at deploy time.
-
-The authoritative machine-readable version of all of this is `deploy.yaml`.
-
-## Training
-
-- **Command:** `scripts/train_hs_dhav1w.sh` (task above), `--num_envs 1024`
-- **Stages:** 40 iterations from scratch → warm-started → 200 → resumed to
-  1000. Total ~1040 iterations, ~35 min wall clock.
-- **Seed:** 42 · **num_steps_per_env:** 24 · **LR:** 1e-3 adaptive-KL
-  (`desired_kl` 0.01) · **epochs:** 5 · **minibatches:** 8 · **γ** 0.99 ·
-  **λ** 0.95 · **entropy** 0.01 · **clip** 0.2
-- **Curriculum:** terrain levels (distance-based) and a fleet-wide forward
-  speed cap scaling 0.5 → 1.0 m/s with mean terrain level.
-- **Stack:** mjlab 1.5.3, MuJoCo 3.10.1, MuJoCo-Warp 3.10.0.3, Warp 1.15.0,
-  rsl-rl-lib 5.4.0, PyTorch 2.13.0, NumPy 2.4.6, Python 3.12.13
-- **Hardware:** 1× NVIDIA RTX 3060 Laptop (6 GB)
-
-## Artifacts
-
-| File | Purpose | SHA256 |
+| commanded speed | policy that drives | why |
 |---|---|---|
-| `final.pt` | rsl_rl checkpoint, iteration 1000 | `886715d9b2f1590dd43fc55468d804b59e035efa65f05ecacd0ed3e629e35e58` |
-| `deploy.yaml` | action/observation/gain contract (schema v2) | `53cf4105e144f4cbb8959f145f1252783ff446b2913465666a725a1803a83f54` |
-| `agent.yaml` | runner config, incl. the activation function | `5d2e89e412d71712fba799bc6851690efc1abdd6924f81f6383e1c3a9b5f502b` |
+| below 1.5 m/s | **outer**: the PR #17 router with a second slow net and a brake ramp | fewest falls at low speed |
+| 1.5 to 5.5 m/s | **gallop**: the gallop chain's push-trained stage (`gallop_chain/stages/14_push16to20`) | about a quarter of PR #17's unsafe runs in this range |
+| above 5.5 m/s | **outer** again (its Stride v3 sprint expert) | the only network that reaches 8.7 m/s |
+
+## Interface
+- **Input:** the stock 360-value deploy observation (`deploy.yaml`), 50 Hz.
+- **Output:** 16 actions (12 leg joints, 4 wheels).
+- **Commands:** vx -1..8.5 m/s, vy ±0.5 m/s, wz ±1 rad/s, plus the pose commands. `deploy.yaml` is PR #17's contract, unchanged. The gallop's own training contract differs in three ways: its physics step (it trained at 2.5 ms with decimation 8; the evaluator runs 5 ms with decimation 4, and the policy rate is 20 ms in both), a narrower reverse range (-0.5 m/s) and wider pose ranges.
+- **Internal state:** both policies keep heading filters and run on every call, so `final.pt` must be called exactly once per control step. `reset()` resets both.
+- **Size and cost:** about 2.96 M parameters, 12 MB. 1.9-2.5 ms per call on one laptop CPU core (Intel Core Ultra 5 226V). Not yet timed on a Raspberry Pi 4B.
+
+## How it chooses
+- **Band speed `s`.** It follows a rising command at once and a falling one at no more than 3 m/s². So a brake from a sprint does not hand a fast-moving robot straight to the slow nets.
+- **Hysteresis.** The gallop takes over when `s` reaches 1.5 m/s and gives control back below 1.2 m/s. The outer policy takes over at 5.5 m/s and gives control back below 5.0 m/s.
+- **Handover.** A linear crossfade of the two action vectors over 0.2 s.
+- **Always the outer policy:** reverse commands (vx < 0) and any non-zero pose command, because only the outer policy was trained on those ranges.
+
+## The two policies
+**Gallop (1.5-5.5 m/s).** A single MLP (372-512-256-128-16, ELU) that runs a transverse gallop on the legs while driving the wheels. It comes from fourteen warm-started PPO stages (`gallop_chain/README.md`). The last two stages only raise the random push strength: from 1.1 to 1.6 m/s in stage 13, then to 2.0 m/s in stage 14. `final_weights.pt` is stage 14's `model_1200`. The gallop inside `final.pt` is that checkpoint packaged by `iterations/it10_heading/make_submission.py` (rebuild difference 0.0).
+
+**Outer (below 1.5 and above 5.5 m/s).** PR #17's router, rebuilt with the same steps and inputs, plus two additions:
+- **Shove net.** The slow branch holds two copies of PR #17's slow net, spikepush600: the original, and the same training recipe re-run on the current `dhav1w.xml`. The new copy survives shoves better but holds heading worse in calm running. So it drives only while the gyro reports a shove, meaning |wz − wz_cmd| or 0.7 |wx| goes above 1.4-2.2 rad/s; it then holds for 1 s.
+- **Brake ramp.** A brake that starts above 2.5 m/s lowers the forward command the router sees at no more than 3 m/s². This stops the nose-dive when braking from 4 m/s to 0 with 10 kg on board.
+
+The Stride v3 sprint expert, with its warm-up and retry, is byte-identical to PR #17. `speed_bands/README.md` lists every input with its checksum and where its training code is. PR #17's training code and checkpoints are in `pr17_router/`, and the gallop's are in `gallop_chain/`.
 
 ## Evaluation
+**Arena.** Levels L0a-L6 cover holdout, rubble, stress, seams, speed changes, mid-speed shoves and payloads. Each scenario runs 8 times with randomised payload, friction, motor strength and sensor noise, at seeds 42 and 43, in MuJoCo RK4 at the standard 5 ms step. That is 2,576 runs per policy.
+- **Unsafe run:** the robot falls (tilt over 70°) or any two of its parts touch.
+- **Progress:** distance along the command ÷ distance asked for, capped at 1.
 
-`scripts/eval_policy_dhav1w.py`, flat terrain, 8 s per command, 2.5 s
-transient discarded. Nominal stance height 0.44049 m.
+| policy | falls | self-collisions | unsafe runs | progress | sag levels (L1v-L6v), unsafe | best 2 s, flat dash cmd 8.5 |
+|---|---|---|---|---|---|---|
+| **this policy** | **107** | **280** | **387** | **0.744** | **392** | **8.73 m/s** |
+| PR #17 | 192 | 679 | 871 | 0.716 | 831 | 8.73 m/s |
+| outer policy alone | 164 | 664 | 828 | 0.715 | not run | 8.73 m/s |
+| gallop alone | 125 | 169 | 294 | 0.737 | 295 | 5.93 m/s |
 
-| Command | Measured | Height (m) | Fell |
-|---|---|---|---|
-| vx −1.00 | vx −0.912 (err 0.088) | 0.414 | no |
-| vx −0.50 | vx −0.525 (err 0.028) | 0.406 | no |
-| vx 0.00 | vx −0.013 (err 0.013) | 0.430 | no |
-| vx +0.50 | vx +0.498 (err 0.006) | 0.398 | no |
-| vx +1.00 | vx +0.976 (err 0.024) | 0.427 | no |
-| vy −0.50 | vy −0.000 | 0.427 | no |
-| vy +0.50 | vy +0.001 | 0.426 | no |
-| ωz −0.50 | yaw err RMS 0.493 | 0.419 | no |
-| ωz +0.50 | yaw err RMS 0.490 | 0.414 | no |
+The sag levels repeat L1-L6 with the motor supply voltage scaled down (2,064 runs per policy).
 
-Aggregate over 9 runs: `vx_err_rms` 0.031 m/s, `track_lin_exp` 0.854,
-CoT 0.259, `alive_frac` 1.00, no falls.
+**By commanded speed**, against PR #17 (falls / unsafe runs, then progress):
+
+| band (m/s) | this policy | PR #17 |
+|---|---|---|
+| 0-1.5 | 44 / 65, 0.70 | 40 / 92, 0.70 |
+| 1.5-3.5 | 10 / 64, 0.88 | 98 / 312, 0.81 |
+| 3.5-5.5 | 30 / 100, 0.79 | 31 / 280, 0.79 |
+| 5.5-7 | 23 / 127, 0.67 | 15 / 150, 0.65 |
+| 7.5-8 | 0 / 31, 0.56 | 8 / 37, 0.53 |
+
+**Repo speed battery** (`scripts/eval_hs_dhav1w.sh submission/final.pt`, flat): 41 of 41 runs, no falls.
 
 ## Known limitations
+- **5.5-7 m/s is the weak band.** Stride drives there and self-collides far more than the gallop: 127 unsafe runs, against 38 for the gallop on its own. Moving the upper switch to about 7 m/s would trade speed in that range for safety. Not tested yet.
+- **Stairs.** The gallop stops dead at the first 10 cm step (progress 0.04-0.08). It doesn't fall: 1 unsafe run out of 48 on stairs, where PR #17 has 4. But it doesn't climb either. The policy can't tell from its own sensors that it's stuck: at 2-3 m/s on flat ground the gallop rolls with even stiller legs than when stuck, and the wheels spin in both cases.
+- **Hard brakes from a sprint** switch networks twice while still moving: Stride, then the gallop, then the slow nets. The arena shows no falls above 7.5 m/s, but this path has not been tested on its own.
+- **Stage 14 trained with a payload bug.** In the code it ran, every simulated robot shared one payload draw instead of each getting its own (details in `gallop_chain/stages/14_push16to20/STAGE.md`). All evaluation numbers above come from that trained policy.
+- **Sim only.** Nothing here has run on the real robot.
 
-- **Lateral and yaw are not tracked at all.** A ±0.5 m/s lateral command
-  produces 0.000 m/s, and a ±0.5 rad/s yaw command yields a yaw error RMS of
-  ~0.49 — the entire command. The policy learned forward and backward driving
-  and nothing else. Controllability and yaw-at-speed are judged, so this alone
-  would score poorly.
-- **Undertrained.** ~1040 iterations is far short of convergence; the run was
-  stopped deliberately once the loop was verified.
-- **Top speed is 1.0 m/s**, the curriculum ceiling, not the plant's. Rolling
-  alone reaches 3.44 m/s and the legs can take the robot beyond that.
-- **Flat terrain only in the table above.** It trained on the mixed terrain but
-  was not evaluated on it.
-- **Not hardware-validated.** Simulation only.
-- **Zero-command stance sits ~0.011 m below nominal** (0.430 vs 0.44049).
-  Within tolerance, but see the stance note in the main README.
-
-## Reproducing
-
-```bash
-scripts/eval_hs_dhav1w.sh submission/final.pt
-```
-
-## Provenance
-
-Config and code: this repository. Robot description (MJCF/STL/URDF):
-xTerra Robotics.
+## Checksums (sha256)
+- `final.pt`: `47fffaa62debd5ccea9e501b03b1c78ffd2479f0f67874ec088b34fdc0f43423`. TorchScript debug members removed. `speed_bands/build/build.sh` rebuilds it with max action difference 0.0 over 4,000 steps that cross every band edge (the archive bytes, and so the checksum, change with build time).
+- `final_weights.pt`: `88b8a65a3ed8440774599a70d00b1379b5489c299a862b47e31859349c1284ab` (gallop stage 14, `model_1200`).

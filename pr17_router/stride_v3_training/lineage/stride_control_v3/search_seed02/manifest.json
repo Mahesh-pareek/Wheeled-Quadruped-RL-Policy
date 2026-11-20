@@ -1,0 +1,40 @@
+{
+  "source_bundle_sha256": "adaa495c584bdbd22a2464d4b2a703546b78e4f945c69358cb8008ba9495511e",
+  "derived_weights_sha256": "417b31af9bd84d8d8d647f2393cd6982ed45ff5ee5485d518ac2720cc7ca722e",
+  "adapter": {
+    "wheel_gain": 1.3856877788242545,
+    "calf_gain": 1.0,
+    "thigh_gain": 1.0,
+    "thigh_bias": 0.0,
+    "calf_bias": 0.0,
+    "front_thigh_scale": 1.319196119277595,
+    "rear_thigh_scale": 1.3615683804133472,
+    "front_calf_scale": 1.2818172434494142,
+    "rear_calf_scale": 1.2460981792004262,
+    "command_gain": 1.2791630709645798,
+    "front_thigh_bias": -0.07628669439056528,
+    "rear_thigh_bias": -0.08014123510755987,
+    "front_calf_bias": -0.02736235101784768,
+    "rear_calf_bias": -0.045171157693172155,
+    "hip_bias": 0.015702051853795754,
+    "hip_gain": 1.041153649516606
+  },
+  "heading_state": {
+    "stateful": true,
+    "kind": "heading_error_filters",
+    "batch_size": 1,
+    "call": "one chronological call every 0.02 seconds",
+    "reset": "call reset() at episode start; full observation backfill also resets",
+    "tau_i_s": 20.0,
+    "tau_e_s": 0.5,
+    "integral_clip_rad": 1.5,
+    "reset_when_stopped": false,
+    "legacy_gyro_backfill_reset": false,
+    "yaw_rate_blend": 1.0
+  },
+  "samples": 1024,
+  "maximum_output_error": 3.814697265625e-06,
+  "status": "derived training warm start, not a submission",
+  "valid_parity_scope": "zero lateral, standing or forward commands7\u20139.5m/s; low-speed heading gate differs",
+  "critic": "inherited; requires value refitting"
+}

@@ -1,0 +1,22 @@
+# pr17_router: PR #17's training code and checkpoints
+
+The outer policy in `submission/final.pt` is PR #17's router: Stride v3 above 2.5 m/s, the spikepush600 slow net below 2.0 m/s. This folder holds everything PR #17 changed or added, so that this branch carries every piece of code behind `final.pt`. It is a copy of PR #17's branch: 882 files, PR #17's 812 changed files plus the starter-code files its training trees refer to. One table cell in four copies of `iterations/it9_straight/README.md` was reworded, and the three `TREE.sha256` entries for it were updated to match.
+
+It sits in its own folder because PR #17 and the gallop chain changed 31 of the same files (`iterations/hard_conditions.py`, `scripts/chain/chain_stage.sh`, the scene XMLs and others) in different ways. Putting both at the repo root would break one lineage or the other. **Treat this folder as the repo root for anything PR #17 describes:** run its commands from inside `pr17_router/`.
+
+## What is where
+- **`router_v2/`:** PR #17's router build (`build/`), its two inputs (`inputs/stride_v3`, `inputs/spikepush600`, byte-identical to `speed_bands/inputs/`), and `training/{it21b,spike600,spikepush600}/`. Each training folder has the slow-net ancestor's checkpoint, its params, a README and its exact training code (`code_overrides/` on top of this folder, listed in `TREE.sha256`).
+- **`legs_only/`:** the two legs-only models the slow net starts from (`models/v5lim`, `models/v6w5`), each with its checkpoint, params and the code that trained it.
+- **`stride_v3_training/`:** Stride v3's training code, as an overlay on the starter code (`main`). Its README says how to lay it over a separate checkout of `main`. The stage checkpoints are in PR #14. Its benchmark suites (`iterations/stride_control/benchmarks/v3/surface_suite.json` and `terrain_suite.json`) use 7 generated scenes that PR #17 left out, because `.gitignore` skips `xmls/scene_*`. They are added here under `stride_v3_training/xterra_loco/mjlab/assets/dhav1w/xmls/`. They were regenerated with the branch's own generators: `scripts/stride_control/surface_suite.py --seed 42701` and `_scene_builder.resolve_scene`. Those generators are deterministic: they reproduce committed scenes such as `scene_surface_dirt_s22.xml` byte for byte. The overlay's own `backtester/` holds only 4 files, so copy `pr17_router/backtester/` into the overlay as well (`cp -rn pr17_router/backtester/. ../stride/backtester/`), or `surface_suite.py` fails on `backtester.terrain_catalog`.
+- **`iterations/`, `scripts/`, `xterra_loco/`:** the root code PR #17's training trees were built from.
+- **`arena/`, `backtester/`, `docs/`:** PR #17's arena levels L0a-L4mid, the scorer, and the evaluation package.
+
+## Rebuilding a slow-net training tree
+```bash
+cd pr17_router
+bash router_v2/training/rebuild_tree.sh spikepush600 /tmp/tree_spikepush600
+```
+This rebuilds and checks the tree for each of `it21b`, `spike600` and `spikepush600`: 179, 180 and 181 files, all matching `TREE.sha256`.
+
+## The new-XML slow net
+`speed_bands/inputs/spikepush600_newxml` is this lineage trained again with the same code and the same picks: v5lim `model_3999`, v6w5 `model_2999`, it21b `model_1600`, spike600 `model_600`, spikepush600 `model_600`. One thing changed. The two legs-only stages trained on this repo's current `dhav1w.xml` (wheel inertia 0.0007 / 0.0012 kg m²), where PR #17's used the earlier one (0.0012 / 0.0022), as `legs_only/README.md` explains. Every stage from it10_sfw on already used the current model in PR #17 too. The final checkpoint and its run's params are in `speed_bands/training/spikepush600_newxml/`.
