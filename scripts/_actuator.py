@@ -50,6 +50,45 @@ def add_actuator_args(parser: argparse.ArgumentParser) -> None:
         "--actuator-report", action="store_true",
         help="Print the resolved per-joint torque-speed parameters and exit "
              "codes for how each was sourced.")
+    parser.add_argument(
+        "--motor-noise-std", type=float, default=0.01,
+        help="RMS motor torque disturbance as a fraction of torque capacity "
+             "(default 0.01 = 1%%; use 0 to disable).")
+    parser.add_argument(
+        "--motor-noise-correlation-s", type=float, default=0.02,
+        help="First-order correlation time for motor torque noise in seconds "
+             "(default 0.02).")
+
+
+class MotorResponseNoise:
+    """Seeded, low-pass Gaussian torque disturbance applied at the motor output."""
+
+    def __init__(self, n_motors: int, *, std_fraction: float,
+                 correlation_s: float, seed: int) -> None:
+        self.std_fraction = float(std_fraction)
+        self.correlation_s = float(correlation_s)
+        if not np.isfinite(self.std_fraction) or not 0.0 <= self.std_fraction <= 1.0:
+            raise ValueError("--motor-noise-std must be finite and between 0 and 1")
+        if (not np.isfinite(self.correlation_s) or
+                (self.std_fraction > 0.0 and self.correlation_s <= 0.0)):
+            raise ValueError("--motor-noise-correlation-s must be finite and positive")
+        self.rng = np.random.default_rng(int(seed))
+        self.state = np.zeros(int(n_motors), dtype=np.float64)
+
+    def apply(self, torque_command, torque_capacity, dt: float) -> np.ndarray:
+        """Perturb commanded torque; caller applies asymmetric motor clipping."""
+        torque = np.asarray(torque_command, dtype=np.float64)
+        if self.std_fraction == 0.0:
+            return torque.copy()
+        dt = float(dt)
+        if not np.isfinite(dt) or dt <= 0.0:
+            raise ValueError("motor-noise timestep must be finite and positive")
+        decay = float(np.exp(-dt / self.correlation_s))
+        innovation_scale = float(np.sqrt(max(0.0, 1.0 - decay * decay)))
+        self.state *= decay
+        self.state += innovation_scale * self.rng.standard_normal(self.state.shape)
+        capacity = np.asarray(torque_capacity, dtype=np.float64)
+        return torque + self.std_fraction * capacity * self.state
 
 
 class ActuatorModel:
@@ -113,6 +152,17 @@ class ActuatorModel:
         """Apply the torque-speed limit. Returns (tau_applied, tau_min, tau_max)."""
         lo, hi = self.limits(dq)
         return np.clip(np.asarray(tau_desired, dtype=np.float64), lo, hi), lo, hi
+
+    def scale_capacity(self, scale: float) -> None:
+        """Scale torque capacity while preserving each motor's no-load speed."""
+        scale = float(scale)
+        if not np.isfinite(scale) or scale <= 0.0:
+            raise ValueError(f"actuator capacity scale must be positive, got {scale!r}")
+        self.effort *= scale
+        self.sat[self.active] *= scale
+        with np.errstate(invalid="ignore", divide="ignore"):
+            self.v_corner = np.where(
+                self.active, self.v_nl * (1.0 + self.effort / self.sat), np.inf)
 
     def describe(self) -> str:
         if not self.any_dc:

@@ -1,0 +1,9 @@
+#!/bin/bash
+#PBS -S /bin/bash
+#PBS -l select=1:ncpus=16
+# table_newgate.py. qsub -v: ITER, XT_BUNDLE
+set -uo pipefail
+module load Apptainer/1.4.5 2>/dev/null || true
+echo "[job] $(hostname) $(date -Is)"
+"$ITER/scripts/stride_rmaid/run.sh" env OMP_NUM_THREADS=1 python -u kit_tests/table_newgate.py
+rc=$?; echo "[job] $(date -Is) exit $rc"; exit $rc

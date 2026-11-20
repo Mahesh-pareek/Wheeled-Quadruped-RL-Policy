@@ -1,0 +1,328 @@
+{
+  "name": "Traction gate holdout trajectories",
+  "schema_version": 3,
+  "scenarios": [
+    {
+      "id": "traction_holdout_mu0.06_load0.0",
+      "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_stride_traction_holdout_mu0.06.xml",
+      "cmd_vel": [
+        8.0,
+        0,
+        0
+      ],
+      "duration_s": 20.0,
+      "payload_kg": 0.0,
+      "payload_com_x": 0,
+      "payload_com_y": 0,
+      "payload_com_z": 0.14,
+      "category": "stress",
+      "sim_timestep": 0.005,
+      "terminate_on_safety": true,
+      "coverage_bounds_m": [
+        -255.0,
+        255.0,
+        -5.5,
+        5.5
+      ]
+    },
+    {
+      "id": "traction_holdout_mu0.06_load5.0",
+      "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_stride_traction_holdout_mu0.06.xml",
+      "cmd_vel": [
+        8.0,
+        0,
+        0
+      ],
+      "duration_s": 20.0,
+      "payload_kg": 5.0,
+      "payload_com_x": 0.07,
+      "payload_com_y": 0.07,
+      "payload_com_z": 0.14,
+      "category": "stress",
+      "sim_timestep": 0.005,
+      "terminate_on_safety": true,
+      "coverage_bounds_m": [
+        -255.0,
+        255.0,
+        -5.5,
+        5.5
+      ]
+    },
+    {
+      "id": "traction_holdout_mu0.10_load0.0",
+      "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_stride_traction_holdout_mu0.10.xml",
+      "cmd_vel": [
+        8.0,
+        0,
+        0
+      ],
+      "duration_s": 20.0,
+      "payload_kg": 0.0,
+      "payload_com_x": 0,
+      "payload_com_y": 0,
+      "payload_com_z": 0.14,
+      "category": "stress",
+      "sim_timestep": 0.005,
+      "terminate_on_safety": true,
+      "coverage_bounds_m": [
+        -255.0,
+        255.0,
+        -5.5,
+        5.5
+      ]
+    },
+    {
+      "id": "traction_holdout_mu0.10_load5.0",
+      "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_stride_traction_holdout_mu0.10.xml",
+      "cmd_vel": [
+        8.0,
+        0,
+        0
+      ],
+      "duration_s": 20.0,
+      "payload_kg": 5.0,
+      "payload_com_x": 0.07,
+      "payload_com_y": 0.07,
+      "payload_com_z": 0.14,
+      "category": "stress",
+      "sim_timestep": 0.005,
+      "terminate_on_safety": true,
+      "coverage_bounds_m": [
+        -255.0,
+        255.0,
+        -5.5,
+        5.5
+      ]
+    },
+    {
+      "id": "traction_holdout_mu0.14_load0.0",
+      "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_stride_traction_holdout_mu0.14.xml",
+      "cmd_vel": [
+        8.0,
+        0,
+        0
+      ],
+      "duration_s": 20.0,
+      "payload_kg": 0.0,
+      "payload_com_x": 0,
+      "payload_com_y": 0,
+      "payload_com_z": 0.14,
+      "category": "stress",
+      "sim_timestep": 0.005,
+      "terminate_on_safety": true,
+      "coverage_bounds_m": [
+        -255.0,
+        255.0,
+        -5.5,
+        5.5
+      ]
+    },
+    {
+      "id": "traction_holdout_mu0.14_load5.0",
+      "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_stride_traction_holdout_mu0.14.xml",
+      "cmd_vel": [
+        8.0,
+        0,
+        0
+      ],
+      "duration_s": 20.0,
+      "payload_kg": 5.0,
+      "payload_com_x": 0.07,
+      "payload_com_y": 0.07,
+      "payload_com_z": 0.14,
+      "category": "stress",
+      "sim_timestep": 0.005,
+      "terminate_on_safety": true,
+      "coverage_bounds_m": [
+        -255.0,
+        255.0,
+        -5.5,
+        5.5
+      ]
+    },
+    {
+      "id": "traction_holdout_mu0.25_load0.0",
+      "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_stride_traction_holdout_mu0.25.xml",
+      "cmd_vel": [
+        8.0,
+        0,
+        0
+      ],
+      "duration_s": 20.0,
+      "payload_kg": 0.0,
+      "payload_com_x": 0,
+      "payload_com_y": 0,
+      "payload_com_z": 0.14,
+      "category": "stress",
+      "sim_timestep": 0.005,
+      "terminate_on_safety": true,
+      "coverage_bounds_m": [
+        -255.0,
+        255.0,
+        -5.5,
+        5.5
+      ]
+    },
+    {
+      "id": "traction_holdout_mu0.25_load5.0",
+      "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_stride_traction_holdout_mu0.25.xml",
+      "cmd_vel": [
+        8.0,
+        0,
+        0
+      ],
+      "duration_s": 20.0,
+      "payload_kg": 5.0,
+      "payload_com_x": 0.07,
+      "payload_com_y": 0.07,
+      "payload_com_z": 0.14,
+      "category": "stress",
+      "sim_timestep": 0.005,
+      "terminate_on_safety": true,
+      "coverage_bounds_m": [
+        -255.0,
+        255.0,
+        -5.5,
+        5.5
+      ]
+    },
+    {
+      "id": "traction_holdout_mu0.50_load0.0",
+      "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_stride_traction_holdout_mu0.50.xml",
+      "cmd_vel": [
+        8.0,
+        0,
+        0
+      ],
+      "duration_s": 20.0,
+      "payload_kg": 0.0,
+      "payload_com_x": 0,
+      "payload_com_y": 0,
+      "payload_com_z": 0.14,
+      "category": "stress",
+      "sim_timestep": 0.005,
+      "terminate_on_safety": true,
+      "coverage_bounds_m": [
+        -255.0,
+        255.0,
+        -5.5,
+        5.5
+      ]
+    },
+    {
+      "id": "traction_holdout_mu0.50_load5.0",
+      "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_stride_traction_holdout_mu0.50.xml",
+      "cmd_vel": [
+        8.0,
+        0,
+        0
+      ],
+      "duration_s": 20.0,
+      "payload_kg": 5.0,
+      "payload_com_x": 0.07,
+      "payload_com_y": 0.07,
+      "payload_com_z": 0.14,
+      "category": "stress",
+      "sim_timestep": 0.005,
+      "terminate_on_safety": true,
+      "coverage_bounds_m": [
+        -255.0,
+        255.0,
+        -5.5,
+        5.5
+      ]
+    },
+    {
+      "id": "traction_holdout_mu0.70_load0.0",
+      "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_stride_traction_holdout_mu0.70.xml",
+      "cmd_vel": [
+        8.0,
+        0,
+        0
+      ],
+      "duration_s": 20.0,
+      "payload_kg": 0.0,
+      "payload_com_x": 0,
+      "payload_com_y": 0,
+      "payload_com_z": 0.14,
+      "category": "stress",
+      "sim_timestep": 0.005,
+      "terminate_on_safety": true,
+      "coverage_bounds_m": [
+        -255.0,
+        255.0,
+        -5.5,
+        5.5
+      ]
+    },
+    {
+      "id": "traction_holdout_mu0.70_load5.0",
+      "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_stride_traction_holdout_mu0.70.xml",
+      "cmd_vel": [
+        8.0,
+        0,
+        0
+      ],
+      "duration_s": 20.0,
+      "payload_kg": 5.0,
+      "payload_com_x": 0.07,
+      "payload_com_y": 0.07,
+      "payload_com_z": 0.14,
+      "category": "stress",
+      "sim_timestep": 0.005,
+      "terminate_on_safety": true,
+      "coverage_bounds_m": [
+        -255.0,
+        255.0,
+        -5.5,
+        5.5
+      ]
+    },
+    {
+      "id": "traction_holdout_mu0.90_load0.0",
+      "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_stride_traction_holdout_mu0.90.xml",
+      "cmd_vel": [
+        8.0,
+        0,
+        0
+      ],
+      "duration_s": 20.0,
+      "payload_kg": 0.0,
+      "payload_com_x": 0,
+      "payload_com_y": 0,
+      "payload_com_z": 0.14,
+      "category": "stress",
+      "sim_timestep": 0.005,
+      "terminate_on_safety": true,
+      "coverage_bounds_m": [
+        -255.0,
+        255.0,
+        -5.5,
+        5.5
+      ]
+    },
+    {
+      "id": "traction_holdout_mu0.90_load5.0",
+      "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_stride_traction_holdout_mu0.90.xml",
+      "cmd_vel": [
+        8.0,
+        0,
+        0
+      ],
+      "duration_s": 20.0,
+      "payload_kg": 5.0,
+      "payload_com_x": 0.07,
+      "payload_com_y": 0.07,
+      "payload_com_z": 0.14,
+      "category": "stress",
+      "sim_timestep": 0.005,
+      "terminate_on_safety": true,
+      "coverage_bounds_m": [
+        -255.0,
+        255.0,
+        -5.5,
+        5.5
+      ]
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+#!/bin/bash
+#PBS -S /bin/bash
+#PBS -l select=1:ncpus=16:ngpus=1
+# One variant's whole PR #14 chain (or its debug smoke). Queue, walltime, -P, -N,
+# -o are set by launch.sh (cluster rules: -P <project>, 16 CPUs per GPU,
+# absolute log paths). qsub -v: ITER, VARIANT, MODE (run|smoke), XT_BUNDLE.
+# Safe to submit again: chain.py continues after the last finished step.
+set -uo pipefail
+module load Apptainer/1.4.5 2>/dev/null || true
+echo "[job] $(hostname) $(date -Is) variant=$VARIANT mode=${MODE:-run}"
+nvidia-smi --query-gpu=name,memory.total --format=csv,noheader
+W="$ITER/scripts/stride_rmaid/run.sh"
+EXTRA=""
+[ "${MODE:-run}" = smoke ] && EXTRA="--smoke"
+"$W" python -u scripts/stride_rmaid/chain.py --variant "$VARIANT" $EXTRA --device cuda:0 --workers 14
+rc=$?
+"$W" python scripts/stride_rmaid/chain.py --variant "$VARIANT" $EXTRA --status
+echo "[job] $(date -Is) exit $rc"
+exit $rc

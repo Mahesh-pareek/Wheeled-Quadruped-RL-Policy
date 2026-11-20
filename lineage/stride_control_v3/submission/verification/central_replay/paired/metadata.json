@@ -1,0 +1,56 @@
+{
+  "torch": "2.13.0",
+  "mujoco": "3.10.0",
+  "jobs": [
+    {
+      "name": "v3check_fresh_nominal_8.5",
+      "kind": "dash",
+      "cmd_vx": 8.5,
+      "duration": 35.0,
+      "terrain": "flat",
+      "payload_kg": 0.0,
+      "payload_pos": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "mu": 0.8,
+      "score_included": true,
+      "stand": 0.0,
+      "ramp": 0.0,
+      "steer": false,
+      "stop_at_x": 100.0,
+      "guard_diagnostics": true,
+      "gait_diagnostics": true
+    },
+    {
+      "name": "v2_shared_rough_failure_regression_0.12_within_cmd8",
+      "kind": "dash",
+      "cmd_vx": 8.0,
+      "duration": 45.0,
+      "terrain": "lane:0.12",
+      "payload_kg": 0.0,
+      "payload_pos": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "mu": 0.8,
+      "score_included": true,
+      "stand": 0.5,
+      "ramp": 1.0,
+      "steer": true,
+      "stop_at_x": 100.0,
+      "guard_diagnostics": true
+    }
+  ],
+  "robot_sha256": "bf8c277906ab0d9710fb5b4d85e9466d24ad0eb38d5b3861e52f892baa1e5d40",
+  "evaluation_sha256": "d10ff5c78d87f504fe1db0a68c6991c5b6eb86a4c34231b989d6b030eb183d70",
+  "policies": {
+    "submission/final.pt": "939c7ec4f6dec998ae45d926476f1150945b37c47e66354a8a0a60e831c4e8f3",
+    "lineage/stride_control_v3/frozen_v2/final.pt": "d5cc0b522059fef297b5b3b35db556ec3cda9b3fa4631c58ddb7f86860ae049d"
+  },
+  "lane_half_m": 5.0,
+  "configs": [],
+  "target": "8.5 m/s last-four-second world-forward mean with a completed safe 100 m; peak and whole-course average separate"
+}

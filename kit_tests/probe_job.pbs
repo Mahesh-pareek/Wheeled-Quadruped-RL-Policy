@@ -1,0 +1,9 @@
+#!/bin/bash
+#PBS -S /bin/bash
+#PBS -l select=1:ncpus=16
+# Speed probe (kit_tests/speed_probe.py). qsub -v: ITER, XT_BUNDLE, ARGS (extra arguments, optional)
+set -uo pipefail
+module load Apptainer/1.4.5 2>/dev/null || true
+echo "[job] $(hostname) $(date -Is) args=${ARGS:-}"
+"$ITER/scripts/stride_rmaid/run.sh" python -u kit_tests/speed_probe.py ${ARGS:-}
+rc=$?; echo "[job] $(date -Is) exit $rc"; exit $rc

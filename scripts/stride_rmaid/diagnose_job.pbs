@@ -1,0 +1,17 @@
+#!/bin/bash
+#PBS -S /bin/bash
+#PBS -l select=1:ncpus=16:ngpus=1
+# Evaluation-only diagnostics after the stride_rmaid runs (scripts/stride_rmaid/diagnose.py).
+# qsub -v: ITER, PARTS (optional, colon-separated, e.g. scenes:fine). Safe to resubmit: finished parts are skipped.
+set -uo pipefail
+module load Apptainer/1.4.5 2>/dev/null || true
+echo "[job] $(hostname) $(date -Is) parts=${PARTS:-all}"
+W="$ITER/scripts/stride_rmaid/run.sh"
+if [ -n "${PARTS:-}" ]; then
+  "$W" env OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 python -u scripts/stride_rmaid/diagnose.py --parts ${PARTS//:/ } --workers 14
+else
+  "$W" env OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 python -u scripts/stride_rmaid/diagnose.py --workers 14
+fi
+rc=$?
+echo "[job] $(date -Is) exit $rc"
+exit $rc

@@ -1,0 +1,344 @@
+{
+ "PR14": [
+  {
+   "case": "0001_traction_holdout_mu0-06_load0-0_t001",
+   "safety_pass": true,
+   "failures": [],
+   "progress_m": 54.22899475448096,
+   "max_tilt": 16.45101948661148,
+   "self_collision": false
+  },
+  {
+   "case": "0002_traction_holdout_mu0-06_load5-0_t001",
+   "safety_pass": true,
+   "failures": [],
+   "progress_m": 53.53371771954601,
+   "max_tilt": 16.13421390687069,
+   "self_collision": false
+  },
+  {
+   "case": "0003_traction_holdout_mu0-10_load0-0_t001",
+   "safety_pass": true,
+   "failures": [],
+   "progress_m": 69.7040927267018,
+   "max_tilt": 15.39452725945701,
+   "self_collision": false
+  },
+  {
+   "case": "0004_traction_holdout_mu0-10_load5-0_t001",
+   "safety_pass": true,
+   "failures": [],
+   "progress_m": 70.96420689365831,
+   "max_tilt": 14.224498443762078,
+   "self_collision": false
+  },
+  {
+   "case": "0005_traction_holdout_mu0-14_load0-0_t001",
+   "safety_pass": true,
+   "failures": [],
+   "progress_m": 76.80426250130431,
+   "max_tilt": 16.629151754270257,
+   "self_collision": false
+  },
+  {
+   "case": "0006_traction_holdout_mu0-14_load5-0_t001",
+   "safety_pass": true,
+   "failures": [],
+   "progress_m": 78.62449119896367,
+   "max_tilt": 16.399956422474368,
+   "self_collision": false
+  },
+  {
+   "case": "0007_traction_holdout_mu0-25_load0-0_t001",
+   "safety_pass": true,
+   "failures": [],
+   "progress_m": 85.6249966305691,
+   "max_tilt": 14.714888886830252,
+   "self_collision": false
+  },
+  {
+   "case": "0008_traction_holdout_mu0-25_load5-0_t001",
+   "safety_pass": true,
+   "failures": [],
+   "progress_m": 84.49337748615575,
+   "max_tilt": 19.74145863787449,
+   "self_collision": false
+  },
+  {
+   "case": "0009_traction_holdout_mu0-50_load0-0_t001",
+   "safety_pass": true,
+   "failures": [],
+   "progress_m": 145.0913094954072,
+   "max_tilt": 10.816756906940046,
+   "self_collision": false
+  },
+  {
+   "case": "0010_traction_holdout_mu0-50_load5-0_t001",
+   "safety_pass": true,
+   "failures": [],
+   "progress_m": 138.1260954381492,
+   "max_tilt": 12.908044088443368,
+   "self_collision": false
+  },
+  {
+   "case": "0011_traction_holdout_mu0-70_load0-0_t001",
+   "safety_pass": true,
+   "failures": [],
+   "progress_m": 70.71026122722562,
+   "max_tilt": 19.037825275917104,
+   "self_collision": false
+  },
+  {
+   "case": "0012_traction_holdout_mu0-70_load5-0_t001",
+   "safety_pass": true,
+   "failures": [],
+   "progress_m": 141.7989221925462,
+   "max_tilt": 12.955274428604925,
+   "self_collision": false
+  },
+  {
+   "case": "0013_traction_holdout_mu0-90_load0-0_t001",
+   "safety_pass": true,
+   "failures": [],
+   "progress_m": 71.17359564858266,
+   "max_tilt": 24.020148590387958,
+   "self_collision": false
+  },
+  {
+   "case": "0014_traction_holdout_mu0-90_load5-0_t001",
+   "safety_pass": true,
+   "failures": [],
+   "progress_m": 142.33162208309994,
+   "max_tilt": 14.122910714069405,
+   "self_collision": false
+  }
+ ],
+ "IDH": [
+  {
+   "case": "0001_traction_holdout_mu0-06_load0-0_t001",
+   "safety_pass": true,
+   "failures": [],
+   "progress_m": 53.884599988723984,
+   "max_tilt": 16.471620617891983,
+   "self_collision": false
+  },
+  {
+   "case": "0002_traction_holdout_mu0-06_load5-0_t001",
+   "safety_pass": true,
+   "failures": [],
+   "progress_m": 57.40167649236552,
+   "max_tilt": 17.071009165760902,
+   "self_collision": false
+  },
+  {
+   "case": "0003_traction_holdout_mu0-10_load0-0_t001",
+   "safety_pass": true,
+   "failures": [],
+   "progress_m": 70.46980438144385,
+   "max_tilt": 15.479353735425022,
+   "self_collision": false
+  },
+  {
+   "case": "0004_traction_holdout_mu0-10_load5-0_t001",
+   "safety_pass": true,
+   "failures": [],
+   "progress_m": 73.25576562499894,
+   "max_tilt": 17.368337777542173,
+   "self_collision": false
+  },
+  {
+   "case": "0005_traction_holdout_mu0-14_load0-0_t001",
+   "safety_pass": true,
+   "failures": [],
+   "progress_m": 78.72365956908185,
+   "max_tilt": 19.080585951059895,
+   "self_collision": false
+  },
+  {
+   "case": "0006_traction_holdout_mu0-14_load5-0_t001",
+   "safety_pass": true,
+   "failures": [],
+   "progress_m": 82.2169775867435,
+   "max_tilt": 14.136325621388849,
+   "self_collision": false
+  },
+  {
+   "case": "0007_traction_holdout_mu0-25_load0-0_t001",
+   "safety_pass": true,
+   "failures": [],
+   "progress_m": 134.6746208531757,
+   "max_tilt": 15.101408144338622,
+   "self_collision": false
+  },
+  {
+   "case": "0008_traction_holdout_mu0-25_load5-0_t001",
+   "safety_pass": true,
+   "failures": [],
+   "progress_m": 82.12925812315093,
+   "max_tilt": 15.77349920138668,
+   "self_collision": false
+  },
+  {
+   "case": "0009_traction_holdout_mu0-50_load0-0_t001",
+   "safety_pass": true,
+   "failures": [],
+   "progress_m": 143.21537157618624,
+   "max_tilt": 9.794710215821869,
+   "self_collision": false
+  },
+  {
+   "case": "0010_traction_holdout_mu0-50_load5-0_t001",
+   "safety_pass": true,
+   "failures": [],
+   "progress_m": 132.20612360310392,
+   "max_tilt": 10.645619731829576,
+   "self_collision": false
+  },
+  {
+   "case": "0011_traction_holdout_mu0-70_load0-0_t001",
+   "safety_pass": true,
+   "failures": [],
+   "progress_m": 145.72546747517518,
+   "max_tilt": 10.365242988431996,
+   "self_collision": false
+  },
+  {
+   "case": "0012_traction_holdout_mu0-70_load5-0_t001",
+   "safety_pass": true,
+   "failures": [],
+   "progress_m": 118.71555623477445,
+   "max_tilt": 19.492784704797547,
+   "self_collision": false
+  },
+  {
+   "case": "0013_traction_holdout_mu0-90_load0-0_t001",
+   "safety_pass": true,
+   "failures": [],
+   "progress_m": 146.7461804004378,
+   "max_tilt": 11.604537922938597,
+   "self_collision": false
+  },
+  {
+   "case": "0014_traction_holdout_mu0-90_load5-0_t001",
+   "safety_pass": true,
+   "failures": [],
+   "progress_m": 136.30224931222565,
+   "max_tilt": 15.51984857922082,
+   "self_collision": false
+  }
+ ],
+ "IDH_newgate_v2": [
+  {
+   "case": "0001_traction_holdout_mu0-06_load0-0_t001",
+   "safety_pass": true,
+   "failures": [],
+   "progress_m": 53.884599988723984,
+   "max_tilt": 16.471620617891983,
+   "self_collision": false
+  },
+  {
+   "case": "0002_traction_holdout_mu0-06_load5-0_t001",
+   "safety_pass": true,
+   "failures": [],
+   "progress_m": 57.40167649236552,
+   "max_tilt": 17.071009165760902,
+   "self_collision": false
+  },
+  {
+   "case": "0003_traction_holdout_mu0-10_load0-0_t001",
+   "safety_pass": true,
+   "failures": [],
+   "progress_m": 70.46980438144385,
+   "max_tilt": 15.479353735425022,
+   "self_collision": false
+  },
+  {
+   "case": "0004_traction_holdout_mu0-10_load5-0_t001",
+   "safety_pass": true,
+   "failures": [],
+   "progress_m": 73.25576562499894,
+   "max_tilt": 17.368337777542173,
+   "self_collision": false
+  },
+  {
+   "case": "0005_traction_holdout_mu0-14_load0-0_t001",
+   "safety_pass": true,
+   "failures": [],
+   "progress_m": 78.72365956908185,
+   "max_tilt": 19.080585951059895,
+   "self_collision": false
+  },
+  {
+   "case": "0006_traction_holdout_mu0-14_load5-0_t001",
+   "safety_pass": true,
+   "failures": [],
+   "progress_m": 82.2169775867435,
+   "max_tilt": 14.136325621388849,
+   "self_collision": false
+  },
+  {
+   "case": "0007_traction_holdout_mu0-25_load0-0_t001",
+   "safety_pass": true,
+   "failures": [],
+   "progress_m": 91.98200709376128,
+   "max_tilt": 15.101408144338622,
+   "self_collision": false
+  },
+  {
+   "case": "0008_traction_holdout_mu0-25_load5-0_t001",
+   "safety_pass": true,
+   "failures": [],
+   "progress_m": 82.12925812315093,
+   "max_tilt": 15.77349920138668,
+   "self_collision": false
+  },
+  {
+   "case": "0009_traction_holdout_mu0-50_load0-0_t001",
+   "safety_pass": true,
+   "failures": [],
+   "progress_m": 153.43431066837397,
+   "max_tilt": 13.498588530678646,
+   "self_collision": false
+  },
+  {
+   "case": "0010_traction_holdout_mu0-50_load5-0_t001",
+   "safety_pass": true,
+   "failures": [],
+   "progress_m": 138.2790774566299,
+   "max_tilt": 14.865764257141839,
+   "self_collision": false
+  },
+  {
+   "case": "0011_traction_holdout_mu0-70_load0-0_t001",
+   "safety_pass": true,
+   "failures": [],
+   "progress_m": 156.46390230518867,
+   "max_tilt": 13.156337438824094,
+   "self_collision": false
+  },
+  {
+   "case": "0012_traction_holdout_mu0-70_load5-0_t001",
+   "safety_pass": true,
+   "failures": [],
+   "progress_m": 110.88146954367127,
+   "max_tilt": 19.492784704797547,
+   "self_collision": false
+  },
+  {
+   "case": "0013_traction_holdout_mu0-90_load0-0_t001",
+   "safety_pass": true,
+   "failures": [],
+   "progress_m": 157.09365511149826,
+   "max_tilt": 13.068175176073703,
+   "self_collision": false
+  },
+  {
+   "case": "0014_traction_holdout_mu0-90_load5-0_t001",
+   "safety_pass": true,
+   "failures": [],
+   "progress_m": 68.5916802778531,
+   "max_tilt": 16.112691028398288,
+   "self_collision": false
+  }
+ ]
+}

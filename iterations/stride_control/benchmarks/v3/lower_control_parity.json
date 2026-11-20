@@ -1,0 +1,11 @@
+{
+  "inputs": 1024,
+  "maximum_action_error": 0.0,
+  "command_range": [
+    0.0,
+    7.0
+  ],
+  "reference": "lineage/stride_control_v3/submission/final.pt",
+  "candidate_sha256": "ba65d1ea4f3d32d91d067104b84d0cc0902c6112cc6bb0a28a56b9dd0e49ae85",
+  "method": "Replay recorded proprioception with varied lower-speed command histories; separate closed-loop control comparisons are also run."
+}

@@ -1,0 +1,46 @@
+[02:50:30] [IDH] step C0 (export, PR #14: sweep_packages/it21_g12_tau4)
+[02:51:26] [IDH] step C1 (train, PR #14: it21_anchor_a)
+[03:40:39] [IDH] step C1 (train, PR #14: it21_anchor_a)
+[03:50:18] [IDH] C1 picked model_199 (best passing candidate); scores model_0 2.795, model_100 2.827, model_150 2.831, model_199 2.840, model_50 2.794, model_initial 2.783
+[03:50:18] [IDH] step C2 (train, PR #14: control_a)
+[04:09:03] [IDH] C2 picked model_399 (best passing candidate); scores model_0 0.872, model_100 0.855 (fail), model_150 0.864 (fail), model_200 0.921 (fail), model_250 0.977, model_300 0.975, model_350 0.980, model_399 0.982, model_50 0.932, model_initial 0.870
+[04:09:03] [IDH] step C3 (train, PR #14: control_surface240)
+[04:18:17] [IDH] C3 picked model_initial (best passing candidate); scores model_0 0.981, model_100 0.948, model_200 0.955, model_239 0.967, model_initial 0.982
+[04:18:17] [IDH] step S0 (export, PR #14: scheduled_packages/it21_scheduled6_24_tau20)
+[04:18:17] [IDH] step S1 (train, PR #14: sprint_training (v2 sprint 600))
+[04:37:19] [IDH] S1 picked model_0 (best passing candidate); scores model_0 2.752, model_100 2.715, model_150 2.694, model_200 2.694, model_250 2.697, model_300 2.693, model_350 2.687, model_400 2.701, model_450 2.695, model_50 2.736, model_500 2.701, model_550 2.707, model_599 2.714, model_initial 2.748
+[04:37:19] [IDH] step S2 (fold_scale, PR #14: adapted25_warm)
+[04:37:20] [IDH] step R1 (train, PR #14: surface_smoke_b)
+[04:39:38] [IDH] R1 picked model_39 (best passing candidate); scores model_0 2.595 (fail), model_39 2.791, model_initial 2.689 (fail)
+[04:39:38] [IDH] step R2 (train, PR #14: surface400)
+[04:53:19] [IDH] R2 picked model_0 (best passing candidate); scores model_0 2.793, model_100 2.767, model_200 2.715, model_300 2.695, model_399 2.685, model_initial 2.791
+[04:53:19] [IDH] step SA (adapter_search, PR #14: seed_adapter + search_seed02)
+[05:00:29] [IDH] SA best adapter score 8.459 (valid True)
+[05:00:29] [IDH] step S4 (train, PR #14: rigid_seed02_smoke40)
+[05:01:53] [IDH] S4 picked model_initial (best passing candidate); scores model_0 7.400, model_39 7.264 (fail), model_initial 7.462
+[05:01:53] [IDH] step S5 (train, PR #14: rigid_seed02_drive600)
+[05:15:15] [IDH] S5 picked model_450 (best passing candidate); scores model_0 7.367, model_100 7.256 (fail), model_150 7.198 (fail), model_200 7.117 (fail), model_250 7.148 (fail), model_300 7.229 (fail), model_350 7.491, model_400 7.531, model_450 7.595, model_50 7.268 (fail), model_500 7.573, model_550 7.483, model_599 7.526, model_initial 7.462
+[05:15:15] [IDH] step S6 (train, PR #14: focus_drive599_dt25_smoke40)
+[05:16:44] [IDH] S6 picked model_initial (best passing candidate); scores model_0 7.594, model_39 7.558, model_initial 7.595
+[05:16:44] [IDH] step S7 (train, PR #14: focus_drive599_dt25_600)
+[05:32:37] [IDH] S7 picked model_599 (best passing candidate); scores model_0 7.592, model_100 7.610, model_150 7.584, model_200 7.624, model_250 7.680, model_300 7.726, model_350 7.773, model_400 7.763, model_450 7.801, model_50 7.592, model_500 7.870, model_550 7.885, model_599 7.910, model_initial 7.595
+[05:32:37] [IDH] step S8 (train, PR #14: focus_push10_smoke40)
+[05:34:06] [IDH] S8 picked model_initial (best passing candidate); scores model_0 7.866, model_39 7.899, model_initial 7.910
+[05:34:06] [IDH] step S9 (train, PR #14: focus_push10_600)
+[05:50:02] [IDH] S9 picked model_599 (best passing candidate); scores model_0 7.880, model_100 7.985, model_150 8.022, model_200 8.034, model_250 8.033, model_300 8.040, model_350 8.032, model_400 8.071, model_450 8.105, model_50 7.935, model_500 8.116, model_550 8.190, model_599 8.222, model_initial 7.910
+[05:50:02] [IDH] step V1 (train, PR #14: recovery_terrain_smoke40)
+[05:54:47] [IDH] V1 picked model_0 (best passing candidate); scores model_0 11.825, model_39 11.752, model_initial 11.667
+[05:54:47] [IDH] step V2 (train, PR #14: recovery_terrain_600)
+[06:55:13] [IDH] V2 picked model_100 (best passing candidate); scores model_0 11.702, model_100 12.118, model_200 11.999, model_300 9.441 (fail), model_400 11.643, model_500 11.565, model_599 11.500, model_initial 11.825
+[06:55:13] [IDH] step A_control (rma_adapt, PR #14: -)
+[06:55:13] [IDH] step A_robust (rma_adapt, PR #14: -)
+[06:55:13] [IDH] step A_sprint (rma_adapt, PR #14: -)
+[06:55:13] [IDH] step A_recovery (rma_adapt, PR #14: -)
+[06:55:13] [IDH] step F (compose, PR #14: -)
+[06:55:15] [IDH] composition written: analysis/rmaid/IDH/final/final.pt
+[06:55:15] [IDH] step E (evaluate, PR #14: -)
+[06:57:38] [IDH] evaluation fine: ok
+[06:58:23] [IDH] evaluation team: ok
+[06:58:23] [IDH] evaluation terrain: failed (2); see E_terrain.log
+[06:58:24] [IDH] evaluation surfaces: failed (2); see E_surfaces.log
+[06:58:24] [IDH] chain complete
