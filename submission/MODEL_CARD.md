@@ -28,7 +28,7 @@ One TorchScript policy for the DHAV-1W that holds two complete policies and pick
 - **Shove net.** The slow branch holds two copies of PR #17's slow net, spikepush600: the original, and the same training recipe re-run on the current `dhav1w.xml`. The new copy survives shoves better but holds heading worse in calm running. So it drives only while the gyro reports a shove, meaning |wz − wz_cmd| or 0.7 |wx| goes above 1.4-2.2 rad/s; it then holds for 1 s.
 - **Brake ramp.** A brake that starts above 2.5 m/s lowers the forward command the router sees at no more than 3 m/s². This stops the nose-dive when braking from 4 m/s to 0 with 10 kg on board.
 
-The Stride v3 sprint expert, with its warm-up and retry, is byte-identical to PR #17. `speed_bands/README.md` lists every input with its checksum and where its training code is. PR #17's training code and checkpoints are in `pr17_router/`, and the gallop's are in `gallop_chain/`.
+The Stride v3 sprint expert, with its warm-up and retry, is byte-identical to PR #17. `speed_bands/README.md` lists every input with its checksum and where its training code is. PR #17's training code and checkpoints are in `outer_router/`, and the gallop's are in `gallop_chain/`.
 
 ## Evaluation
 **Arena.** Levels L0a-L6 cover holdout, rubble, stress, seams, speed changes, mid-speed shoves and payloads. Each scenario runs 8 times with randomised payload, friction, motor strength and sensor noise, at seeds 42 and 43, in MuJoCo RK4 at the standard 5 ms step. That is 2,576 runs per policy.
