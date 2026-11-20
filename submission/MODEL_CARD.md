@@ -1,3 +1,49 @@
+# F2 router v3 + sprint9 ARS residual (PR #17 base)
+
+**What changed vs PR #17:** one small linear correction (`SprintResidual`) added on top of PR #17's `final.pt`.
+Everything else (router, Stride v3, spikepush600, input clip, deploy contract, gains, limits) is unchanged.
+
+```
+a = PR17(obs) + g * limit * tanh(W @ [norm(phi), 1])
+phi   = newest frame of gyro, gravity, joint pos, joint vel, last action (54 values from the 360-d observation, plus a constant 1)
+W     = 16 x 55 matrix, learned by Augmented Random Search (Mania et al. 2018) directly in the scoring simulator
+        (backtester: MuJoCo RK4 5 ms, impratio 10, motor noise on), fitness = mean forward speed of a cmd 8.5 dash
+limit = hip 0.4, thigh 0.8, calf 0.8, wheel 1.0 (raw action units)
+g     = clamp((cmd_x - 8.49) / 0.01, 0, 1) * Stride sprint weight * (no recovery hold) * (no guard) * (router on the fast net)
+```
+
+`g` is exactly 0 for any command <= 8.49 m/s, so the policy is **bit-identical to PR #17** for every command below 8.49 m/s
+(all arena levels L0a-L4mid, payload/shove tests, yaw, lateral, pose). Only the top-speed sprint changes.
+W, the feature mean/std and the limits are buffers inside `final.pt` (TorchScript, self-contained).
+Joint limits are the official ones (hip/thigh 40 N·m @ 19.03 rad/s, knee 80 N·m @ 9.52 rad/s); deploy.yaml is PR #17's
+unchanged. Source: `sprint9/` (`residual.py`, `ars.py`, `run_ars.sh`, `README.md`; ARS run `ars8L`, resumed from `ars1s`).
+
+## Results (flat, cmd 8.5, 30 s, from standing; MuJoCo RK4 5 ms, impratio 10, nominal + 1 % motor noise)
+
+| | PR #17 | **this** |
+|---|---|---|
+| best 2 s, mean of 5 seeds (min) | 8.723 (8.713) | **8.858 (8.849)** |
+| mean speed, last 10 s | 8.666 | **8.837** |
+| 100 m from standing, mean of 5 seeds | 13.32 s | **13.16 s** |
+| falls / unsafe | 0/5 | 0/5 |
+| 5 kg payload: best 2 s / 100 m | 6.96 / 17.03 s | **7.88 / 15.73 s** |
+| 10 kg payload: best 2 s / 100 m | 5.77 / 19.37 s | **6.01 / 19.20 s** |
+| payload falls / unsafe | 0/6 | 0/6 |
+
+Full per-seed table, the command sweep (7.5-8.5) and the comparison with PR #24: `TESTS.md`.
+
+Files: `final.pt` sha256 `34f908872bbec7a37b840a8fe7cd5e5b073aea2fb8afa45edc0bffa94ffe29b5`;
+`final_weights.pt` sha256 `fbc6fa7cb0ae56a043b9f6604eaff754ff7b42b6368514bed38e25ea51637a60` (the learned residual tensors W, mu, sd,
+limit, gate, feature indices, plus the sha256 of the wrapped PR #17 `final.pt`,
+`f03f7b1b11902df7a1d9fd0850de71d53e510ace7da50908939826dc87244faa`; rebuild recipe in `sprint9/README.md`).
+`deploy.yaml` and `agent.yaml` are PR #17's, unchanged: the residual adds no inputs or outputs.
+
+**Known limitations (new):** still below 9 m/s; the residual was tuned on straight flat dashes at cmd 8.5 only (its gate keeps it off below 8.49 m/s;
+earlier gate 7.5-8.0 was slower than PR #17 at cmd 8.0-8.25 and was replaced); with 10 kg the last-10 s mean is about 0.1 m/s lower than PR #17 on 2 of 3 seeds (best 2 s higher);
+not evaluated at cmd 8.5 with simultaneous yaw commands. The PR #17 card follows unchanged.
+
+---
+
 # F2 router v3: Stride v3 + spikepush600, hard switch at 2.0 / 2.5 m/s, Stride step-warmup
 
 Terms (unsafe run, flat dash, best 2 s, speed memory, Stride, spike600, spikepush600, levels L0a-L4mid, ...) are defined in [`GLOSSARY.md`](GLOSSARY.md).
