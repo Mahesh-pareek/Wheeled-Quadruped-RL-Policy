@@ -1,0 +1,14 @@
+{
+  "checkpoint_sha256": "e0b65e30934a58ef218e103ab373ed7ec0e0a3a77d3e81476bfcbc3f09ca00f5",
+  "donor_sha256": null,
+  "actor_width": 372,
+  "symmetry": 0.5,
+  "gain": 0.0,
+  "tau_i": 20.0,
+  "turn_gain": null,
+  "yaw_rate_blend": 1.0,
+  "policy_sha256": "56e7d72750c34b51137d32f7204c3a7407c0bdb11d3e3d0e1f427e32e63f3162",
+  "torch": "2.11.0+cu128",
+  "status": "candidate_not_validated",
+  "original_policy_sha256": "da6a22a7c62e45c9958996566c3b052381518522b4627865f55ccf04694aab31"
+}

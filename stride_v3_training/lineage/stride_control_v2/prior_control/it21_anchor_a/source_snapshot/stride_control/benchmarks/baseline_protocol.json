@@ -1,0 +1,29 @@
+{
+  "mode": "triage",
+  "commands": [
+    5.5,
+    6.5
+  ],
+  "seeds": [
+    42
+  ],
+  "lane_half_m": 20.0,
+  "seed_note": "Nominal deterministic cases do not randomize initial state; repeated seeds only vary noise-enabled cases.",
+  "mujoco": "3.10.0",
+  "torch": "2.11.0+cu128",
+  "robot_sha256": "bf8c277906ab0d9710fb5b4d85e9466d24ad0eb38d5b3861e52f892baa1e5d40",
+  "policies": {
+    "it11_reference": "e1586af7fb69227a3c9f9782f5856120b61b7df80f5b9655be325158a456bfa9",
+    "it18f_reference": "a58b6449a8634704741608959496008541c2880c0fc7e131ff66d3d557525859",
+    "restored_gain12": "4aba0515beab37256c676feae97dfd27cf463b9fab7f91b0b0956a04d816cc0f",
+    "restored_longmemory": "11d72dbbc87caf868f858692eeec3fdf1e4218cadcaefbef467512aea78c4547",
+    "restored_native": "3d8563ee623c1e3ed25a950038307c504d68c5ec29d65c2fbdfd6d5adada5019",
+    "restored_symmetric": "9c242aa86a51c25c1efee48e1c2d3311d1dd409cac2ba4562197f3665db5de5f",
+    "v3_reference": "878803bc9a9c81c583b6ae3aa3ef2817ab49a68c279f3f3561c624dacc726b22",
+    "v3_symmetric": "8f71fee39194d39b0a595f82851ac42fac3806ed1087e435f2de73b178b13477"
+  },
+  "runs": 88,
+  "status": "initial screening; full robust battery pending",
+  "protocol": "100 m from rest, zero stand/ramp, no steering, nominal mu=0.8, diagnostic lane half-width 20 m. Commands above package bounds are diagnostic. No independent repeats of deterministic cases.",
+  "reported_peak": "maximum one-second mean world-forward speed"
+}
