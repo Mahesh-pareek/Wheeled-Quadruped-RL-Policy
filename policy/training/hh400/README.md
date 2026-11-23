@@ -1,6 +1,6 @@
 # hh400: the shove net
 
-The slow branch's shove net (`speed_bands/inputs/hh400/policy.pt`). It is the new-XML spikepush600 net (`../spikepush600_newxml/model_600.pt`) trained for 400 more iterations with **one** change: the `heading_hold` reward weight goes from -2.5 to -4.0.
+The slow net's shove net (`policy/nets/slow_shove.pt`). It is the new-XML spikepush600 net (`../spikepush600_newxml/model_600.pt`) trained for 400 more iterations with **one** change: the `heading_hold` reward weight goes from -2.5 to -4.0.
 
 **Why.** The new-XML net survives shoves better than the original spikepush600, but after a hard shove at low speed it keeps yawing and then rolls over. A stronger heading-hold term targets that roll-over directly.
 
@@ -8,8 +8,8 @@ The slow branch's shove net (`speed_bands/inputs/hh400/policy.pt`). It is the ne
 
 ```bash
 # in a spikepush600 training tree (outer_router/README.md, "Rebuilding a slow-net training tree")
-patch -p1 < speed_bands/training/hh400/heading_w.patch      # path relative to this repo
-cp speed_bands/training/spikepush600_newxml/model_600.pt logs/warm/spikepush600_model_600.pt
+patch -p1 < policy/training/hh400/heading_w.patch      # path relative to this repo
+cp policy/training/spikepush600_newxml/model_600.pt logs/warm/spikepush600_model_600.pt
 HARD=1 CHAIN_TAG=headhold_v1 CLEAR_KNOBS=XTC_W=-1.0 CHAIN_W_HEADING=-4.0 CHAIN_PICK=400 \
   bash scripts/chain/chain_stage.sh spike_push logs/warm/spikepush600_model_600.pt 4096 cuda:0
 ```
@@ -17,8 +17,8 @@ HARD=1 CHAIN_TAG=headhold_v1 CLEAR_KNOBS=XTC_W=-1.0 CHAIN_W_HEADING=-4.0 CHAIN_P
 
 **Export** (the same command as the parent's; rebuild difference 0.0 on 1,024 random inputs):
 ```bash
-python iterations/it10_heading/make_submission.py speed_bands/training/hh400/model_400.pt speed_bands/training/hh400/params hh400 --add_gI 12 --vx 7.0
-python iterations/it10_heading/strip_debug.py submissions/final/hh400/policy.pt speed_bands/inputs/hh400/policy.pt
+python iterations/it10_heading/make_submission.py policy/training/hh400/model_400.pt policy/training/hh400/params hh400 --add_gI 12 --vx 7.0
+python iterations/it10_heading/strip_debug.py submissions/final/hh400/policy.pt policy/nets/slow_shove.pt
 ```
 
 **How it was picked.** Checks on the slow pair, 8 trials at each of two seeds, against the same pair with the new-XML net as the shove net:
@@ -34,5 +34,5 @@ The 300-iteration checkpoint still fell on the seam shove, so it was not used.
 Checksums (sha256):
 ```
 dc13263a26487b416ba4878354640d899f8ddb6c605dca41554d042bceded357  model_400.pt
-ec12c0023cc26b089de6c3a81d6ae676cad1190d37f4e0d91227e34d3685a767  ../../inputs/hh400/policy.pt
+ec12c0023cc26b089de6c3a81d6ae676cad1190d37f4e0d91227e34d3685a767  ../../nets/slow_shove.pt
 ```

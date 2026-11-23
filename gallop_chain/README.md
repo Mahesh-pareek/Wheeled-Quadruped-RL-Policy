@@ -1,6 +1,6 @@
 # Gallop chain: how the gallop inside `submission/final.pt` was trained
 
-The gallop drives `submission/final.pt` from 1.5 to 5.5 m/s (`speed_bands/README.md` has how it is combined with the outer policy). Fourteen stages, each warm-started from the one before. Every stage folder in `stages/` holds the checkpoint it handed on, the run's own `params/` (agent, env and deploy yaml), a `STAGE.md` with the exact settings, and, where the code differed from this branch, a `code.patch`.
+The gallop drives `submission/final.pt` from 1.5 to 6.5 m/s (`policy/README.md` has how it is combined with the other networks). Fourteen stages, each warm-started from the one before. Every stage folder in `stages/` holds the checkpoint it handed on, the run's own `params/` (agent, env and deploy yaml), a `STAGE.md` with the exact settings, and, where the code differed from this branch, a `code.patch`.
 
 ```
 01 bound_sym  (legs only, from scratch: pair similarity)          -> transverse gallop, ~4 m/s
@@ -44,4 +44,4 @@ Stage 13 is the same with parent `stages/12_cap85_final/model_2400.pt`, 2401 ite
 **Config checks:** a 2-iteration CPU run from this branch's code writes an `env.yaml`, `agent.yaml` and `deploy.yaml` identical to the stage's own `params/`, apart from the number of envs and the iteration count. This was checked for stage 12 (no patch) and stage 14 (its patch applied). The printed settings line also matches, apart from the anchor checkpoint path, which is unused at `XT16_ANCHOR_W=0`.
 
 ## Packaging
-`iterations/it10_heading/make_submission.py <model.pt> <params dir> <name> --sym 0 --vx 8.5` builds the gallop's TorchScript policy (the heading-feature wrapper around the actor) and its deploy contract. From `submission/final_weights.pt` and `stages/14_push16to20/params` it reproduces `speed_bands/inputs/gallop/policy.pt` exactly.
+`iterations/it10_heading/make_submission.py <model.pt> <params dir> <name> --sym 0 --vx 8.5` builds the gallop's TorchScript policy (the heading-feature wrapper around the actor) and its deploy contract. From `submission/final_weights.pt` and `stages/14_push16to20/params` it reproduces `policy/nets/gallop.pt` exactly.

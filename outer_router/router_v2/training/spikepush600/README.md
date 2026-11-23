@@ -1,7 +1,7 @@
 # spikepush600: the slow net of `submission/final.pt`
 
 `model_600.pt` is spike600 fine-tuned with stronger training pushes; `params/` is from the resumed run (its env.yaml
-shows the ±1.6 push range). The exported policy is `router_v2/inputs/spikepush600/`.
+shows the ±1.6 push range). The exported policy is `policy/nets/slow_calm.pt` at the repo root.
 
 ## Recipe
 - **Parent:** `../spike600/model_600.pt`.
@@ -28,7 +28,7 @@ random-number streams and environment states do not restart at 400, so the resul
 ## Export
 ```
 python iterations/it10_heading/make_submission.py model_600.pt params spikepush600 --add_gI 12 --vx 7.0
-python iterations/it10_heading/strip_debug.py submissions/final/spikepush600/policy.pt router_v2/inputs/spikepush600/policy.pt
+python iterations/it10_heading/strip_debug.py submissions/final/spikepush600/policy.pt ../policy/nets/slow_calm.pt
 ```
 deploy.yaml: vx -0.5..7.0, the rest identical to Stride v3's contract (the router checks this).
 

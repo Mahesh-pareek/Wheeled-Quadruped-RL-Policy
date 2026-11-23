@@ -1,8 +1,14 @@
 # router_v2: how `submission/final.pt` is built, and the slow net's training
 
 `final.pt` is the F2 router v3 described in [`submission/MODEL_CARD.md`](../submission/MODEL_CARD.md). This folder is an
-intermediate stage: nothing here is shipped on its own. It holds the two exported input policies, the three wrapper
-scripts that combine them, and the slow net's training checkpoints with their exact code.
+intermediate stage: nothing here is shipped on its own. It holds the three wrapper scripts that combined the two input
+policies, and the slow net's training checkpoints with their exact code. The two input networks are stored once, in
+`policy/nets/`: `slow_calm.pt` is spikepush600 (byte-identical), and Stride v3 is split into its 11 networks
+(`stride_*.pt`). To run the build below, first put them back:
+```
+cp ../policy/nets/slow_calm.pt router_v2/inputs/spikepush600/policy.pt
+python -I ../policy/split_stride.py join ../policy/nets router_v2/inputs/stride_v3/policy.pt   # same actions as the release
+```
 
 ## Build
 None of the steps trains anything; they combine already-exported TorchScript policies:
@@ -21,8 +27,8 @@ python -I router_v2/build/input_clip.py /tmp/router /tmp/clip
 python -I iterations/it10_heading/strip_debug.py /tmp/clip/policy.pt final.pt      # drops *.debug_pkl (they record local paths)
 cp /tmp/clip/deploy.yaml /tmp/clip/agent.yaml .
 ```
-The result has the shipped file's weights, TorchScript code and actions exactly (checked over 600 steps, commands
-0-8.5 m/s and out-of-range). Only the .pt archive's bytes (and so its md5) change with the build time.
+With the released Stride file this gave the F2 router's shipped file's weights, TorchScript code and actions exactly
+(checked over 600 steps, commands 0-8.5 m/s and out-of-range); with the joined Stride the actions are the same. Only the .pt archive's bytes (and so its md5) change with the build time.
 
 | step | what it does |
 |---|---|
@@ -33,8 +39,8 @@ The result has the shipped file's weights, TorchScript code and actions exactly 
 ## Folders
 | path | what |
 |---|---|
-| `inputs/stride_v3/` | the fast net, byte-identical to `submission/final.pt` on the `stride-control/version-3_2026-11-11_02-04-57` branch (md5 913ed761), with both yamls and its model card |
-| `inputs/spikepush600/` | the slow net as exported (`policy.pt` md5 2fa46a89, debug info stripped; deploy vx -0.5..7.0) |
+| `inputs/stride_v3/` | the fast net's yamls and model card. The released network (`submission/final.pt` on the `stride-control/version-3_2026-11-11_02-04-57` branch, md5 913ed761) is stored split in `policy/nets/stride_*.pt` |
+| `inputs/spikepush600/` | the slow net's deploy.yaml (vx -0.5..7.0). The exported network (md5 2fa46a89, debug info stripped) is `policy/nets/slow_calm.pt` |
 | `training/spikepush600/` | its training checkpoint, params, exact code and README (recipe, pick, retrain, export) |
 | `training/spike600/` | its parent (the slow net of router v1 / v2), same layout |
 | `training/it21b/` | spike600's parent, the end of the chain from legs-only v6w5, same layout |
