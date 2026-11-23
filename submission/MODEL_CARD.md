@@ -1,9 +1,10 @@
 # Model card: speed bands v2 (`final.pt`)
 
-Speed bands v1 with two changes and no new training:
+Speed bands v1 with three changes:
 
 1. **The upper switch moves from 5.5 to 6.5 m/s.** The gallop now drives 1.5-6.5 m/s. Most of v1's unsafe runs at 5.5-7 m/s were Stride self-collisions, where the gallop on its own had almost none.
 2. **A torque clamp on the measured actuator curve.** Every step, each leg joint's PD target is moved, if needed, so the torque it asks for fits the bench-measured motor curve. v1 asked for up to 192 N·m at a calf whose motor peaks at 77 N·m.
+3. **A new shove net in the slow branch (hh400).** The net that takes over during a shove at low speed is now a version trained 400 more iterations with a stronger heading-hold reward. Falls drop by a quarter on simulator motors and by half on measured motors. This is the only newly trained network; its training is in `speed_bands/training/hh400/`.
 
 | commanded speed | policy that drives |
 |---|---|
@@ -48,7 +49,7 @@ Built by `speed_bands/build/clamp/clamp.py`. No learned network, nothing trained
 **Gallop (1.5-6.5 m/s).** A single MLP (372-512-256-128-16, ELU) that runs a transverse gallop on the legs while driving the wheels. It comes from fourteen warm-started PPO stages (`gallop_chain/README.md`). The last two stages only raise the random push strength: from 1.1 to 1.6 m/s in stage 13, then to 2.0 m/s in stage 14. `final_weights.pt` is stage 14's `model_1200`. The gallop inside `final.pt` is that checkpoint packaged by `iterations/it10_heading/make_submission.py` (rebuild difference 0.0).
 
 **Outer (below 1.5 and above 6.5 m/s).** The outer router (`outer_router/`), rebuilt with the same steps and inputs, plus two additions:
-- **Shove net.** The slow branch holds two copies of the outer router's slow net, spikepush600: the original, and the same training recipe re-run on the current `dhav1w.xml`. The new copy survives shoves better but holds heading worse in calm running. So it drives only while the gyro reports a shove, meaning |wz − wz_cmd| or 0.7 |wx| goes above 1.4-2.2 rad/s; it then holds for 1 s.
+- **Shove net.** The slow branch holds two slow nets: the outer router's spikepush600, and **hh400**, a shove-trained version of it. hh400 is spikepush600's training recipe re-run on the current `dhav1w.xml`, then trained 400 more iterations with the `heading_hold` reward weight raised from -2.5 to -4.0 (`speed_bands/training/hh400/README.md`). It survives hard shoves at low speed much better, but on its own it falls on wet marble. So it drives only while the gyro reports a shove, meaning |wz − wz_cmd| or 0.7 |wx| goes above 1.4-2.2 rad/s; it then holds for 1 s. v2's first build used the new-XML net without the extra 400 iterations (row "without hh400" below).
 - **Brake ramp.** A brake that starts above 2.5 m/s lowers the forward command the router sees at no more than 3 m/s². This stops the nose-dive when braking from 4 m/s to 0 with 10 kg on board.
 
 The Stride v3 sprint expert, with its warm-up and retry, is byte-identical to the one in `outer_router/`. `speed_bands/README.md` lists every input with its checksum and where its training code is. The outer router's training code and checkpoints are in `outer_router/`, and the gallop's are in `gallop_chain/`.
@@ -68,7 +69,8 @@ This is a larger arena than v1's model card used (2,576 runs), so v1 was re-run 
 
 | policy | falls | self-collisions | unsafe runs | progress | flat sprint: mean / best 2 s |
 |---|---|---|---|---|---|
-| **this policy (v2)** | **204** | **399** | **602** | 0.678 | 7.28 / 8.47 m/s |
+| **this policy (v2)** | **150** | **390** | **539** | 0.683 | 7.28 / 8.47 m/s |
+| v2 without hh400 | 204 | 399 | 602 | 0.678 | 7.28 / 8.47 m/s |
 | v1 | 210 | 569 | 779 | 0.684 | 7.46 / 8.73 m/s |
 | v1 with the 6.5 m/s switch, no clamp | 196 | 419 | 615 | 0.680 | 7.46 / 8.73 m/s |
 
@@ -76,15 +78,29 @@ This is a larger arena than v1's model card used (2,576 runs), so v1 was re-run 
 
 | policy | falls | self-collisions | unsafe runs | progress | flat sprint: mean / best 2 s |
 |---|---|---|---|---|---|
-| **this policy (v2)** | **143** | **477** | **620** | 0.699 | **6.67 / 8.19 m/s** |
+| **this policy (v2)** | **74** | 482 | **554** | 0.702 | **6.69 / 8.40 m/s** |
+| v2 without hh400 | 143 | 477 | 620 | 0.699 | 6.67 / 8.19 m/s |
 | v1 | 177 | 635 | 812 | 0.709 | 6.55 / 8.18 m/s |
 | v1 with the 6.5 m/s switch, no clamp | 165 | 491 | 656 | 0.701 | 6.55 / 8.18 m/s |
 
 Against v1:
-- **Unsafe runs:** 23-24% fewer on both motor models. Most of the gain is self-collisions, from the switch move.
-- **Falls:** 3% fewer on simulator motors, 19% fewer on measured motors. The clamp brings most of the measured-motor fall reduction.
-- **Progress:** 0.9-1.4% lower.
-- **Sprint:** 0.2-0.3 m/s slower on simulator motors, the same or faster on measured motors.
+- **Unsafe runs:** 31-32% fewer on both motor models. Self-collisions fall most, from the switch move.
+- **Falls:** 29% fewer on simulator motors, 58% fewer on measured motors. hh400 brings most of the fall reduction (heavy shoves at low speed: 350-400 N cross shoves with 10 kg, a shove while crossing a seam, a sideways command with shoves); the clamp brings the rest on measured motors.
+- **Progress:** about the same (0.683 vs 0.684 on simulator motors, 0.702 vs 0.709 on measured motors).
+- **Sprint:** 0.2-0.3 m/s slower on simulator motors, slightly faster on measured motors.
+
+Against v2 without hh400, the only scenarios that got worse are shoves at 5.5 m/s during the gallop hand-over (+2 to +7 falls of 32). Flat runs are identical: hh400 never drives without a shove.
+
+**Flat speed sweep** (one 12 s run per command, no falls; "holds" = mean speed over 6-12 s):
+
+| command (m/s) | 1 | 2 | 3 | 4 | 5 | 5.5 | 6 | 6.5 | 7 | 7.5 | 8 | 8.5 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| holds, simulator motors | 0.87 | 2.74 | 3.58 | 4.33 | 5.14 | 5.41 | 5.68 | 6.69 | 6.76 | 6.27 | 6.23 | 8.19 |
+| best 2 s, simulator motors | 0.91 | 2.75 | 3.59 | 4.35 | 5.18 | 5.45 | 5.72 | 6.71 | 6.78 | 6.94 | 7.03 | 8.21 |
+| holds, measured motors | 0.87 | 2.74 | 3.58 | 4.50 | 5.28 | 5.59 | 5.72 | 7.09 | 7.12 | 7.59 | 6.51 | 5.57 |
+| best 2 s, measured motors | 0.91 | 2.75 | 3.59 | 4.52 | 5.32 | 5.63 | 5.77 | 7.11 | 7.14 | 7.63 | 7.59 | 8.14 |
+
+At 7.5-8.5 m/s Stride's sprint retry sometimes drops speed and builds it up again, so the held speed there varies from run to run.
 
 **Torque on a 12 s flat dash at cmd 8.5** (simulator motors), share of time the requested torque is more than 5 N·m over the measured curve:
 
@@ -104,10 +120,12 @@ Against v1:
 - **The measured curve is partly assumed.** The knee curve is derived from the hip/thigh actuator, and the braking side and the battery voltage were not measured; the bench ran on a 27.5 V supply.
 - **The gallop tops out near 6 m/s,** so commands between about 6 and 6.5 m/s run a little under the command until the switch hands over to Stride.
 - **Stairs.** The gallop stops dead at the first 10 cm step (progress 0.04-0.24). It doesn't fall often: 3 unsafe runs out of 80 stair runs on simulator motors and 5 on measured motors, against 2 and 4 for v1. But it doesn't climb either.
+- **No sideways motion.** The gallop and both slow nets ignore the sideways command (vy): asked for 0.5 m/s sideways while standing, the robot stays put. Routing sideways commands to Stride at low speed made it move sideways but added 30-45 falls with 10 kg on board or under side shoves, so it is not done.
+- **hh400 is not a standalone policy.** On its own it falls on wet marble; it only drives during shoves.
 - **Hard brakes from a sprint** switch networks twice while still moving: Stride, then the gallop, then the slow nets.
 - **Stage 14 trained with a payload bug.** In the code it ran, every simulated robot shared one payload draw instead of each getting its own (details in `gallop_chain/stages/14_push16to20/STAGE.md`). All evaluation numbers above come from that trained policy.
 - **Sim only.** Nothing here has run on the real robot.
 
 ## Checksums (sha256)
-- `final.pt`: `5648f37982dbcaf3fc865deb5217d965e724f126a7d141f0b0fb6d0c7ee0a766`. TorchScript debug members removed. `speed_bands/build/build.sh` rebuilds it with max action difference 0.0 over 3,072 stateful steps that sweep the command from 0 to 9 m/s (the archive bytes, and so the checksum, change with build time).
+- `final.pt`: `c6399cfb65796ad5313decf1a524de1f84139fd86d276c14da8f71c89ef3487b`. TorchScript debug members removed. `speed_bands/build/build.sh` rebuilds it with max action difference 0.0 over 3,072 stateful steps that sweep the command from 0 to 9 m/s (the archive bytes, and so the checksum, change with build time).
 - `final_weights.pt`: `88b8a65a3ed8440774599a70d00b1379b5489c299a862b47e31859349c1284ab` (gallop stage 14, `model_1200`), unchanged from v1.

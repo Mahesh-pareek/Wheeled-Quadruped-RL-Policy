@@ -2,7 +2,7 @@
 # Rebuild submission/final.pt from the frozen inputs in speed_bands/inputs/.
 #   bash speed_bands/build/build.sh <out_dir>          (repo root, project venv active)
 # Steps:
-#   1. slow_pair.py      the outer router's slow net (calm) + the same net retrained on the new dhav1w.xml (during shoves)
+#   1. slow_pair.py      the outer router's slow net (calm) + hh400, its shove-trained version (during shoves)
 #   2. stride_retry.py   Stride v3 with a 75-step warm-up and a 1.5 s sprint retry           (as in outer_router/)
 #   3. lowspeed_router.py  slow pair below 2.0 m/s, Stride above 2.5 m/s, 0.2 s fade, amend   (as in outer_router/)
 #   4. input_clip.py     clips inputs to the deploy ranges                                    (as in outer_router/)
@@ -13,7 +13,7 @@
 set -euo pipefail
 B=$(cd "$(dirname "$0")" && pwd); I=$B/../inputs; out=$1
 T=$(mktemp -d)
-python -I $B/slow_pair.py $I/spikepush600 $I/spikepush600_newxml/policy.pt $T/slowpair
+python -I $B/slow_pair.py $I/spikepush600 $I/hh400/policy.pt $T/slowpair
 python -I $B/stride_retry.py $I/stride_v3 $T/stride_sw --step_warmup 75 --retry_s 1.5
 python -I $B/lowspeed_router.py $T/slowpair $T/stride_sw $T/router --amend --switch 2.0,2.5 --fade_s 0.2
 python -I $B/input_clip.py $T/router $T/clip
