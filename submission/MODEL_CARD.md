@@ -1,118 +1,106 @@
-# F2 router v3: Stride v3 + spikepush600, hard switch at 2.0 / 2.5 m/s, Stride step-warmup
+# Model card: stride-hwfaith v1 (PR #17 router + hardware-faithful sprint actor + command ramp)
 
-Terms (unsafe run, flat dash, best 2 s, speed memory, Stride, spike600, spikepush600, levels L0a-L4mid, ...) are defined in [`GLOSSARY.md`](GLOSSARY.md).
+`final.pt` is PR #17's F2 router v3 (`b61dcc2`, card kept at
+[`stride_hwfaith/PR17_MODEL_CARD.md`](../stride_hwfaith/PR17_MODEL_CARD.md)) with three changes, made by
+[`stride_hwfaith/build/build.py`](../stride_hwfaith/build/build.py):
 
-One TorchScript `final.pt` for the DHAV-1W. Input: the standard 360-value deploy observation. Output: 16 actions
-(12 leg position targets + 4 wheel velocity targets) at 50 Hz. The deploy contract (`deploy.yaml`) is Stride v3's,
-unchanged: vx -1..8.5, vy ±0.5, wz ±1, same observation order, gains and default pose.
+1. **Sprint actor.** The 4-layer MLP of PR #17's sprint expert (PR #14's `selected_sprint` model_400) is replaced by
+   `final_weights.pt` (`model_2998.pt`, below). The adapter, the other 4 actors, the classifiers and every wrapper
+   (InputClip, heading filters, tilt / body-rate / innovation guard) are unchanged.
+2. **Sprint gate open.** `traction_gate.threshold` 0.9 -> 0 and `recovery_confidence_threshold` 0.35 -> 0. PR #17's
+   sprint-confidence classifiers reject this actor's gait even with ideal sensing (PR #23 found the same for its
+   sprint).
+3. **Command ramp** (`stride_hwfaith/build/ramp.py`, `policy_state.command_ramp` in `deploy.yaml`). The forward command
+   the networks see starts at 0 at episode start and rises at most 5 m/s²; a release falls at most 3 m/s². This
+   follows the organisers' 22 Nov note ("smooth start"). On full-strength motors most launch self-collisions
+   disappear with it.
 
-## Architecture
+Observation and action contract are PR #17's: 360 inputs (60 per frame × 6 frames, `num_one_step_obs` 60), 16 actions,
+50 Hz, no privileged inputs. `deploy.yaml` and `agent.yaml` are PR #17's files with the two gate values, the ramp block
+and the header lines changed.
 
-```
-360-d observation -> input clip ──┬──> slow net: spikepush600 (it21b fine-tune, 1 MLP)        ──┐
-                                  │                                                              ├─> (1-w)*slow + w*fast -> 16 actions
-                                  └──> fast net: Stride v3 (5 actors + 6 classifiers, PR #14) ──┘
-                                            wrapped by step-warmup + sprint retry
+## Why: the measured motor curve
 
-input clip: NaN -> 0, every value to the observation clip (+-100); commands to the deploy limits
-            (vx -1..8.5, vy +-0.5, wz +-1; height -0.12..0.03, pitch +-0.15, roll +-0.12; vx +-6 while a pose is set)
+On 21 Nov the organisers shared the bench-measured leg motor curve (P50): hip/thigh
+τ = min(38.71, 53.34 − 0.9759ω − 0.04997ω²) N·m, zero at 24.3 rad/s; knee ×2 torque, ½ speed. The evaluator keeps the
+linear simulator law (40 N·m, 19.03 rad/s; knee 80 / 9.52), which is **weaker** than the measured motor at every speed.
+With realistic sensing on the measured curve, PR #17, PR #26 and PR #23's sprint self-collide in 13–14 of 21 cases.
+The usual failure is a front thigh hitting a trunk-corner box at speed. The robot is physically stronger than the
+simulator, and those gaits were tuned to the weaker law.
 
-speed memory s = max(cmd_x, min(s_prev, max(v_wheels, s_prev - 3 m/s^2 * 0.02 s)))
-selection: fast when s >= 2.5, slow when s <= 2.0, otherwise keep the previous selection (hysteresis)
-w moves to the selected net at 1/0.2 s (timed 0.2 s crossfade; never rests half-and-half)
-amendments: Stride keeps control when cmd_x < -0.5 or any pose command is non-zero (s forced to 2.7)
-```
+## Training
 
-Both nets run every tick. 13 networks in total (spikepush600 + Stride's nominal, pose, robust, sprint and recovery actors
-+ 3 sprint-confidence and 3 grip classifiers), ~2.24 M parameters.
+rsl_rl PPO in mjlab on the Stride task (`stride_hwfaith/training/iterations/stride_control`, PR #17's task with the
+files below changed), A100, resumed link by link from the newest checkpoint. Every link's exact settings are in
+`stride_hwfaith/training/runs/<run>/experiment.json` (`campaign_variables`), `it28_dynamics.txt` and `params/`, with a
+source snapshot.
 
-**Slow net, spikepush600** (`router_v2/inputs/spikepush600`): two fine-tunes on top of it21b (PR #12's it21_b model 1600).
-First spike600 (`router_v2/training/spike600`, the slow net of v1 / v2): 600 iterations with the 1.5 cm self-clearance
-penalty extended to the 8 trunk-front-spike x front-thigh pairs (`XTC_SPIKE=1`, stage `spike_a`). Then 600 more
-iterations with stronger training pushes, ±1.6 instead of ±1.1 m/s (`XT_PUSH_XY=1.6`, stage `spike_push`), because the
-router uses this net only at 2.5 m/s and below, where shoves were its weak spot. Checkpoints 200 / 400 / 600 / 800 were
-each built into the router and run on the whole arena; 600 had the fewest falls.
-
-**Fast net, Stride v3** (`router_v2/inputs/stride_v3`): byte-identical to PR #14's `submission/final.pt`, wrapped by
-`router_v2/build/stride_retry.py --step_warmup 75 --retry_s 1.5`. Stride's low-confidence recovery route (above a 7 m/s request,
-10 ticks of filtered sprint score < 0.35 -> 3 s at 3 m/s) used to fire after any command step above 7 (the score is an
-EMA that starts near 0 after a stand), and the slow gait kept it locked at 3.7-4.7 m/s. The wrapper suppresses that
-route for 75 ticks after the command crosses 7, which is what Stride already does at episode start (step-warmup).
-The same lock also happens mid-run, for example after a fast turn at 8.5 m/s (phone test: stuck at ~4.6 m/s with the
-stick full forward until the command went below 7). Sprint retry: once the confidence hold has lasted 1.5 s with
-Stride's guard quiet the whole time, the wrapper clears the hold and grants another 75-tick window. Stride's
-tilt/rate/innovation guard is untouched, and no retry happens while it is active.
-Arena effect of the retry (same router, retry off vs on): falls unchanged, unsafe runs +1 / +4 (self-collisions at
-full speed on rubble: hard0_full8, dense5_full8, vhard10), mean progress +1 point, and sprint runs that start from
-rest or re-sprint after a stop / speed change / turn gain 0.5-1 m/s in best 2 s (L3 sprint_yaw029_straight 5.05 -> 6.02).
-
-**Input clip** (`router_v2/build/input_clip.py`, outermost layer): out-of-range inputs are clipped to the limits in
-`deploy.yaml` before either net sees them, so an absurd request (vx 1e6, a 5 m crouch) behaves exactly like the
-largest one the policy was built for, and a non-finite sensor value cannot reach the networks. Inside the limits the
-observation passes through unchanged: actions are bit-identical to the unclipped router (checked over 400-tick
-sequences with and without pose commands), and the flat dash is unchanged (cmd 7 / 8.5: 7.17 / 8.74 m/s; a cmd 9
-request now runs as 8.5: 8.72). The arena results below are unaffected: they only score in-range commands.
-
-## Why the switch sits at 2.0 / 2.5 m/s
-The arena shows where each net is stronger. Around 2 m/s under a 300 N lateral shove with 10 kg (L3), Stride falls 8/16
-and spike600 0/16; from 3 to 6 m/s under the same shoves (L4mid) it is the other way round (cruise 3.0: Stride 0/16,
-spike600 9/16; cruise 5.0: 1 vs 14; step 3 -> 7 with a shove: 0 vs 15). Hand-overs at 4.0/4.5 or 5.0/5.5 won on L0a-L3
-but failed L4mid; 2.0/2.5 keeps cmd 2 on the slow net and everything from 2.5 m/s up on Stride.
-
-## Results (arena, MuJoCo RK4 5 ms, L0a + L0b + L1 + L2 + L3 = 624 runs per seed)
-
-| policy | falls s42 / s43 | unsafe runs (fall or self-collision) s42 / s43 | flat dash cmd 8.5, best 2 s |
+| Link (run folder) | Iterations | Envs | What changed |
 |---|---|---|---|
-| **this (v3: switch 2.0 / 2.5, spikepush600, sprint retry 1.5 s)** | **25 / 26** | 81 / 77 | **8.73 m/s** |
-| v3 with the retry off | 25 / 26 | 80 / 73 | 8.73 |
-| v2 (switch 2.0 / 2.5, spike600) | 36 / 39 | 79 / 71 | 8.73 |
-| v1 (switch 0.45 / 0.65) | 47 / 47 | 95 / 87 | 8.73 |
-| router A (smooth blend 0.3-0.8, it21b slow net) | 48 / 53 | 114 / 105 | 8.73 |
+| warm start | – | – | PR #14 `selected_sprint` model_400 (= PR #17's sprint actor), `training/ckpts/pr14_sprint_model_400.pt` |
+| `2026-11-23_01-49-42_hw_g` | 0 → 699 (fresh counter) | 1024 | flat, ideal sensing; 50 % of episodes blend each leg motor towards the measured curve (`STRIDE_HW_LAW=0.5`) |
+| `2026-11-23_03-51-00_r3_a` | 700 → 1599 | 4096 | 60 % of episodes at 60–100 % of the way to the measured curve (`STRIDE_HW_LAW=0.6 STRIDE_HW_LO=0.6`); smoother actions (action_rate −0.04, smoothness −0.02) |
+| `2026-11-23_05-11-18_r4_e` | 1600 → 2499 | 4096 | + realistic sensing: IMU tilt filter τ 0.3–2 s, gyro bias 0.02, actuator delay ≤ 4 physics steps, observation delay |
+| `2026-11-23_08-14-48_r6_a` | 2500 → 2998 | 4096 | + mixed surfaces (level 0.7, 65 % nominal ground) + thigh / trunk-corner clearance penalty (`XTC_W_ST=-0.5`, `iterations/self_clearance.py`) |
 
-v3 versus v2, per run: clean->fall 3 / 4, fall->clean 7 / 10; clean->unsafe 18 / 17, unsafe->clean 17 / 15 (some
-falls became self-collisions). Mean progress 0.635 -> 0.650 / 0.636 -> 0.655 (0.660 / 0.665 with the retry on). L4mid (4-6 m/s seams, 120 runs per seed,
-Stride drives there): identical (falls 8 / 5). Gains: shoves while braking from 1.5 m/s (7 -> 1 falls over both seeds),
-yaw-command shoves (8 -> 0 falls), a 400 N shove right after a 0 -> 2 step (16 -> 9), slick stairs with a heavy payload.
-Costs: more self-collisions under shoves while braking from 2-3 m/s (brake20 0 -> 2 falls on seed 43, brake30 +3 / +3
-self-collisions).
-v2 versus v1: falls 47 / 47 -> 36 / 39 from moving the switch from 0.45 / 0.65 to 2.0 / 2.5 (shoves around 2 m/s,
-low-grip floor, braking hand-overs).
-Step-warmup fixes flat stand->8.5 (best 2 s 4.58 -> 8.65 m/s). Levels: `arena/levels` (L0a holdout, L0b hard terrain,
-L1 rubble + payload/push/motor stress, L2 router seams at 0.3-0.8, L3 speed changes and seams, L4mid seams at 4-6 m/s).
+Stage checkpoints are in `stride_hwfaith/training/ckpts/`; launchers in `stride_hwfaith/training/hpc/` (`launch_hw2.sh`
+g, `launch_r3.sh` a, `launch_r4.sh` e, `launch_r6.sh` a).
+
+Training code changes against PR #17's `stride_v3_training/iterations/stride_control`:
+- `events.py`: `actuator_law_reset` draws a per-episode blend u of each leg DcMotor's saturation effort, no-load speed
+  and effort limit, from the evaluator's law (u = 0) towards a linear fit of the measured curve (65.32 N·m stall,
+  24.3 rad/s, 38.71 N·m plateau; knee ×2 / ½).
+- `rewards.py`: `torque_saturation` (unused here) and a configurable `joint_speed_margin` onset (unused here).
+- `env_cfg.py`: knobs above; `nan_detection` termination (a diverged env used to abort PPO); wires
+  `iterations/self_clearance.py`.
+- `observations.py`, `runner.py`: an optional privileged critic input with the motor blend (`STRIDE_LAW_CRITIC`, off
+  for this policy); the it30 critic padding.
+- `surfaces.py`: as in PR #23.
+- `iterations/self_clearance.py`: newer than PR #17's copy; adds `spike_thigh_clearance` (`XTC_W_ST`), a penalty on
+  the gap between every thigh geom and the 4 trunk-corner boxes, which is the measured-curve failure above.
+
+Source snapshot note: the identity scan removed a person's name from one comment in `env_cfg.py`, so that file's
+sha256 differs from the value recorded in `experiment.json`; the code is unchanged.
+
+**What did not help** (all evaluated the same way): a penalty on torque past the curve; posture terms; a corner-speed
+reward (organisers' "don't exceed corner speed", 9.9 rad/s hip/thigh, tried as a reward); a deploy-side torque clamp
+on the simulator curve (21/21 safe but −1.3 m/s); more training on flat ground (faster, but safety on the measured
+curve drifts down to 7–15/21); stronger clearance on flat ground; the motor-blend critic input (no better than plain
+surfaces). Surfaces are what made the fast gait safe: the same checkpoint went from 15/21 to 20/21 on the measured curve
+after 500 iterations on mixed surfaces, without losing flat speed.
+
+## Evaluation
+
+PR #22's back-tester at the organisers' physics (`--physics organisers`), `stride_hwfaith/eval/eval_inner2.sh`. Suites:
+`look` (9 cases from the 22 Nov notes, ideal sensing, includes the flat 100 m dash at 8.5 m/s), `real` (21 cases,
+realistic sensing: Mahony attitude, sensor noise, 5 ms delays), `real_p50` (`real` with the leg motors on the measured
+curve, `XT_ACT_LAW=p50`), `ideal` (the 21 cases without realism). `vx` = mean forward speed, unsafe cases count 0.
+
+| Policy | Flat 100 m (s) / best 2 s (m/s) | real: safe, vx | real_p50: safe, vx (seed 42 / 7) | ideal: safe, vx |
+|---|---|---|---|---|
+| PR #17 v3 | 13.59 / 8.48 | 21/21, 4.70 | – | – |
+| PR #26 | 13.55 / 8.48 | 21/21, 4.70 | 8/21, 2.10 | – |
+| PR #26 + the same ramp | 14.00 / 8.48 | 21/21, 4.67 | 13/21, 3.02 / 14/21, 3.34 | 21/21, 5.64 |
+| **this** | **13.76 / 8.48** | **21/21, 6.04** (both seeds) | **20/21, 4.85 / 19/21, 4.66** | **21/21, 6.28** |
+
+Look suite: 9/9 safe on both seeds. Peak wheel force ≤ 3177 N (limit 4000). Raw `summary.csv`:
+`stride_hwfaith/eval/results/`.
 
 ## Known limitations
-- Cruise 6.2 -> 8.5 still holds ~6.9 m/s: a one-tick Stride guard trip (body rate 8.2 > 8.0) at the step. A command
-  slew (4 m/s^2, `stride_retry.py --slew 4`) fixes it locally (8.61) and is under arena evaluation, not included here.
-- Entering rubble at 8+ m/s: the guard detects it 0.2-0.5 s after entry and braking to < 4.5 m/s takes ~1 s;
-  2/5 such local runs self-collide. No proprioceptive signal found that detects rubble earlier.
-- Low-speed sideways (vy) and turn-in-place are weaker than Stride alone (the slow net ignores vy).
-- At 2.5 m/s and below the slow net drives: a 400 N shove right after a 0 -> 2 step still falls 9 / 16, and it
-  self-collides more than spike600 under shoves while braking (hip-calf and wheel-calf contacts).
-- Stride drives above 2.5 m/s: mid-speed shoves are fine, but braking from 8.5 with shoves still falls ~half the time.
 
-## Reproduce
-```
-# from the two input policies; gives final.pt's weights, TorchScript code and actions exactly (checked: max action diff 0.0)
-python -I router_v2/build/stride_retry.py router_v2/inputs/stride_v3 /tmp/stride_sw --step_warmup 75 --retry_s 1.5
-python -I router_v2/build/lowspeed_router.py router_v2/inputs/spikepush600 /tmp/stride_sw /tmp/router --amend --switch 2.0,2.5 --fade_s 0.2
-python -I router_v2/build/input_clip.py /tmp/router /tmp/clip
-python -I iterations/it10_heading/strip_debug.py /tmp/clip/policy.pt final.pt    # drops *.debug_pkl, which record local paths
-```
-`deploy.yaml` is Stride v3's (the build copies it); the shipped copy only adds 2 header comment lines.
-Arena: `python -m backtester --policy submission/final.pt --deploy-cfg submission/deploy.yaml --suite arena/levels/L2.suite.json --mode stress --seed 42 --out results/L2`
-(see [`arena/README.md`](../arena/README.md)). A fresh clone gives L2 seed 42 within machine noise of the table above
-(15 vs 14 falls; median best-2 s difference 0.00 m/s). The one flipped run falls the same way through the original
-backtester release on the same laptop, so the difference is between machines, not code.
+- Joint speeds still exceed the measured corner speed (worst 2.4× on `real`, 4.6× on `real_p50`), as for every policy
+  on the board; calf peak 1.25–1.46× the simulator no-load speed.
+- Remaining measured-curve failures: front-right / rear-right wheel contact on grass with 5 kg (seed 42); front-right
+  thigh vs trunk-corner box on wet patches and a 6 cm root (seed 7).
+- Without the ramp, PR #26 is 0.21 s faster over flat 100 m; best 2 s speed is the same.
+- Braking side of the motor, battery sag, heating and the wheel motor curve are not modelled (no data).
+- Not run: PR #17's arena levels, the scorecard, videos, hardware.
 
-## Where everything is
-| document | covers |
-|---|---|
-| [`GLOSSARY.md`](GLOSSARY.md) | every term used here |
-| [`router_v2/README.md`](../router_v2/README.md) | how final.pt is built from its two inputs; what was tried and not used |
-| [`router_v2/inputs/stride_v3/MODEL_CARD.md`](../router_v2/inputs/stride_v3/MODEL_CARD.md) | the fast net (PR #14) |
-| [`router_v2/training/spikepush600/README.md`](../router_v2/training/spikepush600/README.md) | the slow net: recipe, pick, exact code, retrain, export |
-| [`router_v2/training/spike600/README.md`](../router_v2/training/spike600/README.md) | its parent |
-| [`router_v2/training/it21b/README.md`](../router_v2/training/it21b/README.md) | spike600's parent and the chain from legs-only v6w5 |
-| [`legs_only/README.md`](../legs_only/README.md) | the chain's start: legs-only v6w5 and its donor v5lim (`legs_only/models/`) |
-| [`stride_v3_training/README.md`](../stride_v3_training/README.md) | Stride v3's training code and per-stage lineage |
-| [`arena/README.md`](../arena/README.md), [`backtester/README.md`](../backtester/README.md) | the test levels, scoring rules and simulator harness behind every number here |
+## Checksums (sha256)
+
+- `final.pt` 4d3f5aed83228f16551841584e97624dd708c6f1ac577cb27575eb767ef440d8
+- `final_weights.pt` bffd0dff4d2e6cf68968317ece85cbafc12158759dc6bd4466d430ccd8ec8ac4 (`r6_a/model_2998.pt`)
+- `training/ckpts/pr14_sprint_model_400.pt` 5fff60e63af7a7b78fd13646476b85887de6d2ac290959db44a03129ca3a0894
+- `training/ckpts/hw_g_model_699.pt` 9d3de31b2643756d6ec0d61c6eb82ac3c11d3db56dab23d8820a5de23de6eb47
+- `training/ckpts/r3_a_model_1599.pt` fbf16c0a56b547fd0db4ee9e8b022851c729273cb8a3bd8ff49acb9dd21812c0
+- `training/ckpts/r4_e_model_2499.pt` fcb31b7a0c30122058bad94084881d7e4763e3662ad90489e3cfdc1d7d45de69

@@ -1,0 +1,145 @@
+{
+ "name": "hwfaith_look",
+ "schema_version": 1,
+ "split": "holdout",
+ "scenarios": [
+  {
+   "id": "dash_8.5_0kg",
+   "category": "look",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+   "cmd_vel": [
+    8.5,
+    0,
+    0
+   ],
+   "duration_s": 20,
+   "sim_timestep": 0.005,
+   "terminate_on_safety": true,
+   "target_distance_m": 100
+  },
+  {
+   "id": "dash_8.5_5kg",
+   "category": "look",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+   "cmd_vel": [
+    8.5,
+    0,
+    0
+   ],
+   "duration_s": 20,
+   "sim_timestep": 0.005,
+   "terminate_on_safety": true,
+   "target_distance_m": 100,
+   "payload_kg": 5
+  },
+  {
+   "id": "dash_7_0kg",
+   "category": "look",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+   "cmd_vel": [
+    7.0,
+    0,
+    0
+   ],
+   "duration_s": 15,
+   "sim_timestep": 0.005,
+   "terminate_on_safety": true
+  },
+  {
+   "id": "vx6_yaw1.0",
+   "category": "look",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+   "cmd_vel": [
+    6.0,
+    0,
+    1.0
+   ],
+   "duration_s": 10,
+   "sim_timestep": 0.005,
+   "terminate_on_safety": true
+  },
+  {
+   "id": "vx6_yawm1.0",
+   "category": "look",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+   "cmd_vel": [
+    6.0,
+    0,
+    -1.0
+   ],
+   "duration_s": 10,
+   "sim_timestep": 0.005,
+   "terminate_on_safety": true
+  },
+  {
+   "id": "vx3_yaw1.5",
+   "category": "look",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+   "cmd_vel": [
+    3.0,
+    0,
+    1.5
+   ],
+   "duration_s": 10,
+   "sim_timestep": 0.005,
+   "terminate_on_safety": true
+  },
+  {
+   "id": "vx2_vy0.5",
+   "category": "look",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+   "cmd_vel": [
+    2.0,
+    0.5,
+    0
+   ],
+   "duration_s": 10,
+   "sim_timestep": 0.005,
+   "terminate_on_safety": true
+  },
+  {
+   "id": "vx0_vym0.5",
+   "category": "look",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+   "cmd_vel": [
+    0.0,
+    -0.5,
+    0
+   ],
+   "duration_s": 8,
+   "sim_timestep": 0.005,
+   "terminate_on_safety": true
+  },
+  {
+   "id": "sprint_stop",
+   "category": "look",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+   "cmd_vel": [
+    8.5,
+    0,
+    0
+   ],
+   "duration_s": 22,
+   "sim_timestep": 0.005,
+   "terminate_on_safety": true,
+   "command_timeline": [
+    {
+     "time_s": 0,
+     "cmd_vel": [
+      8.5,
+      0,
+      0
+     ]
+    },
+    {
+     "time_s": 12,
+     "cmd_vel": [
+      0,
+      0,
+      0
+     ]
+    }
+   ]
+  }
+ ]
+}
