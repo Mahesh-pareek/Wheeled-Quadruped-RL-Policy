@@ -1,14 +1,14 @@
 # speed_bands: how `submission/final.pt` is built
 
-`final.pt` holds two complete policies and picks one by the commanded forward speed (see `submission/MODEL_CARD.md`). Nothing in this folder trains anything. It combines policies that were already exported to TorchScript.
+`final.pt` holds two complete policies, picks one by the commanded forward speed, and clamps the result to the measured leg-actuator curve (see `submission/MODEL_CARD.md`). Nothing in this folder trains anything. It combines policies that were already exported to TorchScript.
 
 ```
 inputs/stride_v3 ──> stride_retry ──┐
                                     ├─> lowspeed_router ─> input_clip ─> strip_debug ─> cmd_shape ──┐   "outer"
 inputs/spikepush600 ──┐             │                                                               │
-                      ├─> slow_pair ┘                                                               ├─> speed_bands ─> strip_debug ─> final.pt
+                      ├─> slow_pair ┘                                                               ├─> speed_bands ─> clamp ─> strip_debug ─> final.pt
 inputs/spikepush600_newxml ┘                                                                         │
-inputs/gallop ───────────────────────────────────────────────────────────────────────────────────────┘   "gallop", 1.5-5.5 m/s
+inputs/gallop ───────────────────────────────────────────────────────────────────────────────────────┘   "gallop", 1.5-6.5 m/s
 ```
 
 ## Rebuild
@@ -18,15 +18,16 @@ From the repo root, in the project venv:
 bash speed_bands/build/build.sh /tmp/sb
 ```
 
-This rebuilds `final.pt` with the shipped file's actions exactly: max difference 0.0 over 4,000 steps whose command crosses every band edge (0 → 3 → 7 → 0 → 1.6 → 5.6 → 1.0 → 8.5 → 2.0 m/s). `deploy.yaml` comes out byte-identical; the `.pt` archive bytes change with the build time.
+This rebuilds `final.pt` with the shipped file's actions exactly: max difference 0.0 over 3,072 stateful steps whose command sweeps 0 to 9 m/s. `deploy.yaml` comes out byte-identical; the `.pt` archive bytes change with the build time.
 
 | step | script | what it does |
 |---|---|---|
 | 1 | `build/slow_pair.py` | Two slow nets in one module. PR #17's spikepush600 drives when calm. The same net retrained on the current `dhav1w.xml` drives while the gyro reports a shove: `max(|wz − wz_cmd|, 0.7 |wx|)` passes the middle of 1.4-2.2 rad/s, and the switch holds until the signal has stayed below 1.4 for 1 s. Its weight rises in 0.1 s and falls in 0.4 s. |
 | 2-4 | `build/stride_retry.py`, `build/lowspeed_router.py`, `build/input_clip.py` | PR #17's router build (byte-identical to `outer_router/router_v2/build/`, same arguments), with the slow pair in place of the single slow net. |
 | 5 | `build/cmd_shape.py` | Brake ramp. A brake that starts above 2.5 m/s lowers the forward command the router sees at no more than 3 m/s², and never more than 2.4 m/s above the real command. Brakes that start lower, and all command rises, pass unchanged. |
-| 6 | `build/speed_bands.py` | The speed bands. Outer below 1.5 m/s and above 5.5 m/s, gallop in between, with hysteresis (1.2 and 5.0 m/s on the way down) and a 0.2 s crossfade. Its band speed follows a falling command at no more than 3 m/s². Reverse and pose commands always go to the outer policy. Its `--stall_dq` option is off (0); see the stairs note in the model card. |
-| 7 | `iterations/it10_heading/strip_debug.py` | Drops TorchScript debug members, which record local paths. Actions are unchanged. |
+| 6 | `build/speed_bands.py` | The speed bands. Outer below 1.5 m/s and above 6.5 m/s, gallop in between, with hysteresis (1.2 and 6.0 m/s on the way down) and a 0.2 s crossfade. Version 1 switched at 5.5 / 5.0 m/s. Its band speed follows a falling command at no more than 3 m/s². Reverse and pose commands always go to the outer policy. Its `--stall_dq` option is off (0); see the stairs note in the model card. |
+| 7 | `build/clamp/clamp.py` | Torque clamp, cap 1.0. Each leg joint's PD target is moved so that `kp (target - q) - kd dq` at the newest joint state fits the bench-measured actuator curve (hip/thigh fit; knee = torque ×2, speed ÷2; braking side flat at the plateau; wheels keep the simulator law). The wrapped policy runs isolated: it is fed its own last 6 raw actions as `last_action`. `build/clamp/actcore.py` holds the shared observation layout and the isolation wrapper; `build/clamp/consts.json` holds the gains and scales, regenerated identically by `build/clamp/consts.py <repo root> submission/final.pt submission/deploy.yaml <out.json>`. |
+| 8 | `iterations/it10_heading/strip_debug.py` | Drops TorchScript debug members, which record local paths. Actions are unchanged. |
 
 ## Inputs and where they were trained
 
