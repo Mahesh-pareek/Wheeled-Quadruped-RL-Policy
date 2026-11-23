@@ -10,6 +10,6 @@
     "surface_endurance": 14
   },
   "mission": "Report tracking, progress, stalls and safe-but-failed missions explicitly; safety passes are not mission passes.",
-  "publication": "Freeze and report for discussion first. No v3 PR before user review.",
+  "publication": "Freeze and report for discussion first. No v3 release before user review.",
   "stopping": "Once a candidate passes these gates, stop additional model searches and unnecessary training. Preserve all checkpoints and failures."
 }

@@ -2,10 +2,10 @@
 # Rebuild submission/final.pt from the frozen inputs in speed_bands/inputs/.
 #   bash speed_bands/build/build.sh <out_dir>          (repo root, project venv active)
 # Steps:
-#   1. slow_pair.py      PR #17's slow net (calm) + the same net retrained on the new dhav1w.xml (during shoves)
-#   2. stride_retry.py   Stride v3 with a 75-step warm-up and a 1.5 s sprint retry           (as in PR #17)
-#   3. lowspeed_router.py  slow pair below 2.0 m/s, Stride above 2.5 m/s, 0.2 s fade, amend   (as in PR #17)
-#   4. input_clip.py     clips inputs to the deploy ranges                                    (as in PR #17)
+#   1. slow_pair.py      the outer router's slow net (calm) + the same net retrained on the new dhav1w.xml (during shoves)
+#   2. stride_retry.py   Stride v3 with a 75-step warm-up and a 1.5 s sprint retry           (as in outer_router/)
+#   3. lowspeed_router.py  slow pair below 2.0 m/s, Stride above 2.5 m/s, 0.2 s fade, amend   (as in outer_router/)
+#   4. input_clip.py     clips inputs to the deploy ranges                                    (as in outer_router/)
 #   5. cmd_shape.py      brake ramp: a brake that starts above 2.5 m/s lowers the forward command at <= 3 m/s^2
 #   6. speed_bands.py    the result of 1-5 below 1.5 and above 6.5 m/s, the gallop in between (version 1: 5.5)
 #   7. clamp/clamp.py    isolates the result and clamps each leg's PD target to the measured actuator curve (cap 1.0)

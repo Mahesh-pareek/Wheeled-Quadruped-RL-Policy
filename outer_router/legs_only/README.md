@@ -16,7 +16,7 @@ From it10_sfw on, the chain is in `scripts/chain/chain_stage.sh`; see [`router_v
 ## Folders
 | path | what |
 |---|---|
-| `models/v5lim/` | `model_3999.pt` (byte-identical to PR #11's), `params/`, `code/` (the task code of that run), `CODE.md` |
+| `models/v5lim/` | `model_3999.pt` (byte-identical to the one on the `legs-only-locked/version-6w5_2026-11-04_22-06-35` branch), `params/`, `code/` (the task code of that run), `CODE.md` |
 | `models/v6w5/` | `model_2999.pt`, `params/`, `code/` (+ `verify_cfg.py`), `CODE.md` |
 | `VERSIONS.md` | the runs that led to v5lim and v6w5, and lessons learned |
 

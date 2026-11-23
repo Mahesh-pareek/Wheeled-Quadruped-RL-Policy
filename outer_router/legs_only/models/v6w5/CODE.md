@@ -5,7 +5,7 @@
 | `model_2999.pt`, `params/` | final checkpoint (3000 iterations, warm start `../v5lim/model_3999.pt`) and its params |
 | `code/` | the legs-only task code of this run (v5lim's files + `yaw_rewards.py`, `scripts/calib_rewards.py`) and `verify_cfg.py` |
 
-**How exact:** reconstructed, like v5lim's (same files as PR #11's `iterations/legs_v6w5/`, with names, machine-specific
+**How exact:** reconstructed, like v5lim's (same files as `iterations/legs_v6w5/` on the `legs-only-locked/version-6w5_2026-11-04_22-06-35` branch, with names, machine-specific
 wording and the job file removed). Checked: `code/verify_cfg.py` rebuilds the task from `code/` on this repo's shared
 code and compares it with `params/env.yaml`: 34 of 34 reward terms, wheel armature, wheel action scale and curriculum
 match; a wrong run name gives 2 mismatches, as it should. Function bodies and the launcher are not covered.

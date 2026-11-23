@@ -33,7 +33,7 @@ The result has the shipped file's weights, TorchScript code and actions exactly 
 ## Folders
 | path | what |
 |---|---|
-| `inputs/stride_v3/` | the fast net, byte-identical to PR #14's `submission/final.pt` (md5 913ed761), with both yamls and its model card |
+| `inputs/stride_v3/` | the fast net, byte-identical to `submission/final.pt` on the `stride-control/version-3_2026-11-11_02-04-57` branch (md5 913ed761), with both yamls and its model card |
 | `inputs/spikepush600/` | the slow net as exported (`policy.pt` md5 2fa46a89, debug info stripped; deploy vx -0.5..7.0) |
 | `training/spikepush600/` | its training checkpoint, params, exact code and README (recipe, pick, retrain, export) |
 | `training/spike600/` | its parent (the slow net of router v1 / v2), same layout |

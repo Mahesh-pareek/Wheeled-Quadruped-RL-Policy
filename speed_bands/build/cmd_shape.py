@@ -2,7 +2,7 @@
 
     python -I cmd_shape.py <base_dir> <out_dir> --decel 3.0 [--span 2.4]
 
-Cause (fixer r6 smoke, champion PR #17 build, laptop): on a forward-command step DOWN the champion's Stride branch
+Cause (fixer r6 smoke, champion outer-router build, laptop): on a forward-command step DOWN the champion's Stride branch
 brakes at ~5-6 m/s^2 (4 -> 0 with 10 kg: vx 3.87 -> 0.91 in 0.5 s, pitch +38 deg, FL_hip|FL_calf self-contact at
 6.53 s, no shove; L3 handover_brake30 t001: 3.1 -> 0.45 in 0.5 s, pitch +27 deg when the 400 N shove lands -> fall).
 The wrapper hands the policy a forward command that falls at most --decel m/s^2 (all 6 history frames of cmd_x are

@@ -2,7 +2,7 @@
 
 Stride v3 = five PPO actors (nominal/control, pose, robust, sprint, recovery) plus 3 sprint-confidence and 3 grip
 classifiers with arbitration, exported as one TorchScript mixture. The exact policy used here is
-`router_v2/inputs/stride_v3/policy.pt` (md5 913ed761, identical to PR #14's `submission/final.pt`).
+`router_v2/inputs/stride_v3/policy.pt` (md5 913ed761, identical to `submission/final.pt` on the `stride-control/version-3_2026-11-11_02-04-57` branch).
 
 **This folder is an overlay, not a standalone repo.** It holds only the files that Stride's training tree adds to,
 or changes in, this repository's starter code (`main`); files identical to `main` are not repeated. Stride's tree
@@ -22,7 +22,7 @@ git worktree add ../stride main && cp -r stride_v3_training/. ../stride/ && cd .
 | `submission/` | Stride's MODEL_CARD.md (training and ancestry, reproduce commands), manifest, expert configs (`experts/*/`), verification records |
 | `docs/` | scorecard, velocity-metric and backtester specs |
 
-Not repeated here (already in PR #14 at the same paths): the 42 stage checkpoints under `lineage/` (`model_*.pt`,
+Not repeated here (already on the `stride-control/version-3_2026-11-11_02-04-57` branch at the same paths): the 42 stage checkpoints under `lineage/` (`model_*.pt`,
 `final*.pt`, `gate.pt`), the classifier datasets (`lineage/stride_control_v2/gate/dataset.npz`,
 `lineage/stride_control_v3/classifier/dataset.npz`), and `submission/final.pt` / `final_weights.pt`.
 The README snapshots inside six v2 `source_snapshot/` folders had job-submission instructions removed.

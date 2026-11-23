@@ -1,6 +1,6 @@
 # it14: hardware-limit fine-tune of it11_b600
 
-This run starts from it11_b model_600, the primary submission. It targets the three problems the PR #8 hardware audit found (`results/pr_evaluations/pr8_it11-heading-v1_7bf419a_20261105T041120Z/comparisons/hardware_audit.md`).
+This run starts from it11_b model_600, the primary submission. It targets the three problems hardware audit of it11_b found (`comparisons/hardware_audit.md` on the `it11-heading/v1-n_2026-11-05_05-07-training` branch).
 
 The env is it10_heading's (every `XT_`/`XT10_` knob as for it11_b) plus five reward terms in `rewards.py`. Each `XT14_` weight defaults to 0, which reproduces it10_heading exactly. The observation and action layout is unchanged, so it11_b600 warm-starts without padding.
 
@@ -44,7 +44,7 @@ bash repo/iterations/it14_hwlimits/launch.sh a b
 
 ## Choosing a checkpoint
 
-Pick by eval, not by reward. Run the handover checklist (`handover.md` §4) plus the audit suites (`dash_holdout`, `terrain_hs_3to5`, `dash_topspeed_5p5`, `stand_zero_cmd` under the PR #8 `suites/`), then rerun `hw_audit.py`. A checkpoint fixes the audit if all of the following hold:
+Pick by eval, not by reward. Run the handover checklist (`handover.md` §4) plus the audit suites (`dash_holdout`, `terrain_hs_3to5`, `dash_topspeed_5p5`, `stand_zero_cmd` under the `it11-heading/v1-n_2026-11-05_05-07-training` branch's `suites/`), then rerun `hw_audit.py`. A checkpoint fixes the audit if all of the following hold:
 
 - calf speed stays at or below 9.52 rad/s, and the calf never passes −0.86;
 - the wheel target is never at the ±45 clip;
@@ -55,7 +55,7 @@ Package with `make_submission.py <model_N.pt> <params> <name> --add_gI 12 --vx 5
 
 ## Results (5 November 2026)
 
-Round 2 added `c` (wheel demand ceiling 44, calf shoulder from 9.0 rad/s, stop margin 0.05), `d` (c's weights, warm-started from b model_599) and `z` (no it14 terms: same warm start, std cap and command mix, to isolate the setup's cost). The full table is in `results/it14_eval/compare_all.md`. All numbers are at model_599 on the PR #8 audit suites.
+Round 2 added `c` (wheel demand ceiling 44, calf shoulder from 9.0 rad/s, stop margin 0.05), `d` (c's weights, warm-started from b model_599) and `z` (no it14 terms: same warm start, std cap and command mix, to isolate the setup's cost). The full table is in `results/it14_eval/compare_all.md`. All numbers are at model_599 on the it11_b hardware-audit suites.
 
 | Metric | it11_b600 | b | c | d | z (control) |
 |---|---|---|---|---|---|

@@ -11,7 +11,7 @@ unchanged: vx -1..8.5, vy ±0.5, wz ±1, same observation order, gains and defau
 ```
 360-d observation -> input clip ──┬──> slow net: spikepush600 (it21b fine-tune, 1 MLP)        ──┐
                                   │                                                              ├─> (1-w)*slow + w*fast -> 16 actions
-                                  └──> fast net: Stride v3 (5 actors + 6 classifiers, PR #14) ──┘
+                                  └──> fast net: Stride v3 (5 actors + 6 classifiers)          ──┘
                                             wrapped by step-warmup + sprint retry
 
 input clip: NaN -> 0, every value to the observation clip (+-100); commands to the deploy limits
@@ -26,14 +26,14 @@ amendments: Stride keeps control when cmd_x < -0.5 or any pose command is non-ze
 Both nets run every tick. 13 networks in total (spikepush600 + Stride's nominal, pose, robust, sprint and recovery actors
 + 3 sprint-confidence and 3 grip classifiers), ~2.24 M parameters.
 
-**Slow net, spikepush600** (`router_v2/inputs/spikepush600`): two fine-tunes on top of it21b (PR #12's it21_b model 1600).
+**Slow net, spikepush600** (`router_v2/inputs/spikepush600`): two fine-tunes on top of it21b (it21_b model 1600).
 First spike600 (`router_v2/training/spike600`, the slow net of v1 / v2): 600 iterations with the 1.5 cm self-clearance
 penalty extended to the 8 trunk-front-spike x front-thigh pairs (`XTC_SPIKE=1`, stage `spike_a`). Then 600 more
 iterations with stronger training pushes, ±1.6 instead of ±1.1 m/s (`XT_PUSH_XY=1.6`, stage `spike_push`), because the
 router uses this net only at 2.5 m/s and below, where shoves were its weak spot. Checkpoints 200 / 400 / 600 / 800 were
 each built into the router and run on the whole arena; 600 had the fewest falls.
 
-**Fast net, Stride v3** (`router_v2/inputs/stride_v3`): byte-identical to PR #14's `submission/final.pt`, wrapped by
+**Fast net, Stride v3** (`router_v2/inputs/stride_v3`): byte-identical to `submission/final.pt` on the `stride-control/version-3_2026-11-11_02-04-57` branch, wrapped by
 `router_v2/build/stride_retry.py --step_warmup 75 --retry_s 1.5`. Stride's low-confidence recovery route (above a 7 m/s request,
 10 ticks of filtered sprint score < 0.35 -> 3 s at 3 m/s) used to fire after any command step above 7 (the score is an
 EMA that starts near 0 after a stand), and the slow gait kept it locked at 3.7-4.7 m/s. The wrapper suppresses that
@@ -109,7 +109,7 @@ backtester release on the same laptop, so the difference is between machines, no
 |---|---|
 | [`GLOSSARY.md`](GLOSSARY.md) | every term used here |
 | [`router_v2/README.md`](../router_v2/README.md) | how final.pt is built from its two inputs; what was tried and not used |
-| [`router_v2/inputs/stride_v3/MODEL_CARD.md`](../router_v2/inputs/stride_v3/MODEL_CARD.md) | the fast net (PR #14) |
+| [`router_v2/inputs/stride_v3/MODEL_CARD.md`](../router_v2/inputs/stride_v3/MODEL_CARD.md) | the fast net (Stride v3) |
 | [`router_v2/training/spikepush600/README.md`](../router_v2/training/spikepush600/README.md) | the slow net: recipe, pick, exact code, retrain, export |
 | [`router_v2/training/spike600/README.md`](../router_v2/training/spike600/README.md) | its parent |
 | [`router_v2/training/it21b/README.md`](../router_v2/training/it21b/README.md) | spike600's parent and the chain from legs-only v6w5 |

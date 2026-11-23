@@ -2,7 +2,7 @@
 
     python -I speed_bands.py <outer_dir> <mid_dir> <out_dir> [--lo 1.5,1.2] [--hi 5.5,5.0] [--decel 3.0] [--fade_s 0.2]
 
-outer = r6 dual+brake (PR #17 router + slow pair + brake ramp): used below --lo and above --hi.
+outer = r6 dual+brake (outer router + slow pair + brake ramp): used below --lo and above --hi.
 mid   = gallop (push 1.6 -> 2.0): used between them.
 Why: per-band arena results (L0a-L6, 2 seeds) - r6 is best below 1.5 m/s and the Stride sprint expert inside it is the
 only thing that reaches 8.7 m/s; the gallop has about a quarter of the unsafe runs at 1.5-5.5.
@@ -10,7 +10,7 @@ only thing that reaches 8.7 m/s; the gallop has about a quarter of the unsafe ru
 Band variable s = max(cmd_x, s_prev - decel*dt): follows a rising command at once, a falling one at most --decel m/s^2,
 so a brake from a sprint does not hand a fast-moving robot straight to the slow net.
 Hysteresis: mid when s >= lo_up (1.5) until s < lo_dn (1.2); outer again when s >= hi_up (5.5) until s < hi_dn (5.0).
-Outer keeps control when any pose command is non-zero or cmd_x < 0 (r6/PR #17 handle pose and reverse).
+Outer keeps control when any pose command is non-zero or cmd_x < 0 (r6/the outer router handle pose and reverse).
 Selection changes cross-fade the actions linearly over --fade_s. Both policies run every tick, so their internal
 heading/brake state stays in step. reset() resets both. weight() returns the mid weight.
 """

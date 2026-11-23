@@ -17,7 +17,7 @@ Definitions follow what the code computes (`router_v2/build/*.py`, `backtester/t
 | **input clip** | the outermost layer: NaN becomes 0, every value is held to ±100, commands are held to the deploy limits (vx -1..8.5 m/s, vy ±0.5, wz ±1; height -0.12..0.03 m, pitch ±0.15, roll ±0.12; vx ±6 while a pose is set). In-range inputs pass unchanged |
 | **router** | runs both nets every tick and outputs `(1 - w) * slow + w * fast`, with `w` set from the speed memory |
 | **slow net: spikepush600** | used at 2.0 m/s and below. it21b fine-tuned twice: spike600 (an extra self-clearance penalty between the trunk's front spikes and the front thighs), then 600 iterations with stronger training pushes (±1.6 instead of ±1.1 m/s). Deploy limit 7.0 m/s |
-| **fast net: Stride v3** ("Stride") | used from 2.5 m/s up, and for reverse and pose commands. The PR #14 policy: five PPO actors (nominal, pose, robust, sprint, recovery) chosen by 3 sprint-confidence and 3 grip classifiers. Deploy limit 8.5 m/s |
+| **fast net: Stride v3** ("Stride") | used from 2.5 m/s up, and for reverse and pose commands. The Stride v3 release: five PPO actors (nominal, pose, robust, sprint, recovery) chosen by 3 sprint-confidence and 3 grip classifiers. Deploy limit 8.5 m/s |
 | **step-warmup** | wrapper around Stride: for 75 ticks (1.5 s) after the command rises above 7 m/s, Stride's recovery route is suppressed. Without it a jump to 8.5 m/s from a stand often locked Stride near 4 m/s |
 | **sprint retry** | same wrapper: once the recovery route has held the robot slow for 1.5 s with the guard quiet, the hold is cleared and Stride may sprint again (fixes ~4.6 m/s after a fast turn) |
 
@@ -37,7 +37,7 @@ Definitions follow what the code computes (`router_v2/build/*.py`, `backtester/t
 
 | term | meaning |
 |---|---|
-| **it21b** | it21_b model 1600, the end of the slow net's training chain from legs-only v6w5 (PR #12 lineage); deploy limit 7.0 m/s |
+| **it21b** | it21_b model 1600, the end of the slow net's training chain from legs-only v6w5 (it21_b lineage); deploy limit 7.0 m/s |
 | **spike600** | it21b + the spike-thigh clearance penalty, 600 iterations; slow net of v1 and v2 |
 | **router A** | first router: smooth blend between 0.3 and 0.8 m/s, it21b as the slow net (not used) |
 | **F2 router v1 / v2 / v3** | hard switch at 0.45 / 0.65 m/s with spike600 (v1); at 2.0 / 2.5 m/s with spike600 (v2); v2 with spikepush600 and the sprint retry (v3, shipped) |

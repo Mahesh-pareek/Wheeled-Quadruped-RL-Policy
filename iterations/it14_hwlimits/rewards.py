@@ -1,6 +1,6 @@
-"""Hardware-limit terms for it14 (PR #8 hardware audit, 5 Nov).
+"""Hardware-limit terms for it14 (it11_b hardware audit, 5 Nov).
 
-The audit (results/pr_evaluations/pr8_*/comparisons/hardware_audit.md) ran
+The audit (comparisons/hardware_audit.md on the it11-heading/v1-n_2026-11-05_05-07-training branch) ran
 it11_b600 on 59 backtester cases at physics rate and found three problems:
 
 1. Calf past its no-load speed (9.52 rad/s) in 35/59 cases, peak 11.95, and
