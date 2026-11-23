@@ -1,13 +1,13 @@
 # Model card: speed bands v2 (`final.pt`)
 
-Speed bands v1 (PR #25) with two changes and no new training:
+Speed bands v1 with two changes and no new training:
 
 1. **The upper switch moves from 5.5 to 6.5 m/s.** The gallop now drives 1.5-6.5 m/s. Most of v1's unsafe runs at 5.5-7 m/s were Stride self-collisions, where the gallop on its own had almost none.
 2. **A torque clamp on the measured actuator curve.** Every step, each leg joint's PD target is moved, if needed, so the torque it asks for fits the bench-measured motor curve. v1 asked for up to 192 N·m at a calf whose motor peaks at 77 N·m.
 
 | commanded speed | policy that drives |
 |---|---|
-| below 1.5 m/s | **outer**: the PR #17 router with a second slow net and a brake ramp |
+| below 1.5 m/s | **outer**: the outer router (`outer_router/`) with a second slow net and a brake ramp |
 | 1.5 to 6.5 m/s | **gallop**: the gallop chain's push-trained stage (`gallop_chain/stages/14_push16to20`) |
 | above 6.5 m/s | **outer** again (its Stride v3 sprint expert) |
 
@@ -16,7 +16,7 @@ The clamp sits after both and applies at every speed.
 ## Interface
 - **Input:** the stock 360-value deploy observation (`deploy.yaml`), 50 Hz.
 - **Output:** 16 actions (12 leg joints, 4 wheels).
-- **Commands:** vx -1..8.5 m/s, vy ±0.5 m/s, wz ±1 rad/s, plus the pose commands. `deploy.yaml` is byte-identical to v1's, which is PR #17's contract. The gallop's own training contract differs in three ways: its physics step (it trained at 2.5 ms with decimation 8; the evaluator runs 5 ms with decimation 4, and the policy rate is 20 ms in both), a narrower reverse range (-0.5 m/s) and wider pose ranges.
+- **Commands:** vx -1..8.5 m/s, vy ±0.5 m/s, wz ±1 rad/s, plus the pose commands. `deploy.yaml` is byte-identical to v1's, which is the outer router's contract. The gallop's own training contract differs in three ways: its physics step (it trained at 2.5 ms with decimation 8; the evaluator runs 5 ms with decimation 4, and the policy rate is 20 ms in both), a narrower reverse range (-0.5 m/s) and wider pose ranges.
 - **Internal state:** both policies keep heading filters and run on every call, and the clamp wrapper keeps the last 6 raw actions. So `final.pt` must be called exactly once per control step. `reset()` resets all of it.
 - **Size and cost:** 2.96 M parameters, 12 MB. About 1.9 ms per call on one laptop CPU core (Intel Core Ultra 5 226V), the same as v1. Not yet timed on a Raspberry Pi 4B.
 
@@ -47,11 +47,11 @@ Built by `speed_bands/build/clamp/clamp.py`. No learned network, nothing trained
 ## The two policies
 **Gallop (1.5-6.5 m/s).** A single MLP (372-512-256-128-16, ELU) that runs a transverse gallop on the legs while driving the wheels. It comes from fourteen warm-started PPO stages (`gallop_chain/README.md`). The last two stages only raise the random push strength: from 1.1 to 1.6 m/s in stage 13, then to 2.0 m/s in stage 14. `final_weights.pt` is stage 14's `model_1200`. The gallop inside `final.pt` is that checkpoint packaged by `iterations/it10_heading/make_submission.py` (rebuild difference 0.0).
 
-**Outer (below 1.5 and above 6.5 m/s).** PR #17's router, rebuilt with the same steps and inputs, plus two additions:
-- **Shove net.** The slow branch holds two copies of PR #17's slow net, spikepush600: the original, and the same training recipe re-run on the current `dhav1w.xml`. The new copy survives shoves better but holds heading worse in calm running. So it drives only while the gyro reports a shove, meaning |wz − wz_cmd| or 0.7 |wx| goes above 1.4-2.2 rad/s; it then holds for 1 s.
+**Outer (below 1.5 and above 6.5 m/s).** The outer router (`outer_router/`), rebuilt with the same steps and inputs, plus two additions:
+- **Shove net.** The slow branch holds two copies of the outer router's slow net, spikepush600: the original, and the same training recipe re-run on the current `dhav1w.xml`. The new copy survives shoves better but holds heading worse in calm running. So it drives only while the gyro reports a shove, meaning |wz − wz_cmd| or 0.7 |wx| goes above 1.4-2.2 rad/s; it then holds for 1 s.
 - **Brake ramp.** A brake that starts above 2.5 m/s lowers the forward command the router sees at no more than 3 m/s². This stops the nose-dive when braking from 4 m/s to 0 with 10 kg on board.
 
-The Stride v3 sprint expert, with its warm-up and retry, is byte-identical to PR #17. `speed_bands/README.md` lists every input with its checksum and where its training code is. PR #17's training code and checkpoints are in `outer_router/`, and the gallop's are in `gallop_chain/`.
+The Stride v3 sprint expert, with its warm-up and retry, is byte-identical to the one in `outer_router/`. `speed_bands/README.md` lists every input with its checksum and where its training code is. The outer router's training code and checkpoints are in `outer_router/`, and the gallop's are in `gallop_chain/`.
 
 ## Evaluation
 **Arena.** 28 suites, each run at seeds 42 and 43, so 4,640 runs per policy:
@@ -69,7 +69,7 @@ This is a larger arena than v1's model card used (2,576 runs), so v1 was re-run 
 | policy | falls | self-collisions | unsafe runs | progress | flat sprint: mean / best 2 s |
 |---|---|---|---|---|---|
 | **this policy (v2)** | **204** | **399** | **602** | 0.678 | 7.28 / 8.47 m/s |
-| v1 (PR #25) | 210 | 569 | 779 | 0.684 | 7.46 / 8.73 m/s |
+| v1 | 210 | 569 | 779 | 0.684 | 7.46 / 8.73 m/s |
 | v1 with the 6.5 m/s switch, no clamp | 196 | 419 | 615 | 0.680 | 7.46 / 8.73 m/s |
 
 **Measured motor curve.** The same arena with the leg motors replaced by the bench-measured curve above. This is evaluation only: the physics step is unchanged.
@@ -77,7 +77,7 @@ This is a larger arena than v1's model card used (2,576 runs), so v1 was re-run 
 | policy | falls | self-collisions | unsafe runs | progress | flat sprint: mean / best 2 s |
 |---|---|---|---|---|---|
 | **this policy (v2)** | **143** | **477** | **620** | 0.699 | **6.67 / 8.19 m/s** |
-| v1 (PR #25) | 177 | 635 | 812 | 0.709 | 6.55 / 8.18 m/s |
+| v1 | 177 | 635 | 812 | 0.709 | 6.55 / 8.18 m/s |
 | v1 with the 6.5 m/s switch, no clamp | 165 | 491 | 656 | 0.701 | 6.55 / 8.18 m/s |
 
 Against v1:
