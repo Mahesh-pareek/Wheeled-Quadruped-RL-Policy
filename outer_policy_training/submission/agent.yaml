@@ -1,5 +1,5 @@
 # Fast net (Stride v3) only: how its experts, classifiers and traction gate were assembled (format stride_traction_policy_v1).
-# Not read at run time; final.pt is self-contained. The slow net's runner config is slow_net/05_stronger_pushes/params/agent.yaml.
+# Not read at run time; final.pt is self-contained. The slow net's runner config is slow_net/05_pushes_1p6_exported_slow_calm/params/agent.yaml.
 format: stride_traction_policy_v1
 rebuild: scripts.stride_control.export_traction.build_traction
 classifier_ensemble: 3

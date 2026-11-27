@@ -18,7 +18,7 @@ inputs/stride_v3/policy.pt ──> stride_retry.py ──┐
                                                  ├─> lowspeed_router.py ──> input_clip.py ──> strip_debug.py ──> final.pt
 inputs/spikepush600/policy.pt ───────────────────┘
         ▲ export (make_submission.py)
-../slow_net/05_stronger_pushes/model_600.pt ◄── ../slow_net/04_spike_thigh_clearance ◄── ../slow_net/03_wheels_chain_end ◄── ../slow_net/02_legs_only_yaw_fix
+../slow_net/05_pushes_1p6_exported_slow_calm/model_600.pt ◄── ../slow_net/04_spike_thigh_clearance ◄── ../slow_net/03_wheels_heading_sprint_chain ◄── ../slow_net/02_legs_only_no_veering
 ```
 From the repo root:
 ```
@@ -42,9 +42,9 @@ With the released Stride file this gave the F2 router's shipped file's weights, 
 |---|---|
 | `inputs/stride_v3/` | the fast net's yamls and model card (stored once in `stride_v3/submission/`, put back by `scripts/restore_copies.sh`). The released network (`submission/final.pt` on the `stride-control/version-3_2026-11-11_02-04-57` branch, md5 913ed761) is stored split in `policy/nets/stride_*.pt` |
 | `inputs/spikepush600/` | the slow net's deploy.yaml (vx -0.5..7.0). The exported network (md5 2fa46a89, debug info stripped) is `policy/nets/slow_calm.pt` |
-| `../slow_net/05_stronger_pushes/` | its training checkpoint, params, exact code and README (recipe, pick, retrain, export) |
+| `../slow_net/05_pushes_1p6_exported_slow_calm/` | its training checkpoint, params, exact code and README (recipe, pick, retrain, export) |
 | `../slow_net/04_spike_thigh_clearance/` | its parent (the slow net of router v1 / v2), same layout |
-| `../slow_net/03_wheels_chain_end/` | spike600's parent, the end of the chain from legs-only v6w5, same layout |
+| `../slow_net/03_wheels_heading_sprint_chain/` | spike600's parent, the end of the chain from legs-only v6w5, same layout |
 | `../slow_net/rebuild_tree.sh` | rebuilds any model's exact training tree from the repo root + its `code_overrides/` and checks it against `TREE.sha256` |
 
 The repo root's `scripts/chain/chain_stage.sh` holds the recipe of every stage of the chain. Further back: legs-only

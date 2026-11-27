@@ -110,9 +110,9 @@ backtester release on the same laptop, so the difference is between machines, no
 | [`GLOSSARY.md`](GLOSSARY.md) | every term used here |
 | [`router_build/README.md`](../router_build/README.md) | how final.pt is built from its two inputs; what was tried and not used |
 | [`router_build/inputs/stride_v3/MODEL_CARD.md`](../router_build/inputs/stride_v3/MODEL_CARD.md) | the fast net (Stride v3) |
-| [`slow_net/05_stronger_pushes/README.md`](../slow_net/05_stronger_pushes/README.md) | the slow net: recipe, pick, exact code, retrain, export |
+| [`slow_net/05_pushes_1p6_exported_slow_calm/README.md`](../slow_net/05_pushes_1p6_exported_slow_calm/README.md) | the slow net: recipe, pick, exact code, retrain, export |
 | [`slow_net/04_spike_thigh_clearance/README.md`](../slow_net/04_spike_thigh_clearance/README.md) | its parent |
-| [`slow_net/03_wheels_chain_end/README.md`](../slow_net/03_wheels_chain_end/README.md) | spike600's parent and the chain from legs-only v6w5 |
-| [`slow_net/LEGS_ONLY_STAGES.md`](../slow_net/LEGS_ONLY_STAGES.md) | the chain's start: legs-only v6w5 and its donor v5lim (`slow_net/01_legs_only_mixed_terrain_joint_limits/`, `slow_net/02_legs_only_yaw_fix/`) |
+| [`slow_net/03_wheels_heading_sprint_chain/README.md`](../slow_net/03_wheels_heading_sprint_chain/README.md) | spike600's parent and the chain from legs-only v6w5 |
+| [`slow_net/LEGS_ONLY_STAGES.md`](../slow_net/LEGS_ONLY_STAGES.md) | the chain's start: legs-only v6w5 and its donor v5lim (`slow_net/01_legs_only_mixed_terrain_joint_limits/`, `slow_net/02_legs_only_no_veering/`) |
 | [`stride_v3/README.md`](../stride_v3/README.md) | Stride v3's training code and per-stage lineage |
 | [`arena/README.md`](../arena/README.md), [`backtester/README.md`](../backtester/README.md) | the test levels, scoring rules and simulator harness behind every number here |

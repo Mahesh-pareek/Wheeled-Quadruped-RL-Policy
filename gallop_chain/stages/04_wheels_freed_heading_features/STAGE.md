@@ -2,7 +2,7 @@
 
 First chain stage: heading-feature network (it10), wheels freed. Gallop terms (pair_similarity 0.5, gallop_gap 2.0) and the v6w5 yaw terms are on in every chain stage.
 
-- **Parent:** 03_yaw_terms/model_5500.pt (padded by the driver: +12 actor / +2 critic inputs, wheel outputs zeroed, `ZERO_WHEELS=1`)
+- **Parent:** 03_yaw_tracking/model_5500.pt (padded by the driver: +12 actor / +2 critic inputs, wheel outputs zeroed, `ZERO_WHEELS=1`)
 - **Code:** chain commit `03370a3` = this branch's code + `code.patch` (apply with `git apply gallop_chain/stages/04_wheels_freed_heading_features/code.patch` from the repo root, reverse it afterwards)
 - **Driver stage:** `it10_sfw`, 501 iterations, picked `model_500`
 - **Run folder:** `2026-11-18_00-35-57_gallopchain_it10_sfw`

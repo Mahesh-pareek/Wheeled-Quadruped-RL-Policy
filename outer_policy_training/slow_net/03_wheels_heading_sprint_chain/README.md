@@ -4,7 +4,7 @@
 legs-only v6w5. `params/` is that run's.
 
 ## Lineage
-v6w5 model_2999 (`slow_net/02_legs_only_yaw_fix/`) -> it10_sfw (model_500) -> it11_b (600) -> it16_c (1500) -> it17_a (2400)
+v6w5 model_2999 (`slow_net/02_legs_only_no_veering/`) -> it10_sfw (model_500) -> it11_b (600) -> it16_c (1500) -> it17_a (2400)
 -> it18_f (300) -> it21_b (1600). All stages trained on the current `dhav1w.xml` (lower wheel inertia).
 it11_b to it21_b ran on exactly the code below. it10_sfw ran earlier the same day, before two edits
 (`iterations/hard_conditions.py` and the hard-condition hook in `iterations/it10_heading/register.py`); both are
@@ -24,7 +24,7 @@ The exact tree it trained with is the repo root plus this folder's `code_overrid
 from the root). `TREE.sha256` lists all 179 files of that tree (code, robot model and the 30 meshes), so a rebuild
 proves itself:
 ```
-bash slow_net/rebuild_tree.sh 03_wheels_chain_end /tmp/tree_03     # from the repo root; ends with "all match TREE.sha256"
+bash slow_net/rebuild_tree.sh 03_wheels_heading_sprint_chain /tmp/tree_03     # from the repo root; ends with "all match TREE.sha256"
 ```
 The tree was copied from the run's training folder, whose last code edit came before the run started (last edit 11 Nov 14:01; it11_b started 15:38). Only
 comments, docstrings, names and machine paths were cleaned (Python files whose text changed were checked to have

@@ -26,7 +26,7 @@ final.pt
          ├─ slow net, calm ................................................. policy/nets/slow_calm.pt
          │     trained in outer_policy_training/slow_net/ (5 stages)
          ├─ slow net, shove (drives only while the gyro reports a shove) .. policy/nets/slow_shove.pt
-         │     trained in policy/training/shove_net/
+         │     trained in policy/training/slow_shove_02_final/
          └─ Stride v3 (11 networks) ........................................ policy/nets/stride_*.pt
                trained with outer_policy_training/stride_v3/
 ```
@@ -64,20 +64,20 @@ Its own copy of the code the outer policy trained with, because it and the gallo
 
 **Gallop** (`gallop_chain/stages/`), each stage warm-started from the one before:
 ```
-01_bound_from_scratch → 02_gallop_gap → 03_yaw_terms → 04_wheels_freed_heading_features
-→ 05_hard_conditions_motor_limits → 06_sprint_tilt_calf_limits → 07_stiff_knee → 08_speed_cap_7_lateral_term
+01_bound_from_scratch → 02_bound_to_gallop → 03_yaw_tracking → 04_wheels_freed_heading_features
+→ 05_hard_conditions_motor_limits → 06_sprint_tilt_calf_limits → 07_stiff_knee → 08_speed_cap_7_sideways_tracking
 → 09_calf_limits_and_anchor_removed → 10_physics_2p5ms → 11_physics_2p5ms_continued → 12_commands_up_to_8p5
-→ 13_pushes_1p6 → 14_pushes_1p6_to_2p0  (= submission/final_weights.pt, exported as policy/nets/gallop.pt)
+→ 13_pushes_1p6 → 14_pushes_2p0_exported_gallop  (= submission/final_weights.pt, exported as policy/nets/gallop.pt)
 ```
 
 **Slow net** (`outer_policy_training/slow_net/`):
 ```
-01_legs_only_mixed_terrain_joint_limits → 02_legs_only_yaw_fix → 03_wheels_chain_end
-→ 04_spike_thigh_clearance → 05_stronger_pushes  (exported as policy/nets/slow_calm.pt)
+01_legs_only_mixed_terrain_joint_limits → 02_legs_only_no_veering → 03_wheels_heading_sprint_chain
+→ 04_spike_thigh_clearance → 05_pushes_1p6_exported_slow_calm  (exported as policy/nets/slow_calm.pt)
 ```
 
 **Shove net** (`policy/training/`): the slow-net lineage retrained on the current robot model
-(`shove_net_parent_new_robot_xml/`), then `shove_net/` (exported as `policy/nets/slow_shove.pt`).
+(`slow_shove_01_retrained_current_robot/`), then `slow_shove_02_final/` (exported as `policy/nets/slow_shove.pt`).
 
 **Stride v3** (`outer_policy_training/stride_v3/`): starts from the earlier it11_b and it21 checkpoints, then its own
 control, sprint, terrain, robust and recovery stages (`lineage/stride_control_v2/`, `lineage/stride_control_v3/`).
@@ -88,18 +88,37 @@ Folders are named for what they hold. Older documents, logs and saved configs us
 
 | run name | folder |
 |---|---|
+| **Slow net** | |
 | v5lim | `outer_policy_training/slow_net/01_legs_only_mixed_terrain_joint_limits/` |
-| v6w5 | `outer_policy_training/slow_net/02_legs_only_yaw_fix/` |
-| it21b | `outer_policy_training/slow_net/03_wheels_chain_end/` |
+| v6w5 | `outer_policy_training/slow_net/02_legs_only_no_veering/` |
+| it21b (end of it10_sfw, it11_b, it16_c, it17_a, it18_f, it21_b) | `outer_policy_training/slow_net/03_wheels_heading_sprint_chain/` |
 | spike600 | `outer_policy_training/slow_net/04_spike_thigh_clearance/` |
-| spikepush600 | `outer_policy_training/slow_net/05_stronger_pushes/` |
-| spikepush600_newxml | `policy/training/shove_net_parent_new_robot_xml/` |
-| hh400 | `policy/training/shove_net/` |
-| bound_sym, gallop_ft, gallop_yaw | `gallop_chain/stages/01_…`, `02_…`, `03_…` |
-| it10_sfw, it11_b, it16_c, stiffknee, it17_a | `gallop_chain/stages/04_…` to `08_…` |
-| speed, dt25, dt25b, cap85, push16, push16to20 | `gallop_chain/stages/09_…` to `14_…` |
-| F2 router | the outer policy: slow net + Stride v3 (`outer_policy_training/`) |
-| outer_router, router_v2, stride_v3_training | old names of `outer_policy_training/`, `router_build/`, `stride_v3/` |
+| spikepush600 | `outer_policy_training/slow_net/05_pushes_1p6_exported_slow_calm/` |
+| **Shove net** | |
+| spikepush600_newxml | `policy/training/slow_shove_01_retrained_current_robot/` |
+| hh400 | `policy/training/slow_shove_02_final/` |
+| **Gallop** | |
+| bound_sym | `gallop_chain/stages/01_bound_from_scratch/` |
+| gallop_ft | `gallop_chain/stages/02_bound_to_gallop/` |
+| gallop_yaw | `gallop_chain/stages/03_yaw_tracking/` |
+| it10_sfw | `gallop_chain/stages/04_wheels_freed_heading_features/` |
+| it11_b | `gallop_chain/stages/05_hard_conditions_motor_limits/` |
+| it16_c | `gallop_chain/stages/06_sprint_tilt_calf_limits/` |
+| stiffknee | `gallop_chain/stages/07_stiff_knee/` |
+| it17_a | `gallop_chain/stages/08_speed_cap_7_sideways_tracking/` |
+| speed | `gallop_chain/stages/09_calf_limits_and_anchor_removed/` |
+| dt25 | `gallop_chain/stages/10_physics_2p5ms/` |
+| dt25b | `gallop_chain/stages/11_physics_2p5ms_continued/` |
+| cap85 | `gallop_chain/stages/12_commands_up_to_8p5/` |
+| push16 | `gallop_chain/stages/13_pushes_1p6/` |
+| push16to20 | `gallop_chain/stages/14_pushes_2p0_exported_gallop/` |
+| **Other** | |
+| F2 router | the outer policy: slow net + Stride v3, trained in `outer_policy_training/` |
+| outer_router | `outer_policy_training/` |
+| router_v2 | `outer_policy_training/router_build/` |
+| stride_v3_training | `outer_policy_training/stride_v3/` |
+| legs_only (repo root) | `gallop_chain/legs_only_trainer/` |
+| 03_wheels_chain_end, 05_stronger_pushes, shove_net, shove_net_parent_new_robot_xml, 02_gallop_gap, 03_yaw_terms, 08_speed_cap_7_lateral_term, 14_pushes_1p6_to_2p0 | names used for one day before the current ones; same folders as above |
 
 Code folders keep their experiment names (`iterations/it10_heading/`, `it16_sprint/`, …) because every saved
 `params/env.yaml` imports them by path; [`iterations/README.md`](iterations/README.md) says what each one is.

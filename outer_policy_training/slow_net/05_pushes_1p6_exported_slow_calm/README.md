@@ -38,7 +38,7 @@ The exact tree it trained with is the repo root plus this folder's `code_overrid
 from the root). `TREE.sha256` lists all 181 files of that tree (code, robot model and the 30 meshes), so a rebuild
 proves itself:
 ```
-bash slow_net/rebuild_tree.sh 05_stronger_pushes /tmp/tree_05     # from the repo root; ends with "all match TREE.sha256"
+bash slow_net/rebuild_tree.sh 05_pushes_1p6_exported_slow_calm /tmp/tree_05     # from the repo root; ends with "all match TREE.sha256"
 ```
 The tree was copied from the run's training folder, whose last code edit came before the run started (last edit 13 Nov 17:03; runs started 17:34 and 18:44). Only
 comments, docstrings, names and machine paths were cleaned (Python files whose text changed were checked to have

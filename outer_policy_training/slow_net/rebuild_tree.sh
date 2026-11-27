@@ -1,7 +1,7 @@
 #!/bin/bash
 # Rebuild the exact training tree of one model: the repo root's files, with the model's code_overrides/ on top.
 #
-#   bash slow_net/rebuild_tree.sh <03_wheels_chain_end|04_spike_thigh_clearance|05_stronger_pushes> <out_dir>
+#   bash slow_net/rebuild_tree.sh <03_wheels_heading_sprint_chain|04_spike_thigh_clearance|05_pushes_1p6_exported_slow_calm> <out_dir>
 #   (the old run names it21b / spike600 / spikepush600 also work)
 #
 # TREE.sha256 lists every file of the tree the model was trained with (code, robot model, meshes), as copied from its
@@ -11,7 +11,7 @@
 set -euo pipefail
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd); root=$(cd "$here/.." && pwd); top=$(cd "$root/.." && pwd)
 m=$1 out=$2
-case "$m" in it21b) m=03_wheels_chain_end ;; spike600) m=04_spike_thigh_clearance ;; spikepush600) m=05_stronger_pushes ;; esac
+case "$m" in it21b|03_wheels_chain_end) m=03_wheels_heading_sprint_chain ;; spike600) m=04_spike_thigh_clearance ;; spikepush600|05_stronger_pushes) m=05_pushes_1p6_exported_slow_calm ;; esac
 d=$here/$m
 [ -f "$d/TREE.sha256" ] || { echo "unknown model $m"; exit 1; }
 # copies stored once (repo root COPIES.tsv): a listed path is read from the kept file it equals

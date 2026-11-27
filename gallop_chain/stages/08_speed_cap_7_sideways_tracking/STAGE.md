@@ -1,9 +1,9 @@
-# 08_speed_cap_7_lateral_term (run name: it17_a)
+# 08_speed_cap_7_sideways_tracking (run name: it17_a)
 
 it17 fast-cap stage: lat_vel -1, heading -4, cap 5.5 to 7. 4.5-4.9 m/s, sideways ~0.
 
 - **Parent:** 07_stiff_knee/model_799.pt
-- **Code:** chain commit `9816a5b` = this branch's code + `code.patch` (apply with `git apply gallop_chain/stages/08_speed_cap_7_lateral_term/code.patch` from the repo root, reverse it afterwards)
+- **Code:** chain commit `9816a5b` = this branch's code + `code.patch` (apply with `git apply gallop_chain/stages/08_speed_cap_7_sideways_tracking/code.patch` from the repo root, reverse it afterwards)
 - **Driver stage:** `it17_a`, 2401 iterations, picked `model_2400`
 - **Run folder:** `2026-11-18_16-58-14_stiffknee17_it17_a`
 - **Checkpoint:** `model_2400.pt`, sha256 `5ed8dd1776dbd7e88accad8dcf29a6dc1dfcac2ce3e46942a1f8d315ae5de024`

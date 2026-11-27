@@ -4,19 +4,19 @@ The gallop drives `submission/final.pt` from 1.5 to 6.5 m/s (`policy/README.md` 
 
 ```
 01_bound_from_scratch              [bound_sym] legs only, from scratch: pair similarity -> transverse gallop, ~4 m/s
-02_gallop_gap                      [gallop_ft] + gallop_gap -> model_4200
-03_yaw_terms                       [gallop_yaw] + command-relative yaw terms -> model_5500
+02_bound_to_gallop                      [gallop_ft] + gallop_gap -> model_4200
+03_yaw_tracking                       [gallop_yaw] + command-relative yaw terms -> model_5500
 04_wheels_freed_heading_features   [it10_sfw] chain: heading features, wheels freed, gallop + yaw terms on
 05_hard_conditions_motor_limits    [it11_b] + hard conditions, motor-limit penalties
 06_sprint_tilt_calf_limits         [it16_c] sprint stage, 20 deg tilt penalty, stronger calf limits
 07_stiff_knee                      [stiffknee] knee band + swing share; removes the cmd >= 6.5 stall
-08_speed_cap_7_lateral_term        [it17_a] fast cap to 7, lateral-velocity term, heading -4
+08_speed_cap_7_sideways_tracking        [it17_a] fast cap to 7, lateral-velocity term, heading -4
 09_calf_limits_and_anchor_removed  [speed] calf/knee limits and parent anchor removed, cap 7 from the start
 10_physics_2p5ms                   [dt25] same, at 2.5 ms physics / decimation 8
 11_physics_2p5ms_continued         [dt25b] continuation
 12_commands_up_to_8p5              [cap85] commands up to 8.5 m/s
 13_pushes_1p6                      [push16] random pushes 1.1 -> 1.6 m/s
-14_pushes_1p6_to_2p0               [push16to20] random pushes 1.6 -> 2.0 m/s  -> submission/final_weights.pt
+14_pushes_2p0_exported_gallop               [push16to20] random pushes 1.6 -> 2.0 m/s  -> submission/final_weights.pt
 ```
 
 ## Code
@@ -32,7 +32,7 @@ export PYTHONPATH=$PWD DHAV_REPO=$PWD CHAIN_TAG=<tag> ZERO_WHEELS=1 EXTRA_KNOBS=
 bash scripts/chain/chain_stage.sh <driver stage> <parent checkpoint> 4096 cuda:0 <iterations>
 ```
 
-The driver prints its full settings line (`[stage] knobs:`); each `STAGE.md` has the line the original run printed, so a rebuild can be compared with it directly. The final stage's settings (apply `stages/14_pushes_1p6_to_2p0/code.patch` first):
+The driver prints its full settings line (`[stage] knobs:`); each `STAGE.md` has the line the original run printed, so a rebuild can be compared with it directly. The final stage's settings (apply `stages/14_pushes_2p0_exported_gallop/code.patch` first):
 
 ```
 stage it17_a, parent stages/13_pushes_1p6/model_2400.pt, 1201 iterations,
@@ -44,4 +44,4 @@ Stage 13 is the same with parent `stages/12_commands_up_to_8p5/model_2400.pt`, 2
 **Config checks:** a 2-iteration CPU run from this branch's code writes an `env.yaml`, `agent.yaml` and `deploy.yaml` identical to the stage's own `params/`, apart from the number of envs and the iteration count. This was checked for stage 12 (no patch) and stage 14 (its patch applied). The printed settings line also matches, apart from the anchor checkpoint path, which is unused at `XT16_ANCHOR_W=0`.
 
 ## Packaging
-`iterations/it10_heading/make_submission.py <model.pt> <params dir> <name> --sym 0 --vx 8.5` builds the gallop's TorchScript policy (the heading-feature wrapper around the actor) and its deploy contract. From `submission/final_weights.pt` and `stages/14_pushes_1p6_to_2p0/params` it reproduces `policy/nets/gallop.pt` exactly.
+`iterations/it10_heading/make_submission.py <model.pt> <params dir> <name> --sym 0 --vx 8.5` builds the gallop's TorchScript policy (the heading-feature wrapper around the actor) and its deploy contract. From `submission/final_weights.pt` and `stages/14_pushes_2p0_exported_gallop/params` it reproduces `policy/nets/gallop.pt` exactly.

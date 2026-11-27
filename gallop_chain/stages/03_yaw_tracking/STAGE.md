@@ -1,8 +1,8 @@
-# 03_yaw_terms (run name: gallop_yaw)
+# 03_yaw_tracking (run name: gallop_yaw)
 
 Adds command-relative yaw terms (`LEGS_YAW_FIX=1`: abad_mirror -0.5, yaw_rate_rel -0.5, yaw_hold_rel -1.5). Picked model_5500 (4.9-5.3 m/s, CoT 0.67-0.70).
 
-- **Parent:** 02_gallop_gap/model_4200.pt (full resume)
+- **Parent:** 02_bound_to_gallop/model_4200.pt (full resume)
 - **Code:** `gallop_chain/legs_only_trainer/` as committed (rewrite v12).
 - **Run folder:** `2026-11-17_00-00-00_gy_gallopyaw`
 - **Checkpoint used by the next stage:** `model_5500.pt`, sha256 `037ad12bb38517e04c9822eede35fc3c8d962435d71c171a5c8c24324a851a01`

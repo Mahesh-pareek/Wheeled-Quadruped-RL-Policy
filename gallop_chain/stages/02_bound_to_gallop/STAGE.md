@@ -1,9 +1,9 @@
-# 02_gallop_gap (run name: gallop_ft)
+# 02_bound_to_gallop (run name: gallop_ft)
 
 Adds `gallop_gap` (+2.0: the trailing foot of each pair lands about 40 ms after its mate), halves pair_similarity, lets the speed cap climb to 8. Picked model_4200 (best CoT, 0.66-0.68).
 
 - **Parent:** 01_bound_from_scratch/model_3999.pt (full resume: optimizer and speed cap)
-- **Code:** `gallop_chain/legs_only_trainer/` + `code.patch` (rewrite v9). Apply with `git apply gallop_chain/stages/02_gallop_gap/code.patch` from the repo root (reverse it afterwards).
+- **Code:** `gallop_chain/legs_only_trainer/` + `code.patch` (rewrite v9). Apply with `git apply gallop_chain/stages/02_bound_to_gallop/code.patch` from the repo root (reverse it afterwards).
 - **Run folder:** `2026-11-17_00-00-00_gf_gallop`
 - **Checkpoint used by the next stage:** `model_4200.pt`, sha256 `a393d7b4b2447ad337caca92653124f577e5d65576a95e5fa60a10488cb93f77`
 - **Params:** `params/` (the run's own agent/env/deploy yaml)
