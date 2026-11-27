@@ -49,8 +49,7 @@ As stride-cpg/version-1 (`iterations/stride_cpg/deploy.py`, debug members remove
 training order. 360 in / 16 out, stateful (`reset()` at episode start). Parity with the training env over 150 steps:
 max action difference 5.7e-4 at the first step, 6e-2 by step 150 (the residual drift is in the oscillator phase,
 which barely matters because this policy keeps r near 0).
-`deploy.yaml`: run's `params/deploy.yaml` with the evaluator contract (60-value step, 5 ms x 4 physics, leg scales
-0.125/0.25/0.25, wheel scale 10, `policy_state`); gains, limits, default pose and command ranges are the run's.
+`deploy.yaml` is generated from the run's own `params/deploy.yaml` by `derive_contract()` in `iterations/stride_cpg/deploy.py`, and `agent.yaml` is a byte copy of the run's `params/agent.yaml`. The derivation changes only what moves inside `final.pt`: the heading features and oscillator state leave the observation list (74 -> 60 values per step), the three training-side sensor models become the evaluator's raw terms (gyro, gravity, previous action in the same units), the leg actions become position targets with scales 0.125/0.25/0.25, and `policy_state` is added. Every other field, including gains, effort limits, default pose, command and pose ranges, noise and timing, is the run's. `python scripts/stride_cpg/verify_contract.py <run>` regenerates it, requires a byte-identical match, and lists the 24 derived fields.
 
 ## Evaluation (27 Nov 2026, laptop)
 
