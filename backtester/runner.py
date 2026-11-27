@@ -37,7 +37,7 @@ RANDOMIZABLE = {
     "payload_kg", "payload_com_z", "friction_scale", "actuator_scale",
     "push_force_n", "push_vel_mps", "payload_com_x", "payload_com_y",
     "wheel_loss_scale", "action_delay_s", "wheel_action_delay_s", "obs_delay_s",
-    "rolling_scale", "soil_scale",
+    "rolling_scale", "soil_scale", "voltage_scale",
 }
 DELAY_FIELDS = ("action_delay_s", "wheel_action_delay_s", "obs_delay_s")
 SENSOR_RANDOMIZATION = ("sensor_std", "sensor_bias", "sensor_walk")
@@ -200,7 +200,7 @@ def load_suite(path: Path) -> dict:
         for field in ("payload_kg", "payload_com_z", "spawn_x", "spawn_y",
                       "spawn_z", "spawn_yaw", "spawn_surface_z", "sim_timestep",
                       "impratio",
-                      "friction_scale", "actuator_scale", "wheel_loss_scale",
+                      "friction_scale", "actuator_scale", "wheel_loss_scale", "voltage_scale",
                       "push_force_n", "push_start_s", "push_dur_s",
                       "push_vel_mps", "push_vel_start_s", "rolling_scale", "soil_scale", *DELAY_FIELDS):
             if field in item and item[field] is not None and not math.isfinite(float(item[field])):
@@ -232,6 +232,8 @@ def load_suite(path: Path) -> dict:
             raise ValueError(f"scenario {item['id']!r} actuator_model must be auto/dcmotor/ideal")
         if float(item.get("wheel_loss_scale", 1.0)) <= 0:
             raise ValueError(f"scenario {item['id']!r} wheel_loss_scale must be positive")
+        if float(item.get("voltage_scale", 1.0)) <= 0:
+            raise ValueError(f"scenario {item['id']!r} voltage_scale must be positive")
         if item.get("overspeed_torque") not in (None, "brake", "coast", "clamp"):
             raise ValueError(f"scenario {item['id']!r} overspeed_torque must be brake/coast/clamp")
         if "hw_strict" in item and not isinstance(item["hw_strict"], bool):
@@ -243,7 +245,7 @@ def load_suite(path: Path) -> dict:
             "sim_timestep", "impratio", "push_force_n",
             "push_dir", "push_start_s", "push_dur_s", "push_vel_mps",
             "push_vel_dir", "push_vel_start_s", "actuator_model",
-            "wheel_loss_scale", "overspeed_torque", "hw_strict",
+            "wheel_loss_scale", "voltage_scale", "overspeed_torque", "hw_strict",
             "randomize", "notes",
             "category", "command_timeline", "friction_timeline", "payload_motion",
             "impulses", "spring_mass", "dynamic_payload",
@@ -274,7 +276,7 @@ def load_suite(path: Path) -> dict:
         for name, bounds in randomize.items():
             if name in RANDOMIZABLE:
                 low, high = _range(bounds, name)
-                if name in ("friction_scale", "actuator_scale", "wheel_loss_scale") and low <= 0:
+                if name in ("friction_scale", "actuator_scale", "wheel_loss_scale", "voltage_scale") and low <= 0:
                     raise ValueError(f"{name} randomization must stay positive")
                 if name == "soil_scale" and low <= 0:
                     raise ValueError("soil_scale randomization must stay positive")
@@ -350,7 +352,7 @@ def realize_scenario(scenario: dict, mode: str, trial: int,
     for stream, (name, bounds) in enumerate(sorted(randomize.items())):
         if name in RANDOMIZABLE:
             value = _draw(bounds, rng, mode, trial, stream)
-            if name in ("payload_kg", "friction_scale", "actuator_scale", "wheel_loss_scale") and value <= 0:
+            if name in ("payload_kg", "friction_scale", "actuator_scale", "wheel_loss_scale", "voltage_scale") and value <= 0:
                 if name == "payload_kg" and value == 0:
                     pass
                 else:
@@ -709,6 +711,8 @@ def _build_driver_command(args, case: dict, case_dir: Path, model: Path,
         "--cmd-vel", *[str(float(v)) for v in cmd_vel],
         "--actuator-model", str(scenario.get("actuator_model", args.actuator_model)),
         "--actuator-scale", str(float(scenario.get("actuator_scale", 1.0))),
+        "--voltage-scale", str(float(scenario.get("voltage_scale", 1.0))),
+        "--leg-curve", str(args.leg_curve),
         "--overspeed-torque", str(scenario.get("overspeed_torque", args.overspeed_torque)),
         "--wheel-loss-scale", str(float(scenario.get("wheel_loss_scale", args.wheel_loss_scale))),
         "--motor-noise-std", str(float(args.motor_noise_std)),
@@ -939,6 +943,7 @@ def run(args) -> int:
                 realized["actuator_model"] = args.actuator_model
             realized.setdefault("overspeed_torque", args.overspeed_torque)
             realized.setdefault("wheel_loss_scale", args.wheel_loss_scale)
+            realized.setdefault("voltage_scale", 1.0)
             realized.setdefault("hw_strict", args.hw_strict)
             case_id = f"{case_index + 1:04d}_{slug(str(source['id']))}_t{trial + 1:03d}"
             case = {
@@ -1005,6 +1010,7 @@ def run(args) -> int:
                                                            if args.sensor_noise_json else None),
                               "analyze_decim": args.analyze_decim,
                               "actuator_model": args.actuator_model,
+                              "leg_curve": args.leg_curve,
                               "hw_strict": args.hw_strict,
                               "overspeed_torque": args.overspeed_torque,
                               "wheel_loss_scale": args.wheel_loss_scale,
@@ -1048,7 +1054,7 @@ def run(args) -> int:
             "model_sha256s": expected["model_sha256s"],
             "suite_sha256": expected["suite_sha256"],
             "mode": args.mode, "base_seed": int(args.seed),
-            "actuator_model": args.actuator_model,
+            "actuator_model": args.actuator_model, "leg_curve": args.leg_curve,
             "hw_strict": args.hw_strict, "overspeed_torque": args.overspeed_torque,
             "wheel_loss_scale": args.wheel_loss_scale,
             "motor_noise": {"std_fraction_of_torque_capacity": args.motor_noise_std,
@@ -1267,6 +1273,9 @@ def parser() -> argparse.ArgumentParser:
     p.add_argument("--out", help="Output directory; default results/backtester/<UTC run id>.")
     p.add_argument("--resume", action="store_true", help="Resume matching incomplete output directory.")
     p.add_argument("--actuator-model", choices=("auto", "dcmotor", "ideal"), default="auto")
+    p.add_argument("--leg-curve", choices=("dc", "bench"), default=os.environ.get("XT_ACT_CURVE") or "dc",
+                   help="Leg-joint torque-speed law: 'dc' (default) or 'bench', the bench-measured leg-actuator "
+                        "curve (hardware strength). Evaluation only; XT_ACT_CURVE=bench sets the default")
     p.add_argument("--hw-strict", action="store_true",
                    help="Fail a case on any joint above its measured no-load speed or past its "
                         "range, with stiff joint stops; a scenario's hw_strict overrides it")

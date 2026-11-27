@@ -1667,9 +1667,14 @@ class Analytics:
         sat, v_nl = float(self.act.sat[i]), float(self.act.v_nl[i])
         vc = float(self.act.v_corner[i])
         v = np.linspace(-max(vc, dq_span) * 1.05, max(vc, dq_span) * 1.05, 400)
-        vcl = np.clip(v, -vc, vc)
-        top = np.minimum(sat * (1 - vcl / v_nl), eff)
-        bot = np.maximum(sat * (-1 - vcl / v_nl), -eff)
+        # Ask the actuator itself, so the drawn envelope is the law that clipped the torque
+        # (this includes the --leg-curve bench measured curve, which the straight line does not).
+        n = len(self.act.effort)
+        bot, top = np.empty_like(v), np.empty_like(v)
+        for k, vk in enumerate(v):
+            dqv = np.zeros(n); dqv[i] = vk
+            lo_k, hi_k = self.act.limits(dqv)
+            bot[k], top[k] = lo_k[i], hi_k[i]
         ax.fill_between(v, bot, top, color="tab:green", alpha=0.10,
                         label="deliverable")
         ax.plot(v, top, color="crimson", lw=1.4)

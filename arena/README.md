@@ -25,6 +25,9 @@ fall->clean on both seeds; runs commanded above a policy's deploy vx limit are e
 | L2 | router seams: commands crossing 0.3-0.8, shoves at the hand-over, braking hand-overs |
 | L3 | speed changes / sprint lock-up / switch-point seams / rubble entry at speed |
 | L4mid | router seams at 4-6 m/s: cruise 3-7 with 300 N shoves, steps / brakes / toggles / ramp across the band, hard terrain (`L4mid_make.py`); used as a veto. The three `mid_hard_*` runs travel 20-40 m over rubble that ends at ±14.8 m, so they carry `coverage_bounds_m` (added after the model card's runs; leaving the rubble is a mission failure, falls and self-collisions count as before) |
+| L5mid | stability at 2-6 m/s with 5 kg: mid-speed shoves on flat and rubble (`mid_*`), start-step and brake tilt with no shoves (`tilt_*`, judged on pitch / tilt / falls), IMU-noise twins of five rows (`imu_*`), controls at 1.5 and 8.0 m/s (`ctrl_*`) (`L5mid_make.py` from L4mid) |
+| L6 | cruise shoves 200 / 250 N at 3-5 m/s and 8 m/s (`cru_`, `ctrl_`), one 250 N shove early / mid / late in a 4 -> 0.8 and 6 -> 0.8 brake (`brk_`), 10 kg brakes to 0 (`b10_`), slow-speed yaw toggles and a 300-400 N shove ladder on the slow-to-fast seam (`slow_`), standing with 10 kg on low grip under shoves (`up_`), and report-only dashes with projected-gravity noise / tilt bias (`rep_`) (`L6_make.py` from L3 and `L6_brake10kg_probe.suite.json`) |
+| L1v ... L6v | the same level with every run's supply voltage drawn from 0.85-1.0 (`voltage_scale`, `make_voltage.py`): stall torque and no-load speed scale together, the current cap does not |
 | spd_flat, spd_top | unrandomized top-speed dashes (nominal) |
 Scenes: `xterra_loco/mjlab/assets/dhav1w/xmls/arena_*.xml` and the backtester scenes next to them.
 
@@ -34,3 +37,31 @@ L2 / L3 specs and the L4mid suite exactly. Turning a spec into a suite (generati
 is not in this repo; the generated scenes are, under the names the suites use.
 `arena_score.py` lists runs that did not complete under `incomplete` instead of dropping them, and `--vmax` excludes a
 run if any command in its timeline exceeds the limit.
+
+## Running the whole arena
+
+```
+python -I arena/scripts/run_arena.py --label mypolicy    --policy-dir submission -j 16 --vmax 8.5
+python -I arena/scripts/run_arena.py --label hw_mypolicy --policy-dir submission -j 16 --vmax 8.5 --leg-curve bench
+python -I arena/scripts/arena_compare.py <reference label> mypolicy
+```
+`run_arena.py` runs the 14 stress levels (L0a_holdout, L0b_hard, L1-L3, L4mid, L5mid, L6 and their `v` twins) on
+seeds 42 and 43 plus the two dashes: 2 x 2320 = 4640 stress runs. Each suite is split into one-scenario processes
+(`-j` at a time) and merged back into `results/<label>/<suite>[_s43]/` as one backtester run would write it; it
+resumes after an interruption, deletes the raw per-step CSVs of stress runs, scores each suite with
+`arena_score.py` and appends the lines to `arena/scores.jsonl`. `arena_compare.py` totals falls, self-collisions,
+unsafe runs, progress and worst-joint saturation over the stress suites all given labels share, and prints the
+dashes and the stairs rows.
+
+Two motor models, compared only among themselves:
+- **normal** (default): the simulator's straight-line DC motor curve.
+- **hardware-strength** (`--leg-curve bench`, labels `hw_*`): the leg joints use the bench-measured leg-actuator
+  curve, which is much stronger at speed than the DC line: hip/thigh driving torque
+  min(38.71, 53.34 - 0.9759 w - 0.04997 w^2) N.m, none above 24.3 rad/s; knee torque x2 at half the speed; braking
+  side flat at the plateau (no bench data yet). Wheels keep the DC law. The curve is fixed: `actuator_scale` and
+  `voltage_scale` still act on the wheels but not on it, which is how every recorded `hw_` result was produced.
+  Evaluation only: `XT_ACT_CURVE=bench` in the environment sets the same default.
+
+`run_arena.py` uses `--physics team` (5 ms, impratio 10) by default, the preset every recorded arena result was
+measured with; `--physics organisers` runs the organisers' solver instead. Results differ slightly between machines
+(the 8.5 m/s dashes most), so compare policies run on the same machine.

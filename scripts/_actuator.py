@@ -30,6 +30,7 @@ gait that only works by exceeding no-load speed shows up as a slower run.
 from __future__ import annotations
 
 import argparse
+import os
 
 import numpy as np
 
@@ -73,6 +74,13 @@ def add_actuator_args(parser: argparse.ArgumentParser) -> None:
         "--motor-noise-correlation-s", type=float, default=0.02,
         help="First-order correlation time for motor torque noise in seconds "
              "(default 0.02).")
+    parser.add_argument(
+        "--leg-curve", choices=("dc", "bench"), default=os.environ.get("XT_ACT_CURVE") or "dc",
+        help="Leg-joint torque-speed law. 'dc' (default) is the straight-line DC model above. 'bench' is the "
+             "bench-measured leg-actuator curve (hardware strength, stronger at speed than the DC model): "
+             "hip/thigh driving min(38.71, 53.34 - 0.9759 w - 0.04997 w^2) N.m, 0 above 24.3 rad/s; knee = "
+             "torque x2, speed /2 (2:1 reduction); braking side (no bench data) flat at the plateau; wheels keep "
+             "the DC law. Evaluation only. The environment variable XT_ACT_CURVE=bench sets the default.")
 
 
 class MotorResponseNoise:
@@ -117,6 +125,9 @@ class ActuatorModel:
         self.v_nl = np.full(n, np.nan)
         self.source = ["none"] * n
         self.overspeed = getattr(args, "overspeed_torque", "brake")
+        self.leg_curve = getattr(args, "leg_curve", "dc")
+        if self.leg_curve not in ("dc", "bench"):
+            raise ValueError(f"--leg-curve must be dc/bench, got {self.leg_curve!r}")
         if self.overspeed not in ("brake", "coast", "clamp"):
             raise ValueError(f"--overspeed-torque must be brake/coast/clamp, got {self.overspeed!r}")
 
@@ -169,6 +180,35 @@ class ActuatorModel:
                 brake = 0.0 if self.overspeed == "coast" else -np.sign(dq[over]) * self.effort[over]
                 hi[over] = brake
                 lo[over] = brake
+        if self.leg_curve == "bench":
+            lo, hi = self._bench_limits(dq, lo, hi)
+        return lo, hi
+
+    # Bench-measured leg actuator, JOINT side of hip/thigh (knee: torque x2, speed /2).
+    _BENCH_PLATEAU = 38.71
+    _BENCH_W_MAX = 24.3
+
+    @classmethod
+    def bench_drive(cls, w: float) -> float:
+        """Driving torque of the bench curve at |speed| w (hip/thigh units)."""
+        if w > cls._BENCH_W_MAX:
+            return 0.0
+        return max(0.0, min(cls._BENCH_PLATEAU, 53.34 - 0.9759 * w - 0.04997 * w * w))
+
+    def _bench_limits(self, dq, lo, hi):
+        """--leg-curve bench: leg joints use the bench-measured curve instead of the DC model.
+        The braking side (torque against the motion) has no bench data and stays flat at the plateau.
+        The curve is fixed: --actuator-scale and --voltage-scale do not change it (they still act on the
+        wheels). Wheels keep the DC law."""
+        lo, hi = lo.copy(), hi.copy()
+        for i, n in enumerate(self.names):
+            if "wheel" in n or not any(k in n for k in ("hip", "thigh", "calf")):
+                continue
+            k = 2.0 if "calf" in n else 1.0
+            w = abs(float(dq[i])) * k
+            drive = self.bench_drive(w) * k
+            top = self._BENCH_PLATEAU * k
+            hi[i], lo[i] = (drive, -top) if dq[i] >= 0 else (top, -drive)
         return lo, hi
 
     def clip(self, tau_desired, dq):
@@ -183,6 +223,20 @@ class ActuatorModel:
             raise ValueError(f"actuator capacity scale must be positive, got {scale!r}")
         self.effort *= scale
         self.sat[self.active] *= scale
+        with np.errstate(invalid="ignore", divide="ignore"):
+            self.v_corner = np.where(
+                self.active, self.v_nl * (1.0 + self.effort / self.sat), np.inf)
+
+    def scale_voltage(self, scale: float) -> None:
+        """Supply-voltage derate (battery sag, ideal DC motor): stall torque and no-load speed both scale
+        with the voltage; the driver's continuous current cap (effort) does not."""
+        scale = float(scale)
+        if not np.isfinite(scale) or scale <= 0.0:
+            raise ValueError(f"supply voltage scale must be positive, got {scale!r}")
+        if scale == 1.0:
+            return
+        self.sat[self.active] *= scale
+        self.v_nl[self.active] *= scale
         with np.errstate(invalid="ignore", divide="ignore"):
             self.v_corner = np.where(
                 self.active, self.v_nl * (1.0 + self.effort / self.sat), np.inf)
@@ -212,6 +266,9 @@ class ActuatorModel:
             else:
                 lines.append(
                     f"         {label:<20s} tau_lim={eff:5.1f} N.m  (flat cap, no curve)")
+        if self.leg_curve == "bench":
+            lines.append("         Leg joints: BENCH-measured curve (hardware strength), replaces the "
+                         "DC law on hip/thigh/calf; wheels keep the DC law.")
         if self.overspeed == "coast":
             lines.append("         Overspeed: COAST (zero torque above no-load speed).")
         elif self.overspeed == "clamp":
