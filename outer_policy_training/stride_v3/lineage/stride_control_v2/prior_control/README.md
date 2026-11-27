@@ -1,3 +1,40 @@
+# Prior Control
+
+Original it21 and it11 checkpoints, mixed-command stage 199 and control stage 399, with their warm starts and parameters
+
+## 01 — Where this fits
+
+[Parent folder](../README.md) → **prior_control**.
+
+## 02 — Contents
+
+| Name | What it is for |
+|---|---|
+| [control_a/](control_a/README.md) | Preserved control a files within prior control. Follow the file map below for the contents of this directory. |
+| [control_warm_export/](control_warm_export/README.md) | Preserved control warm export files within prior control. Follow the file map below for the contents of this directory. |
+| [it21_anchor_a/](it21_anchor_a/README.md) | Preserved it21 anchor a files within prior control. Follow the file map below for the contents of this directory. |
+| [references/](references/README.md) | Starting-model references used by the earlier control training. |
+| [warm_start/](warm_start/README.md) | Preserved warm start files within prior control. Follow the file map below for the contents of this directory. |
+| [manifest.json](manifest.json) | Artifact identity, assembly settings and source references. |
+
+## 03 — How to use this folder
+
+Read the stage description first, then its saved settings and experiment records.
+Source snapshots explain what ran at that time. A saved path or checkpoint name
+is a historical identifier, not evidence that the raw weights are present here.
+
+# EXTRA INFO
+
+Historical identifiers and executable filenames are retained so imports, manifests
+and reconstruction checks keep referring to the original artifacts. Some files
+are stored through the repository’s `COPIES.tsv`; raw checkpoints may remain on
+the original Stride release. See the main Stride guide for reconstruction details.
+
+## Preserved detailed reference
+
+The original reference below describes the historical checkout. Its relative
+commands and artifact paths must be interpreted in that complete checkout.
+
 # Selected-policy training lineage
 
 The preserved source checkpoints and parameters reconstruct the selected submission. Hashes are in `manifest.json`. No identifying machine paths or account data are needed to load them.
