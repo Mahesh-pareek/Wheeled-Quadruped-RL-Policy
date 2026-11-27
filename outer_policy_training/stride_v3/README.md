@@ -1,30 +1,86 @@
-# stride_v3: the code that trained Stride v3 (the fast net)
+# Stride v3
 
-Stride v3 = five PPO actors (nominal/control, pose, robust, sprint, recovery) plus 3 sprint-confidence and 3 grip
-classifiers with arbitration, exported as one TorchScript mixture. The exact policy used here is
-`router_build/inputs/stride_v3/policy.pt` (md5 913ed761, identical to `submission/final.pt` on the `stride-control/version-3_2026-11-11_02-04-57` branch).
+This folder contains the training code and records behind our Stride v3 policy.
+Read the sections in order; the numbers are a reading guide, not folder names.
 
-**This folder is an overlay, not a standalone repo.** It holds only the files that Stride's training tree adds to,
-or changes in, this repository's starter code (`main`); files identical to `main` are not repeated. Stride's tree
-uses its own versions of a few shared files (`scripts/mjlab/train.py`, `scripts/_actuator.py`, `scripts/_analytics.py`,
-`scripts/_scene_builder.py`, `scripts/_scene_load.py`, `scripts/sim2sim_mujoco_dhav1w.py`,
-`xterra_loco/deploy/mjlab_writer.py`, `backtester/`), so lay it over a separate checkout of `main`, not over this branch:
-```
-bash ../scripts/restore_copies.sh outer_policy_training/stride_v3/   # copies stored once (repo root COPIES.tsv)
-git worktree add ../stride main && cp -r stride_v3/. ../stride/ && cd ../stride
-```
+## 01 — Understand the policy
 
-| path | what |
+Stride combines five actors (networks that choose robot actions): **control** for
+normal movement, **pose** for body-position commands, **robust** for difficult
+ground, **sprint** for speed, and **recovery** for disturbances. Six smaller
+classifiers estimate sprint confidence and grip to help choose the actions.
+
+Start with the [Stride model card](submission/MODEL_CARD.md) for the design,
+training and limitations. Its results describe the original release and its
+test conditions.
+
+## 02 — Find the right folder
+
+Paths below are relative to this folder.
+
+| Folder | What it contains |
 |---|---|
-| `iterations/stride_control/` | the Stride task, policy modules (traction classifier, sprint adapter, heading actor), benchmarks and results |
-| `scripts/stride_control/` | training (`train.py`, `stage.py`, `continue_stage.py`), exports (`export*.py`, `export_mixture.py`), campaigns, verification (`verify_package.py`, `verify_lineage.py`, `verify_v3.py`) |
-| `tests/stride_control/` | unit tests |
-| `lineage/stride_control_v2/`, `lineage/stride_control_v3/` | per-stage configs, parameters and source snapshots of every training stage: `<stage>/source_snapshot/` is the exact task code that stage trained with |
-| `submission/` | Stride's MODEL_CARD.md (training and ancestry, reproduce commands), manifest, expert configs (`experts/*/`), verification records |
-| `docs/` | scorecard, velocity-metric and backtester specs |
+| [submission/](submission/) | Stride's historical model card, actor settings and verification records. The repository's top-level `submission/` is the combined team policy. |
+| [lineage/](lineage/) | Training history: starting models, stage settings, saved code and which results were selected. Follow the two guides below. |
+| [iterations/stride_control/](iterations/stride_control/) | The policy and training task: observations, rewards, commands, actor selection and historical benchmarks. |
+| [scripts/stride_control/](scripts/stride_control/) | Commands to train, export (save a runnable policy), evaluate and verify Stride. |
+| [tests/stride_control/](tests/stride_control/) | Checks for individual parts of Stride's implementation. |
+| [backtester/](backtester/) | The evaluation code preserved with the original training work. Use the required realism evaluator below for new comparisons. |
+| [xterra_loco/](xterra_loco/) | Stride-specific versions of shared robot and deployment files used by this training tree. |
 
-Not repeated here (already on the `stride-control/version-3_2026-11-11_02-04-57` branch at the same paths): the 42 stage checkpoints under `lineage/` (`model_*.pt`,
-`final*.pt`, `gate.pt`), the classifier datasets (`lineage/stride_control_v2/gate/dataset.npz`,
-`lineage/stride_control_v3/classifier/dataset.npz`), and `submission/final.pt` / `final_weights.pt`.
-The README snapshots inside six v2 `source_snapshot/` folders had job-submission instructions removed.
-Reproduce: follow `submission/MODEL_CARD.md` ("Training and ancestry").
+## 03 — Follow the training history
+
+1. [V2 ancestry](lineage/stride_control_v2/README.md): earlier checkpoints,
+   control, sprint and terrain training, plus grip classifiers.
+2. [V3 development](lineage/stride_control_v3/README.md): sprint refinement,
+   a separate recovery branch, sprint-confidence classifiers and final assembly.
+
+The flow is **starting models → training stages → selected actors and classifiers
+→ combined Stride policy → verification**. Sprint and recovery have separate
+training branches; they are not one continuous training run.
+
+## 04 — Use Stride or evaluate it
+
+The current Stride networks are in [policy/nets/](../../policy/nets/).
+To rebuild **Stride alone**, run from the repository root:
+
+```bash
+python -I policy/split_stride.py join policy/nets /tmp/stride_v3.pt
+```
+
+Use it with [deploy.yaml](../../submission/deploy.yaml). This export contains
+Stride's own actors and selection logic; it does not include the team's outer
+slow/gallop routes or torque clamp. See [policy/README.md](../../policy/README.md)
+for the full combined policy.
+
+For new comparisons, use [PR #22's realism backtester](https://github.com/platipusperry13/xterra-central/pull/22).
+Enable the agreed sensing and delay options explicitly: they are off by default.
+Report ideal, realistic and hard conditions separately.
+
+# EXTRA INFO
+
+Technical references and reconstruction details:
+
+- **Original Stride release:** branch `stride-control/version-3`, commit
+  [`d38256b3101e325fb989ae473565c5151772f811`](https://github.com/platipusperry13/xterra-central/tree/d38256b3101e325fb989ae473565c5151772f811).
+- **Required evaluator:** branch `backtester/version-3`, commit
+  [`4cca37f2af62af951bae3a9d9590dd941a06e661`](https://github.com/platipusperry13/xterra-central/tree/4cca37f2af62af951bae3a9d9590dd941a06e661).
+  Organisers' physics is 0.5 ms RK4. Sensing presets and motor laws must also match
+  when comparing results.
+- **Network checksums:** [policy/nets/SHA256SUMS](../../policy/nets/SHA256SUMS).
+  The five actors and six classifiers are the files named `stride_*.pt`.
+- **Historical reconstruction:** this folder is an overlay (only added or changed
+  files), not a standalone training checkout. For historical retraining, use a
+  separate checkout of the original release and follow its model card. Saved
+  stage code and settings describe what each stage actually used.
+- **Deduplicated files:** [COPIES.tsv](../../COPIES.tsv) lists copies stored
+  elsewhere in this repository. From the repository root, restore this subtree
+  with:
+
+  ```bash
+  bash scripts/restore_copies.sh outer_policy_training/stride_v3/
+  ```
+
+- **Artifacts kept on the original release branch:** raw stage checkpoints,
+  classifier datasets and the original `submission/final.pt` / `final_weights.pt`.
+  The restore command above does not download those artifacts.
