@@ -2,6 +2,8 @@
 
 The outer policy in `submission/final.pt` comes from the F2 router: Stride v3 above 2.5 m/s, the spikepush600 slow net below 2.0 m/s. Its networks and switching now live in `policy/` (`policy/README.md`); this folder keeps their training history. The F2 router's own finished `final.pt` is not stored: the build below rebuilds it. This folder holds everything the F2 router changed or added, so that this branch carries every piece of code behind `final.pt`. It is a copy of the `f2-router/version-1_2026-11-13_12-42` branch: 882 files, that branch's 812 changed files plus the starter-code files its training trees refer to. One table cell in four copies of `iterations/it9_straight/README.md` was reworded, and the three `TREE.sha256` entries for it were updated to match.
 
+Files that are byte-identical to another file of the repo are stored once: 410 of this folder's copies (most of its starter code, the repeated `code_overrides/` and Stride's per-stage source snapshots) are listed in the repo root's `COPIES.tsv` with their sha256 and the file they equal. `router_v2/training/rebuild_tree.sh` reads that list itself; for anything else that expects the full layout, put the copies back first with `bash scripts/restore_copies.sh outer_router/` from the repo root (`--clean` takes them out again).
+
 It sits in its own folder because the F2 router and the gallop chain changed 31 of the same files (`iterations/hard_conditions.py`, `scripts/chain/chain_stage.sh`, the scene XMLs and others) in different ways. Putting both at the repo root would break one lineage or the other. **Treat this folder as the repo root for anything the F2 router's documents describe:** run its commands from inside `outer_router/`.
 
 ## What is where

@@ -3,7 +3,7 @@
 Speed run: knee_band, calf_speed, motor_sat count and the parent anchor removed; cap 7 from the start. 5.1-5.5 m/s; wheels now speed-limited.
 
 - **Parent:** 08_it17_a/model_2400.pt
-- **Code:** chain commit `9816a5b` = this branch's code + `code.patch` (apply with `git apply gallop_chain/stages/09_speed/code.patch` from the repo root, reverse it afterwards)
+- **Code:** chain commit `9816a5b` = this branch's code + stage 08's `code.patch` (the same chain commit; apply with `git apply gallop_chain/stages/08_it17_a/code.patch` from the repo root, reverse it afterwards)
 - **Driver stage:** `it17_a`, 2401 iterations, picked `model_2400`
 - **Run folder:** `2026-11-18_22-01-14_skspeed_it17_a`
 - **Checkpoint:** `model_2400.pt`, sha256 `9b3f4425983e37d5783e7e4b094584047d48868d2473fed233308a32aafb9be7`

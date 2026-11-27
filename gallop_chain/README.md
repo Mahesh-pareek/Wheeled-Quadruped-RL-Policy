@@ -1,6 +1,6 @@
 # Gallop chain: how the gallop inside `submission/final.pt` was trained
 
-The gallop drives `submission/final.pt` from 1.5 to 6.5 m/s (`policy/README.md` has how it is combined with the other networks). Fourteen stages, each warm-started from the one before. Every stage folder in `stages/` holds the checkpoint it handed on, the run's own `params/` (agent, env and deploy yaml), a `STAGE.md` with the exact settings, and, where the code differed from this branch, a `code.patch`.
+The gallop drives `submission/final.pt` from 1.5 to 6.5 m/s (`policy/README.md` has how it is combined with the other networks). Fourteen stages, each warm-started from the one before. Every stage folder in `stages/` holds the checkpoint it handed on, the run's own `params/` (agent, env and deploy yaml), a `STAGE.md` with the exact settings, and, where the code differed from this branch, a `code.patch`. Twelve stage files that equal another file of the repo (mostly `params/deploy.yaml`, which changes only when the observation or action setup does) are stored once and listed in the repo root's `COPIES.tsv`; `bash scripts/restore_copies.sh gallop_chain/` puts them back.
 
 ```
 01 bound_sym  (legs only, from scratch: pair similarity)          -> transverse gallop, ~4 m/s

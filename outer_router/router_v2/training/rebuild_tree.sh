@@ -5,15 +5,20 @@
 #
 # TREE.sha256 lists every file of the tree the model was trained with (code, robot model, meshes), as copied from its
 # training folder with only comments, names and machine paths cleaned. Files equal to the repo root are taken from
-# the root; the rest are in code_overrides/. The last step checks every file against TREE.sha256, so a later edit of
+# the root; the rest are in code_overrides/. Copies stored once are found through the repo root's COPIES.tsv. The last step checks every file against TREE.sha256, so a later edit of
 # the root code shows up as a FAILED line instead of silently changing the rebuilt tree.
 set -euo pipefail
-here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd); root=$(cd "$here/../.." && pwd)
+here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd); root=$(cd "$here/../.." && pwd); top=$(cd "$root/.." && pwd)
 m=$1 out=$2; d=$here/$m
 [ -f "$d/TREE.sha256" ] || { echo "unknown model $m"; exit 1; }
+# copies stored once (repo root COPIES.tsv): a listed path is read from the kept file it equals
+declare -A kept
+while IFS=$'\t' read -r sha copy k; do case "$sha" in '#'*|'') ;; *) kept[$copy]=$k ;; esac; done < "$top/COPIES.tsv"
+at() { local p=${1#"$top"/}; [ -f "$1" ] && echo "$1" || { [ -n "${kept[$p]:-}" ] && echo "$top/${kept[$p]}"; } || true; }
 mkdir -p "$out"
 while read -r _ f; do
-  src=$root/$f; [ -f "$d/code_overrides/$f" ] && src=$d/code_overrides/$f
+  src=$(at "$d/code_overrides/$f"); [ -n "$src" ] || src=$(at "$root/$f")
+  [ -n "$src" ] || { echo "missing: $f"; exit 1; }
   mkdir -p "$out/$(dirname "$f")"; cp "$src" "$out/$f"
 done < "$d/TREE.sha256"
 (cd "$out" && sha256sum --quiet -c "$d/TREE.sha256") && echo "$m: $(wc -l < "$d/TREE.sha256") files, all match TREE.sha256 -> $out"

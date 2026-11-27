@@ -10,6 +10,7 @@ uses its own versions of a few shared files (`scripts/mjlab/train.py`, `scripts/
 `scripts/_scene_builder.py`, `scripts/_scene_load.py`, `scripts/sim2sim_mujoco_dhav1w.py`,
 `xterra_loco/deploy/mjlab_writer.py`, `backtester/`), so lay it over a separate checkout of `main`, not over this branch:
 ```
+bash ../scripts/restore_copies.sh outer_router/stride_v3_training/   # copies stored once (repo root COPIES.tsv)
 git worktree add ../stride main && cp -r stride_v3_training/. ../stride/ && cd ../stride
 ```
 
