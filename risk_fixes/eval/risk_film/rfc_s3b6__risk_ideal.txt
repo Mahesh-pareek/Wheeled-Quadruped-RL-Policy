@@ -1,0 +1,34 @@
+== rfc_s3b6__risk_ideal
+  dash_brake_0kg               SAFE  v2s 7.75 tilt 12.1  lift 77.5%  LTRp99 1.00  hip95 25.1  thigh 1.53x calf 2.07x  clip 23.8%  z 0.461/0.445 zbob 2.2
+      LTR lat mean -0.00 max|1.00| p99|1.00|  fore-aft mean +0.06 max|1.00|  <=2 wheels loaded 70.6%  1 wheel  9.2%  roll mean  +0.1 max|10.3|  pitch max +11.1 min  -4.9
+      brake @ 9.0s from 7.82 m/s: stopped in 3.00 s, 15.2 m; peak decel 8.0 m/s^2 (mean 2.6); pitch during brake -2.1..+10.0; fore-aft LTR max +1.00; rear wheels < 20 N 8.8%; overshoot back -0.27 m/s; drift 0.24 m
+      wheel-hip dx cm: FL  -2.7  FR  -3.3  RL  -7.7  RR  -6.1
+  dash_brake_5kg_offset        SAFE  v2s 6.21 tilt 21.2  lift 80.4%  LTRp99 1.00  hip95 24.3  thigh 1.55x calf 2.13x  clip 23.0%  z 0.438/0.409 zbob 4.4
+      LTR lat mean +0.05 max|1.00| p99|1.00|  fore-aft mean +0.14 max|1.00|  <=2 wheels loaded 55.5%  1 wheel  5.0%  roll mean  -6.1 max|19.3|  pitch max +12.2 min  -2.4
+      brake @ 9.0s from 5.91 m/s: stopped in 3.04 s, 12.7 m; peak decel 7.0 m/s^2 (mean 1.9); pitch during brake -1.0..+8.9; fore-aft LTR max +1.00; rear wheels < 20 N 5.7%; overshoot back -0.23 m/s; drift 2.45 m
+      wheel-hip dx cm: FL  -2.2  FR  -3.2  RL  -6.5  RR  -8.8
+  turn_5mps_wz1                SAFE  v2s 3.99 tilt  8.6  lift 100.0%  LTRp99 1.00  hip95 34.2  thigh 1.09x calf 1.78x  clip 13.5%  z 0.445/0.432 zbob 6.3
+      LTR lat mean -0.34 max|1.00| p99|1.00|  fore-aft mean -0.32 max|1.00|  <=2 wheels loaded 83.4%  1 wheel 21.1%  roll mean  -1.4 max| 8.2|  pitch max  +6.9 min  -4.7
+      turn: cmd vx 5.0 wz 1.00 -> vx 3.94 wz 0.98 vy -0.50; radius 4.15 m (cmd v/w 5.00, actual v/w 4.00); lateral accel 3.9 m/s^2
+      wheel-hip dx cm: FL  -3.6  FR  +0.9  RL -10.0  RR  -0.9
+  turn_6mps_wz0-8              SAFE  v2s 4.51 tilt  9.4  lift 100.0%  LTRp99 1.00  hip95 33.1  thigh 1.17x calf 1.84x  clip 15.9%  z 0.454/0.440 zbob 6.4
+      LTR lat mean -0.27 max|1.00| p99|1.00|  fore-aft mean -0.28 max|1.00|  <=2 wheels loaded 85.1%  1 wheel 25.7%  roll mean  -0.6 max| 8.8|  pitch max  +6.7 min  -4.5
+      turn: cmd vx 6.0 wz 0.80 -> vx 4.50 wz 0.79 vy -0.49; radius 6.11 m (cmd v/w 7.50, actual v/w 5.73); lateral accel 3.5 m/s^2
+      wheel-hip dx cm: FL  -4.8  FR  +1.5  RL -10.1  RR  -1.4
+  slalom_5mps_wz1              SAFE  v2s 4.11 tilt  9.4  lift 100.0%  LTRp99 1.00  hip95 32.1  thigh 1.10x calf 1.82x  clip 13.9%  z 0.445/0.409 zbob 9.2
+      LTR lat mean -0.05 max|1.00| p99|1.00|  fore-aft mean -0.26 max|1.00|  <=2 wheels loaded 84.9%  1 wheel 18.4%  roll mean  -0.4 max| 9.2|  pitch max  +8.6 min  -4.6
+      turn: cmd vx 5.0 wz 0.50 -> vx 3.96 wz -0.00 vy -0.00; radius 8.23 m (cmd v/w 10.00, actual v/w -1685.50); lateral accel -0.0 m/s^2
+      wheel-hip dx cm: FL  -3.1  FR  -1.9  RL  -6.3  RR  -5.4
+  holdout_adv_curb_10cm_5mps   SAFE  v2s 4.26 tilt 12.3  lift 100.0%  LTRp99 1.00  hip95 18.0  thigh 0.97x calf 1.86x  clip 13.9%  z 0.483/0.420 zbob 20.7
+      LTR lat mean -0.02 max|1.00| p99|1.00|  fore-aft mean -0.03 max|1.00|  <=2 wheels loaded 84.3%  1 wheel 10.8%  roll mean  -0.1 max|11.8|  pitch max  +9.7 min  -5.5
+      wheel-hip dx cm: FL  -9.5  FR -10.0  RL -11.1  RR -11.0
+  holdout_adv_tussock_dash_0kg SAFE  v2s 7.77 tilt 22.0  lift 100.0%  LTRp99 1.00  hip95 27.4  thigh 1.57x calf 2.14x  clip 34.7%  z 0.441/0.412 zbob 7.5
+      LTR lat mean +0.00 max|1.00| p99|1.00|  fore-aft mean +0.08 max|1.00|  <=2 wheels loaded 90.6%  1 wheel  9.1%  roll mean  -0.3 max|19.5|  pitch max +18.5 min  -5.0
+      wheel-hip dx cm: FL  -7.8  FR  -8.3  RL -14.9  RR -14.9
+0001_dash_brake_0kg_t001 roll 5.70s (+9.9) | pitch+ 9.06s (+10.0) | calf 8.22s (11.4 rad/s) | one-wheel 5.70s (roll +9.9, 9% of time)
+0002_dash_brake_5kg_offset_t001 roll 4.40s (-19.2) | pitch+ 2.10s (+12.2) | calf 3.85s (11.3 rad/s) | one-wheel 4.90s (roll -17.6, 5% of time)
+0003_turn_5mps_wz1_t001 roll 6.94s (-4.6) | pitch+ 6.78s (+5.4) | calf 8.89s (9.3 rad/s) | one-wheel 6.94s (roll -4.6, 21% of time)
+0004_turn_6mps_wz0-8_t001 roll 2.04s (-7.2) | pitch+ 5.60s (+5.8) | calf 7.14s (9.8 rad/s) | one-wheel 2.02s (roll -6.5, 26% of time)
+0005_slalom_5mps_wz1_t001 roll 2.30s (-9.1) | pitch+ 8.22s (+8.6) | calf 6.05s (9.8 rad/s) | one-wheel 6.50s (roll -8.4, 18% of time)
+0006_holdout_adv_curb_10cm_5mps_t001 roll 2.30s (+11.8) | pitch+ 2.58s (+9.7) | calf 2.20s (10.9 rad/s) | one-wheel 2.26s (roll +7.1, 6% of time)
+0007_holdout_adv_tussock_dash_0kg_t001 roll 3.26s (-19.4) | pitch+ 6.62s (+18.5) | calf 12.01s (11.8 rad/s) | one-wheel 3.27s (roll -19.0, 9% of time)
