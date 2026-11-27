@@ -1,0 +1,289 @@
+# DriveLab
+
+A live testbench for any DHAV-1W deploy policy (360 in / 16 out, `deploy.yaml` next to the `.pt`).
+It runs on the laptop and is driven from the laptop or from a phone on the same Wi-Fi.
+
+## How it differs from the Stride dashboard
+
+- **Physics is the organisers' evaluator.** The setup comes from the organisers' `build_context()`, imported from your repo's `scripts/sim2sim_mujoco_dhav1w.py`. That covers the deploy.yaml, the obs clips and scales, the history, the raw-action clip, the DC-motor torque–speed curve, spawn and payload. The per-step loop copies their `_rollout` line for line. Nothing is added: no motor noise and no command filter.
+- **The browser draws everything (three.js).** The laptop sends about 5 KB of state per frame, never images, so its CPU stays on physics. The phone renders at its own frame rate.
+- **Commands are applied as sent.**
+  - The stick and key mapping is linear, with no deadzone, ramp or smoothing.
+  - A command is written into the observation on the next 50 Hz policy step.
+  - Releasing a stick sends 0.
+  - The only safety rule is a deadman: if a non-zero command gets no update for 0.5 s (Wi-Fi drop), it becomes 0.
+
+## Run
+
+```bash
+conda activate dhav_final
+python ~/detours/drivelab/drivelab.py --policy ~/detours/sub200/submission/final.pt
+```
+
+Then open the URLs it prints:
+
+- **Laptop:** http://127.0.0.1:8770
+- **Phone:** `http://<laptop-ip>:8770`. The phone must be on the same Wi-Fi. If the page doesn't load, run `sudo ufw allow 8770/tcp` (only if ufw is active).
+
+Options:
+
+| Option | Meaning | Default |
+|---|---|---|
+| `--worlds DIR [DIR ...]` | folders of world `.xml` files | `~/detours/stride_v2/testbench/scenes` |
+| `--world NAME` | starting world | `flat (organisers)` |
+| `--payload KG` | starting payload | |
+| `--port N` | server port | `8770` |
+| `--mesh-cell M` | mesh simplification for the browser; `0` = full detail | |
+| `--repo DIR` | organisers' repo | `~/detours/final_sub/xterra_final_submission` |
+
+## Screen
+
+| Area | What it shows |
+|---|---|
+| main view | chase / orbit / top / side camera |
+| top-right inset | the robot alone, floating. Position and heading are removed; roll, pitch and every joint stay live. Arrows: orange = commanded velocity, blue = actual velocity, purple = body up. A level ring shows the horizon |
+| health strip (top bar) | live speed · tilt (worst of roll / pitch against its event limit) · COM margin to the support polygon · joints outside their standing limits · closest self-gap · worst joint torque request (wanted ÷ available). Orange = close to a limit, red = past it. Click an item to open its tab. The `events` pill opens the Events tab |
+| graphs (right side; phone: Graphs tab) | six tabs, one shared time window (top right of the tab bar); the browser remembers the last tab:<br>**Overview**: vx, wz and roll/pitch against command, wheel contacts<br>**Motion**: vx, vy, wz, vz; roll/pitch, yaw, roll/pitch rates, height + tilt; path<br>**Legs**: floor projection with standing limits; the four leg side views<br>**Contacts**: self-collision clearance; soft ground / water and payload motion (when present)<br>**Motors**: torque graph with its filters; joint table; link to the joint monitor<br>**Events**: event settings and the event list. The tab turns red when a new event happens while another tab is open |
+| controls | tabs on a laptop: **Drive** (full-scale, cruise) · **Pose** · **Payload** · **Disturb · Session**; the phone's Setup tab shows them all. See the table below |
+
+Controls:
+
+| Input | Effect |
+|---|---|
+| left stick | vx (up/down), vy (left/right) |
+| right stick | wz |
+| keyboard | W/S = vx, A/D = vy, Q/E = wz at full scale; Space = stop, R = reset, P = pause |
+| gamepad | left stick and right X axis |
+| Stick / key full-scale | sets the full-scale values. All four (vx+, vx−, vy, wz) default to 10, and "allow outside trained envelope" is ticked by default. Untick it to clamp the stick and cruise commands to the trained envelope from deploy.yaml (hover the box to see it) |
+| Cruise | holds exact typed values until you press Stop |
+| Pose | sliders within the trained ranges |
+| Payload | respawns the robot with the new payload |
+| Kicks | velocity impulse to the base, in the robot's heading frame |
+
+## Events
+
+After **every physics substep (0.5 ms)**, DriveLab checks for these events, so onset times are exact to 0.5 ms:
+
+| Event | Fires when | Colour |
+|---|---|---|
+| **SELF-COLLISION** | two parts of the robot touch each other (MuJoCo already ignores neighbouring links, so anything flagged is real) | red |
+| **TILT LEFT / TILT RIGHT** | roll moves more than ±20° away from the robot's own **standing** roll | amber |
+| **PITCH NOSE-DOWN / NOSE-UP** | pitch moves more than ±18° away from its standing pitch. **Off by default** | purple |
+
+- **Standing reference:** DriveLab measures the robot's standing roll and pitch 0.5–1.0 s after every spawn; events are off until then. **re-home** makes the current attitude the reference, e.g. when you start on a slope.
+- **Sign convention:** roll > 0 = right side down (TILT RIGHT); pitch > 0 = nose down.
+- **Thresholds:** change them or switch each event type on or off in the Events box. They also exist as `--roll-thr` (default 20), `--pitch-thr` and `--pitch-events` (pitch events are off unless you pass it).
+- **Ending:** a tilt event ends once the robot has been back within 2° inside the threshold for 0.1 s; a self-collision ends after 0.1 s without contact. Each event records its peak deviation and duration.
+
+When an event fires:
+- **On screen:** a pulsing glow around the 3D view (red for self-collision, amber for tilt/pitch), an alert card with the event name, exact time, details, command and full state, a beep, the counter in the top bar, a coloured band on every graph, and the threshold lines on the roll/pitch graph.
+- **In the terminal:** a line such as `[TILT RIGHT] #3 t=12.3455s roll +21.4° = +21.1° from standing +0.3° (limit ±20°) …`.
+- **Saved to `logs/<session>/events/evNNN_<kind>_t<time>/`:** MuJoCo photos of the onset moment (chase plus two close-ups; for self-collisions the touching parts are drawn red), `browser_view.png` (what your browser showed), `event.json`, and `report.html` (photos, command, pose command, all base states, wheel contacts, event details, and per joint q, target, ω, τ, the motor's torque window and the policy action).
+- **Summary:** `events.csv` has one row per event with its kind and label.
+- **Pause option:** tick "pause on event" to freeze within one policy step (≤ 20 ms).
+
+## Joint monitor
+
+Open **joint monitor ↗** in the top bar, or `http://127.0.0.1:8770/joints`. It's a separate page, so you can put it on a second screen or a phone. It shows every joint at once, each with its own limits drawn on the graph:
+
+| Section | Panels | Limit lines |
+|---|---|---|
+| **Positions q** | 12 leg joints (wheels are continuous) | measured q, PD target, standing pose, **physical hard stops** (MJCF joint range, red), **software soft limits** (training limit = hard range × 0.9 from `dhav1w_constants.py`, amber dashed). Shows the distance to the hard stop; the panel turns red within 0.02 rad of it |
+| **Velocities ω** | all 16 | measured ω (plus the target for wheels), **physical**: motor no-load speed (red, where drive torque reaches 0), corner speed (red dotted, only braking beyond), wheel max free speed 40 rad/s (pink, `WHEEL_MAX_SPEED`); **software**: deploy.yaml wheel target clip ±45 (amber dashed) |
+| **Torques τ** | all 16 | **applied τ** (solid, what the motor gave) and **wanted τ** (red dashed, what the PD controller asked for), inside a shaded band showing the **torque window the motor had when that torque was clipped**, plus the peak-torque lines. Red dots mark saturation: wanted was clipped by more than 1 % of peak. The header shows applied / wanted; "asked" is wanted ÷ the torque available in that direction, so above 100 % means more than the motor has, and ∞ means none was left that way (beyond the no-load speed) |
+| **Torque–speed diagrams** | one per motor type | the full motor envelope with the four legs' current operating points and their last 2 s trails |
+
+**y-scale:** "fit limits" (default) keeps the limits in view; "fit data" zooms to the traces and shows arrows for off-screen limits.
+
+**The motor model** is exactly the organisers' (`scripts/_actuator.py`, from `dc_actuator.py`, values from deploy.yaml):
+- `τmax(ω) = min(τsat·(1 − ω/ωnl), τeffort)` and `τmin(ω) = max(τsat·(−1 − ω/ωnl), −τeffort)`, with ω clamped to ±ωcorner = ±ωnl·(1 + τeffort/τsat).
+- Full torque is available only at standstill; at the no-load speed the motor can no longer drive, only brake.
+- The organisers' README says the endpoints are real and the straight line between them is an approximation. The wheel's 45 rad/s no-load speed is a placeholder; its real top speed is 40 rad/s (3.44 m/s rolling).
+
+Every value DriveLab shows or logs for a step comes from the same instant, the end of that 20 ms policy step. Until 16 Nov, joint angles, speeds and attitude came from the start of the step, 20 ms before the torque, so torque–speed points could appear outside the motor envelope. Applied torque is always inside the window, because the motor law clips it. Only the request can exceed it. The window and the torque–speed dots use the joint speed of the substep where the clip happened, not the speed at the end of the policy step. Near the no-load speed the window moves fast, and mixing the two used to make the applied torque look outside its window. `telemetry.csv` now also holds `tau_wanted_*` and `dq_at_clip_*`, and its `tau_min_*` / `tau_max_*` are that same clip-time window.
+
+### When each value is taken
+
+Each 20 ms policy step runs 40 physics substeps of 0.5 ms. Every value DriveLab shows or logs for a step refers to the end of that step, time `t`:
+
+| Values | From |
+|---|---|
+| joint angles `q`, joint speeds `dq` | the state at `t` |
+| applied torque `tau`, its window `tau_min`/`tau_max`, `tau_wanted`, `dq_at_clip` | the last substep (`t` − 0.5 ms … `t`), the moment the motor clip ran |
+| attitude (roll/pitch/yaw, tilt), base velocity, position, contacts, 3D view, clearance | MuJoCo's kinematics of the last substep (`t` − 0.5 ms), the same values the organisers' loop reads for the policy's observation |
+| command, PD target, action | held constant for the whole step |
+
+So the largest offset between any two values in a frame is 0.5 ms. `python tools/check_timing.py` checks a session: every (speed, applied torque) point must lie inside the motor envelope.
+
+## Clips (short recordings)
+
+Two buttons in the top bar; settings and the list of saved clips are in the **Events · Clips** tab.
+
+- **📌 Clip (key C):** saves the last **10 s** before the press and the next **5 s** after it. Both numbers are set in the tab and remembered by the browser. A rolling 40 s buffer is always kept, so the "before" part is already there. The button counts down while the "after" part is simulated. Writing the files happens in the background, so the simulation doesn't pause.
+- **● REC (key V):** records from start until you press it again (■ STOP REC), streaming to disk.
+- **Label and note:** the text boxes in the tab go with the next clip or recording, e.g. "brake 7 m/s, PR17 latest".
+- **Reset, world or payload change, or stopping DriveLab** saves anything pending with what exists. A clip cut short is marked `truncated`.
+- **Paused time isn't recorded.**
+
+Each clip is a folder `logs/<session>/clips/clipNNN_<label>_t<start>/`:
+
+| File | Content |
+|---|---|
+| `telemetry.csv` | the session's 50 Hz columns (same header as the session's `telemetry.csv`), only for the span |
+| `substeps.csv.gz` | every 0.5 ms physics substep (2 kHz): `t`, then `q_*`, `dq_*`, `tau_*` (applied) and `tau_wanted_*` for all 16 joints. Off if you untick "2 kHz motor data" (that tick box applies to recordings started afterwards) |
+| `clip.json` | label, note, span, world, payload, policy; a summary (max and mean speed, roll and pitch range, closest self-gap, % of time each wheel was off the ground, % of time each joint's torque request was clipped); every event and every joint-limit episode that overlaps the span |
+
+`substeps.csv.gz` is large: up to about 5 MB per 15 s clip and about 20 MB per minute of REC.
+
+## Self-collision clearance
+
+On the main screen, under Events, two graphs show how close the robot's own parts are to touching. Each value is the surface-to-surface gap in cm, from MuJoCo's `mj_geomDistance` on the robot's collision shapes. Negative means overlapping.
+
+- **wheel ↔ wheel gap:** the six wheel pairs.
+  - Solid lines: same side (FL-RL, FR-RR).
+  - Dashed lines: same axle (FL-FR, RL-RR).
+  - Dotted lines: diagonal (FL-RR, FR-RL).
+- **closest parts per leg pair:** for the same six leg pairs, the smallest gap between any of their thigh, calf or wheel shapes. The white dotted line is the closest calf or wheel to the trunk.
+- The orange dashed line is 2 cm and the red one is 0. The heading shows the closest pair right now, e.g. `closest 1.4 cm RL_wheel | RR_calf`.
+- Gaps beyond 50 cm show as 50.
+- `telemetry.csv` gets the same values as `gap_wheel_*_cm`, `gap_legs_*_cm`, `gap_legs_trunk_cm` and `closest_pair`.
+
+## Floor projection (top view) and leg side views
+
+Both are on the main screen, under the clearance graphs. The joints shown per leg are **hip** (○, abduction joint), **thigh** (□, hip-pitch joint), **knee** (◆, calf joint) and **wheel** (●, axle; filled = on the ground). Colours: FL blue, FR pink, RL green, RR yellow. Knees and wheels leave 1 s fading trails.
+
+**Top view (heading frame):**
+- The origin is under the base and forward is up; yaw is removed, roll and pitch are kept.
+- Rings every 10 cm; the plot grows if anything is beyond 60 cm.
+- It also shows the trunk outline, the whole robot's centre of mass (✚) and the support polygon of the wheels on the ground (shaded).
+- The heading readout gives the COM's distance inside the support polygon, or **OUTSIDE** it, and how many joints are outside their limits.
+
+**Leg side views:** four square panels, FL / FR / RL / RR.
+- Each is in the robot's body frame, seen from the side: forward to the right, up is up.
+- That leg's hip joint is fixed at the origin; thigh, knee and wheel move around it.
+- The faint circle is the wheel's real size, and the grid is 10 cm.
+- All four panels use the same scale.
+
+**Standing reference and limits:**
+- The standing position of each thigh, knee and wheel relative to its own hip is averaged 0.5–1.0 s after each spawn. **re-home legs** (under the top view) or the Events **re-home** button takes the current pose instead.
+- A dashed circle around each standing position is drawn in both views. Its radius is set in the boxes under the top view: thigh / knee / wheel, defaulting to 3 / 8 / 12 cm, remembered by the browser. In the top view it moves with its hip.
+- A joint outside its circle gets a red ring and its circle turns red. In each view this uses the 2-D distance in that view.
+- The side-view heading lists each leg's 3-D distance from standing (`th` / `kn` / `wh`), red above the limit.
+
+**`telemetry.csv` columns:**
+- `floor_<leg>_<hip|thigh|knee|wheel>_<x|y>_cm`: top view, heading frame.
+- `floor_com_x_cm`, `floor_com_y_cm`.
+- `leg_<leg>_<thigh|knee|wheel>_<x|y|z>_cm`: body frame, relative to that leg's hip.
+- `dev_<leg>_<thigh|knee|wheel>_cm`: 3-D distance from standing, empty until the reference is taken.
+
+In sessions recorded with update 7 (27 Nov), `floor_<leg>_hip_*` was the hip-pitch joint, which is now `floor_<leg>_thigh_*`.
+
+## Joint-limit log
+
+Every session also records each time a joint hits one of its limits, whether or not the joint page is open.
+Two files go in the session folder:
+
+- `joint_events.jsonl`: one line per episode, written when it ends. Each line holds the joint, the limit kind, start and end time, duration, the policy steps it was true (`hits`), the worst value, and the command and body speed at the start and at the worst moment. It also lists any tilt or self-collision event open at the same time, plus the world, payload and policy.
+- `joint_summary.json`: per joint and kind, the count, total seconds, % of driving time, the longest episode and the worst value. It is rewritten every 5 s and at the end.
+
+| kind | condition (same thresholds as the joint page's red / orange borders) |
+|---|---|
+| `torque_saturated` | the PD controller asked for more than the DC-motor window allows at the current speed, so the applied torque was clipped by more than 1 % of peak torque |
+| `drive_lost` | \|ω\| ≥ no-load speed: no drive torque left in the direction of motion |
+| `past_corner` | \|ω\| ≥ corner speed (2 × no-load): the motor can only brake |
+| `near_hard_stop` | leg joint within 0.02 rad of its MJCF range end |
+| `outside_soft_limit` | leg joint outside the training soft limit |
+| `wheel_over_max` | wheel above its real top speed of 40 rad/s |
+
+An episode ends after the condition has been false for 0.1 s, so flicker at a threshold counts as one episode. When a world closes, the terminal prints the top 5 joint and kind pairs by time.
+
+Read the log later:
+
+```
+python ~/detours/drivelab/jointlog.py ~/detours/drivelab/logs/<session>                 # one session
+python ~/detours/drivelab/jointlog.py ~/detours/drivelab/logs --joint calf               # all sessions, calves only
+python ~/detours/drivelab/jointlog.py ~/detours/drivelab/logs --kind drive_lost --top 30
+```
+
+## Payloads
+
+Use the **Payload** box in the controls, then **Apply (respawn)**. **Randomize** draws a mass of 6–10 kg and a random COM offset. Command-line equivalents: `--payload 8 --payload-type water --payload-y 3 --payload-z 7`.
+
+Every payload is mounted on the trunk as child bodies, the organisers' own convention, so it never collides with anything and the policy's 16 joints are untouched. Moving parts get their own joints after the robot's.
+
+**COM placement:** the organisers' nominal mount (10 cm above the base origin, the top of the training band) plus your offset:
+- x: −5 … +5 cm (fore/aft)
+- y: −7 … +7 cm (left/right, + = left)
+- z: 0 … +14 cm (up)
+
+Anything above the nominal 10 cm is outside what training saw.
+
+| Type | What it models |
+|---|---|
+| rigid | bolted crate: fixed mass, fixed COM |
+| loose box | unsecured box on a tray: slides on Coulomb friction (μ 0.35) and slams into stops ±4 cm away |
+| water | 1–3 jerry cans, partly filled (default half full); see below |
+| spring | load on a flexible strap or mast: spring hinges, 3 Hz, damping ratio 10 %, ±15° sway |
+| sandbag | shifting granular load: heavy damping and friction, nudged by a slow random force, so its COM creeps and settles |
+
+**The water model.** It's the standard equivalent-mechanical model of the first sloshing mode in a rectangular tank (Abramson, NASA SP-106):
+- **Sloshing frequency:** `ω₁² = (πg/L)·tanh(πh/L)`.
+- **Sloshing mass:** `m₁ = m_water·8L/(π³h)·tanh(πh/L)`. It rides on spring-damper slides (damping ratio 3 %); the rest is rigid.
+- **Slams:** wave run-up is capped at 25 % of the tank length. Hitting the cap is a slam, a jerk.
+- **Irregular sloshing:** surface break-up is added as a random force on the sloshing mass. `chaos` sets its size (0–1), and it's stronger while the water moves.
+- **Example:** 8 kg in one half-full can gives about 2.7 kg sloshing at 1.6 Hz fore/aft and 2.2 Hz sideways.
+
+**On screen:** the HUD shows the payload, its live COM in the base frame, the moving parts' displacement and the slam count, and a "payload motion" graph appears. The payload's settings are saved in event reports and `telemetry.csv`.
+
+## World library (w05–w18)
+
+Build them once (rebuild any time; everything is seeded, so the same worlds come out). They're written into your world library next to w01–w04:
+
+```bash
+python ~/detours/drivelab/make_worlds.py --check          # all of them, plus a compile check
+python ~/detours/drivelab/make_worlds.py --only w16 w18   # just some
+```
+
+| World | What it is |
+|---|---|
+| w05_beach | dry / wet / soft sand with dunes and ripples (soft-ground physics) |
+| w06_puddles | 10 puddles, 5–24 cm deep (water physics) |
+| w07_banked_uturn | 12 % garage ramp up 2.4 m, 180° U-turn (radius 6 m) banked 15°, ramp back down, walls |
+| w08_cobblestone | rounded stones 3–6 cm proud, mortar gaps, missing and sunken stones (2 cm grid) |
+| w09_forest_trail | dirt trail with a 5° side slope, roots, half-buried rocks, a loose 8 kg branch, trees |
+| w10_gravel_road | loose gravel over a hard base, crowned road, two packed wheel ruts 5 cm deep (soft-ground physics) |
+| w11_grass_holes | soft springy grass, gentle bumps, 14 **hidden** holes 10–15 cm deep (the grass you see covers them) |
+| w12_mud_farm_track | tractor ruts and centre ridge, firm and deep sticky mud alternating, water in the ruts (soft-ground + water) |
+| w13_warehouse | slick epoxy floor (μ 0.40) with expansion joints, racks and a 1.8 m aisle, loose 25 kg pallets, dock ramp with a lip |
+| w14_black_ice | asphalt with 12 ice patches (μ 0.08) you can barely see, including split-μ patches under one side only |
+| w15_snow | 10 cm fresh snow on frozen ground, packed old tracks, two drifts (soft-ground physics) |
+| w16_stream_crossing | 8 m stream, 10–20 cm deep, slippery cobble bed, **current** about 1 m/s pushing sideways (water + flow physics) |
+| w17_surface_gauntlet | asphalt → wet tile → sand → grass → ice → … every 5 m, two laps |
+| w18_knockables | ~70 loose objects, all ≤ 10 cm tall, with real masses; slalom, a brick gate and a sandbag gate (1 m gaps) |
+
+### Soft-ground and water physics
+
+MuJoCo can't simulate sand grains, snow, mud or water, so DriveLab adds them as forces on every 0.5 ms physics step (`media.py`):
+
+- **Sand, gravel, snow, mud** use textbook wheel-on-soil models (Bekker–Wong). Each wheel sinks until the soil carries its load, and the soil pushes back against the rolling wheel. Grip depends on slip, and sideways grip comes from the same soil strength. Mud is also sticky (extra drag that grows with sinkage).
+
+  | Soil | Sinkage per wheel at standstill |
+  |---|---|
+  | dry sand | ~2.4 cm |
+  | wet sand | ~0.6 cm |
+  | soft sand | ~4 cm |
+  | loose gravel | ~1.4 cm |
+  | deep mud | ~4.6 cm |
+  | fresh snow | down to the frozen ground |
+
+  If a leg or the body digs in, it gets pushed back and dragged, and the HUD flags it as **body part(s) in the ground**.
+- **Water:** buoyancy and drag on every part below the water line. Drag uses each part's real projected area (boxes, cylinders and so on, exact for the orientation it moves in) and its speed **relative to the water**, plus churning drag on spinning wheels.
+- **Stream current:** speed along the stream scales with local depth (deeper water flows faster, a standard river-flow rule called Manning's law). It's faster near the surface and slower near the bed, following the standard 1/7 power law. It also pulses (±12 % over 7.3 s, ±6 % over 2.1 s). The HUD shows the current at the robot and how hard it's pushing.
+- **Loose objects** (w09, w13, w18) are normal MuJoCo bodies with real masses and frictions. The HUD counts how many have been knocked more than 5 cm, how many are moving, and how far the furthest went.
+
+**Limits:** these are models, not grains or fluid. There's no slip-sinkage, no splash or bow wave, and no ruts left behind. Worlds marked "physics" above only work in DriveLab: in the organisers' or Stride driver the soft ground is only a picture (the robot drops to the hard layer under it) and water does nothing.
+
+## Output
+
+- Every session (each start, reset or world switch) writes `logs/<time>_<world>/telemetry.csv` (now also with each joint's target and torque window): 50 Hz, command, pose, position, body velocity, rates, rpy, tilt, fall, contacts, and q/dq/τ/action for all 16 joints.
+- Fall means tilt ≥ 70°, the challenge limit. The banner tells you to press Reset.
