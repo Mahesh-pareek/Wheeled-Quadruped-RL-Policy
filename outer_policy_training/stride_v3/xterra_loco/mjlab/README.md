@@ -1,6 +1,6 @@
 # Mjlab
 
-Preserved mjlab files within xterra loco. Follow the file map below for the contents of this directory.
+Robot simulation overrides in the inherited mjlab package layout.
 
 ## 01 — Where this fits
 
@@ -10,7 +10,7 @@ Preserved mjlab files within xterra loco. Follow the file map below for the cont
 
 | Name | What it is for |
 |---|---|
-| [assets/](assets/README.md) | Preserved assets files within mjlab. Follow the file map below for the contents of this directory. |
+| [assets/](assets/README.md) | Simulation assets used by the preserved Stride evaluation scenes. |
 
 ## 03 — How to use this folder
 
@@ -18,9 +18,9 @@ Use the file map to locate the implementation or evidence you need. For current
 policy assembly and the required PR #22 evaluation baseline, start at the Stride
 folder guide. This historical subtree needs the original repository dependencies.
 
-# EXTRA INFO
+# MISC
 
-Historical identifiers and executable filenames are retained so imports, manifests
-and reconstruction checks keep referring to the original artifacts. Some files
-are stored through the repository’s `COPIES.tsv`; raw checkpoints may remain on
-the original Stride release. See the main Stride guide for reconstruction details.
+Saved experiment records retain their original run IDs and paths. Current stage
+names are mapped in the lineage rename record. Python package names, checkpoint
+filenames and saved source code retain their original meanings. See the Stride
+entry guide for file restoration and the complete historical checkout.

@@ -19,9 +19,9 @@ Read the stage description first, then its saved settings and experiment records
 Source snapshots explain what ran at that time. A saved path or checkpoint name
 is a historical identifier, not evidence that the raw weights are present here.
 
-# EXTRA INFO
+# MISC
 
-Historical identifiers and executable filenames are retained so imports, manifests
-and reconstruction checks keep referring to the original artifacts. Some files
-are stored through the repository’s `COPIES.tsv`; raw checkpoints may remain on
-the original Stride release. See the main Stride guide for reconstruction details.
+Saved experiment records retain their original run IDs and paths. Current stage
+names are mapped in the lineage rename record. Python package names, checkpoint
+filenames and saved source code retain their original meanings. See the Stride
+entry guide for file restoration and the complete historical checkout.

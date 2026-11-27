@@ -1,6 +1,6 @@
 # Paired
 
-Preserved paired files within central replay. Follow the file map below for the contents of this directory.
+Matched comparison records for baseline and candidate policies.
 
 ## 01 — Where this fits
 
@@ -10,8 +10,8 @@ Preserved paired files within central replay. Follow the file map below for the 
 
 | Name | What it is for |
 |---|---|
-| [metadata.json](metadata.json) | Structured record: `torch`, `mujoco`, `jobs`, `robot_sha256`, `evaluation_sha256`. |
-| [summary.json](summary.json) | Structured record: `runs`, `elapsed_s`. |
+| [metadata.json](metadata.json) | Evaluation conditions, policy identity and simulator/source versions. |
+| [summary.json](summary.json) | Aggregated outcomes from the recorded cases; read alongside metadata and individual results. |
 
 ## 03 — How to use this folder
 
@@ -19,9 +19,9 @@ Use the file map to locate the implementation or evidence you need. For current
 policy assembly and the required PR #22 evaluation baseline, start at the Stride
 folder guide. This historical subtree needs the original repository dependencies.
 
-# EXTRA INFO
+# MISC
 
-Historical identifiers and executable filenames are retained so imports, manifests
-and reconstruction checks keep referring to the original artifacts. Some files
-are stored through the repository’s `COPIES.tsv`; raw checkpoints may remain on
-the original Stride release. See the main Stride guide for reconstruction details.
+Saved experiment records retain their original run IDs and paths. Current stage
+names are mapped in the lineage rename record. Python package names, checkpoint
+filenames and saved source code retain their original meanings. See the Stride
+entry guide for file restoration and the complete historical checkout.

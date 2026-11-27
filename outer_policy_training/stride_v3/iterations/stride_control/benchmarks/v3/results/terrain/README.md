@@ -1,6 +1,6 @@
 # Terrain
 
-Preserved terrain files within results. Follow the file map below for the contents of this directory.
+Recorded rough-ground recovery evaluation; read the case rows before interpreting the aggregate.
 
 ## 01 — Where this fits
 
@@ -10,8 +10,8 @@ Preserved terrain files within results. Follow the file map below for the conten
 
 | Name | What it is for |
 |---|---|
-| [summary.csv](summary.csv) | Tabulated benchmark measurements; interpret using the accompanying protocol. |
-| [summary.md](summary.md) | Detailed supporting documentation: Backtest: 20261110T211059Z. |
+| [summary.csv](summary.csv) | Per-case measurements and pass/fail outcomes. |
+| [summary.md](summary.md) | Human-readable summary of these historical evaluation cases. |
 
 ## 03 — How to use this folder
 
@@ -19,9 +19,9 @@ Use the file map to locate the implementation or evidence you need. For current
 policy assembly and the required PR #22 evaluation baseline, start at the Stride
 folder guide. This historical subtree needs the original repository dependencies.
 
-# EXTRA INFO
+# MISC
 
-Historical identifiers and executable filenames are retained so imports, manifests
-and reconstruction checks keep referring to the original artifacts. Some files
-are stored through the repository’s `COPIES.tsv`; raw checkpoints may remain on
-the original Stride release. See the main Stride guide for reconstruction details.
+Saved experiment records retain their original run IDs and paths. Current stage
+names are mapped in the lineage rename record. Python package names, checkpoint
+filenames and saved source code retain their original meanings. See the Stride
+entry guide for file restoration and the complete historical checkout.

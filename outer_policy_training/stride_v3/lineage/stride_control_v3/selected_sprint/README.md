@@ -1,6 +1,6 @@
 # Selected Sprint
 
-Model 400 from `2026-11-11_00-55-31_focus_push10_600`
+Model 400 from the recorded training run
 
 ## 01 — Where this fits
 
@@ -18,9 +18,16 @@ Read the stage description first, then its saved settings and experiment records
 Source snapshots explain what ran at that time. A saved path or checkpoint name
 is a historical identifier, not evidence that the raw weights are present here.
 
-# EXTRA INFO
+## Additional inherited folders
 
-Historical identifiers and executable filenames are retained so imports, manifests
-and reconstruction checks keep referring to the original artifacts. Some files
-are stored through the repository’s `COPIES.tsv`; raw checkpoints may remain on
-the original Stride release. See the main Stride guide for reconstruction details.
+- [params/](params/README.md): see its guide for contents and restoration.
+- [source_snapshot/](source_snapshot/README.md): see its guide for contents and restoration.
+
+# MISC
+
+Saved experiment records retain their original run IDs and paths. Current stage
+names are mapped in the lineage rename record. Python package names, checkpoint
+filenames and saved source code retain their original meanings. See the Stride
+entry guide for file restoration and the complete historical checkout.
+
+Historical run identifiers: `2026-11-11_00-55-31_focus_push10_600`.

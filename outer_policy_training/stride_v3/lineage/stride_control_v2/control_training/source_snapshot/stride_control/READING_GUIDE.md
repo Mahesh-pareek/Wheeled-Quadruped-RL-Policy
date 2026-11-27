@@ -1,0 +1,29 @@
+# Historical Stride training notes
+
+These notes belong to the training stage named in the parent folder. They
+predate the final five-actor Stride release and the combined PR #28 policy.
+
+## 01 — What this snapshot explains
+
+The original notes describe the actor design, training settings and measurements
+available when this stage ran. A statement such as “not promoted” or “selected”
+refers to that stage’s date, not today’s deployment.
+
+## 02 — Read the implementation
+
+The Python files beside this guide are the exact preserved training source.
+The parent stage’s experiment record identifies their hashes. Read the
+[parent source guide](../README.md) for the file map and reproduction context.
+
+## 03 — Interpret the results
+
+The original tables use their own command, payload, sensing and simulation
+conditions. They are historical evidence, not a new comparison with PR #28.
+Use the current PR #22 evaluation protocol to qualify any new candidate.
+
+# MISC
+
+[Complete original notes](https://github.com/platipusperry13/xterra-central/blob/d38256b3101e325fb989ae473565c5151772f811/lineage/stride_control_v2/control_training/source_snapshot/stride_control/README.md)
+are pinned to the original release, preserving every historical result and
+instruction. Their relative paths resolve in that complete original tree.
+Only this guide changed; the hashed training source beside it is unchanged.

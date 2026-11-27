@@ -51,8 +51,8 @@ def verify(lineage, package):
         "terrain_smoke": "adapted_warm/final_weights.pt",
         "terrain_training": "terrain_smoke_export/final_weights.pt",
         "control_training": "control_warm/final_weights.pt",
-        "prior_control/it21_anchor_a": "prior_control/warm_start/final_weights.pt",
-        "prior_control/control_a": "prior_control/control_warm_export/final_weights.pt",
+        "prior_control/mixed_commands_checkpoint_199": "prior_control/warm_start/final_weights.pt",
+        "prior_control/control_checkpoint_399": "prior_control/control_warm_export/final_weights.pt",
     }
     source_count = 0
     for stage, warm in warm_starts.items():
@@ -74,7 +74,7 @@ def verify(lineage, package):
     folded[f"mlp.{index}.bias"].mul_(scale)
     equal_state(folded, load(lineage / "adapted_warm/final_weights.pt")["actor_state_dict"])
     report["folded_sprint_actor_tensors_identical"] = True
-    gate = load(lineage / "gate/gate.pt")
+    gate = load(lineage / "grip_classifiers/gate.pt")
     for expected, actual in zip(gate["models"], bundle["classifier"]["models"], strict=True):
         equal_state(expected, actual)
     report["classifier_tensors_identical"] = True

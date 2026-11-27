@@ -28,7 +28,7 @@ Stride's training tree preserves added or changed files from the original
 repository. This folder contains that partial copy, not a complete installation.
 The rest of the backtester package, shared simulator and scene assets are needed
 to run it. Use a separate checkout of the original release for historical
-reproduction; the complete setup and commands are linked under **EXTRA INFO**.
+reproduction; the complete setup and commands are linked under **MISC**.
 
 ## 04 — Which evaluator to use now
 
@@ -40,7 +40,7 @@ This historical copy documents earlier tests; its defaults differ from PR #22.
 Return to the [Stride folder guide](../README.md) for training history and the
 current policy location.
 
-# EXTRA INFO
+# MISC
 
 - **Full historical manual:** [installation, commands and output formats](https://github.com/platipusperry13/xterra-central/blob/d38256b3101e325fb989ae473565c5151772f811/backtester/README.md).
   This preserves the original detailed guide at release commit

@@ -71,9 +71,9 @@ def verify():
             "checkpoint_sha256": sha(run/checkpoint), "actor_tensors_match": True,
             "same_run_parameter_bytes_match": True, "integral_gain_added": gain})
     warm_starts = {
-        "rigid_initial": "search_seed02", "drive599": "rigid_initial_export",
-        "focus_smoke": "drive599_export", "focus550": "focus_smoke_export",
-        "push_initial": "focus550_export", "selected_sprint": "push_initial_export",
+        "sprint_initial_checkpoint": "sprint_folded_adapter_seed", "sprint_drive_checkpoint_599": "sprint_initial_warm_start",
+        "sprint_refinement_smoke": "sprint_drive_warm_start", "sprint_refinement_checkpoint_550": "sprint_refinement_smoke_export",
+        "sprint_push_initial_checkpoint": "sprint_refinement_warm_start", "selected_sprint": "sprint_push_initial_warm_start",
         "recovery_smoke": "recovery_warm", "selected_recovery": "recovery_smoke_export",
     }
     report["stages"] = []
@@ -85,25 +85,25 @@ def verify():
         report["stages"].append({"stage":stage, "warm_start":warm,
             "warm_start_sha256":experiment["warm_start_sha256"], "source_files":len(experiment["source_sha256"])})
     for name, stage, checkpoint in [
-        ("rigid_initial_export","rigid_initial","model_initial.pt"),
-        ("drive599_export","drive599","model_599.pt"),
-        ("focus_smoke_export","focus_smoke","model_0.pt"),
-        ("focus550_export","focus550","model_550.pt"),
-        ("push_initial_export","push_initial","model_initial.pt"),
+        ("sprint_initial_warm_start","sprint_initial_checkpoint","model_initial.pt"),
+        ("sprint_drive_warm_start","sprint_drive_checkpoint_599","model_599.pt"),
+        ("sprint_refinement_smoke_export","sprint_refinement_smoke","model_0.pt"),
+        ("sprint_refinement_warm_start","sprint_refinement_checkpoint_550","model_550.pt"),
+        ("sprint_push_initial_warm_start","sprint_push_initial_checkpoint","model_initial.pt"),
         ("recovery_smoke_export","recovery_smoke","model_39.pt")]:
         exported = json.loads((line/name/"manifest.json").read_text())
         assert exported["checkpoint_sha256"] == sha(line/stage/checkpoint), name
         equal_state(load(line/name/"final_weights.pt")["actor_state_dict"],
                     load(line/stage/checkpoint)["actor_state_dict"])
-    seed = load(line / "seed_adapter/final_weights.pt")
-    seed_manifest = json.loads((line/"search_seed02/manifest.json").read_text())
-    assert sha(line/"seed_adapter/final_weights.pt") == seed_manifest["source_bundle_sha256"]
+    seed = load(line / "sprint_command_adapter_seed/final_weights.pt")
+    seed_manifest = json.loads((line/"sprint_folded_adapter_seed/manifest.json").read_text())
+    assert sha(line/"sprint_command_adapter_seed/final_weights.pt") == seed_manifest["source_bundle_sha256"]
     _, folded = fold(seed["sprint"])
-    equal_state(folded["weights"]["actor_state_dict"],load(line/"search_seed02/final_weights.pt")["actor_state_dict"])
+    equal_state(folded["weights"]["actor_state_dict"],load(line/"sprint_folded_adapter_seed/final_weights.pt")["actor_state_dict"])
     v2 = load(line / "frozen_v2/final_weights.pt")
     equal_state(seed["sprint"]["expert"]["weights"]["actor_state_dict"],
                 v2["sprint"]["expert"]["weights"]["actor_state_dict"])
-    for expected, actual in zip(load(line/"classifier/gate.pt")["models"], bundle["classifier"]["models"], strict=True):
+    for expected, actual in zip(load(line/"sprint_confidence_classifiers/gate.pt")["models"], bundle["classifier"]["models"], strict=True):
         equal_state(expected,actual)
     for expected, actual in zip(v2["classifier"]["models"], bundle["grip_classifier"]["models"], strict=True):
         equal_state(expected,actual)

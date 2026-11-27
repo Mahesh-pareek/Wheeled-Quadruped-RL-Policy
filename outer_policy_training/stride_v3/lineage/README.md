@@ -31,9 +31,53 @@ Read the stage description first, then its saved settings and experiment records
 Source snapshots explain what ran at that time. A saved path or checkpoint name
 is a historical identifier, not evidence that the raw weights are present here.
 
-# EXTRA INFO
+## 04 — Names and reconstruction
 
-Historical identifiers and executable filenames are retained so imports, manifests
-and reconstruction checks keep referring to the original artifacts. Some files
-are stored through the repository’s `COPIES.tsv`; raw checkpoints may remain on
-the original Stride release. See the main Stride guide for reconstruction details.
+Stage names describe the actor and purpose. A smoke run is a short check of the
+training/export pipeline. An adapter scales or offsets inputs and actions;
+folding it incorporates that transformation into the actor’s weights. Checkpoint numbers identify saved
+training iterations, not velocities. Export folders preserve the settings for a
+warm start (the saved actor used to begin another training stage).
+
+Python package/module names, raw checkpoint filenames and historical run IDs
+remain unchanged: they are executable interfaces or recorded evidence.
+The original snapshot READMEs remain historical documents; their parent guides
+explain the version and original paths they refer to.
+
+# MISC
+
+[Path rename map](path_renames.json) lists old and new paths relative to the
+Stride folder. Saved JSON/YAML evidence retains original paths. Resolve the
+longest matching path prefix through this map to locate those records.
+Timestamps and run names are never rewritten.
+
+For historical reproduction, use the pinned original release in the Stride entry
+guide with its original paths and scripts. To run the updated verification
+scripts against a reconstructed tree, first bring in original raw artifacts,
+move each old directory to its mapped name, then apply the current overlay.
+Do not merge two existing stage directories or overwrite files. The COPIES
+manifest restores duplicates to the new paths; it does not download raw weights
+or classifier datasets from the original release.
+
+| Original path | Current path |
+|---|---|
+| `lineage/stride_control_v3/drive599` | [lineage/stride_control_v3/sprint_drive_checkpoint_599](stride_control_v3/sprint_drive_checkpoint_599/README.md) |
+| `lineage/stride_control_v3/drive599_export` | [lineage/stride_control_v3/sprint_drive_warm_start](stride_control_v3/sprint_drive_warm_start/README.md) |
+| `lineage/stride_control_v3/focus550` | [lineage/stride_control_v3/sprint_refinement_checkpoint_550](stride_control_v3/sprint_refinement_checkpoint_550/README.md) |
+| `lineage/stride_control_v3/focus550_export` | [lineage/stride_control_v3/sprint_refinement_warm_start](stride_control_v3/sprint_refinement_warm_start/README.md) |
+| `lineage/stride_control_v3/search_seed02` | [lineage/stride_control_v3/sprint_folded_adapter_seed](stride_control_v3/sprint_folded_adapter_seed/README.md) |
+| `lineage/stride_control_v3/seed_adapter` | [lineage/stride_control_v3/sprint_command_adapter_seed](stride_control_v3/sprint_command_adapter_seed/README.md) |
+| `lineage/stride_control_v3/rigid_initial` | [lineage/stride_control_v3/sprint_initial_checkpoint](stride_control_v3/sprint_initial_checkpoint/README.md) |
+| `lineage/stride_control_v3/rigid_initial_export` | [lineage/stride_control_v3/sprint_initial_warm_start](stride_control_v3/sprint_initial_warm_start/README.md) |
+| `lineage/stride_control_v3/focus_smoke` | [lineage/stride_control_v3/sprint_refinement_smoke](stride_control_v3/sprint_refinement_smoke/README.md) |
+| `lineage/stride_control_v3/focus_smoke_export` | [lineage/stride_control_v3/sprint_refinement_smoke_export](stride_control_v3/sprint_refinement_smoke_export/README.md) |
+| `lineage/stride_control_v3/push_initial` | [lineage/stride_control_v3/sprint_push_initial_checkpoint](stride_control_v3/sprint_push_initial_checkpoint/README.md) |
+| `lineage/stride_control_v3/push_initial_export` | [lineage/stride_control_v3/sprint_push_initial_warm_start](stride_control_v3/sprint_push_initial_warm_start/README.md) |
+| `lineage/stride_control_v3/classifier` | [lineage/stride_control_v3/sprint_confidence_classifiers](stride_control_v3/sprint_confidence_classifiers/README.md) |
+| `lineage/stride_control_v2/gate` | [lineage/stride_control_v2/grip_classifiers](stride_control_v2/grip_classifiers/README.md) |
+| `lineage/stride_control_v2/prior_control/control_a` | [lineage/stride_control_v2/prior_control/control_checkpoint_399](stride_control_v2/prior_control/control_checkpoint_399/README.md) |
+| `lineage/stride_control_v2/prior_control/it21_anchor_a` | [lineage/stride_control_v2/prior_control/mixed_commands_checkpoint_199](stride_control_v2/prior_control/mixed_commands_checkpoint_199/README.md) |
+| `iterations/stride_control/benchmarks/v3/results/fine` | [iterations/stride_control/benchmarks/v3/results/sprint_qualification](../iterations/stride_control/benchmarks/v3/results/sprint_qualification/README.md) |
+| `iterations/stride_control/benchmarks/v3/results/control` | [iterations/stride_control/benchmarks/v3/results/control_tracking](../iterations/stride_control/benchmarks/v3/results/control_tracking/README.md) |
+| `iterations/stride_control/benchmarks/v3/results/team` | [iterations/stride_control/benchmarks/v3/results/team_dash](../iterations/stride_control/benchmarks/v3/results/team_dash/README.md) |
+| `iterations/stride_control/benchmarks/v3/fine_jobs.json` | [iterations/stride_control/benchmarks/v3/sprint_qualification_jobs.json](../iterations/stride_control/benchmarks/v3/sprint_qualification_jobs.json) |
