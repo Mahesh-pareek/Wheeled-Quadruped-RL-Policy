@@ -15,8 +15,8 @@
 #   it21_b   it20_cheetah variant b (model_1600)
 #   spike_a  it21_b's recipe + XTC_SPIKE=1 (model_600)
 #   spike_push spike_a's recipe + XT_PUSH_XY=1.6 (model_600)
-# The exact code each finished stage ran with is in router_v2/training/<model>/ (this copy is the cleaned-up
-# reference; stages tried and not used by the final policy are listed in router_v2/README.md).
+# The exact code each finished stage ran with is in slow_net/<stage>/ (this copy is the cleaned-up
+# reference; stages tried and not used by the final policy are listed in router_build/README.md).
 # The checkpoint each stage hands on is the one picked by evaluation, so the stage trains pick+1
 # iterations; rsl_rl saves model_<pick> on the last one. Passing [iters] trains that many and moves the
 # pick to the last checkpoint (iters-1).
@@ -62,7 +62,7 @@ case "$STAGE" in
       # spikepush600: spike600 (PREV = its model_600) + stronger pushes only, XT_PUSH_XY 1.1 -> 1.6 m/s (the arena's
       # 300 N x 0.15 s shove on ~33 kg is ~1.4 m/s). A single call trains 601 iterations and hands on model_600. That
       # is close to, not identical with, the original run (0-400, then resumed to 800, model_600 picked by the arena);
-      # router_v2/training/spikepush600/README.md gives the exact two-call sequence.
+      # slow_net/05_stronger_pushes/README.md gives the exact two-call sequence.
       spike_push) MOD=it20_cheetah TASK=xTerra-Mjlab-Velocity-Cheetah-Dhav1w-Phase1 PICK=600
               KN="$C17 XT16_ANCHOR_ITERS=300 XT15_ENABLED=0 LEGS_X_CEIL=7.0 XT10_X_MAX=7.0 XT16_W_SPIN=-0.1 XT18_RIM_CAP=3.3 XT18_W_LAUNCH=0.5 XT18_LAUNCH_S=1.5 XT20_ROLL=0.01:0.01 XTC_SPIKE=1 XT_PUSH_XY=1.6" ;;
     esac ;;

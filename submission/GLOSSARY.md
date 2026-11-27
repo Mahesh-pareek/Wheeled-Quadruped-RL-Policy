@@ -6,7 +6,7 @@
 observation inside the limits the policy was built for. All numbers in the model card come from the arena: fixed
 scenario levels run in the bundled MuJoCo backtester.
 
-Definitions follow what the code computes (`router_v2/build/*.py`, `backtester/telemetry.py`,
+Definitions follow what the code computes (`router_build/build/*.py`, `backtester/telemetry.py`,
 `arena/scripts/arena_score.py`).
 
 ## 1. The shipped policy, outside in
