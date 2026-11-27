@@ -1,106 +1,125 @@
-# Model card: stride-hwfaith v1 (PR #17 router + hardware-faithful sprint actor + command ramp)
+# Model card: riskfix v1 (PR #27 package with a retrained sprint actor and a retrained baseline actor)
 
-`final.pt` is PR #17's F2 router v3 (`b61dcc2`, card kept at
-[`stride_hwfaith/PR17_MODEL_CARD.md`](../stride_hwfaith/PR17_MODEL_CARD.md)) with three changes, made by
-[`stride_hwfaith/build/build.py`](../stride_hwfaith/build/build.py):
+`final.pt` is PR #27's `final.pt` (stride-hwfaith v1, `ffae78d`; card kept at
+[`riskfix/PR27_MODEL_CARD.md`](../riskfix/PR27_MODEL_CARD.md)). Exactly two of its networks are replaced by
+[`riskfix/build/swap.py`](../riskfix/build/swap.py):
 
-1. **Sprint actor.** The 4-layer MLP of PR #17's sprint expert (PR #14's `selected_sprint` model_400) is replaced by
-   `final_weights.pt` (`model_2998.pt`, below). The adapter, the other 4 actors, the classifiers and every wrapper
-   (InputClip, heading filters, tilt / body-rate / innovation guard) are unchanged.
-2. **Sprint gate open.** `traction_gate.threshold` 0.9 -> 0 and `recovery_confidence_threshold` 0.35 -> 0. PR #17's
-   sprint-confidence classifiers reject this actor's gait even with ideal sensing (PR #23 found the same for its
-   sprint).
-3. **Command ramp** (`stride_hwfaith/build/ramp.py`, `policy_state.command_ramp` in `deploy.yaml`). The forward command
-   the networks see starts at 0 at episode start and rises at most 5 m/s²; a release falls at most 3 m/s². This
-   follows the organisers' 22 Nov note ("smooth start"). On full-strength motors most launch self-collisions
-   disappear with it.
+| Network in `final.pt` | Drives | Replaced by |
+|---|---|---|
+| `fast.m.sprint.expert` (4-layer MLP) | requests above the sprint hand-off (about 6–7 m/s) | `final_weights_sprint.pt` = `rf2_s3/model_3996.pt` |
+| `fast.m.baseline.nominal` (4-layer MLP) | about 0.65 m/s up to the sprint hand-off: every turn, curb, slalom and the end of every stop | `final_weights.pt` = `rf4_b6/model_1996.pt` |
 
-Observation and action contract are PR #17's: 360 inputs (60 per frame × 6 frames, `num_one_step_obs` 60), 16 actions,
-50 Hz, no privileged inputs. `deploy.yaml` and `agent.yaml` are PR #17's files with the two gate values, the ramp block
-and the header lines changed.
+Nothing else changes: same 177 tensors, and the other 175 are bit-identical to PR #27. The router, classifiers, open
+sprint gate, InputClip, heading filters, guards and the command ramp (5 m/s² up, 3 m/s² down) are all PR #27's.
+`agent.yaml` is byte-identical to PR #27's. `deploy.yaml` is too, except for the measured best-2-s speed in its header comment. The observation and action contract is PR #17's:
+360 inputs (60 per frame × 6 frames), 16 actions, 50 Hz, no privileged inputs.
 
-## Why: the measured motor curve
+## Why: the sim-to-real risks in PR #27's videos
 
-On 21 Nov the organisers shared the bench-measured leg motor curve (P50): hip/thigh
-τ = min(38.71, 53.34 − 0.9759ω − 0.04997ω²) N·m, zero at 24.3 rad/s; knee ×2 torque, ½ speed. The evaluator keeps the
-linear simulator law (40 N·m, 19.03 rad/s; knee 80 / 9.52), which is **weaker** than the measured motor at every speed.
-With realistic sensing on the measured curve, PR #17, PR #26 and PR #23's sprint self-collide in 13–14 of 21 cases.
-The usual failure is a front thigh hitting a trunk-corner box at speed. The robot is physically stronger than the
-simulator, and those gaits were tuned to the weaker law.
+On 26–27 Nov we filmed PR #27 on a 7-case risk suite (`riskfix/eval/suites/risk.json`: brake from 8.5 m/s,
+5 kg off-centre payload, turns at 5 and 6 m/s, a slalom, a 10 cm curb at 5 m/s, a tussock dash). We listed every
+behaviour that would worry us on hardware: turns on one or two wheels, leg flings while braking, galloping at speed,
+tucked hips, payload roll, motors past the measured corner speed, brake drift, and curb roll. The full list, with
+evidence and status, is [`riskfix/RISK_REGISTER.md`](../riskfix/RISK_REGISTER.md).
+
+The register showed that two different networks are responsible. The sprint actor handles the dash and the start of
+braking. PR #17's baseline actor, which PR #27 never retrained, handles every turn, curb and low-speed case. So
+riskfix retrains both.
 
 ## Training
 
-rsl_rl PPO in mjlab on the Stride task (`stride_hwfaith/training/iterations/stride_control`, PR #17's task with the
-files below changed), A100, resumed link by link from the newest checkpoint. Every link's exact settings are in
-`stride_hwfaith/training/runs/<run>/experiment.json` (`campaign_variables`), `it28_dynamics.txt` and `params/`, with a
-source snapshot.
+rsl_rl PPO in mjlab on the Stride task, 4096 environments per link on an A100, resumed link by link. The training code
+is PR #27's, with the riskfix knobs added in place (`stride_hwfaith/training/iterations/`, plus `commands.py` in
+`stride_v3_training/iterations/stride_control/`; every knob is off unless set). Each link's settings are in
+`riskfix/training/runs/<run>/experiment.json` (`campaign_variables`, and the sha256 of every task file it ran with) and
+`it28_dynamics.txt`; the two shipped links (rf2_s3, rf4_b6 21:16) also keep their resolved `params/`. The full run folders
+(source snapshots, logs, every checkpoint) stay in the campaign's cluster folder. Every link also keeps PR #27's full recipe: 60 % of episodes on a measured-motor-curve
+blend, realistic sensing (IMU filter, gyro bias, actuator and observation delay), mixed surfaces, the thigh /
+trunk-corner clearance term, and smoother actions.
 
-| Link (run folder) | Iterations | Envs | What changed |
-|---|---|---|---|
-| warm start | – | – | PR #14 `selected_sprint` model_400 (= PR #17's sprint actor), `training/ckpts/pr14_sprint_model_400.pt` |
-| `2026-11-23_01-49-42_hw_g` | 0 → 699 (fresh counter) | 1024 | flat, ideal sensing; 50 % of episodes blend each leg motor towards the measured curve (`STRIDE_HW_LAW=0.5`) |
-| `2026-11-23_03-51-00_r3_a` | 700 → 1599 | 4096 | 60 % of episodes at 60–100 % of the way to the measured curve (`STRIDE_HW_LAW=0.6 STRIDE_HW_LO=0.6`); smoother actions (action_rate −0.04, smoothness −0.02) |
-| `2026-11-23_05-11-18_r4_e` | 1600 → 2499 | 4096 | + realistic sensing: IMU tilt filter τ 0.3–2 s, gyro bias 0.02, actuator delay ≤ 4 physics steps, observation delay |
-| `2026-11-23_08-14-48_r6_a` | 2500 → 2998 | 4096 | + mixed surfaces (level 0.7, 65 % nominal ground) + thigh / trunk-corner clearance penalty (`XTC_W_ST=-0.5`, `iterations/self_clearance.py`) |
+**Sprint actor** (arms and the SPRINT recipe in `riskfix/training/hpc/launch_rf.sh`):
 
-Stage checkpoints are in `stride_hwfaith/training/ckpts/`; launchers in `stride_hwfaith/training/hpc/` (`launch_hw2.sh`
-g, `launch_r3.sh` a, `launch_r4.sh` e, `launch_r6.sh` a).
+| Link (run folder) | Iterations | What changed |
+|---|---|---|
+| start | – | PR #27's `final_weights.pt` (`r6_a/model_2998.pt`) |
+| `2026-11-27_01-15-36_rf1_s1` | 2998 → 3497 | brake lanes: 25 % of forward episodes ramp the command down at 3 m/s² after 2–10 s, like the deploy ramp (`STRIDE_BRAKE_FRAC=0.25`); wheel touches down under the hip (`STRIDE_WHEEL_HIP=20`); hips near zero (`joint_deviation_hip −0.5`) |
+| `2026-11-27_02-01-10_rf2_s3` | 3497 → 3996 | the risk terms scaled up about 10×, because in round 1 they were about 3 % of the reward: four-wheel support penalty 5 (`STRIDE_AIR_DWELL=5`), wheel-under-hip 100, hips −2, joint speed margin from 0.6 × no-load (measured corner + 10 %) at −2, flat orientation −10, NaN guard |
 
-Training code changes against PR #17's `stride_v3_training/iterations/stride_control`:
-- `events.py`: `actuator_law_reset` draws a per-episode blend u of each leg DcMotor's saturation effort, no-load speed
-  and effort limit, from the evaluator's law (u = 0) towards a linear fit of the measured curve (65.32 N·m stall,
-  24.3 rad/s, 38.71 N·m plateau; knee ×2 / ½).
-- `rewards.py`: `torque_saturation` (unused here) and a configurable `joint_speed_margin` onset (unused here).
-- `env_cfg.py`: knobs above; `nan_detection` termination (a diverged env used to abort PPO); wires
-  `iterations/self_clearance.py`.
-- `observations.py`, `runner.py`: an optional privileged critic input with the motor blend (`STRIDE_LAW_CRITIC`, off
-  for this policy); the it30 critic padding.
-- `surfaces.py`: as in PR #23.
-- `iterations/self_clearance.py`: newer than PR #17's copy; adds `spike_thigh_clearance` (`XTC_W_ST`), a penalty on
-  the gap between every thigh geom and the 4 trunk-corner boxes, which is the measured-curve failure above.
+**Baseline actor** (arms and the BASE recipe in `launch_rf.sh`):
 
-Source snapshot note: the identity scan removed a person's name from one comment in `env_cfg.py`, so that file's
-sha256 differs from the value recorded in `experiment.json`; the code is unchanged.
+| Link (run folder) | Iterations | What changed |
+|---|---|---|
+| start | – | PR #17's baseline actor, extracted into a training checkpoint by `riskfix/build/extract_baseline.py` (`training/ckpts/baseline_warm.pt`) |
+| `2026-11-27_01-18-16_rf1_b1`, `2026-11-27_01-51-03_rf1_b1` | 0 → 200 → 499 | carving lanes: 30 % of moving episodes get a forward command with a 1 rad/s turn (`STRIDE_CARVE_FRAC=0.3`); four-wheel support 0.5; wheel-under-hip 20; hips −0.5 |
+| `2026-11-27_02-16-24_rf2_b3` | 499 → 998 | + curb-like terrain: 30 % of tiles are 2–10 cm box grids (`STRIDE_STEPS=0.3`); flat orientation −10 |
+| `2026-11-27_02-57-47_rf3_b5` | 998 → 1497 | wheel-under-hip off (it caused R11, below); same-side axle distance at least 0.30 m, weight 1000 |
+| `2026-11-27_21-16-27_rf4_b6`, `2026-11-27_22-17-49_rf4_b6` | 1497 → 1996 (+ 1 iteration) | **same-side clearance** (`XTC_W_SS=-2`): a graded penalty on the 32 front/rear calf and wheel geom pairs of each side (FL–RL, FR–RR), starting 5 cm before contact |
 
-**What did not help** (all evaluated the same way): a penalty on torque past the curve; posture terms; a corner-speed
-reward (organisers' "don't exceed corner speed", 9.9 rad/s hip/thigh, tried as a reward); a deploy-side torque clamp
-on the simulator curve (21/21 safe but −1.3 m/s); more training on flat ground (faster, but safety on the measured
-curve drifts down to 7–15/21); stronger clearance on flat ground; the motor-blend critic input (no better than plain
-surfaces). Surfaces are what made the fast gait safe: the same checkpoint went from 15/21 to 20/21 on the measured curve
-after 500 iterations on mixed surfaces, without losing flat speed.
+`XTC_W_SS` is new in `stride_hwfaith/training/iterations/self_clearance.py`. It reuses that file's batched gap code, which was
+already checked against `mj_geomDistance`, on the same-side subset of the pairs. `riskfix/tests/test_same_side_clearance.py`
+checks two things: the subset gives exactly the full computation's values on random poses, and a hand-built 2.8 cm
+wheel gap gives a penalty of 2.2 while a clear pose gives 0. The term is off unless `XTC_W_SS` is set, so rounds 1–3
+ran unchanged. In training it averages −0.001 per step, so it shapes the few near-strikes rather than the gait.
+
+Notes on the records:
+- In resumed links, `experiment.json` records the launcher's default `warm_start` (PR #14's model_400). A resume
+  ignores it and loads the previous link's checkpoint (the chunk log line "continuing from model_N").
+- The identity scan removed a person's name from one comment in `env_cfg.py`,
+  so that file's sha256 differs from the value in `experiment.json`. The code is unchanged.
+- rf4_b6 was trained once (21:16, 1497 → 1996). A queue-retry mistake then started three more links of the same run.
+  They wrote to separate folders, and the one used here (22:17) trained a single iteration from the 21:16
+  `model_1996`. `training/ckpts/rf4_b6_link1_model_1996.pt` is that starting checkpoint.
+
+**What did not help** (same evaluation): training the sprint longer from s3 (rf3_s7: +0.3 s per 100 m, no safer);
+stronger braking and speed-margin terms on the sprint (rf3_s6: hard 20/21); a stronger baseline wheel-under-hip
+push, weights 20–50 (fewer one-wheel turns, but the front wheel strikes the same-side rear wheel on the curb, R11); a
+wider axle-distance target, 0.30 m at weight 1000 (rf3_b4: realistic 19/21); a 4× stronger same-side clearance
+(rf4_b7: no better than −2 on hard); retraining the baseline without the risk terms (rf1_b0: 40° nose dive at the
+curb, R10).
 
 ## Evaluation
 
-PR #22's back-tester at the organisers' physics (`--physics organisers`), `stride_hwfaith/eval/eval_inner2.sh`. Suites:
-`look` (9 cases from the 22 Nov notes, ideal sensing, includes the flat 100 m dash at 8.5 m/s), `real` (21 cases,
-realistic sensing: Mahony attitude, sensor noise, 5 ms delays), `real_p50` (`real` with the leg motors on the measured
-curve, `XT_ACT_LAW=p50`), `ideal` (the 21 cases without realism). `vx` = mean forward speed, unsafe cases count 0.
+All numbers come from PR #22's back-tester at the organisers' physics (`--physics organisers`), using
+`riskfix/eval/eval_rf.sh` on the shipped package. Suites:
+- `real`: 21 cases with realistic sensing (Mahony attitude, sensor noise, 5 ms delays).
+- `hard`: `real` with 10 ms delays, a 5 ms observation delay and Mahony kp 1.
+- `ideal`: the same 21 cases without realism.
+- `risk` / `risk_real`: the 7-case risk suite with ideal / realistic sensing.
 
-| Policy | Flat 100 m (s) / best 2 s (m/s) | real: safe, vx | real_p50: safe, vx (seed 42 / 7) | ideal: safe, vx |
-|---|---|---|---|---|
-| PR #17 v3 | 13.59 / 8.48 | 21/21, 4.70 | – | – |
-| PR #26 | 13.55 / 8.48 | 21/21, 4.70 | 8/21, 2.10 | – |
-| PR #26 + the same ramp | 14.00 / 8.48 | 21/21, 4.67 | 13/21, 3.02 / 14/21, 3.34 | 21/21, 5.64 |
-| **this** | **13.76 / 8.48** | **21/21, 6.04** (both seeds) | **20/21, 4.85 / 19/21, 4.66** | **21/21, 6.28** |
+`vx` is the mean forward speed over cases, with unsafe cases counted as 0. The flat 100 m dash uses ideal sensing.
 
-Look suite: 9/9 safe on both seeds. Peak wheel force ≤ 3177 N (limit 4000). Raw `summary.csv`:
-`stride_hwfaith/eval/results/`.
+| Policy | Flat 100 m (s) / best 2 s (m/s) | real: safe, vx (s42 / s7) | hard: safe, vx (s42 / s7) | ideal: safe, vx | risk / risk_real |
+|---|---|---|---|---|---|
+| PR #27 | 13.76 / 8.48 | 21/21, 6.09 | 19/21, 4.64 / – | 21/21, 6.19 | 7/7 / 7/7 |
+| s3 sprint + b5 baseline | 14.65 / 7.80 | 21/21, 6.05 / 21/21 | 19/21, 5.54 / 20/21 | 21/21, 6.19 | 7/7 / 7/7 |
+| **this (s3 + b6)** | **14.64 / 7.81** | **21/21, 6.09 / 21/21** | **21/21, 6.01 / 20/21** | **21/21, 6.22** | **7/7 / 7/7** |
+
+The only unsafe case left in any suite is the 10 cm curb at 3 m/s on `hard`, seed 7: front-left wheel against
+rear-left wheel. It shows on the cluster's container only: the same run on a Mac (arm64, MuJoCo 3.10.0) is 21/21.
+Cross-machine runs agree closely but not bit for bit (see `riskfix/RISK_REGISTER.md`). Raw `summary.csv` files are in `riskfix/eval/results/`. Per-risk numbers from the filmed risk suite are
+in `riskfix/RISK_REGISTER.md`; the read-outs (`riskfix/eval/risk_report.py`) are in `riskfix/eval/risk_film/`.
 
 ## Known limitations
 
-- Joint speeds still exceed the measured corner speed (worst 2.4× on `real`, 4.6× on `real_p50`), as for every policy
-  on the board; calf peak 1.25–1.46× the simulator no-load speed.
-- Remaining measured-curve failures: front-right / rear-right wheel contact on grass with 5 kg (seed 42); front-right
-  thigh vs trunk-corner box on wet patches and a 6 cm root (seed 7).
-- Without the ramp, PR #26 is 0.21 s faster over flat 100 m; best 2 s speed is the same.
-- Braking side of the motor, battery sag, heating and the wheel motor curve are not modelled (no data).
-- Not run: PR #17's arena levels, the scorecard, videos, hardware.
+- **It is slower at the top end than PR #27.** Flat 100 m is 14.64 s against 13.76 s, and best 2 s speed is 7.81 m/s
+  against 8.48 m/s. That is the price of the sprint's posture, wheels-down and speed-margin terms.
+- **Still open:** motors past the measured corner speed (knee about 2.1×, R7, unchanged); 5 kg payload roll of about
+  22° (R5); brake drift with realistic sensing of 1.8 m (R8); turns still on one or two wheels 13–26 % of the time
+  (R1); a 19° nose-down pitch at the curb with realistic sensing (R9, worse than PR #27's 14°).
+- The same-side clearance fix (R11) passes on seed 42 and fails once on seed 7. Hard-preset safety moves by 1–2 cases
+  between seeds, so two seeds are a small sample.
+- Not run: PR #17's arena levels, the scorecard, `real_p50` (measured-curve back-test), the hardware.
 
 ## Checksums (sha256)
 
-- `final.pt` 4d3f5aed83228f16551841584e97624dd708c6f1ac577cb27575eb767ef440d8
-- `final_weights.pt` bffd0dff4d2e6cf68968317ece85cbafc12158759dc6bd4466d430ccd8ec8ac4 (`r6_a/model_2998.pt`)
-- `training/ckpts/pr14_sprint_model_400.pt` 5fff60e63af7a7b78fd13646476b85887de6d2ac290959db44a03129ca3a0894
-- `training/ckpts/hw_g_model_699.pt` 9d3de31b2643756d6ec0d61c6eb82ac3c11d3db56dab23d8820a5de23de6eb47
-- `training/ckpts/r3_a_model_1599.pt` fbf16c0a56b547fd0db4ee9e8b022851c729273cb8a3bd8ff49acb9dd21812c0
-- `training/ckpts/r4_e_model_2499.pt` fcb31b7a0c30122058bad94084881d7e4763e3662ad90489e3cfdc1d7d45de69
+- `final.pt` bc9a1ed9be8ff7bfea96f609cf2ffb4f7104b06e6c2c63bd800a33db64f01aec
+- `final_weights.pt` eecb3f6ec98711169744d8a018d9032aa5480c59d7d62487247546f64991bdfc (`rf4_b6/model_1996.pt`, baseline)
+- `final_weights_sprint.pt` 3bef83a4e9d5be6c12e9cc5814b9e8c6633ee08a9086b6cb1ff4652f79d3ca8c (`rf2_s3/model_3996.pt`, sprint)
+- `riskfix/training/ckpts/baseline_warm.pt` 2d662cac8c91a1a0412a204d8231b82cea850e32b4ed9888f9523261151309a6
+- `riskfix/training/ckpts/rf1_s1_model_3497.pt` e41438ea8ebaba9030bfcf178c7c9d0f7cc29900d1421638595b5f5cba99bb50
+- `riskfix/training/ckpts/rf1_b1_model_200.pt` c35f66e662a4a9b4bcb079ffddcf4a5259c4b8152255182130709a2c7d1b2471
+- `riskfix/training/ckpts/rf1_b1_model_499.pt` 0ff3f6bd6934f84f06ef35df702a8b9af1b0cf083f252359024f92560c4d5754
+- `riskfix/training/ckpts/rf2_b3_model_998.pt` fd09d41fb9f88eef80ab591ed1f9fd0fb0f54f6f06a5f9b2ae0e98ee1ce4163e
+- `riskfix/training/ckpts/rf3_b5_model_1497.pt` 779915249d5f61ae0833c7337660f80aa692f3d2008b7d0fbbd44fbfda166364
+- `riskfix/training/ckpts/rf4_b6_link1_model_1996.pt` 99d134bbe66e59c65420590b6b7bf93d1fe913a963f32d8548df0c024c6b6848
+- `riskfix/training/ckpts/r6_a_model_2998.pt` bffd0dff4d2e6cf68968317ece85cbafc12158759dc6bd4466d430ccd8ec8ac4 (PR #27's `final_weights.pt`, the sprint's start)

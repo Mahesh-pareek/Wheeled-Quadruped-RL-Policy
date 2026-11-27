@@ -8,8 +8,8 @@
 #
 # PR #22 = branch backtester/version-3 at 4cca37f (the back-tester every number here was made with). Its generated
 # terrains are gitignored, so this copies riskfix/eval/scenes/ into the checkout (it refuses to overwrite a different file).
-# Default package: this PR's submission/ (final.pt + deploy.yaml). For PR #27, extract its final.pt from the import
-# commit: mkdir pr27 && git show a439f24:submission/final.pt > pr27/policy.pt && cp submission/deploy.yaml pr27/
+# Default package: this PR's submission/ (final.pt + deploy.yaml). For PR #27, extract its final.pt from PR #27's
+# head commit: mkdir pr27 && git show ffae78d:submission/final.pt > pr27/policy.pt && cp submission/deploy.yaml pr27/
 set -eu
 X=$(cd "$1" && pwd); OUT=$(mkdir -p "$2" && cd "$2" && pwd); shift 2
 E=$(cd "$(dirname "$0")" && pwd); REPO=$(cd "$E/../.." && pwd)

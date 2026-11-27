@@ -1,5 +1,5 @@
 # final.pt deploy contract: PR #17's file (F2 router v3) with the sprint gate opened (traction_gate.threshold, recovery_confidence_threshold -> 0) and the command ramp (policy_state.command_ramp) added; nothing else changed.
-# Limits vx -1..8.5 m/s (best 2 s on flat at cmd 8.5 with the ramp: 8.48 in the PR #22 back-tester), vy +-0.5, wz +-1 (vx +-6 with a pose command); 360 obs (7 terms x 6 frames), 16 actions, 50 Hz.
+# Limits vx -1..8.5 m/s (best 2 s on flat at cmd 8.5 with the ramp: 7.81 in the PR #22 back-tester, riskfix actors), vy +-0.5, wz +-1 (vx +-6 with a pose command); 360 obs (7 terms x 6 frames), 16 actions, 50 Hz.
 schema_version: 2
 joint_names:
 - FL_hip_joint
