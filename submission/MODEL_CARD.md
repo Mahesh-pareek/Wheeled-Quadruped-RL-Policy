@@ -93,7 +93,8 @@ All numbers come from PR #22's back-tester at the organisers' physics (`--physic
 | **this (s3 + b6)** | **14.64 / 7.81** | **21/21, 6.09 / 21/21** | **21/21, 6.01 / 20/21** | **21/21, 6.22** | **7/7 / 7/7** |
 
 The only unsafe case left in any suite is the 10 cm curb at 3 m/s on `hard`, seed 7: front-left wheel against
-rear-left wheel. Raw `summary.csv` files are in `riskfix/eval/results/`. Per-risk numbers from the filmed risk suite are
+rear-left wheel. It shows on the cluster's container only: the same run on a Mac (arm64, MuJoCo 3.10.0) is 21/21.
+Cross-machine runs agree closely but not bit for bit (see `riskfix/RISK_REGISTER.md`). Raw `summary.csv` files are in `riskfix/eval/results/`. Per-risk numbers from the filmed risk suite are
 in `riskfix/RISK_REGISTER.md`; the scan tables are in `riskfix/eval/risk_film/`.
 
 ## Known limitations

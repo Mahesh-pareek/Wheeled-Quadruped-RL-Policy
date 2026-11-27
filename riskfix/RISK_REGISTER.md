@@ -21,6 +21,46 @@ Every risk we found in PR #27's videos, what we changed in training to address i
 baseline actor drives everything below that, which is every turn, curb and the end of every stop. PR #27 never
 retrained the baseline. riskfix retrains both.
 
+## See and re-create each risk
+
+Each risk below is a case in a committed suite. `riskfix/eval/reproduce.sh` re-runs it from a fresh checkout, using PR #22's
+back-tester (branch `backtester/version-3`, commit `4cca37f`) and the terrains in `eval/scenes/`. The frame strips in
+`eval/evidence/pr27/` show PR #27 at t − 0.2 s, t and t + 0.2 s, with the motor-load HUD.
+
+```bash
+git clone -b backtester/version-3 https://github.com/platipusperry13/xterra-central pr22 && git -C pr22 checkout 4cca37f
+bash riskfix/eval/reproduce.sh pr22 out risk risk_real               # this PR's final.pt: 7 videos + risk table per sensing
+mkdir pr27 && git show a439f24:submission/final.pt > pr27/policy.pt && cp submission/deploy.yaml pr27/
+PKG=pr27 bash riskfix/eval/reproduce.sh pr22 out_pr27 risk risk_real   # the same cases on PR #27
+SEED=7 VIDEO=1 bash riskfix/eval/reproduce.sh pr22 out_s7 hard        # the one failure left (R11)
+```
+
+**How exactly it reproduces:**
+- **On the same machine it is deterministic.** A fresh clone on the Mac (arm64, MuJoCo 3.10.0) gave every number in the
+  risk table below and wrote the 7 videos.
+- **Across machines it is close but not bit-identical.** The 21-case numbers came from the cluster's container.
+  - Mac against cluster, same package and seed: the risk suite has the same safety in every case, and speed and
+    tilt within a few percent.
+  - On `hard`, seed 7, 20 of 21 cases agree on safety.
+  - **The exception is R11's 3 m/s curb case, which fails on the cluster and passes on the Mac.**
+- So a teammate will see the same risks, but a single borderline case can flip between machines, like a seed change.
+  Judge R11 over seeds and machines, not one run.
+
+| ID | Suite → case | Sensing | Look at | PR #27 frames |
+|---|---|---|---|---|
+| R1 | `risk` → `turn_5mps_wz1`, `turn_6mps_wz0-8`, `slalom_5mps_wz1` | ideal | 2.84 s, 3.12 s: rear leg in the air, turning-side motors at their limit | `turn5_onewheel.jpg`, `turn6_onewheel.jpg` |
+| R1r | `risk_real` → `turn_5mps_wz1` | real | 7.90 s: roll about 15°, yaw rate overshoot to 1.7 rad/s | `turn5_real_roll.jpg` |
+| R2 | `risk` → `dash_brake_0kg` (8.5 m/s, release at 9 s) | ideal | 9.4–9.8 s: front leg flung forward, nose down | `brake_legfling.jpg`, `pr27_brake_sheet.jpg` |
+| R3 | `risk` → `dash_brake_0kg` | ideal | 5.0–6.2 s: bounding on few wheels | `dash_onewheel.jpg`, `pr27_dash_sheet.jpg` |
+| R4 | every case (scan columns `hip95`, `FLdx`, `RLdx`) | both | hip abduction, wheel behind the hip | – |
+| R5 | `risk` → `dash_brake_5kg_offset` | ideal | 3.24 s: 22° roll, front leg high | `payload_roll.jpg` |
+| R6 | `risk` → `holdout_adv_tussock_dash_0kg` | ideal / real | 10.28 s / 5.66 s | `tussock_pitch.jpg` |
+| R7 | every case (scan columns `calf`, `clip%`) | both | knee speed as a multiple of the corner speed | – |
+| R8 | `risk_real` → `dash_brake_0kg` | real | 9–12 s: sideways drift after the stop command (`drift`) | – |
+| R9 | `risk_real` → `holdout_adv_curb_10cm_5mps` | real | 2.56 s: roll and nose-down at the curb | `curb_real_roll.jpg` |
+| R10 | only in the rf1_b0 arm (not shipped) | real | – | – |
+| R11 | `hard` → `holdout_adv_curb_10cm_3mps`, seed 7 | hard | front-left wheel against rear-left wheel (`failure_reasons` self_collision). **Seen on the cluster only: the same run on the Mac is safe** | – (the video comes from `VIDEO=1`) |
+
 ## Register
 
 Values are PR #27 → this PR, as ideal / real.

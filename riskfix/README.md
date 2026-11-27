@@ -13,12 +13,17 @@ PR #27's own card is kept as [`PR27_MODEL_CARD.md`](PR27_MODEL_CARD.md), and its
 | `training/hpc/` | the PBS chunk script, `launch_rf.sh` (shared recipes), and `round_1.sh` … `round_4.sh` (the arms of each round) |
 | `training/runs/` | each link's `experiment.json`, `it28_dynamics.txt`, `params/` and source snapshot |
 | `training/ckpts/` | each link's starting checkpoint |
-| `eval/` | the back-test driver (PR #22's back-tester), the risk suite, the risk-film scripts, raw `summary.csv` per run, and the risk-film tables |
+| `eval/` | `reproduce.sh` (fresh-checkout re-run), the terrains (`scenes/`), PR #27 evidence frames, the back-test driver (PR #22's back-tester), the risk suite, the risk-film scripts, raw `summary.csv` per run, and the risk-film tables |
+
+**Re-create the risk cases:** `bash riskfix/eval/reproduce.sh <PR #22 checkout> <out dir> risk risk_real` writes a video
+per case and the risk table. [`RISK_REGISTER.md`](RISK_REGISTER.md#see-and-re-create-each-risk) maps every risk to its
+case and timestamp. The generated terrains the suites need are in `eval/scenes/`, and the PR #27 frame strips are in
+`eval/evidence/pr27/`.
 
 Rebuild and check:
 
 ```bash
-mkdir -p /tmp/pr27 && git show <import commit>:submission/final.pt > /tmp/pr27/policy.pt   # PR #27's final.pt
+mkdir -p /tmp/pr27 && git show a439f24:submission/final.pt > /tmp/pr27/policy.pt   # PR #27's final.pt
 python -I riskfix/build/swap.py /tmp/pr27 /tmp/out \
   --sprint submission/final_weights_sprint.pt --baseline submission/final_weights.pt
 # /tmp/out/policy.pt has the same tensors as submission/final.pt (bytes differ only in TorchScript's save id)

@@ -11,7 +11,7 @@ import numpy as np
 
 H = os.path.dirname(os.path.abspath(__file__))
 def mod(name):
-    spec = importlib.util.spec_from_file_location(name, f"{H}/../pr22/{name}.py")
+    spec = importlib.util.spec_from_file_location(name, f"{H}/{name}.py")
     m = importlib.util.module_from_spec(spec); argv, sys.argv = sys.argv, [name]
     with redirect_stdout(io.StringIO()):
         spec.loader.exec_module(m)
