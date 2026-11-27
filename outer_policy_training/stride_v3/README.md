@@ -25,7 +25,7 @@ Paths below are relative to this folder.
 | [iterations/stride_control/](iterations/stride_control/) | The policy and training task: observations, rewards, commands, actor selection and historical benchmarks. |
 | [scripts/stride_control/](scripts/stride_control/) | Commands to train, export (save a runnable policy), evaluate and verify Stride. |
 | [tests/stride_control/](tests/stride_control/) | Checks for individual parts of Stride's implementation. |
-| [backtester/](backtester/) | The evaluation code preserved with the original training work. Use the required realism evaluator below for new comparisons. |
+| [backtester/](backtester/README.md) | Historical evaluation runner, measurements and framework checks. This is a partial copy; use PR #22 for new comparisons. |
 | [xterra_loco/](xterra_loco/) | Stride-specific versions of shared robot and deployment files used by this training tree. |
 
 ## 03 — Follow the training history
