@@ -26,6 +26,9 @@ XTC_W_ST   weight of spike_thigh_clearance (e.g. -1.0): the same penalty on the 
            ("spikes") against every thigh geom (32 pairs, not in the backtester's clearance list). The
            arena's most common self-collision for the gallop chain is spike|thigh contact, which no
            other term covers. Off unless set; uses XTC_D0/SCALE/CAP/EVERY.
+XTC_W_SS   weight of same_side_clearance (e.g. -2.0): the same penalty on front vs rear calf / wheel geoms of
+           one side (FL|RL, FR|RR: 32 pairs). riskfix R11: the front wheel strikes the same-side rear wheel
+           on a 10 cm curb. Starts at XTC_D0_SS (default 0.05 m) so it acts before contact.
 A second term, self_gap_violation (weight XTC_W_VIOL, default -0.1), is 1 on steps whose smallest
 gap is under 1.5 cm, so the training log shows how often the rule is broken.
 """
@@ -43,6 +46,8 @@ CAP = float(E("XTC_CAP", "3.0"))
 W_VIOL = float(E("XTC_W_VIOL", "-0.1"))
 EVERY = int(E("XTC_EVERY", "2"))
 W_ST = float(E("XTC_W_ST", "0"))
+W_SS = float(E("XTC_W_SS", "0"))
+D0_SS = float(E("XTC_D0_SS", "0.05"))
 RULE = 0.015
 
 LEGS = ("FL", "FR", "RL", "RR")
@@ -84,6 +89,10 @@ SPIKES = ("trunk_front_left_collision", "trunk_front_right_collision",
 
 def spike_thigh_pairs():
     return [(t, f"{leg}_{g}") for t in SPIKES for leg in LEGS for g in ("thigh_collision1", "thigh_collision2")]
+
+
+def same_side_pairs():
+    return [(f"{f}_{a}", f"{r}_{b}") for f, r in (("FL", "RL"), ("FR", "RR")) for a in LOWER for b in LOWER]
 
 
 # ---------------------------------------------------------------- primitives (batched, last dim 3)
@@ -279,16 +288,23 @@ def spike_thigh_clearance(env, d0=D0, scale=SCALE, cap=CAP):
     return ((d0 - g) / scale).clamp(min=0.0, max=cap).sum(-1)
 
 
+def same_side_clearance(env, d0=D0_SS, scale=SCALE, cap=CAP):
+    g = _gaps(env, "_xtcss", same_side_pairs)
+    return ((d0 - g) / scale).clamp(min=0.0, max=cap).sum(-1)
+
+
 def self_gap_violation(env):
     return (_gaps(env).amin(-1) < RULE).float()
 
 
 def apply(cfg, play: bool = False):
-    if play or not (W or W_ST):
+    if play or not (W or W_ST or W_SS):
         return cfg
     from mjlab.managers import RewardTermCfg
     if W_ST:
         cfg.rewards["spike_thigh_clearance"] = RewardTermCfg(func=spike_thigh_clearance, weight=W_ST, params={})
+    if W_SS:
+        cfg.rewards["same_side_clearance"] = RewardTermCfg(func=same_side_clearance, weight=W_SS, params={})
     if not W:
         return cfg
     cfg.rewards["self_clearance"] = RewardTermCfg(func=self_clearance, weight=W, params={})

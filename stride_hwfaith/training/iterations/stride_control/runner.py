@@ -81,6 +81,14 @@ class StrideRunner(Dhav1wVelocityRunner):
     def learn(self, *args, **kwargs):
         if self.run_directory and not (self.run_directory / "model_initial.pt").exists():
             self.save(str(self.run_directory / "model_initial.pt"))
+        if os.environ.get("STRIDE_NAN_GUARD") == "1":
+            # riskfix: a diverged env still returns NaN observations on the step nan_detection resets it, which aborts
+            # PPO (rf1_b1 at iterations 212 and 249); zero them so only that env's one sample is affected
+            step = self.env.step
+            def guarded(actions):
+                obs, rewards, dones, extras = step(actions)
+                return obs.apply(lambda x: torch.nan_to_num(x, 0.0, 0.0, 0.0)), torch.nan_to_num(rewards, 0.0, 0.0, 0.0), dones, extras
+            self.env.step = guarded
         return super().learn(*args, **kwargs)
 
     def add_git_repo_to_log(self, repo_file_path):

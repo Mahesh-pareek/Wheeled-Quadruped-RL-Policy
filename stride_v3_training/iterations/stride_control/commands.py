@@ -1,3 +1,4 @@
+import os
 from dataclasses import dataclass
 
 import torch
@@ -7,6 +8,10 @@ from xterra_loco.mjlab.tasks.velocity.mdp.commands import XTerraVelocityCommand,
 
 class StrideCommand(XTerraVelocityCommand):
     def _resample_command(self, env_ids):
+        self._lanes(env_ids)
+        self._risk_lanes(env_ids)
+
+    def _lanes(self, env_ids):
         super()._resample_command(env_ids)
         lane = env_ids % 20
         if self.cfg.profile == "control":
@@ -83,6 +88,47 @@ class StrideCommand(XTerraVelocityCommand):
             torch.rand(len(turning), device=self.device) < 0.5, -1.0, 1.0)
         self.vel_command_b[stand] = 0.0
         self.vel_command_w[env_ids] = self.vel_command_b[env_ids]
+
+    def _risk_lanes(self, env_ids):
+        """riskfix: carve lanes (forward speed with a turn, STRIDE_CARVE_FRAC of moving envs) and brake lanes
+        (STRIDE_BRAKE_FRAC of forward lanes ramp their command down at 3 m/s^2 after 2-10 s, like the deploy ramp).
+        Off unless one is set, so the other profiles draw the same random numbers as before."""
+        carve_frac = float(os.environ.get("STRIDE_CARVE_FRAC", "0"))
+        brake_frac = float(os.environ.get("STRIDE_BRAKE_FRAC", "0"))
+        if not (carve_frac or brake_frac):
+            return
+        if not hasattr(self, "brake_clock"):
+            self.brake_clock = torch.full((self.num_envs,), float("inf"), device=self.device)
+            self.brake_to = torch.zeros(self.num_envs, device=self.device)
+        self.brake_clock[env_ids] = float("inf")
+        rand = lambda lo, hi: torch.empty(len(env_ids), device=self.device).uniform_(lo, hi)
+        carve = (torch.rand(len(env_ids), device=self.device) < carve_frac) & ~self.is_standing_env[env_ids]
+        if carve.any():
+            wz = float(os.environ.get("STRIDE_CARVE_WZ", "1.0"))
+            ids = env_ids[carve]
+            self.vel_command_b[ids, 0] = rand(2.0, min(6.0, self.cfg.ranges.lin_vel_x[1]))[carve]
+            self.vel_command_b[ids, 1] = 0.0
+            self.vel_command_b[ids, 2] = rand(0.4, wz)[carve] * torch.where(rand(0, 1)[carve] < 0.5, -1.0, 1.0)
+            self.vel_command_w[ids] = self.vel_command_b[ids]
+            self.is_forward_env[ids] = False
+            self.is_atcap_env[ids] = False
+        brake = (torch.rand(len(env_ids), device=self.device) < brake_frac) & self.is_forward_env[env_ids]
+        ids = env_ids[brake]
+        self.brake_clock[ids] = rand(2.0, 10.0)[brake]
+        self.brake_to[ids] = rand(0.0, 5.0)[brake]
+
+    def _update_command(self):
+        super()._update_command()
+        if not hasattr(self, "brake_clock"):
+            return
+        dt = self._env.step_dt
+        self.brake_clock -= dt
+        on = self.brake_clock < 0
+        if on.any():
+            v = self.vel_command_b[:, 0]
+            v[on] = torch.maximum(self.brake_to[on], v[on] - 3.0 * dt)
+            self.vel_command_w[on, 0] = v[on]
+            self.is_atcap_env[on] = False
 
 
 @dataclass(kw_only=True)

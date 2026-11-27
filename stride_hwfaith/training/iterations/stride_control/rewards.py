@@ -68,3 +68,20 @@ def torque_saturation(env):
         excess = (tau - dc_motor_clip(tau, act.saturation_effort, act.velocity_limit_motor, act.force_limit, dq)).abs()
         total += (excess / act.saturation_effort).sum(dim=1)
     return total
+
+
+def wheel_under_hip(env, deadband=0.05):
+    """riskfix: squared fore-aft distance (m, beyond a deadband) of each wheel axle from its thigh (hip-pitch) joint,
+    in the base frame. The user's sim-to-real note: the wheel should touch down under the hip."""
+    from mjlab.utils.lab_api.math import quat_apply_inverse
+    robot = env.scene["robot"]
+    ids = getattr(env, "_riskfix_wuh_ids", None)
+    if ids is None:
+        legs = ["FL", "FR", "RL", "RR"]
+        ids = (robot.find_sites([f"{l}_axle" for l in legs], preserve_order=True)[0],
+               robot.find_bodies([f"{l}_thigh_link" for l in legs], preserve_order=True)[0])
+        env._riskfix_wuh_ids = ids
+    rel = robot.data.site_pos_w[:, ids[0]] - robot.data.body_link_pos_w[:, ids[1]]
+    quat = robot.data.root_link_quat_w.unsqueeze(1).expand(-1, rel.shape[1], -1)
+    dx = quat_apply_inverse(quat.reshape(-1, 4), rel.reshape(-1, 3))[:, 0].reshape(rel.shape[:2])
+    return (dx.abs() - deadband).clamp(min=0.0).square().sum(dim=1)

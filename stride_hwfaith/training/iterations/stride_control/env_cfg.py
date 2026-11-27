@@ -41,13 +41,18 @@ def env_cfg(play=False):
         from mjlab.terrains import TerrainGeneratorCfg, BoxFlatTerrainCfg, HfRandomUniformTerrainCfg
         from .surfaces import surface_level
         level = surface_level()  # it29 phases: 1 = the full mix, lower = less and lower rough ground
+        steps = float(os.environ.get("STRIDE_STEPS", "0"))  # riskfix: share of curb-like 2-10 cm box-grid tiles (R9/R10)
         cfg.scene.terrain.terrain_type = "generator"
         cfg.scene.terrain.terrain_generator = TerrainGeneratorCfg(
             seed=7610, size=(16.,16.), border_width=80., num_rows=4, num_cols=4,
             curriculum=False, difficulty_range=(0.,1.), sub_terrains={
-                "flat":BoxFlatTerrainCfg(proportion=1 - .4*level),
+                "flat":BoxFlatTerrainCfg(proportion=1 - .4*level - steps),
                 "rough":HfRandomUniformTerrainCfg(proportion=.4*level, noise_range=(.005,.005 + .02*level),
                     noise_step=.005, downsampled_scale=.2, horizontal_scale=.2)})
+        if steps:
+            from mjlab.terrains import BoxRandomGridTerrainCfg
+            cfg.scene.terrain.terrain_generator.sub_terrains["steps"] = BoxRandomGridTerrainCfg(
+                proportion=steps, grid_width=1.0, grid_height_range=(.02, .10), platform_width=2.0)
     if profile == "recovery":
         from mjlab.terrains import TerrainGeneratorCfg, BoxFlatTerrainCfg, HfRandomUniformTerrainCfg
         from .recovery_terrain import SphereBumpTerrainCfg, outside_recovery_tile
@@ -167,8 +172,13 @@ def env_cfg(play=False):
     for name, weight in weights.items():
         if name in rw:
             rw[name].weight = weight
-    for name in ("wheel_air_dwell", "joint_pos_penalty"):
-        rw.pop(name, None)
+    rw.pop("joint_pos_penalty", None)
+    air = float(os.environ.get("STRIDE_AIR_DWELL", "0"))  # riskfix: keep the four-wheel support penalty, no turn relief
+    if air:
+        rw["wheel_air_dwell"].weight = -air
+        rw["wheel_air_dwell"].params["relax_max"] = 0.0
+    else:
+        rw.pop("wheel_air_dwell", None)
     for name, std in (("track_lin_vel_x", 0.4 * cap), ("track_avg_lin_vel_xy", 0.27 * cap)):
         rw[name].params.update(std_min=0.25, std_max=std)
     rw["self_contact_penalty"] = RewardTermCfg(func=self_contact_penalty,
@@ -180,7 +190,8 @@ def env_cfg(play=False):
             func=ipsilateral_foot_distance, weight=-clearance_weight,
             params={"asset_cfg": SceneEntityCfg("robot", site_names=tuple(
                 f"{leg}_axle" for leg in ("FL", "FR", "RL", "RR"))),
-                "min_distance": 0.22, "command_name": "twist"})
+                "min_distance": float(os.environ.get("STRIDE_CLEARANCE_MIN", "0.22")),  # riskfix R11: same-side wheel strike
+                "command_name": "twist"})
     rw["directional_progress"] = RewardTermCfg(func=rewards.progress, weight=1.2)
     if profile == "fast":
         rw["directional_progress"].weight = float(os.environ.get("STRIDE_PROGRESS", "2.4"))
@@ -206,7 +217,10 @@ def env_cfg(play=False):
     sat_pen = float(os.environ.get("STRIDE_SAT_PEN", "0"))  # hwfaith: requested torque past the motor curve
     if sat_pen:
         rw["torque_saturation"] = RewardTermCfg(func=rewards.torque_saturation, weight=-sat_pen)
-    if not play:  # hwfaith: a teammate's thigh / trunk-corner clearance (XTC_W_ST) and 1.5 cm self-clearance (XTC_W), off unless set
+    wheel_hip = float(os.environ.get("STRIDE_WHEEL_HIP", "0"))  # riskfix: wheel touches down under the hip
+    if wheel_hip:
+        rw["wheel_under_hip"] = RewardTermCfg(func=rewards.wheel_under_hip, weight=-wheel_hip)
+    if not play:  # hwfaith: thigh / trunk-corner clearance (XTC_W_ST) and 1.5 cm self-clearance (XTC_W), off unless set
         from iterations import self_clearance
         self_clearance.apply(cfg)
     for key, value in os.environ.items():  # hwfaith: STRIDE_W_<term>=<weight> overrides any reward weight
