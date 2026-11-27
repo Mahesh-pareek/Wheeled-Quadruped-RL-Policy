@@ -1,116 +1,85 @@
-# Model card — DHAV-Hy high-speed locomotion
+# gallop-cpg/version-1: transverse-gallop sprint actor
 
-> **This is a worked example, not a baseline.** It ships so you can see the
-> shape of a filled-in card and so the submission folder has something the
-> eval can load. The policy is deliberately undertrained and tracks only one
-> axis — see **Known limitations**. Replace every section with your own.
+## What it is
 
-A forward velocity-tracking policy for DHAV-Hy, trained as an end-to-end check
-that the repository's train → evaluate loop works.
+A sprint actor for DHAV-1W built on stride-cpg/version-1 (CPG action space, measured actuator model), whose four
+leg oscillators are **coupled into a transverse gallop**. It is warm-started from stride-cpg/version-1's S0 base
+checkpoint and is meant to replace stride-cpg's sprint actor inside the same five-actor family.
 
-## Overview
+```
+stride-cpg/version-1 S0 base (3000 it)   ->   gallop_sprint stage (2000 it, coupled transverse gallop, cap 9.5 m/s)
+   runs/stride-cpg_v1/*_s0_base                  runs/gallop-cpg_v1/2026-11-27_08-17-10_gallop_sprint
+                                                          |
+                     iterations/stride_cpg/deploy.py  ->  submission/final.pt  (360 in / 16 out TorchScript)
+```
 
-- **Task:** `xTerra-Mjlab-Velocity-HighSpeed-Dhav1w-Phase1`
-- **Robot:** DHAV-Hy wheeled quadruped, 16 DoF — 12 leg joints
-  (FL/FR/RL/RR × hip/thigh/calf) + 4 driven wheels
-- **Algorithm:** `rsl_rl` PPO (rsl-rl-lib 5.4.0) via `XTerraOnPolicyRunner`;
-  actor and critic MLP `[512, 256, 128]`, ELU, adaptive-KL LR schedule
-- **Control:** 50 Hz. Leg joints take position targets, wheels take velocity
-  targets. Action scales: hip 0.125, thigh/calf 0.25, wheel 5.0.
+## Approach
 
-## Interfaces
+Everything in stride-cpg/version-1 applies (same code; see `iterations/stride_cpg`): per-leg oscillator +
+analytic IK + joint residuals (28 actions), the measured o40 leg torque curve (min(38.71, 53.34 - 0.9759 w -
+0.04997 w^2) up to 24.3 rad/s, knee x2 torque at half speed), PR #14's 360-value actor frame + 12 heading features
++ oscillator state (444 inputs), pitch / axle-under-shoulder / joint-speed / standing rewards on top of PR #14's,
+the speed x terrain grid curriculum, and training realism (IMU filter, gyro bias, 20 ms latency, Kp/Kd/effort
+randomisation, payload up to 12 kg; 2.5 ms x 8 physics). `iterations/stride_control` is PR #14's code it imports.
 
-**Actor observation — 360 dims.** A 6-frame history, **term-major**: each term
-holds its own 6 frames contiguously, oldest first. Per frame, 60 dims:
+Changes for this stage (`scripts/stride_cpg/stages.sh`, `gallop_sprint` = `sprint` +):
+- `STRIDE_CPG_GAIT=transverse`, `STRIDE_CPG_COUPLING=5.0`: Kuramoto coupling (5 rad/s per neighbour) pulls the
+  leg phases to FL 0, FR 0.1, RL 0.5, RR 0.6 of a cycle (landing order FL, FR, RL, RR). Measured lock from scrambled
+  phases: 0 / 0.089 / 0.478 / 0.632 after 3 s.
+- `STRIDE_SYMMETRY=0`: the mirror of an FL-led gallop is FR-led, which the coupling forbids, so no mirror loss.
 
-| term | dims |
-|---|---|
-| velocity command | 3 |
-| base angular velocity | 3 |
-| projected gravity | 3 |
-| joint positions (rel. to default, wheels zeroed) | 16 |
-| joint velocities | 16 |
-| last action | 16 |
-| base-pose command (height, pitch, roll) | 3 |
+The only code difference from stride-cpg/version-1 is `cpg.py` (gait table, coupling, gait-aligned reset). The S0
+parent was trained with stride-cpg/version-1's `cpg.py`, kept in that run's `source_snapshot/`.
 
-Term-major matters. A step-major layout of the same numbers is a different
-input and the policy will behave like noise with no error raised.
+## Lineage
 
-**Action — 16 dims**, interleaved per leg in order FL, FR, RL, RR; within each
-leg hip, thigh, calf, wheel. The first three are position targets, the fourth
-is a wheel velocity target.
-
-**Critic observation — 414 dims**, privileged: proprioception plus true base
-linear velocity and terrain features. Not available at deploy time.
-
-The authoritative machine-readable version of all of this is `deploy.yaml`.
-
-## Training
-
-- **Command:** `scripts/train_hs_dhav1w.sh` (task above), `--num_envs 1024`
-- **Stages:** 40 iterations from scratch → warm-started → 200 → resumed to
-  1000. Total ~1040 iterations, ~35 min wall clock.
-- **Seed:** 42 · **num_steps_per_env:** 24 · **LR:** 1e-3 adaptive-KL
-  (`desired_kl` 0.01) · **epochs:** 5 · **minibatches:** 8 · **γ** 0.99 ·
-  **λ** 0.95 · **entropy** 0.01 · **clip** 0.2
-- **Curriculum:** terrain levels (distance-based) and a fleet-wide forward
-  speed cap scaling 0.5 → 1.0 m/s with mean terrain level.
-- **Stack:** mjlab 1.5.3, MuJoCo 3.10.1, MuJoCo-Warp 3.10.0.3, Warp 1.15.0,
-  rsl-rl-lib 5.4.0, PyTorch 2.13.0, NumPy 2.4.6, Python 3.12.13
-- **Hardware:** 1× NVIDIA RTX 3060 Laptop (6 GB)
-
-## Artifacts
-
-| File | Purpose | SHA256 |
-|---|---|---|
-| `final.pt` | rsl_rl checkpoint, iteration 1000 | `886715d9b2f1590dd43fc55468d804b59e035efa65f05ecacd0ed3e629e35e58` |
-| `deploy.yaml` | action/observation/gain contract (schema v2) | `53cf4105e144f4cbb8959f145f1252783ff446b2913465666a725a1803a83f54` |
-| `agent.yaml` | runner config, incl. the activation function | `5d2e89e412d71712fba799bc6851690efc1abdd6924f81f6383e1c3a9b5f502b` |
-
-## Evaluation
-
-`scripts/eval_policy_dhav1w.py`, flat terrain, 8 s per command, 2.5 s
-transient discarded. Nominal stance height 0.44049 m.
-
-| Command | Measured | Height (m) | Fell |
+| Step | Run | Checkpoint | sha256 |
 |---|---|---|---|
-| vx −1.00 | vx −0.912 (err 0.088) | 0.414 | no |
-| vx −0.50 | vx −0.525 (err 0.028) | 0.406 | no |
-| vx 0.00 | vx −0.013 (err 0.013) | 0.430 | no |
-| vx +0.50 | vx +0.498 (err 0.006) | 0.398 | no |
-| vx +1.00 | vx +0.976 (err 0.024) | 0.427 | no |
-| vy −0.50 | vy −0.000 | 0.427 | no |
-| vy +0.50 | vy +0.001 | 0.426 | no |
-| ωz −0.50 | yaw err RMS 0.493 | 0.419 | no |
-| ωz +0.50 | yaw err RMS 0.490 | 0.414 | no |
+| stride-cpg S0 base, first run | `runs/stride-cpg_v1/2026-11-27_03-35-56_s0_base` | `model_200.pt` (stopped at iteration 226 by a NaN in a critic-only contact-force observation) | `1684b174840a55f2...` |
+| stride-cpg S0 base, resumed from model_200 with NaN sanitising | `runs/stride-cpg_v1/2026-11-27_04-34-31_s0_base` | `model_2999.pt` (parent) | `597b33e57f27936f...` |
+| gallop_sprint stage, warm-started from S0 model_2999 | `runs/gallop-cpg_v1/2026-11-27_08-17-10_gallop_sprint` | `model_1999.pt` = `final_weights.pt` | `efb5667d248d366b...` |
 
-Aggregate over 9 runs: `vx_err_rms` 0.031 m/s, `track_lin_exp` 0.854,
-CoT 0.259, `alive_frac` 1.00, no falls.
+`final.pt` sha256 `7405670b9c050be5299d1505f6fbc629ed4a4adf62955c121663978ac6a3bc73`; `final_weights.pt` sha256
+`efb5667d248d366beecb1002df6fa1ac07e3d2ebe8b06abfe460ee222a1ab000`.
+
+## Deployment wrapper
+
+As stride-cpg/version-1 (`iterations/stride_cpg/deploy.py`, debug members removed by
+`scripts/stride_cpg/strip_debug.py`), with the coupled oscillators inside the module, advanced leg by leg in the
+training order. 360 in / 16 out, stateful (`reset()` at episode start). Parity with the training env over 150 steps:
+max action difference 5.7e-4 at the first step, 6e-2 by step 150 (the residual drift is in the oscillator phase,
+which barely matters because this policy keeps r near 0).
+`deploy.yaml`: run's `params/deploy.yaml` with the evaluator contract (60-value step, 5 ms x 4 physics, leg scales
+0.125/0.25/0.25, wheel scale 10, `policy_state`); gains, limits, default pose and command ranges are the run's.
+
+## Evaluation (27 Nov 2026, laptop)
+
+**DriveLab backtester** (organisers' evaluator physics, 100 m from a 1 s standing settle, command 9.5 m/s, one seed):
+
+| Condition | 100 m | V_max | max tilt | sideways drift |
+|---|---|---|---|---|
+| ideal, flat | 18.8 s | 5.91 m/s | 9.0 deg | 28.9 m |
+| realistic (5 ms delay, IMU tau 1 s, gyro bias) | 18.4 s | 6.02 | 9.3 | 24.6 m |
+| 5 ms delay | 18.1 s | 6.11 | 10.3 | 14.5 m |
+| 10 ms delay | 18.6 s | 6.01 | 10.2 | 24.7 m |
+| IMU tau 1 s | 18.6 s | 6.01 | 8.9 | 24.6 m |
+| 250 N side push at 50 m | 18.7 s | 5.97 | 16.3 | 25.5 m |
+| grass football field (w19) | 29.4 s | 3.96 | 13.3 | 2.1 m |
+
+No falls. **Physical limits** (`scripts/stride_cpg/limits_eval.py`, every 0.5 ms substep): self-collisions 0
+(closest robot parts 25-29 mm); the knee passes its hard stop by up to 0.035 rad in 5 of 7 runs; thigh torque peaks
+at 40 N m; knee 93-97% of 80 N m; knee speed up to 0.95 of the measured zero-torque speed; above the measured
+torque curve 0.5-0.7% of the time; wheels above 40 rad/s 8-33% of the time; peak hip abduction 0.27-0.37 rad.
+
+**Training simulator** (`scripts/stride_cpg/sim_dash.py`): 8/8 dashes, 16.3-18.6 s, launch pitch 4.4-8.3 deg.
 
 ## Known limitations
 
-- **Lateral and yaw are not tracked at all.** A ±0.5 m/s lateral command
-  produces 0.000 m/s, and a ±0.5 rad/s yaw command yields a yaw error RMS of
-  ~0.49 — the entire command. The policy learned forward and backward driving
-  and nothing else. Controllability and yaw-at-speed are judged, so this alone
-  would score poorly.
-- **Undertrained.** ~1040 iterations is far short of convergence; the run was
-  stopped deliberately once the loop was verified.
-- **Top speed is 1.0 m/s**, the curriculum ceiling, not the plant's. Rolling
-  alone reaches 3.44 m/s and the legs can take the robot beyond that.
-- **Flat terrain only in the table above.** It trained on the mixed terrain but
-  was not evaluated on it.
-- **Not hardware-validated.** Simulation only.
-- **Zero-command stance sits ~0.011 m below nominal** (0.430 vs 0.44049).
-  Within tolerance, but see the stance note in the main README.
-
-## Reproducing
-
-```bash
-scripts/eval_hs_dhav1w.sh submission/final.pt
-```
-
-## Provenance
-
-Config and code: this repository. Robot description (MJCF/STL/URDF):
-xTerra Robotics.
+- **It does not actually gallop.** At cruise the oscillator amplitude is about 0.01: the policy switched the
+  oscillators off and drives the legs through the +-0.6 rad joint residuals, so the coupling has nothing to act on.
+  gallop-cpg/version-2 adds a gait gate (amplitude floor, smaller residuals, gait rewards, promotion only for
+  episodes that galloped).
+- Large sideways drift (15-29 m per 100 m on flat ground).
+- Knee hard-stop contact, thigh torque saturation, hip abduction above the 0.15 rad target.
+- Top speed about 6 m/s; weaker legs in the evaluator's linear DC motor model than in training.
+- Single seed per condition; no real-robot test.

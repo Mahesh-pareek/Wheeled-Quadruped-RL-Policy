@@ -1,0 +1,59 @@
+#!/bin/bash
+#PBS -S /bin/bash
+#PBS -l select=1:ncpus=16:ngpus=1
+# One stride-cpg training stage. Queue, walltime, -P, -N, -o are set by launch.sh.
+# qsub -v: ITER, XT_BUNDLE, STAGE (s0_base | control | pose | robust | sprint | recovery), SMOKE (0|1)
+# S1 stages warm-start from the highest-numbered model_*.pt of the newest s0_base run (smoke or full, matching SMOKE).
+set -uo pipefail
+module load Apptainer/1.4.5 2>/dev/null || true
+echo "[job] $(hostname) $(date -Is) stage=$STAGE smoke=${SMOKE:-0}"
+nvidia-smi --query-gpu=name,memory.total --format=csv,noheader
+cd "$ITER"
+source scripts/stride_cpg/stages.sh
+stage_env "$STAGE" || exit 2
+read -r ENVS ITERS < <(stage_size "$STAGE")
+TAG=""
+if [ "${SMOKE:-0}" = 1 ]; then
+  TAG="smoke_"; ENVS=256; ITERS=12
+  [ "$STAGE" = s0_base ] || ITERS=4
+  export STRIDE_SAVE_INTERVAL=4
+fi
+LOGROOT="logs/him_rsl_rl/mjlab/stride_cpg"
+WARM=()
+if [ -n "${PARENT_ITER:-}" ]; then
+  # Warm start from ANOTHER iteration's S0 (gallop-cpg <- stride-cpg): copy the checkpoint into this
+  # iteration's warm/ folder first (never train from a file inside another iteration) and log its hash.
+  S0=$(ls -d "$PARENT_ITER/$LOGROOT"/*_"${TAG}"s0_base 2>/dev/null | sort | tail -1)
+  [ -n "$S0" ] || { echo "no ${TAG}s0_base run in $PARENT_ITER"; exit 3; }
+  SRC=$(ls -v "$S0"/model_[0-9]*.pt | tail -1)
+  mkdir -p warm
+  DEST="warm/$(basename "$S0")__$(basename "$SRC")"
+  [ -f "$DEST" ] || cp "$SRC" "$DEST"
+  echo "[job] parent checkpoint $SRC -> $DEST sha256 $(sha256sum "$DEST" | cut -c1-16)"
+  WARM=(--warm_start "$DEST")
+elif [ "$STAGE" != s0_base ]; then
+  S0=$(ls -d "$LOGROOT"/*_"${TAG}"s0_base 2>/dev/null | sort | tail -1)
+  [ -n "$S0" ] || { echo "no ${TAG}s0_base run found under $LOGROOT"; exit 3; }
+  # ls -v: natural (version) sort, so model_2999 > model_900 > model_11 > model_8
+  CKPT=$(ls -v "$S0"/model_[0-9]*.pt | tail -1)
+  echo "[job] warm start from $CKPT"
+  WARM=(--warm_start "$CKPT")
+fi
+# Resume S0 after a crash (launch.sh resume): continue the same optimizer/iteration count up to ITERS total.
+if [ -n "${RESUME_RUN:-}" ]; then
+  DONE=$(echo "$RESUME_CKPT" | sed 's/^model_\([0-9]*\)\.pt$/\1/')
+  ITERS=$((ITERS - DONE))
+  echo "[job] resume $RESUME_RUN/$RESUME_CKPT for $ITERS more iterations"
+  WARM=(--resume true --load_run "$RESUME_RUN" --checkpoint "$RESUME_CKPT")
+fi
+# run.sh uses apptainer --cleanenv: forward this stage's settings explicitly.
+for v in $(compgen -e | grep -E '^(STRIDE_|XT_REAL)'); do export "APPTAINERENV_$v=${!v}"; done
+env | grep -E '^(STRIDE_|XT_REAL)' | sort
+W="$ITER/scripts/stride_cpg/run.sh"
+"$W" python -u scripts/stride_cpg/train.py --task xTerra-StrideCpg-Dhav1w-v1 \
+    --num_envs "$ENVS" --max_iterations "$ITERS" --run_name "${TAG}${STAGE}" \
+    --sim_dt "$STRIDE_SIM_DT" --decimation "$STRIDE_DECIMATION" \
+    --headless --logger tensorboard ${WARM[@]+"${WARM[@]}"}
+rc=$?
+echo "[job] $(date -Is) exit $rc"
+exit $rc
