@@ -38,10 +38,9 @@ The switching rules hold no trained weights; they are all in `policy/blocks.py`.
 |---|---|
 | `submission/` | what is evaluated: `final.pt`, `final_weights.pt` (the gallop's raw checkpoint), `deploy.yaml`, `agent.yaml`, `MODEL_CARD.md` |
 | `policy/` | the policy's source: `nets/` (each network once), `blocks.py` (switching), `tree.py` (layout and settings), `build.py` (rebuild and check), `clamp_consts.py` / `.json` (the measured actuator curve), `split_stride.py` (Stride v3 into its 11 networks and back), `training/` (the two networks trained for this policy) |
-| `gallop_chain/` | how the gallop was trained: `stages/01_…` to `14_…`, one folder per stage with its checkpoint, `params/`, `STAGE.md` and, where the code differed, `code.patch` |
+| `gallop_chain/` | how the gallop was trained: `stages/01_…` to `14_…`, one folder per stage with its checkpoint, `params/`, `STAGE.md` and, where the code differed, `code.patch`; `legs_only_trainer/` (the legs-only trainer of stages 01-03, wheels held still) |
 | `outer_policy_training/` | how the outer policy (slow net + Stride v3) was trained and chosen; treat it as its own repo root for the commands in its documents (see below) |
 | `iterations/` | training code of the gallop chain, one folder per experiment ([`iterations/README.md`](iterations/README.md)) |
-| `legs_only/` | the legs-only trainer of gallop stages 01-03 (wheels held still) |
 | `scripts/` | starter scripts (training, evaluation, `sim2sim_mujoco_dhav1w.py`, `export_final.py`), `chain/chain_stage.sh` (the driver of every chain stage), `restore_copies.sh` |
 | `xterra_loco/` | the starter code: robot model (`mjlab/assets/dhav1w/`), runner, task configs, rewards, terrains |
 | `COPIES.tsv` | files stored once: each removed copy, its sha256 and the file it equals |

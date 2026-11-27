@@ -1,7 +1,7 @@
-diff --git a/legs_only/register.py b/legs_only/register.py
+diff --git a/gallop_chain/legs_only_trainer/register.py b/gallop_chain/legs_only_trainer/register.py
 index c4a6ad2..c65cb1a 100644
---- a/legs_only/register.py
-+++ b/legs_only/register.py
+--- a/gallop_chain/legs_only_trainer/register.py
++++ b/gallop_chain/legs_only_trainer/register.py
 @@ -82,14 +82,8 @@ def legs_only_cfg(play: bool = False):
      # Each wheel action computes target = scale * action. Scale 0 => target is 0 rad/s
      # whatever the network outputs. The action is KEPT (not deleted) so the network
@@ -64,10 +64,10 @@ index c4a6ad2..c65cb1a 100644
      runner_cls=Dhav1wVelocityRunner,
  )
 \ No newline at end of file
-diff --git a/legs_only/yaw_rewards.py b/legs_only/yaw_rewards.py
+diff --git a/gallop_chain/legs_only_trainer/yaw_rewards.py b/gallop_chain/legs_only_trainer/yaw_rewards.py
 index 2bd759f..21d0fd1 100644
---- a/legs_only/yaw_rewards.py
-+++ b/legs_only/yaw_rewards.py
+--- a/gallop_chain/legs_only_trainer/yaw_rewards.py
++++ b/gallop_chain/legs_only_trainer/yaw_rewards.py
 @@ -26,19 +26,3 @@ def abad_mirror(env: "ManagerBasedRlEnv", asset_cfg: SceneEntityCfg = _ROBOT) ->
      for left, right in ids:
          out = out + torch.sum(torch.square(q[:, left] + q[:, right]), dim=-1)

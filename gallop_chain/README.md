@@ -20,7 +20,7 @@ The gallop drives `submission/final.pt` from 1.5 to 6.5 m/s (`policy/README.md` 
 ```
 
 ## Code
-- **Stages 01-03** ran the legs-only trainer in `legs_only/` (a locked-wheel task, `xTerra-Mjlab-Velocity-LegsOnly-Dhav1w-Phase0`). `legs_only/` is the code of stage 03; `stages/01_*/code.patch` and `stages/02_*/code.patch` turn it into the code of those stages.
+- **Stages 01-03** ran the legs-only trainer in `legs_only_trainer/` (a locked-wheel task, `xTerra-Mjlab-Velocity-LegsOnly-Dhav1w-Phase0`). `legs_only_trainer/` is the code of stage 03; `stages/01_*/code.patch` and `stages/02_*/code.patch` turn it into the code of those stages.
 - **Stages 04-14** ran `scripts/chain/chain_stage.sh` with the modules in `iterations/`. This branch has the code of stages 10-12. `stages/0[4-9]_*/code.patch` turn it into the code of each earlier stage, and `stages/13_*/code.patch` and `stages/14_*/code.patch` into the code of the two later ones. Those two only add knobs that are off unless set, but stage 14's code also has a payload bug, described in its `STAGE.md`.
 - Apply a patch from the repo root with `git apply gallop_chain/stages/<stage>/code.patch`, and undo it with `git apply -R` before applying another.
 

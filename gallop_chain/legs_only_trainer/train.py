@@ -1,9 +1,9 @@
 """Launcher: register the legs-only task, then run the starter trainer unchanged.
 
-    python legs_only/train.py --task xTerra-Mjlab-Velocity-LegsOnly-Dhav1w-Phase0 \
+    python gallop_chain/legs_only_trainer/train.py --task xTerra-Mjlab-Velocity-LegsOnly-Dhav1w-Phase0 \
         --num_envs 4096 --max_iterations 3000 --run_name legs_a
 
-Run it from legs_only/ so the trainer's relative logs/ folder lands here.
+Run it from gallop_chain/legs_only_trainer/ so the trainer's relative logs/ folder lands here.
 """
 
 import pathlib
@@ -11,7 +11,7 @@ import runpy
 import sys
 
 HERE = pathlib.Path(__file__).resolve().parent  
-ROOT = HERE.parent  
+ROOT = HERE.parents[1]  
 sys.path.insert(0, str(HERE))
 sys.path.insert(1, str(ROOT)) 
 

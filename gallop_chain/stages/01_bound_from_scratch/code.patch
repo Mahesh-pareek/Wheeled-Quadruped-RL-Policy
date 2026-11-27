@@ -1,7 +1,7 @@
-diff --git a/legs_only/pair_rewards.py b/legs_only/pair_rewards.py
+diff --git a/gallop_chain/legs_only_trainer/pair_rewards.py b/gallop_chain/legs_only_trainer/pair_rewards.py
 index 925ab41..acafbcf 100644
---- a/legs_only/pair_rewards.py
-+++ b/legs_only/pair_rewards.py
+--- a/gallop_chain/legs_only_trainer/pair_rewards.py
++++ b/gallop_chain/legs_only_trainer/pair_rewards.py
 @@ -26,36 +26,3 @@ def pair_similarity(env, command_name: str, std: float = 0.5, asset_cfg=_ROBOT):
      v = asset.data.root_link_lin_vel_b[:, 0]
      progress = (v / cmd.clamp(min=0.5)).clamp(0.0, 1.0)          # standing still earns nothing
@@ -39,10 +39,10 @@ index 925ab41..acafbcf 100644
 -    r = torch.exp(-((mate - target) / std).square()) * first.float()
 -    cmd = env.command_manager.get_command(command_name)[:, :2].norm(dim=1)
 -    return r.sum(dim=1) * (cmd > command_threshold)
-diff --git a/legs_only/register.py b/legs_only/register.py
+diff --git a/gallop_chain/legs_only_trainer/register.py b/gallop_chain/legs_only_trainer/register.py
 index c4a6ad2..56ad7fd 100644
---- a/legs_only/register.py
-+++ b/legs_only/register.py
+--- a/gallop_chain/legs_only_trainer/register.py
++++ b/gallop_chain/legs_only_trainer/register.py
 @@ -82,14 +82,8 @@ def legs_only_cfg(play: bool = False):
      # Each wheel action computes target = scale * action. Scale 0 => target is 0 rad/s
      # whatever the network outputs. The action is KEPT (not deleted) so the network
@@ -126,10 +126,10 @@ index c4a6ad2..56ad7fd 100644
      runner_cls=Dhav1wVelocityRunner,
  )
 \ No newline at end of file
-diff --git a/legs_only/yaw_rewards.py b/legs_only/yaw_rewards.py
+diff --git a/gallop_chain/legs_only_trainer/yaw_rewards.py b/gallop_chain/legs_only_trainer/yaw_rewards.py
 index 2bd759f..21d0fd1 100644
---- a/legs_only/yaw_rewards.py
-+++ b/legs_only/yaw_rewards.py
+--- a/gallop_chain/legs_only_trainer/yaw_rewards.py
++++ b/gallop_chain/legs_only_trainer/yaw_rewards.py
 @@ -26,19 +26,3 @@ def abad_mirror(env: "ManagerBasedRlEnv", asset_cfg: SceneEntityCfg = _ROBOT) ->
      for left, right in ids:
          out = out + torch.sum(torch.square(q[:, left] + q[:, right]), dim=-1)
