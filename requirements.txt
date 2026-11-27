@@ -34,6 +34,7 @@ PyYAML==6.0.3
 # --- evaluation / plotting ----------------------------------------------
 matplotlib==3.11.0
 imageio==2.37.3
+Pillow==13.0.0
 
 # --- optional -----------------------------------------------------------
 # multi-GPU launcher, only needed if you train distributed

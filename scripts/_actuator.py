@@ -17,6 +17,14 @@ at all. The achievable region in (dq, tau) is a parallelogram clipped by
 Everything here is JOINT-side -- the space mjlab clips in. A geared joint such
 as the DHAV-1 knee (2:1 after the actuator) reports 2x the motor torque and
 half the motor speed.
+
+Past the no-load speed the law above can only brake, and back-EMF forces some
+braking even at full drive. That is the optimistic reading of a motor the organizers never characterised above v_nl
+(no torque-speed curve exists). ``--overspeed-torque coast`` is the pessimistic
+bracket: the driver drops out and applies no torque at all while |dq| > v_nl.
+``clamp`` is the opposite bound: full braking (-effort against the motion)
+whenever |dq| > v_nl, the hardest a motor could resist the overspeed, so a
+gait that only works by exceeding no-load speed shows up as a slower run.
 """
 
 from __future__ import annotations
@@ -50,6 +58,52 @@ def add_actuator_args(parser: argparse.ArgumentParser) -> None:
         "--actuator-report", action="store_true",
         help="Print the resolved per-joint torque-speed parameters and exit "
              "codes for how each was sourced.")
+    parser.add_argument(
+        "--overspeed-torque", choices=("brake", "coast", "clamp"), default="brake",
+        help="Torque available while a DC-motor joint is above its no-load "
+             "speed. 'brake' (default) is the training law: full braking, no "
+             "driving. 'coast' models a driver that drops out: zero torque "
+             "until the joint is back under no-load speed. 'clamp' brakes at "
+             "full effort against the motion above no-load speed.")
+    parser.add_argument(
+        "--motor-noise-std", type=float, default=0.01,
+        help="RMS motor torque disturbance as a fraction of torque capacity "
+             "(default 0.01 = 1%%; use 0 to disable).")
+    parser.add_argument(
+        "--motor-noise-correlation-s", type=float, default=0.02,
+        help="First-order correlation time for motor torque noise in seconds "
+             "(default 0.02).")
+
+
+class MotorResponseNoise:
+    """Seeded, low-pass Gaussian torque disturbance applied at the motor output."""
+
+    def __init__(self, n_motors: int, *, std_fraction: float,
+                 correlation_s: float, seed: int) -> None:
+        self.std_fraction = float(std_fraction)
+        self.correlation_s = float(correlation_s)
+        if not np.isfinite(self.std_fraction) or not 0.0 <= self.std_fraction <= 1.0:
+            raise ValueError("--motor-noise-std must be finite and between 0 and 1")
+        if (not np.isfinite(self.correlation_s) or
+                (self.std_fraction > 0.0 and self.correlation_s <= 0.0)):
+            raise ValueError("--motor-noise-correlation-s must be finite and positive")
+        self.rng = np.random.default_rng(int(seed))
+        self.state = np.zeros(int(n_motors), dtype=np.float64)
+
+    def apply(self, torque_command, torque_capacity, dt: float) -> np.ndarray:
+        """Perturb commanded torque; caller applies asymmetric motor clipping."""
+        torque = np.asarray(torque_command, dtype=np.float64)
+        if self.std_fraction == 0.0:
+            return torque.copy()
+        dt = float(dt)
+        if not np.isfinite(dt) or dt <= 0.0:
+            raise ValueError("motor-noise timestep must be finite and positive")
+        decay = float(np.exp(-dt / self.correlation_s))
+        innovation_scale = float(np.sqrt(max(0.0, 1.0 - decay * decay)))
+        self.state *= decay
+        self.state += innovation_scale * self.rng.standard_normal(self.state.shape)
+        capacity = np.asarray(torque_capacity, dtype=np.float64)
+        return torque + self.std_fraction * capacity * self.state
 
 
 class ActuatorModel:
@@ -62,6 +116,9 @@ class ActuatorModel:
         self.sat = np.full(n, np.nan)
         self.v_nl = np.full(n, np.nan)
         self.source = ["none"] * n
+        self.overspeed = getattr(args, "overspeed_torque", "brake")
+        if self.overspeed not in ("brake", "coast", "clamp"):
+            raise ValueError(f"--overspeed-torque must be brake/coast/clamp, got {self.overspeed!r}")
 
         block = (deploy_cfg or {}).get("actuator") or {}
         d_kind = block.get("kind") or []
@@ -107,12 +164,28 @@ class ActuatorModel:
             bot = self.sat[a] * (-1.0 - v_c / self.v_nl[a])
             hi[a] = np.minimum(top, self.effort[a])
             lo[a] = np.maximum(bot, -self.effort[a])
+            if self.overspeed in ("coast", "clamp"):
+                over = a & (np.abs(dq) > self.v_nl)
+                brake = 0.0 if self.overspeed == "coast" else -np.sign(dq[over]) * self.effort[over]
+                hi[over] = brake
+                lo[over] = brake
         return lo, hi
 
     def clip(self, tau_desired, dq):
         """Apply the torque-speed limit. Returns (tau_applied, tau_min, tau_max)."""
         lo, hi = self.limits(dq)
         return np.clip(np.asarray(tau_desired, dtype=np.float64), lo, hi), lo, hi
+
+    def scale_capacity(self, scale: float) -> None:
+        """Scale torque capacity while preserving each motor's no-load speed."""
+        scale = float(scale)
+        if not np.isfinite(scale) or scale <= 0.0:
+            raise ValueError(f"actuator capacity scale must be positive, got {scale!r}")
+        self.effort *= scale
+        self.sat[self.active] *= scale
+        with np.errstate(invalid="ignore", divide="ignore"):
+            self.v_corner = np.where(
+                self.active, self.v_nl * (1.0 + self.effort / self.sat), np.inf)
 
     def describe(self) -> str:
         if not self.any_dc:
@@ -139,6 +212,10 @@ class ActuatorModel:
             else:
                 lines.append(
                     f"         {label:<20s} tau_lim={eff:5.1f} N.m  (flat cap, no curve)")
+        if self.overspeed == "coast":
+            lines.append("         Overspeed: COAST (zero torque above no-load speed).")
+        elif self.overspeed == "clamp":
+            lines.append("         Overspeed: CLAMP (full braking above no-load speed).")
         if "fallback" in srcs:
             lines.append("         NOTE: this checkpoint's deploy.yaml predates the "
                          "'actuator' block; parameters came from the built-in table. "

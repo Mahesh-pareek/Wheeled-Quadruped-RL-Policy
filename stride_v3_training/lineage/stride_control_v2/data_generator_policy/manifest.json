@@ -1,0 +1,10 @@
+{
+  "status": "candidate_requires_validation",
+  "baseline_sha256": "5d74e5cd166c1264519387cb9c4e63f3303badacb997c829c98e0617a9407411",
+  "sprint_sha256": "560b8ff69c250f4d57018c0e185cc27c9f350fdfcb245ddeb94bb96e210d44a7",
+  "policy_sha256": "c129e9d43543a6a9952aaa86eb4b6655f9581406030e965e66af9fd442654860",
+  "weights_sha256": "1d0e9be7cc866f578b3a075367384bbc8bbe103dbc1806689af0c80199083565",
+  "verification_inputs": 1024,
+  "maximum_action_error": 0.0,
+  "original_policy_sha256": "42e70a8433dbf7661bfce09896147c6dc0887d0c75125c073de2c158392dacb2"
+}

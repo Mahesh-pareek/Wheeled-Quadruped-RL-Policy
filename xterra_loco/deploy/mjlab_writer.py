@@ -278,10 +278,26 @@ def dump_deploy_descriptor(
             and all(hasattr(ranges, a)
                     for a in ("lin_vel_x", "lin_vel_y", "ang_vel_z"))
         ):
+            velocity_bounds = {
+                axis: [float(getattr(ranges, axis)[0]), float(getattr(ranges, axis)[1])]
+                for axis in ("lin_vel_x", "lin_vel_y", "ang_vel_z")
+            }
+            # speed_levels rewrites the forward edge of the x range during
+            # training (up to x_max); the reverse edge stays at -reverse_abs.
+            # Export that reachable envelope, not the initial interval and not
+            # a symmetric +-x_max (reverse is trained only to reverse_abs).
+            curriculum = getattr(cfg, "curriculum", None) or {}
+            terms = curriculum.items() if hasattr(curriculum, "items") else ()
+            for _name, term in terms:
+                params = getattr(term, "params", None) or {}
+                if params.get("command_name") != _cname or "x_max" not in params:
+                    continue
+                x_lo = velocity_bounds["lin_vel_x"][0]
+                if "reverse_abs" in params:
+                    x_lo = -abs(float(params["reverse_abs"]))
+                velocity_bounds["lin_vel_x"] = [x_lo, abs(float(params["x_max"]))]
             twist_command = {
-                "lin_vel_x": [float(ranges.lin_vel_x[0]), float(ranges.lin_vel_x[1])],
-                "lin_vel_y": [float(ranges.lin_vel_y[0]), float(ranges.lin_vel_y[1])],
-                "ang_vel_z": [float(ranges.ang_vel_z[0]), float(ranges.ang_vel_z[1])],
+                **velocity_bounds,
             }
 
     deploy = {
