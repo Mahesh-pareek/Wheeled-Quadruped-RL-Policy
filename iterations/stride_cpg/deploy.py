@@ -10,6 +10,7 @@ and the oscillator update + analytic IK that turn the 28 raw actions into joint 
   python -m iterations.stride_cpg.deploy CHECKPOINT OUT_DIR [--gait transverse] [--template deploy.yaml]
 """
 import argparse
+import copy
 import math
 import shutil
 from pathlib import Path
@@ -141,27 +142,45 @@ def build(checkpoint: str, gait: str):
     return torch.jit.script(policy.eval())
 
 
-def deploy_yaml(template: Path) -> dict:
-    contract = yaml.safe_load(template.read_text())
-    default = []
-    for _ in LEGS:
-        default += [float(v) for v in Q_STAND] + [0.0]
-    contract["default_joint_pos"] = default
+# The run's params/deploy.yaml describes the TRAINING contract (28 CPG actions, 74-value step with the
+# heading features and oscillator state, the training IMU model). final.pt moves the heading filter, the
+# oscillators and the IK inside the module, so the evaluator sees PR #14's 360-in / 16-out contract.
+# derive_contract() makes exactly these edits to the run's own file and nothing else:
+OBS_FUNC = {"measured_gyro": "builtin_sensor",                # evaluator reads the raw IMU; training modelled
+            "imu_gravity": "projected_gravity",               # its lag and bias around the same quantity
+            "target_equivalent_action": "last_action"}       # same values: final.pt outputs these units
+INSIDE_MODULE = ("heading_feat", "cpg_state")                 # computed inside final.pt
+LEG_SCALE = [0.125, 0.25, 0.25]                               # final.pt's leg outputs: (q_target - default) / scale
+POLICY_STATE = {"stateful": True, "kind": "heading_filters_and_cpg_oscillators", "batch_size": 1,
+                "call": "one chronological call every 0.02 seconds",
+                "reset": "call reset() at episode start; full observation backfill also resets"}
+
+
+def derive_contract(run_deploy: dict) -> dict:
+    """Evaluator deploy.yaml from the run's own params/deploy.yaml (see the comment above)."""
+    contract = copy.deepcopy(run_deploy)
+    obs = [o for o in contract["observations"] if o["name"] not in INSIDE_MODULE]
+    for o in obs:
+        o["func"] = OBS_FUNC.get(o["func"], o["func"])
+    contract["observations"] = obs
+    widths = {"velocity_commands": 3, "base_ang_vel": 3, "projected_gravity": 3, "joint_pos_rel": 16,
+              "joint_vel_rel": 16, "last_action": 16, "pose_commands": 3}
+    if [o["name"] for o in obs] != list(widths):
+        raise ValueError(f"unexpected observation terms {[o['name'] for o in obs]}")
+    contract["num_one_step_obs"] = sum(widths.values())          # 60
     for leg in LEGS:
-        contract["actions"][f"Vel_{leg}"]["scale"] = [10.0]       # training wheel action scale
-    # PR #17's router-specific sections do not describe this policy
-    for key in ("policy_state", "conditional_command_limits", "pose_gate", "traction_gate", "sprint_adapter",
-                "composition_note", "experimental_command_envelope"):
-        contract.pop(key, None)
-    contract["twist_command"] = {"lin_vel_x": [-0.5, 9.5], "lin_vel_y": [-0.5, 0.5], "ang_vel_z": [-1.0, 1.0]}
-    contract["pose_command"]["height_range"] = [-0.12, 0.03]
-    contract["pose_command"]["pitch_range"] = [-0.05, 0.05]
-    contract["pose_command"]["roll_range"] = [-0.12, 0.12]
-    contract["policy_state"] = {
-        "stateful": True, "kind": "heading_filters_and_cpg_oscillators", "batch_size": 1,
-        "call": "one chronological call every 0.02 seconds",
-        "reset": "call reset() at episode start; full observation backfill also resets"}
+        term = contract["actions"][f"Pos_{leg}"]
+        term["kind"] = "position"
+        term["scale"] = list(LEG_SCALE)
+    contract["policy_state"] = dict(POLICY_STATE)
     return contract
+
+
+def write_contract(run_params: Path, out: Path):
+    """submission/deploy.yaml (derived) and agent.yaml (byte copy) from a run's params/ folder."""
+    run_deploy = yaml.safe_load((run_params / "deploy.yaml").read_text())
+    (out / "deploy.yaml").write_text(yaml.safe_dump(derive_contract(run_deploy), sort_keys=False))
+    shutil.copyfile(run_params / "agent.yaml", out / "agent.yaml")
 
 
 if __name__ == "__main__":
@@ -169,13 +188,10 @@ if __name__ == "__main__":
     ap.add_argument("checkpoint")
     ap.add_argument("out_dir")
     ap.add_argument("--gait", default="free")
-    ap.add_argument("--template", required=True, help="PR #17 deploy.yaml to copy the contract from")
+    ap.add_argument("--run-params", help="the run's params/ folder (default: next to the checkpoint)")
     args = ap.parse_args()
     out = Path(args.out_dir)
     out.mkdir(parents=True, exist_ok=True)
     build(args.checkpoint, args.gait).save(str(out / "final.pt"))
-    (out / "deploy.yaml").write_text(yaml.safe_dump(deploy_yaml(Path(args.template)), sort_keys=False))
-    agent = Path(args.template).with_name("agent.yaml")
-    if agent.exists():
-        shutil.copy2(agent, out / "agent.yaml")
-    print("wrote", out / "final.pt", out / "deploy.yaml")
+    write_contract(Path(args.run_params) if args.run_params else Path(args.checkpoint).parent / "params", out)
+    print("wrote", out / "final.pt", out / "deploy.yaml", out / "agent.yaml")

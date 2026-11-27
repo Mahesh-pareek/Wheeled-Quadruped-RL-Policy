@@ -124,20 +124,20 @@ actions:
       - 45.0
 default_joint_pos:
 - 0.0
-- 0.65
-- -1.44
+- 0.6499999761581421
+- -1.440000057220459
 - 0.0
 - 0.0
-- 0.65
-- -1.44
+- 0.6499999761581421
+- -1.440000057220459
 - 0.0
 - 0.0
-- 0.65
-- -1.44
+- 0.6499999761581421
+- -1.440000057220459
 - 0.0
 - 0.0
-- 0.65
-- -1.44
+- 0.6499999761581421
+- -1.440000057220459
 - 0.0
 init_pos_z: 0.45
 stiffness:
@@ -257,10 +257,6 @@ observations:
   clip:
   - -100.0
   - 100.0
-  noise:
-    type: UniformNoiseCfg
-    n_min: -0.2
-    n_max: 0.2
   params:
     sensor_name: robot/imu_ang_vel
 - name: projected_gravity
@@ -295,9 +291,6 @@ observations:
     n_max: 0.5
 - name: last_action
   func: last_action
-  clip:
-  - -100.0
-  - 100.0
 - name: pose_commands
   func: generated_commands
   clip:
@@ -306,8 +299,8 @@ observations:
   params:
     command_name: base_pose
 policy_dt: 0.02
-decimation: 4
-sim_dt: 0.005
+decimation: 8
+sim_dt: 0.0025
 history_size: 6
 history_length: 5
 history_layout: term_major_oldest_first

@@ -68,9 +68,7 @@ also resets it). Parity with the training env over 150 steps (`scripts/stride_cp
 difference 1.8e-3 to 5.9e-2 (the heading filter reads the IMU gravity estimate in deployment and the true gravity
 in training).
 
-`deploy.yaml` is derived from the run's `params/deploy.yaml` with the evaluator contract: the 60-value single-step
-observation, evaluator physics (5 ms x 4), position-kind leg actions with scales 0.125/0.25/0.25, wheel scale 10,
-`policy_state`. Gains, effort limits, default pose, twist range (-0.5 to 9.5 m/s) and pose ranges are the run's.
+`deploy.yaml` is generated from the run's own `params/deploy.yaml` by `derive_contract()` in `iterations/stride_cpg/deploy.py`, and `agent.yaml` is a byte copy of the run's `params/agent.yaml`. The derivation changes only what moves inside `final.pt`: the heading features and oscillator state leave the observation list (74 -> 60 values per step), the three training-side sensor models become the evaluator's raw terms (gyro, gravity, previous action in the same units), the leg actions become position targets with scales 0.125/0.25/0.25, and `policy_state` is added. Every other field, including gains, effort limits, default pose, command and pose ranges, noise and timing, is the run's. `python scripts/stride_cpg/verify_contract.py <run>` regenerates it, requires a byte-identical match, and lists the 24 derived fields.
 
 ## Evaluation (27 Nov 2026, laptop)
 
