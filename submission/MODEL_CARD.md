@@ -4,12 +4,12 @@ Speed bands v1 with three changes:
 
 1. **The upper switch moves from 5.5 to 6.5 m/s.** The gallop now drives 1.5-6.5 m/s. Most of v1's unsafe runs at 5.5-7 m/s were Stride self-collisions, where the gallop on its own had almost none.
 2. **A torque clamp on the measured actuator curve.** Every step, each leg joint's PD target is moved, if needed, so the torque it asks for fits the bench-measured motor curve. v1 asked for up to 192 N·m at a calf whose motor peaks at 77 N·m.
-3. **A new shove net in the slow branch (hh400).** The net that takes over during a shove at low speed is now a version trained 400 more iterations with a stronger heading-hold reward. Falls drop by a quarter on simulator motors and by half on measured motors. This is the only newly trained network; its training is in `policy/training/hh400/`.
+3. **A new shove net in the slow branch (hh400).** The net that takes over during a shove at low speed is now a version trained 400 more iterations with a stronger heading-hold reward. Falls drop by a quarter on simulator motors and by half on measured motors. This is the only newly trained network; its training is in `policy/training/shove_net/`.
 
 | commanded speed | policy that drives |
 |---|---|
-| below 1.5 m/s | **outer**: the outer router (`outer_router/`) with a second slow net and a brake ramp |
-| 1.5 to 6.5 m/s | **gallop**: the gallop chain's push-trained stage (`gallop_chain/stages/14_push16to20`) |
+| below 1.5 m/s | **outer**: the outer router (`outer_policy_training/`) with a second slow net and a brake ramp |
+| 1.5 to 6.5 m/s | **gallop**: the gallop chain's push-trained stage (`gallop_chain/stages/14_pushes_1p6_to_2p0`) |
 | above 6.5 m/s | **outer** again (its Stride v3 sprint expert) |
 
 The clamp sits after both and applies at every speed.
@@ -48,11 +48,11 @@ The clamp sits after both and applies at every speed.
 ## The two policies
 **Gallop (1.5-6.5 m/s).** A single MLP (372-512-256-128-16, ELU) that runs a transverse gallop on the legs while driving the wheels. It comes from fourteen warm-started PPO stages (`gallop_chain/README.md`). The last two stages only raise the random push strength: from 1.1 to 1.6 m/s in stage 13, then to 2.0 m/s in stage 14. `final_weights.pt` is stage 14's `model_1200`. The gallop inside `final.pt` is that checkpoint packaged by `iterations/it10_heading/make_submission.py` (rebuild difference 0.0).
 
-**Outer (below 1.5 and above 6.5 m/s).** The outer router (`outer_router/`), rebuilt with the same steps and inputs, plus two additions:
-- **Shove net.** The slow branch holds two slow nets: the outer router's spikepush600, and **hh400**, a shove-trained version of it. hh400 is spikepush600's training recipe re-run on the current `dhav1w.xml`, then trained 400 more iterations with the `heading_hold` reward weight raised from -2.5 to -4.0 (`policy/training/hh400/README.md`). It survives hard shoves at low speed much better, but on its own it falls on wet marble. So it drives only while the gyro reports a shove, meaning |wz − wz_cmd| or 0.7 |wx| goes above 1.4-2.2 rad/s; it then holds for 1 s. v2's first build used the new-XML net without the extra 400 iterations (row "without hh400" below).
+**Outer (below 1.5 and above 6.5 m/s).** The outer router (`outer_policy_training/`), rebuilt with the same steps and inputs, plus two additions:
+- **Shove net.** The slow branch holds two slow nets: the outer router's spikepush600, and **hh400**, a shove-trained version of it. hh400 is spikepush600's training recipe re-run on the current `dhav1w.xml`, then trained 400 more iterations with the `heading_hold` reward weight raised from -2.5 to -4.0 (`policy/training/shove_net/README.md`). It survives hard shoves at low speed much better, but on its own it falls on wet marble. So it drives only while the gyro reports a shove, meaning |wz − wz_cmd| or 0.7 |wx| goes above 1.4-2.2 rad/s; it then holds for 1 s. v2's first build used the new-XML net without the extra 400 iterations (row "without hh400" below).
 - **Brake ramp.** A brake that starts above 2.5 m/s lowers the forward command the router sees at no more than 3 m/s². This stops the nose-dive when braking from 4 m/s to 0 with 10 kg on board.
 
-The Stride v3 sprint expert, with its warm-up and retry, is byte-identical to the one in `outer_router/`. `policy/README.md` shows the whole tree and lists every network with its checksum and where it was trained. The outer router's training code and checkpoints are in `outer_router/`, and the gallop's are in `gallop_chain/`.
+The Stride v3 sprint expert, with its warm-up and retry, is byte-identical to the one in `outer_policy_training/`. `policy/README.md` shows the whole tree and lists every network with its checksum and where it was trained. The outer router's training code and checkpoints are in `outer_policy_training/`, and the gallop's are in `gallop_chain/`.
 
 ## Evaluation
 **Arena.** 28 suites, each run at seeds 42 and 43, so 4,640 runs per policy:
@@ -124,7 +124,7 @@ At 7.5-8.5 m/s Stride's sprint retry sometimes drops speed and builds it up agai
 - **Fewer networks was tried and is not used.** Letting Stride's robust net take over from 6 m/s (so its nominal net drives only reverse and pose commands), and using one classifier instead of each ensemble of three, ran the 0.1-0.3 m/s faster sprint but added 3-25 unsafe runs (more self-collisions in brakes from 6-7 m/s), so the switching is unchanged.
 - **hh400 is not a standalone policy.** On its own it falls on wet marble; it only drives during shoves.
 - **Hard brakes from a sprint** switch networks twice while still moving: Stride, then the gallop, then the slow nets.
-- **Stage 14 trained with a payload bug.** In the code it ran, every simulated robot shared one payload draw instead of each getting its own (details in `gallop_chain/stages/14_push16to20/STAGE.md`). All evaluation numbers above come from that trained policy.
+- **Stage 14 trained with a payload bug.** In the code it ran, every simulated robot shared one payload draw instead of each getting its own (details in `gallop_chain/stages/14_pushes_1p6_to_2p0/STAGE.md`). All evaluation numbers above come from that trained policy.
 - **Sim only.** Nothing here has run on the real robot.
 
 ## Checksums (sha256)

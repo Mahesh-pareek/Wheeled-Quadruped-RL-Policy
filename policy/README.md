@@ -33,9 +33,9 @@ It writes `/tmp/out/final.pt` and `deploy.yaml` and prints the largest action di
 | file | parameters | what it is | trained in |
 |---|---|---|---|
 | `gallop.pt` | 357k | transverse gallop on the legs with driven wheels; `submission/final_weights.pt` exported | `gallop_chain/` (14 stages) |
-| `slow_calm.pt` | 357k | spikepush600, the low-speed net | `outer_router/legs_only/`, `outer_router/router_v2/training/` |
-| `slow_shove.pt` | 357k | hh400: spikepush600 re-run on the current `dhav1w.xml`, then 400 more iterations with heading-hold -4.0. On its own it falls on wet marble, so it drives only during shoves | `training/spikepush600_newxml/`, `training/hh400/` |
-| `stride_nominal.pt` | 357k | Stride v2's control actor | `outer_router/stride_v3_training/` |
+| `slow_calm.pt` | 357k | spikepush600, the low-speed net | `outer_policy_training/slow_net/`, `outer_policy_training/slow_net/` |
+| `slow_shove.pt` | 357k | hh400: spikepush600 re-run on the current `dhav1w.xml`, then 400 more iterations with heading-hold -4.0. On its own it falls on wet marble, so it drives only during shoves | `policy/training/shove_net_parent_new_robot_xml/`, `policy/training/shove_net/` |
+| `stride_nominal.pt` | 357k | Stride v2's control actor | `outer_policy_training/stride_v3/` |
 | `stride_pose.pt` | 357k | Stride's pose expert | same |
 | `stride_robust.pt` | 357k | Stride's robust expert | same |
 | `stride_sprint.pt` | 357k | Stride's sprint expert with its command calibration | same |
@@ -49,9 +49,9 @@ The five actors keep a heading filter and have `reset()`; the classifiers are st
 
 **Exports.** Each actor file is an export of a training checkpoint:
 ```bash
-python iterations/it10_heading/make_submission.py submission/final_weights.pt gallop_chain/stages/14_push16to20/params gallop --sym 0 --vx 8.5
-python iterations/it10_heading/make_submission.py policy/training/hh400/model_400.pt policy/training/hh400/params hh400 --add_gI 12 --vx 7.0
-# spikepush600: outer_router/router_v2/training/spikepush600/README.md, "Export"
+python iterations/it10_heading/make_submission.py submission/final_weights.pt gallop_chain/stages/14_pushes_1p6_to_2p0/params gallop --sym 0 --vx 8.5
+python iterations/it10_heading/make_submission.py policy/training/shove_net/model_400.pt policy/training/shove_net/params hh400 --add_gI 12 --vx 7.0
+# spikepush600: outer_policy_training/slow_net/05_stronger_pushes/README.md, "Export"
 ```
 Each writes `submissions/final/<name>/policy.pt`; `iterations/it10_heading/strip_debug.py` then gives the file in `nets/` (rebuild difference 0.0).
 
@@ -63,4 +63,4 @@ Each writes `submissions/final/<name>/policy.pt`; `iterations/it10_heading/strip
 | `build.py` | builds and checks `final.pt` |
 | `split_stride.py` | splits / joins Stride v3 |
 | `clamp_consts.json` | gains, scales and motor law the clamp needs; `clamp_consts.py` regenerates it identically from the simulator |
-| `training/` | checkpoints and settings of the two slow nets trained for this policy (`spikepush600_newxml`, `hh400`) |
+| `training/` | checkpoints and settings of the two slow nets trained for this policy (`shove_net_parent_new_robot_xml`, `shove_net`) |
