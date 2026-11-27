@@ -50,7 +50,7 @@ actions:
     joint_names:
     - FL_wheel_joint
     scale:
-    - 5.0
+    - 10.0
     use_default_offset: true
     clip:
       FL_wheel_joint:
@@ -72,7 +72,7 @@ actions:
     joint_names:
     - FR_wheel_joint
     scale:
-    - 5.0
+    - 10.0
     use_default_offset: true
     clip:
       FR_wheel_joint:
@@ -94,7 +94,7 @@ actions:
     joint_names:
     - RL_wheel_joint
     scale:
-    - 5.0
+    - 10.0
     use_default_offset: true
     clip:
       RL_wheel_joint:
@@ -116,7 +116,7 @@ actions:
     joint_names:
     - RR_wheel_joint
     scale:
-    - 5.0
+    - 10.0
     use_default_offset: true
     clip:
       RR_wheel_joint:
@@ -124,20 +124,20 @@ actions:
       - 45.0
 default_joint_pos:
 - 0.0
-- 0.6499999761581421
-- -1.440000057220459
+- 0.65
+- -1.44
 - 0.0
 - 0.0
-- 0.6499999761581421
-- -1.440000057220459
+- 0.65
+- -1.44
 - 0.0
 - 0.0
-- 0.8700000047683716
-- -1.3752800226211548
+- 0.65
+- -1.44
 - 0.0
 - 0.0
-- 0.8700000047683716
-- -1.3752800226211548
+- 0.65
+- -1.44
 - 0.0
 init_pos_z: 0.45
 stiffness:
@@ -317,21 +317,27 @@ raw_action_clip: 100.0
 pose_command:
   nominal_height: 0.44049
   height_range:
-  - -0.3
-  - 0.05
+  - -0.12
+  - 0.03
   pitch_range:
-  - -0.3
-  - 0.3
+  - -0.05
+  - 0.05
   roll_range:
-  - -0.2
-  - 0.2
+  - -0.12
+  - 0.12
 twist_command:
   lin_vel_x:
-  - -1.0
-  - 0.5
+  - -0.5
+  - 9.5
   lin_vel_y:
   - -0.5
   - 0.5
   ang_vel_z:
-  - -0.5
-  - 0.5
+  - -1.0
+  - 1.0
+policy_state:
+  stateful: true
+  kind: heading_filters_and_cpg_oscillators
+  batch_size: 1
+  call: one chronological call every 0.02 seconds
+  reset: call reset() at episode start; full observation backfill also resets
