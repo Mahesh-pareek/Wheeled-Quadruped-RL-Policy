@@ -955,6 +955,11 @@ def _build_parser():
         help="Scale torque capacity while preserving motor no-load speed.",
     )
     parser.add_argument(
+        "--voltage-scale", type=float, default=1.0,
+        help="Supply-voltage derate: scales DC-motor stall torque AND no-load speed "
+             "(battery sag); the continuous current cap is unchanged. Default 1.0.",
+    )
+    parser.add_argument(
         "--wheel-loss-scale", type=float, default=1.0,
         help="Scale wheel joint damping and frictionloss (rolling losses). The "
              "XML values are back-solved from the 40 rad/s loaded speed, not "
@@ -1294,6 +1299,7 @@ def build_context(args, existing_teleop_server=None):
 
     actuator = ActuatorModel(POLICY_JOINT_NAMES, effort_arr, deploy_cfg, args)
     actuator.scale_capacity(args.actuator_scale)
+    actuator.scale_voltage(args.voltage_scale)
     print(actuator.describe())
     motor_noise = MotorResponseNoise(
         NUM_JOINTS, std_fraction=args.motor_noise_std,
@@ -1368,6 +1374,8 @@ def build_context(args, existing_teleop_server=None):
                   "pose_height_is_deviation": pose_height_is_deviation,
                   "actuator_model": args.actuator_model,
                   "actuator_scale": float(args.actuator_scale),
+                  "voltage_scale": float(args.voltage_scale),
+                  "leg_curve": actuator.leg_curve,
                   "motor_noise": {
                       "model": "first-order-correlated Gaussian torque disturbance",
                       "std_fraction_of_torque_capacity": motor_noise.std_fraction,
