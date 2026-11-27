@@ -1,0 +1,10 @@
+#!/bin/bash
+#PBS -q standard
+#PBS -l select=1:ncpus=32
+#PBS -l walltime=02:00:00
+#PBS -j oe
+# qsub -v ITER,SPECS="<tag>@<sprint run:N|->/<baseline run:N|-> ...",SUITES="real hard ideal" eval_rf.pbs
+module load Apptainer/1.4.5
+echo "[eval] $(date) specs=$SPECS suites=$SUITES"
+"$ITER/scripts/hpc_iter/run.sh" bash iterations/riskfix/hpc/eval_rf.sh "$SPECS" "${SUITES:-real hard ideal}" "${SEED:-}"
+echo "[eval] done $(date)"
