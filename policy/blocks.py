@@ -15,6 +15,8 @@ reset() resets the block and its children.
     SpeedBands   gallop between 1.5 and 6.5 m/s, the rest (the "outer" policy) elsewhere
     Clamp        moves each leg's PD target so its torque fits the measured actuator curve; feeds the inner
                  policy its own raw past actions
+    OmniSwitch   selects the omni specialist for standing lateral and yaw commands in the slow path
+    StandCalib   compensates for the specialist's measured in-place command dead zones
 """
 from typing import Dict, List
 
@@ -536,3 +538,70 @@ class Clamp(nn.Module):
     def reset(self):
         self.hist.zero_()
         self.inner.reset()
+
+
+def odd_interp(x: torch.Tensor, xs: torch.Tensor, ys: torch.Tensor) -> torch.Tensor:
+    """sign(x) * piecewise-linear map of |x| through the knots (xs, ys), clamped at the last knot."""
+    a = x.abs().clamp(max=float(xs[-1]))
+    i = torch.searchsorted(xs, a.contiguous(), right=True).clamp(1, xs.numel() - 1)
+    x0, x1, y0, y1 = xs[i - 1], xs[i], ys[i - 1], ys[i]
+    return torch.sign(x) * (y0 + (a - x0) / (x1 - x0) * (y1 - y0))
+
+
+class StandCalib(nn.Module):
+    """Sideways and turn commands, in all six frames, mapped through (wanted response, command that gives it) knots
+    while standing: full map at |vx| <= v_full, identity from v_off (at speed both axes already track). The knots are
+    the omni net's in-place response inside this tree (outer_policy_training/omni_switch/README.md); below them it does not move at all."""
+
+    def __init__(self, m, vy_knots: List[List[float]], wz_knots: List[List[float]], v_full: float = 0.2,
+                 v_off: float = 0.5):
+        super().__init__()
+        self.m = m
+        self.h, self.v_full, self.v_off = H, v_full, v_off
+        self.register_buffer("vy_x", torch.tensor([k[0] for k in vy_knots]))
+        self.register_buffer("vy_y", torch.tensor([k[1] for k in vy_knots]))
+        self.register_buffer("wz_x", torch.tensor([k[0] for k in wz_knots]))
+        self.register_buffer("wz_y", torch.tensor([k[1] for k in wz_knots]))
+
+    def forward(self, obs: torch.Tensor) -> torch.Tensor:
+        n = 3 * self.h
+        vx, vy, wz = obs[:, 0:n:3], obs[:, 1:n:3], obs[:, 2:n:3]
+        g = ((self.v_off - vx.abs()) / (self.v_off - self.v_full)).clamp(0.0, 1.0)
+        x = obs.clone()
+        x[:, 1:n:3] = g * odd_interp(vy, self.vy_x, self.vy_y) + (1.0 - g) * vy
+        x[:, 2:n:3] = g * odd_interp(wz, self.wz_x, self.wz_y) + (1.0 - g) * wz
+        return self.m(x)
+
+    @torch.jit.export
+    def reset(self):
+        self.m.reset()
+
+
+class OmniSwitch(nn.Module):
+    """The slow path. `base` (the calm/shove SlowNet) drives unless the newest command is standing
+    (|vx| < v_stand) with a sideways or turn command above `on`; then `omni` (trained on in-place sideways and turn
+    commands) takes over, with a fade_s crossfade either way. With w at 0 the output is base's, bit for bit."""
+
+    def __init__(self, base, omni, v_stand: float = 0.3, on: float = 0.05, fade_s: float = 0.2):
+        super().__init__()
+        self.base, self.omni = base, omni
+        self.cmd = CMD
+        self.v_stand, self.on = v_stand, on
+        self.fade = DT / max(fade_s, DT)
+        self.register_buffer("w", torch.zeros(1))
+
+    def forward(self, obs: torch.Tensor) -> torch.Tensor:
+        a_b = self.base(obs)
+        a_o = self.omni(obs)
+        stand = bool(torch.abs(obs[0, self.cmd]) < self.v_stand)
+        turn = bool(torch.max(torch.abs(obs[0, self.cmd + 1:self.cmd + 3])) > self.on)
+        tgt = 1.0 if stand and turn else 0.0
+        self.w.copy_((self.w + (tgt - self.w).clamp(-self.fade, self.fade)).clamp(0.0, 1.0))
+        if float(self.w.item()) == 0.0:
+            return a_b
+        return (1.0 - self.w) * a_b + self.w * a_o
+
+    @torch.jit.export
+    def reset(self):
+        self.w.zero_()
+        self.base.reset(); self.omni.reset()

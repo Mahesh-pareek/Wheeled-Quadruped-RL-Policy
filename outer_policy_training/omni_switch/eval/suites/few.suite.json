@@ -1,0 +1,523 @@
+{
+ "name": "pr32_few",
+ "schema_version": 2,
+ "split": "arena",
+ "notes": "policy-arena adversary level built from L6.spec.json",
+ "scenarios": [
+  {
+   "category": "stress",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+   "cmd_vel": [
+    6.0,
+    0.0,
+    0.0
+   ],
+   "duration_s": 9,
+   "sim_timestep": 0.005,
+   "terminate_on_safety": true,
+   "randomize": {
+    "payload_kg": [
+     5,
+     5
+    ],
+    "payload_com_x": [
+     -0.07,
+     0.07
+    ],
+    "payload_com_y": [
+     -0.07,
+     0.07
+    ],
+    "payload_com_z": [
+     0.24,
+     0.24
+    ],
+    "friction_scale": [
+     0.35,
+     1.25
+    ],
+    "actuator_scale": [
+     0.85,
+     1.0
+    ],
+    "sensor_std": {
+     "base_ang_vel": [
+      0.02,
+      0.02
+     ],
+     "joint_vel_rel": [
+      0.08,
+      0.08
+     ]
+    },
+    "sensor_bias": {
+     "joint_pos_rel": [
+      -0.005,
+      0.005
+     ]
+    }
+   },
+   "id": "L6_brk_6_08_mid_250N",
+   "command_timeline": [
+    {
+     "time_s": 0,
+     "cmd_vel": [
+      6.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "time_s": 4.0,
+     "cmd_vel": [
+      0.8,
+      0.0,
+      0.0
+     ]
+    }
+   ],
+   "impulses": [
+    {
+     "start_s": 4.4,
+     "duration_s": 0.15,
+     "force_n": 250,
+     "direction": [
+      0,
+      1,
+      0
+     ],
+     "frame": "base",
+     "point_base_m": [
+      0.15,
+      0,
+      0.15
+     ]
+    }
+   ],
+   "notes": "raw step 6.0->0.8 at 4.0s; shove 4.40s = T+0.40: shaped cmd 2.0 (ramp 3.2 at T -> 0.8 at T+0.80), router s_mem >= 4.8 -> Stride drives (earliest hand-back T+1.33)"
+  },
+  {
+   "category": "stress",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+   "cmd_vel": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "duration_s": 10,
+   "sim_timestep": 0.005,
+   "terminate_on_safety": true,
+   "randomize": {
+    "payload_kg": [
+     10,
+     10
+    ],
+    "payload_com_x": [
+     -0.07,
+     0.07
+    ],
+    "payload_com_y": [
+     -0.07,
+     0.07
+    ],
+    "payload_com_z": [
+     0.24,
+     0.24
+    ],
+    "friction_scale": [
+     0.35,
+     1.25
+    ],
+    "actuator_scale": [
+     0.85,
+     1.0
+    ],
+    "sensor_std": {
+     "base_ang_vel": [
+      0,
+      0.02
+     ],
+     "joint_vel_rel": [
+      0,
+      0.08
+     ]
+    },
+    "sensor_bias": {
+     "joint_pos_rel": [
+      -0.005,
+      0.005
+     ]
+    }
+   },
+   "command_timeline": [
+    {
+     "time_s": 0,
+     "cmd_vel": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "time_s": 1.0,
+     "cmd_vel": [
+      6.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "time_s": 6.0,
+     "cmd_vel": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ],
+   "id": "L6_b10_brake6_0_10kg",
+   "impulses": [],
+   "notes": "r6 probe template; 0->6.0 at 1 s, 6.0->0 at 6 s, no shove; shaped cmd 2.4 at 6.0 -> 0 at 6.80 s for the champion. Probe 4->0: round-5 champion 3/8 unsafe per seed (pitch-70 falls 6.53-7.04 s), champion 0/16"
+  },
+  {
+   "category": "stress",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+   "cmd_vel": [
+    8.0,
+    0.0,
+    0.0
+   ],
+   "duration_s": 8,
+   "sim_timestep": 0.005,
+   "terminate_on_safety": true,
+   "randomize": {
+    "payload_kg": [
+     5,
+     5
+    ],
+    "payload_com_x": [
+     -0.07,
+     0.07
+    ],
+    "payload_com_y": [
+     -0.07,
+     0.07
+    ],
+    "payload_com_z": [
+     0.24,
+     0.24
+    ],
+    "friction_scale": [
+     0.35,
+     1.25
+    ],
+    "actuator_scale": [
+     0.85,
+     1.0
+    ],
+    "sensor_std": {
+     "base_ang_vel": [
+      0.02,
+      0.02
+     ],
+     "joint_vel_rel": [
+      0.08,
+      0.08
+     ]
+    },
+    "sensor_bias": {
+     "joint_pos_rel": [
+      -0.005,
+      0.005
+     ]
+    }
+   },
+   "id": "L6_ctrl_cruise80_5kg_250N",
+   "command_timeline": [
+    {
+     "time_s": 0,
+     "cmd_vel": [
+      8.0,
+      0.0,
+      0.0
+     ]
+    }
+   ],
+   "impulses": [
+    {
+     "start_s": 3.5,
+     "duration_s": 0.15,
+     "force_n": 250,
+     "direction": [
+      0,
+      1,
+      0
+     ],
+     "frame": "base",
+     "point_base_m": [
+      0.15,
+      0,
+      0.15
+     ]
+    },
+    {
+     "start_s": 5.0,
+     "duration_s": 0.15,
+     "force_n": 250,
+     "direction": [
+      0,
+      -1,
+      0
+     ],
+     "frame": "base",
+     "point_base_m": [
+      -0.15,
+      0,
+      0.15
+     ]
+    }
+   ],
+   "notes": "full-speed row (cmd 8.0); 250 N rung below L5mid ctrl_cruise80_300N_stride (7/8 unsafe, 0 falls)"
+  },
+  {
+   "category": "stress",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+   "cmd_vel": [
+    8.5,
+    0.0,
+    0.0
+   ],
+   "duration_s": 15,
+   "sim_timestep": 0.005,
+   "terminate_on_safety": true,
+   "randomize": {
+    "payload_kg": [
+     0,
+     0
+    ],
+    "friction_scale": [
+     1.0,
+     1.0
+    ],
+    "actuator_scale": [
+     1.0,
+     1.0
+    ],
+    "sensor_std": {
+     "base_ang_vel": [
+      0.02,
+      0.02
+     ],
+     "joint_vel_rel": [
+      0.08,
+      0.08
+     ],
+     "projected_gravity": [
+      0.01,
+      0.01
+     ]
+    },
+    "sensor_bias": {
+     "joint_pos_rel": [
+      -0.005,
+      0.005
+     ]
+    }
+   },
+   "id": "L6_rep_dash85_g010",
+   "command_timeline": [
+    {
+     "time_s": 0,
+     "cmd_vel": [
+      8.5,
+      0.0,
+      0.0
+     ]
+    }
+   ],
+   "impulses": [],
+   "notes": "REPORT ONLY (not summed): Stride gravity-innovation guard; twin = rep_dash85_g0"
+  },
+  {
+   "category": "stress",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+   "cmd_vel": [
+    5.0,
+    0.0,
+    0.0
+   ],
+   "duration_s": 9,
+   "sim_timestep": 0.005,
+   "terminate_on_safety": true,
+   "randomize": {
+    "payload_kg": [
+     10,
+     10
+    ],
+    "payload_com_x": [
+     -0.08,
+     0.08
+    ],
+    "payload_com_y": [
+     -0.08,
+     0.08
+    ],
+    "payload_com_z": [
+     0.24,
+     0.24
+    ],
+    "friction_scale": [
+     0.35,
+     1.25
+    ],
+    "actuator_scale": [
+     0.85,
+     1.0
+    ],
+    "sensor_std": {
+     "base_ang_vel": [
+      0.02,
+      0.02
+     ],
+     "joint_vel_rel": [
+      0.08,
+      0.08
+     ]
+    },
+    "sensor_bias": {
+     "joint_pos_rel": [
+      -0.005,
+      0.005
+     ]
+    }
+   },
+   "id": "L5mid_mid_turn50_wz04_10kg_offc",
+   "command_timeline": [
+    {
+     "time_s": 0,
+     "cmd_vel": [
+      5.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "time_s": 2.0,
+     "cmd_vel": [
+      5.0,
+      0.0,
+      0.4
+     ]
+    }
+   ],
+   "impulses": []
+  },
+  {
+   "category": "stress",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+   "cmd_vel": [
+    6.0,
+    0.0,
+    0.0
+   ],
+   "duration_s": 10,
+   "sim_timestep": 0.005,
+   "terminate_on_safety": true,
+   "randomize": {
+    "payload_kg": [
+     5,
+     5
+    ],
+    "payload_com_x": [
+     -0.07,
+     0.07
+    ],
+    "payload_com_y": [
+     -0.07,
+     0.07
+    ],
+    "payload_com_z": [
+     0.24,
+     0.24
+    ],
+    "friction_scale": [
+     0.35,
+     1.25
+    ],
+    "actuator_scale": [
+     0.85,
+     1.0
+    ],
+    "sensor_std": {
+     "base_ang_vel": [
+      0.02,
+      0.02
+     ],
+     "joint_vel_rel": [
+      0.08,
+      0.08
+     ]
+    },
+    "sensor_bias": {
+     "joint_pos_rel": [
+      -0.005,
+      0.005
+     ]
+    }
+   },
+   "id": "L5mid_mid_brake6_08_shoves_bracket",
+   "command_timeline": [
+    {
+     "time_s": 0,
+     "cmd_vel": [
+      6.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "time_s": 4.0,
+     "cmd_vel": [
+      0.8,
+      0.0,
+      0.0
+     ]
+    }
+   ],
+   "impulses": [
+    {
+     "start_s": 5.1,
+     "duration_s": 0.15,
+     "force_n": 300,
+     "direction": [
+      0,
+      1,
+      0
+     ],
+     "frame": "base",
+     "point_base_m": [
+      0.15,
+      0,
+      0.15
+     ]
+    },
+    {
+     "start_s": 5.5,
+     "duration_s": 0.15,
+     "force_n": 300,
+     "direction": [
+      0,
+      -1,
+      0
+     ],
+     "frame": "base",
+     "point_base_m": [
+      -0.15,
+      0,
+      0.15
+     ]
+    }
+   ]
+  }
+ ]
+}

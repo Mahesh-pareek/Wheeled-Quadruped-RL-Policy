@@ -1,0 +1,336 @@
+{
+ "name": "vy_yaw_sweep",
+ "schema_version": 1,
+ "split": "dev",
+ "notes": "lateral and yaw tracking at the deploy limits (vy 0.5, wz 1.0)",
+ "scenarios": [
+  {
+   "id": "lat_inplace_0.6",
+   "category": "tracking",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+   "cmd_vel": [
+    0,
+    0,
+    0
+   ],
+   "duration_s": 8,
+   "sim_timestep": 0.005,
+   "terminate_on_safety": true,
+   "impulses": [],
+   "command_timeline": [
+    {
+     "time_s": 0,
+     "cmd_vel": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "time_s": 1,
+     "cmd_vel": [
+      0,
+      0.6,
+      0
+     ]
+    },
+    {
+     "time_s": 7,
+     "cmd_vel": [
+      0,
+      0,
+      0
+     ]
+    }
+   ],
+   "notes": "pure strafe, full stick"
+  },
+  {
+   "id": "lat_inplace_0.8",
+   "category": "tracking",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+   "cmd_vel": [
+    0,
+    0,
+    0
+   ],
+   "duration_s": 8,
+   "sim_timestep": 0.005,
+   "terminate_on_safety": true,
+   "impulses": [],
+   "command_timeline": [
+    {
+     "time_s": 0,
+     "cmd_vel": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "time_s": 1,
+     "cmd_vel": [
+      0,
+      0.8,
+      0
+     ]
+    },
+    {
+     "time_s": 7,
+     "cmd_vel": [
+      0,
+      0,
+      0
+     ]
+    }
+   ],
+   "notes": "pure strafe, full stick"
+  },
+  {
+   "id": "lat_inplace_1.0",
+   "category": "tracking",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+   "cmd_vel": [
+    0,
+    0,
+    0
+   ],
+   "duration_s": 8,
+   "sim_timestep": 0.005,
+   "terminate_on_safety": true,
+   "impulses": [],
+   "command_timeline": [
+    {
+     "time_s": 0,
+     "cmd_vel": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "time_s": 1,
+     "cmd_vel": [
+      0,
+      1.0,
+      0
+     ]
+    },
+    {
+     "time_s": 7,
+     "cmd_vel": [
+      0,
+      0,
+      0
+     ]
+    }
+   ],
+   "notes": "pure strafe, full stick"
+  },
+  {
+   "id": "lat_inplace_1.2",
+   "category": "tracking",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+   "cmd_vel": [
+    0,
+    0,
+    0
+   ],
+   "duration_s": 8,
+   "sim_timestep": 0.005,
+   "terminate_on_safety": true,
+   "impulses": [],
+   "command_timeline": [
+    {
+     "time_s": 0,
+     "cmd_vel": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "time_s": 1,
+     "cmd_vel": [
+      0,
+      1.2,
+      0
+     ]
+    },
+    {
+     "time_s": 7,
+     "cmd_vel": [
+      0,
+      0,
+      0
+     ]
+    }
+   ],
+   "notes": "pure strafe, full stick"
+  },
+  {
+   "id": "yaw_inplace_0.6",
+   "category": "tracking",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+   "cmd_vel": [
+    0,
+    0,
+    0
+   ],
+   "duration_s": 8,
+   "sim_timestep": 0.005,
+   "terminate_on_safety": true,
+   "impulses": [],
+   "command_timeline": [
+    {
+     "time_s": 0,
+     "cmd_vel": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "time_s": 1,
+     "cmd_vel": [
+      0,
+      0,
+      0.6
+     ]
+    },
+    {
+     "time_s": 7,
+     "cmd_vel": [
+      0,
+      0,
+      0
+     ]
+    }
+   ],
+   "notes": "pure strafe, full stick"
+  },
+  {
+   "id": "yaw_inplace_0.75",
+   "category": "tracking",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+   "cmd_vel": [
+    0,
+    0,
+    0
+   ],
+   "duration_s": 8,
+   "sim_timestep": 0.005,
+   "terminate_on_safety": true,
+   "impulses": [],
+   "command_timeline": [
+    {
+     "time_s": 0,
+     "cmd_vel": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "time_s": 1,
+     "cmd_vel": [
+      0,
+      0,
+      0.75
+     ]
+    },
+    {
+     "time_s": 7,
+     "cmd_vel": [
+      0,
+      0,
+      0
+     ]
+    }
+   ],
+   "notes": "pure strafe, full stick"
+  },
+  {
+   "id": "yaw_inplace_1.25",
+   "category": "tracking",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+   "cmd_vel": [
+    0,
+    0,
+    0
+   ],
+   "duration_s": 8,
+   "sim_timestep": 0.005,
+   "terminate_on_safety": true,
+   "impulses": [],
+   "command_timeline": [
+    {
+     "time_s": 0,
+     "cmd_vel": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "time_s": 1,
+     "cmd_vel": [
+      0,
+      0,
+      1.25
+     ]
+    },
+    {
+     "time_s": 7,
+     "cmd_vel": [
+      0,
+      0,
+      0
+     ]
+    }
+   ],
+   "notes": "pure strafe, full stick"
+  },
+  {
+   "id": "yaw_inplace_1.5",
+   "category": "tracking",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+   "cmd_vel": [
+    0,
+    0,
+    0
+   ],
+   "duration_s": 8,
+   "sim_timestep": 0.005,
+   "terminate_on_safety": true,
+   "impulses": [],
+   "command_timeline": [
+    {
+     "time_s": 0,
+     "cmd_vel": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "time_s": 1,
+     "cmd_vel": [
+      0,
+      0,
+      1.5
+     ]
+    },
+    {
+     "time_s": 7,
+     "cmd_vel": [
+      0,
+      0,
+      0
+     ]
+    }
+   ],
+   "notes": "pure strafe, full stick"
+  }
+ ]
+}

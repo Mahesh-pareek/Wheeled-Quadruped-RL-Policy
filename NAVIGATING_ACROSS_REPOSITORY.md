@@ -22,11 +22,9 @@ final.pt  (no torque clamp; `{"clamp_on": true}` in policy/tree.py adds one)
 └─ SpeedBands: the gallop drives 2.5-6.5 m/s, the outer policy elsewhere ...... policy/blocks.py
    ├─ gallop ............................................................ policy/nets/gallop.pt
    │     trained in gallop_chain/stages/ (01-13)
-   └─ outer policy: slow net below 2.5 m/s, Stride v3 above 3.0 m/s, and for reverse and pose
-      ├─ slow net, calm ................................................. policy/nets/slow_calm.pt
-      │     trained in outer_policy_training/slow_net_sideways/ (7 stages)
-      ├─ slow net, shove (drives only while the gyro reports a shove) .. policy/nets/slow_shove.pt
-      │     trained in policy/training/slow_shove_02_final/
+   └─ outer policy: BrakeRamp > InputClip > StandCalib > SlowOrStride
+      ├─ slow path: OmniSwitch > SlowNet(calm, shove), or slow_omni.pt for standing lateral/yaw commands
+      │     trained in outer_policy_training/omni_switch/
       └─ Stride v3 (11 networks) ........................................ policy/nets/stride_*.pt
             trained with outer_policy_training/stride_v3/; the sprint net in outer_policy_training/gallop_sprint/
 ```
@@ -39,7 +37,7 @@ The switching rules hold no trained weights; they are all in `policy/blocks.py`.
 | `submission/` | what is evaluated: `final.pt`, `final_weights.pt` (the gallop's raw checkpoint), `deploy.yaml`, `agent.yaml`, `MODEL_CARD.md` |
 | `policy/` | the policy's source: `nets/` (each network once), `blocks.py` (switching), `tree.py` (layout and settings), `build.py` (rebuild and check), `clamp_consts.py` / `.json` (the measured actuator curve), `split_stride.py` (Stride v3 into its 11 networks and back), `training/` (the two networks trained for this policy) |
 | `gallop_chain/` | how the gallop was trained: `stages/01_…` to `13_…` (04-13 with sideways tracking, whose code is in `sideways_retrain/`), one folder per stage with its checkpoint, `params/`, `STAGE.md` and, where the code differed, `code.patch`; `legs_only_trainer/` (the legs-only trainer of stages 01-03, wheels held still) |
-| `outer_policy_training/` | how the outer policy (slow net + Stride v3) was trained and chosen; treat it as its own repo root for the commands in its documents (see below) |
+| `outer_policy_training/` | how the outer policy and OmniSwitch specialist were trained and evaluated; treat it as its own repo root for the commands in its documents (see below) |
 | `iterations/` | training code of the gallop chain, one folder per experiment ([`iterations/README.md`](iterations/README.md)) |
 | `scripts/` | starter scripts (training, evaluation, `sim2sim_mujoco_dhav1w.py`, `export_final.py`), `chain/chain_stage.sh` (the driver of every chain stage), `restore_copies.sh` |
 | `xterra_loco/` | the starter code: robot model (`mjlab/assets/dhav1w/`), runner, task configs, rewards, terrains |
@@ -53,7 +51,8 @@ Its own copy of the code the outer policy trained with, because it and the gallo
 | path | what it is |
 |---|---|
 | `slow_net/` | code and recipes of the original slow-net lineage, five stages (speed bands v2's slow net; checkpoints not stored) ([`slow_net/README.md`](outer_policy_training/slow_net/README.md)); `rebuild_tree.sh <stage>` rebuilds a stage's exact code and checks it against its `TREE.sha256` |
-| `slow_net_sideways/` | the slow net in `final.pt`: `slow_net/`'s lineage re-run with sideways tracking, seven stages ([`README.md`](outer_policy_training/slow_net_sideways/README.md)) |
+| `slow_net_sideways/` | the sideways-tracking slow expert in `final.pt`, seven stages ([`README.md`](outer_policy_training/slow_net_sideways/README.md)) |
+| `omni_switch/` | the it23 standing lateral/yaw specialist, source configs, evaluation suites and original PR #35 results ([`README.md`](outer_policy_training/omni_switch/README.md)) |
 | `gallop_sprint/` | the sprint net in `final.pt`: Stride v3's sprint recipe from the sideways gallop, two stages and `code.patch` ([`README.md`](outer_policy_training/gallop_sprint/README.md)) |
 | `router_build/` | how the slow net and Stride v3 were first joined into one file (`build/`, `inputs/`); `policy/blocks.py` now does the same with identical actions |
 | `stride_v3/` | Stride v3's training and export code as an overlay on the starter code, with `lineage/` (the stages behind the robust actor and the grip classifiers) and `submission/` (its model card, pose and robust settings) |
