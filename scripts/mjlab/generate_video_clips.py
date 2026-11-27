@@ -1,6 +1,6 @@
 """Command-sweep video of one policy: vx sweep, sideways (vy), yaw, each at friction 0.4 and 0.2, joined into one webm.
 
-    python scripts/mjlab/sweep_video.py <policy.pt> <deploy.yaml> <out dir> [--label NAME] [--vx-max 7] [--vx-step 1]
+    python scripts/mjlab/generate_video_clips.py <policy.pt> <deploy.yaml> <out dir> [--label NAME] [--vx-max 7] [--vx-step 1]
         [--mu 0.4,0.2] [--duration 10] [--jobs 6] [--plan plan.csv] [--curve bench] [--keep-clips]
         [--backtester DIR] [--python PY]
 
