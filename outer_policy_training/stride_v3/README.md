@@ -12,7 +12,9 @@ classifiers estimate sprint confidence and grip to help choose the actions.
 
 Start with the [Stride model card](submission/MODEL_CARD.md) for the design,
 training and limitations. Its results describe the original release and its
-test conditions.
+test conditions. For the newer optional candidate, see
+[Stride stability v1](../../policy/alternatives/stride_stability_v1/README.md).
+The combined team default remains unchanged.
 
 ## 02 — Find the right folder
 
@@ -41,7 +43,7 @@ training branches; they are not one continuous training run.
 
 ## 04 — Use Stride or evaluate it
 
-The current Stride networks are in [policy/nets/](../../policy/nets/).1
+The current Stride networks are in [policy/nets/](../../policy/nets/).
 To rebuild **Stride alone**, run from the repository root:
 
 ```bash

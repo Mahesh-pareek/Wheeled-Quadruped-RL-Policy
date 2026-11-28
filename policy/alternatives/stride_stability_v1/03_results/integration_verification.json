@@ -1,0 +1,38 @@
+{
+  "default_submission_unchanged": {
+    "submission/agent.yaml": "c145236f9bd87ed6104bb71e0f116ea1faa0b50a591da167950b4d735170a732",
+    "submission/MODEL_CARD.md": "d46dd5d3ed28a2f691d9935bab0176aad29883dd39b8f87e96c42191af768f17",
+    "submission/deploy.yaml": "f230fa8fa4c1ccf98a14efca31ac3cb682fdfbd1e680569513e2ac5be6dbe894",
+    "submission/final.pt": "11b37a799a5ca75397038eb6f5d21e2289b1e1b2ce532fa9f18a46bb8273a662",
+    "submission/final_weights.pt": "88b8a65a3ed8440774599a70d00b1379b5489c299a862b47e31859349c1284ab"
+  },
+  "recorded_replay": [
+    {
+      "trace": "accel_transition_policy.csv",
+      "frames": 516,
+      "max_action_difference": 0.0
+    },
+    {
+      "trace": "preserve_stop_policy.csv",
+      "frames": 619,
+      "max_action_difference": 0.0
+    }
+  ],
+  "stop_checkpoint_actor_tensors_exact": 8,
+  "tested_model_sha256": "a4a5828e3f5fa54f6e9a9895ab30f3c107a2983aa1b51c698197f9f8982aff82",
+  "synthetic_rebuild": {
+    "stateful_replay_steps": 3072,
+    "max_action_difference": 0.0,
+    "reference_sha256": "a4a5828e3f5fa54f6e9a9895ab30f3c107a2983aa1b51c698197f9f8982aff82",
+    "rebuilt_sha256": "b91c3faebb2bf4934663a31c72ae42aeadaa1c060ef561c3c131f54aa5b2714b",
+    "shared_network_hashes_checked": 13
+  },
+  "clean_index_rebuild": {
+    "stateful_replay_steps": 3072,
+    "max_action_difference": 0.0,
+    "reference_sha256": "a4a5828e3f5fa54f6e9a9895ab30f3c107a2983aa1b51c698197f9f8982aff82",
+    "rebuilt_sha256": "75b13a21e5fd1234ae680d788e9f73f904935d01ea169c7a61d8ba857d37b139",
+    "shared_network_hashes_checked": 13
+  },
+  "repository_export_contract_check": "PASS: TorchScript loads,360 observations ->(1,16) actions"
+}

@@ -1,0 +1,31 @@
+{
+  "baseline": {
+    "cases": 16,
+    "safety_passes": 8,
+    "max_tilt_deg": 22.191327563398684,
+    "seeds": [
+      19,
+      101
+    ]
+  },
+  "stop_nominal_299": {
+    "cases": 16,
+    "safety_passes": 10,
+    "max_tilt_deg": 70.06808017439023,
+    "seeds": [
+      19,
+      101
+    ]
+  },
+  "speed_preserve25": {
+    "cases": 32,
+    "safety_passes": 32,
+    "max_tilt_deg": 17.727197618585794,
+    "seeds": [
+      19,
+      33,
+      73,
+      101
+    ]
+  }
+}

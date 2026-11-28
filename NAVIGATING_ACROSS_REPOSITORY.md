@@ -7,6 +7,7 @@ Where everything is, what it is for, and which folder to open for a given questi
 | I want to… | Open |
 |---|---|
 | use the policy | `submission/final.pt` (TorchScript) with `submission/deploy.yaml`; what it is and cannot do: `submission/MODEL_CARD.md` |
+| compare the optional stability version with the default | [Stride stability v1](policy/alternatives/stride_stability_v1/README.md); select its model explicitly, the default is unchanged |
 | see how the policy is put together | `policy/README.md` (the tree of networks and switches), `policy/tree.py` (every number in `SETTINGS`) |
 | rebuild `final.pt` and check it | `python -I policy/build.py /tmp/out --check submission/final.pt` (prints the largest action difference, 0) |
 | know where a network was trained | the table in `policy/README.md`, then the training folder it names (below) |
