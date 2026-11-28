@@ -1,0 +1,20 @@
+run                            safe  score  100m s 2s top  lat m  tilt°  calf×  COT+
+pr28alt__act0.0075_s7          6/6    4.17     nan   5.96   3.80   23.7   1.46  0.59
+pr28alt__act0.010_s7           6/6    4.18     nan   6.02   3.80   11.0   1.49  0.60
+pr28alt__act0.015_s7           6/6    4.14     nan   5.76   3.80   12.1   1.51  0.61
+pr35__act0.0075_s7             5/6    3.64     nan   5.11   3.80   70.1   2.48  0.69
+pr35__act0.010_s7              4/6    2.98     nan   4.52   0.44   35.1   2.43   nan
+pr35__act0.015_s7              5/6    3.36     nan   5.15   0.40   45.1   2.02   nan
+pr35__act10_s7                 4/6    2.98     nan   4.52   0.44   35.1   2.43   nan
+pr35__kp1_s7                   6/6    4.29     nan   5.00   3.80   28.7   1.89  0.63
+pr35__obs5_s7                  4/6    2.30     nan   4.55   0.42   36.2   2.14   nan
+
+unsafe cases:
+  pr35__act0.0075_s7           holdout_adv_marble_dash_0kg                fell_at 2.8235000000001103 ['tilt_over_70_deg']
+  pr35__act0.010_s7            holdout_adv_marble_dash_0kg__realistic     fell_at      - ['self_collision']
+  pr35__act0.010_s7            holdout_adv_marble_dash_0kg                fell_at      - ['self_collision']
+  pr35__act0.015_s7            holdout_adv_marble_dash_0kg__realistic     fell_at      - ['self_collision']
+  pr35__act10_s7               holdout_adv_marble_dash_0kg__realistic     fell_at      - ['self_collision']
+  pr35__act10_s7               holdout_adv_marble_dash_0kg                fell_at      - ['self_collision']
+  pr35__obs5_s7                holdout_adv_marble_dash_0kg__realistic     fell_at      - ['self_collision']
+  pr35__obs5_s7                holdout_adv_wet_patches_dash_0kg           fell_at      - ['self_collision']

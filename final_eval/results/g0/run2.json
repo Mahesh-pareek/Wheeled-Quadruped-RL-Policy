@@ -1,0 +1,74 @@
+{
+ "pr35": {
+  "params": 2601462,
+  "mean": 0.9639403223991394,
+  "p50": 0.9214584827423096,
+  "p95": 1.0633190870285034,
+  "p99": 1.2258220911026,
+  "max": 29.26824951171875,
+  "over_10ms": 2,
+  "n": 3000,
+  "replay_deterministic": true,
+  "onnx": "failed: Exporting the operator 'aten::searchsorted' to ONNX opset version 20 is not supported"
+ },
+ "final_v1": {
+  "params": 2551155,
+  "mean": 0.912912905216217,
+  "p50": 0.8860830068588257,
+  "p95": 1.0219663381576538,
+  "p99": 1.1648787260055542,
+  "max": 9.841958999633789,
+  "over_10ms": 0,
+  "n": 3000,
+  "replay_deterministic": true,
+  "onnx": "failed: Exporting the operator 'aten::searchsorted' to ONNX opset version 20 is not supported"
+ },
+ "pr37": {
+  "params": 2958726,
+  "mean": 0.8689441084861755,
+  "p50": 0.8283330202102661,
+  "p95": 0.9869431853294373,
+  "p99": 1.1395560503005981,
+  "max": 28.48904037475586,
+  "over_10ms": 2,
+  "n": 3000,
+  "replay_deterministic": true,
+  "onnx": "failed: Exporting the operator 'prim::abs' to ONNX opset version 20 is not supported"
+ },
+ "pr36": {
+  "params": 1110204,
+  "mean": 0.32934606075286865,
+  "p50": 0.3157080113887787,
+  "p95": 0.33250415325164795,
+  "p99": 0.38564378023147583,
+  "max": 20.17333221435547,
+  "over_10ms": 1,
+  "n": 3000,
+  "replay_deterministic": false,
+  "onnx": "failed: Exporting the operator 'prim::abs' to ONNX opset version 20 is not supported"
+ },
+ "pr28": {
+  "params": 2958726,
+  "mean": 1.0501925945281982,
+  "p50": 1.016979455947876,
+  "p95": 1.1677666902542114,
+  "p99": 1.365261197090149,
+  "max": 21.329500198364258,
+  "over_10ms": 1,
+  "n": 3000,
+  "replay_deterministic": true,
+  "onnx": "failed: Exporting the operator 'prim::abs' to ONNX opset version 20 is not supported"
+ },
+ "pr28alt": {
+  "params": 3673254,
+  "mean": 1.4476515054702759,
+  "p50": 1.400562047958374,
+  "p95": 1.5921168327331543,
+  "p99": 1.7875350713729858,
+  "max": 20.019041061401367,
+  "over_10ms": 2,
+  "n": 3000,
+  "replay_deterministic": true,
+  "onnx": "failed: Exporting the operator 'prim::abs' to ONNX opset version 20 is not supported"
+ }
+}
