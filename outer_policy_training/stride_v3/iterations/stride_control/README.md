@@ -25,20 +25,3 @@ The Stride policy implementation: observations enter the actors, selection logic
 | [sprint.py](sprint.py) | Sprint actor support and confidence logic. |
 | [surfaces.py](surfaces.py) | Training terrain and surface configuration. |
 | [traction.py](traction.py) | Grip estimation and its use in the policy. |
-
-## 03 — How to use this folder
-
-Use the file map to locate the implementation or evidence you need. For current
-policy assembly and the required PR #22 evaluation baseline, start at the Stride
-folder guide. This historical subtree needs the original repository dependencies.
-
-# MISC
-
-Saved experiment records retain their original run IDs and paths. Current stage
-names are mapped in the lineage rename record. Python package names, checkpoint
-filenames and saved source code retain their original meanings. See the Stride
-entry guide for file restoration and the complete historical checkout.
-
-[Original detailed reference](https://github.com/platipusperry13/xterra-central/blob/d38256b3101e325fb989ae473565c5151772f811/iterations/stride_control/README.md) describes the complete historical
-checkout. Its old paths and reported results are historical, not current PR #28
-performance or instructions to run from this partial subtree.

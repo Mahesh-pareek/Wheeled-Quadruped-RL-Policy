@@ -1,7 +1,7 @@
 # Historical Stride training notes
 
 These notes belong to the training stage named in the parent folder. They
-predate the final five-actor Stride release and the combined PR #28 policy.
+predate the final five-actor Stride release and the combined team policy.
 
 ## 01 — What this snapshot explains
 
@@ -18,8 +18,8 @@ The parent stage’s experiment record identifies their hashes. Read the
 ## 03 — Interpret the results
 
 The original tables use their own command, payload, sensing and simulation
-conditions. They are historical evidence, not a new comparison with PR #28.
-Use the current PR #22 evaluation protocol to qualify any new candidate.
+conditions. They are historical evidence, not a new comparison with the combined team policy.
+Use the repository's current arena and realism backtester to qualify any new candidate.
 
 ## Additional inherited folders
 

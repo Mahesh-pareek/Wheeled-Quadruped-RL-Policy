@@ -1,7 +1,7 @@
 #!/bin/bash
 # Files that were byte-identical copies of another tracked file are stored once; COPIES.tsv lists each removed copy,
 # its sha256 and the kept file it equals. This puts the copies back (or takes them out again), for tools that expect
-# a folder's full layout: Stride's verify_lineage.py, or copying outer_policy_training/stride_v3/ over a checkout.
+# a folder's full layout, such as copying outer_policy_training/stride_v3/ over a checkout.
 #
 #   bash scripts/restore_copies.sh [--clean] [path prefix ...]
 #

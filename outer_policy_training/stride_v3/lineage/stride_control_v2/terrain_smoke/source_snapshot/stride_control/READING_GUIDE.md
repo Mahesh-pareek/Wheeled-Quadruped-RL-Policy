@@ -11,17 +11,17 @@ repository layout; this guide explains files restored through COPIES.
 
 | Entry | Purpose or stored copy |
 |---|---|
-| `README.md` | [Preserved source](../../../control_training/source_snapshot/stride_control/README.md) |
+| `README.md` | [Preserved source](README.md) |
 | `__init__.py` | [Preserved source](../../../../../iterations/stride_control/__init__.py) |
-| `commands.py` | [Preserved source](../../../control_training/source_snapshot/stride_control/commands.py) |
-| `env_cfg.py` | [Preserved source](../../../control_training/source_snapshot/stride_control/env_cfg.py) |
-| `events.py` | [Preserved source](../../../control_training/source_snapshot/stride_control/events.py) |
+| `commands.py` | [Preserved source](../../../prior_control/control_checkpoint_399/source_snapshot/stride_control/commands.py) |
+| `env_cfg.py` | [Preserved source](env_cfg.py) |
+| `events.py` | [Preserved source](../../../prior_control/control_checkpoint_399/source_snapshot/stride_control/events.py) |
 | `observations.py` | [Preserved source](../../../../../iterations/stride_control/observations.py) |
 | `policy.py` | [Preserved source](../../../../../iterations/stride_control/policy.py) |
 | `regularizer.py` | [Preserved source](../../../../../iterations/stride_control/regularizer.py) |
 | `rewards.py` | [Preserved source](../../../../../iterations/stride_control/rewards.py) |
-| `runner.py` | [Preserved source](../../../control_training/source_snapshot/stride_control/runner.py) |
-| `sprint.py` | [Preserved source](../../../control_training/source_snapshot/stride_control/sprint.py) |
+| `runner.py` | [Preserved source](runner.py) |
+| `sprint.py` | [Preserved source](sprint.py) |
 | `surfaces.py` | [Preserved source](../../../../../iterations/stride_control/surfaces.py) |
 
 ## 03 — Restore before executing

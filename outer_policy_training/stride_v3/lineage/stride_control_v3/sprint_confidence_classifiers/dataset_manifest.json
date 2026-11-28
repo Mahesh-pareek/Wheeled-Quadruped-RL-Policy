@@ -1,9 +1,0 @@
-{
-  "parent": "analysis/stride_control/v3/gate_peak_team_dataset.npz",
-  "parent_sha256": "acf35cd64ba7b7b698e4c178310a6e472af156e6906325c15b1ed99b8495f09c",
-  "dataset_sha256": "927af58feadcf9902523c4d691d4538098b42c5a91782750cc03f5d994d9ec11",
-  "trajectories": 197,
-  "samples": 42441,
-  "skipped_duplicate_trajectories": [],
-  "note": "Friction and explicit terrain-eligibility labels are training supervision only; trajectory holdouts are calibration, not final qualification."
-}

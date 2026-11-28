@@ -22,7 +22,6 @@ Training, export, evaluation and reconstruction entry points for the historical 
 | [holdout.py](holdout.py) | Runs fresh-seed checks with initial-state changes, sensing noise, delay, payloads and pose commands. |
 | [prepare_scheduled.py](prepare_scheduled.py) | Exports it21 variants with different turning gains and heading-memory settings for comparison. |
 | [qualify_sprint.py](qualify_sprint.py) | Independent sprint qualification with explicit fresh seeds and failure gates. |
-| [qualify_team.py](qualify_team.py) | Fresh paired 5 ms team-derived dash checks; separate from search cases. |
 | [recover_timed_stage.py](recover_timed_stage.py) | Continue an interrupted recovery stage from its last atomic saved weights. |
 | [recovery_campaign.py](recovery_campaign.py) | Run a finite environment smoke, then continue its actual last checkpoint. |
 | [sanitize_exports.py](sanitize_exports.py) | Remove optional TorchScript source locations, checking exact action parity. |
@@ -35,9 +34,7 @@ Training, export, evaluation and reconstruction entry points for the historical 
 | [traction_data.py](traction_data.py) | Generate labeled simulation trajectories for a proprioceptive traction gate. |
 | [train.py](train.py) | Registers the Stride training task and starts the inherited PPO trainer. |
 | [train_traction.py](train_traction.py) | Train a small ensemble from simulator labels; keep trajectory-level validation. |
-| [verify_lineage.py](verify_lineage.py) | Check the selected actors and training ancestry against preserved raw files. |
 | [verify_package.py](verify_package.py) | Verify a composite submission against its reconstructible weight bundle. |
-| [verify_v3.py](verify_v3.py) | Verify the submitted composition, raw training ancestry, and replay parity. |
 
 ## 03 — Execution order
 
@@ -46,19 +43,11 @@ Training, export, evaluation and reconstruction entry points for the historical 
 2. **Export:** `export.py` builds one actor package; mixture, sprint and traction
    exporters assemble the corresponding historical compositions.
 3. **Evaluate:** benchmark, battery and holdout scripts produce historical
-   measurements. For current qualification use PR #22 with explicit realism
-   settings, not these old defaults.
-4. **Verify:** lineage checks compare starting weights and saved source;
-   package checks compare rebuilt actions with the saved export.
+   measurements. For current qualification use the repository's arena and realism
+   backtester with explicit realism settings, not these old defaults.
+4. **Verify:** `verify_package.py` compares rebuilt actions with the saved export.
 
 Run commands from a complete reproduction checkout, not this nested directory.
 Use `--help` on the selected entry point after installing that checkout’s
 requirements. Training commands consume compute and create new experiments;
 reading these guides does not require launching them.
-
-# MISC
-
-Saved experiment records retain their original run IDs and paths. Current stage
-names are mapped in the lineage rename record. Python package names, checkpoint
-filenames and saved source code retain their original meanings. See the Stride
-entry guide for file restoration and the complete historical checkout.

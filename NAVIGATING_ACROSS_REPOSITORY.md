@@ -56,7 +56,7 @@ Its own copy of the code the outer policy trained with, because it and the gallo
 | `slow_net_sideways/` | the slow net in `final.pt`: `slow_net/`'s lineage re-run with sideways tracking, seven stages ([`README.md`](outer_policy_training/slow_net_sideways/README.md)) |
 | `gallop_sprint/` | the sprint net in `final.pt`: Stride v3's sprint recipe from the sideways gallop, two stages and `code.patch` ([`README.md`](outer_policy_training/gallop_sprint/README.md)) |
 | `router_build/` | how the slow net and Stride v3 were first joined into one file (`build/`, `inputs/`); `policy/blocks.py` now does the same with identical actions |
-| `stride_v3/` | Stride v3's training code as an overlay on the starter code, with `lineage/` (per-stage configs and source snapshots) and `submission/` (its model card) |
+| `stride_v3/` | Stride v3's training and export code as an overlay on the starter code, with `lineage/` (the stages behind the robust actor and the grip classifiers) and `submission/` (its model card, pose and robust settings) |
 | `arena/` | the arena levels and scorer used to choose between candidates |
 | `backtester/` | the evaluation package the arena runs |
 | `submission/` | the outer policy's own model card, glossary of terms, and yamls |
@@ -97,8 +97,9 @@ Its own copy of the code the outer policy trained with, because it and the gallo
 **Shove net** (`policy/training/`): the slow-net lineage retrained on the current robot model
 (`slow_shove_01_retrained_current_robot/`), then `slow_shove_02_final/` (exported as `policy/nets/slow_shove.pt`).
 
-**Stride v3** (`outer_policy_training/stride_v3/`): starts from the earlier it11_b and it21 checkpoints, then its own
-control, sprint, terrain, robust and recovery stages (`lineage/stride_control_v2/`, `lineage/stride_control_v3/`).
+**Stride v3** (`outer_policy_training/stride_v3/`): the Stride networks `final.pt` still uses. The robust actor starts
+from the earlier it21 checkpoint, then prior control and terrain stages (`lineage/stride_control_v2/`); the grip
+classifiers are in the same folder; pose is an export of it11 model 600. The sprint net is in `gallop_sprint/`.
 
 ## Names
 
@@ -143,8 +144,7 @@ Folders are named for what they hold. Older documents, logs and saved configs us
 
 Code folders keep their experiment names (`iterations/it10_heading/`, `it16_sprint/`, …) because every saved
 `params/env.yaml` imports them by path; [`iterations/README.md`](iterations/README.md) says what each one is.
-The stage names inside `stride_v3/lineage/` are also kept, because they match the stage checkpoints on the Stride
-branch.
+The stage names inside `stride_v3/lineage/` are also kept, because its saved run records use them.
 
 ## Files that seem to be missing
 

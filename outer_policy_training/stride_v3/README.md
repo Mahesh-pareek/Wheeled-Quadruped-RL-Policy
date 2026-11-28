@@ -1,109 +1,51 @@
 # Stride v3
 
-This folder contains the training code and records behind our Stride v3 policy.
-Read the sections in order; the numbers are a reading guide, not folder names.
+Stride v3's training and export code, and the training record of the Stride networks that `submission/final.pt`
+still uses. Nothing here is needed to build or run `final.pt` (`policy/build.py` reads only `policy/nets/`); this
+folder is how those networks were trained and how they can be retrained or re-exported.
 
-## 01 — Understand the policy
+## Which Stride networks `final.pt` uses
 
-Stride combines five actors (networks that choose robot actions): **control** for
-normal movement, **pose** for body-position commands, **robust** for difficult
-ground, **sprint** for speed, and **recovery** for disturbances. Six smaller
-classifiers estimate sprint confidence and grip to help choose the actions.
+| network (`policy/nets/`) | used in `final.pt` | training record |
+|---|---|---|
+| `stride_pose.pt` | yes: crouch / pitch / roll commands | an export of the it11 model 600 checkpoint (`submission/experts/pose/`), no Stride training stage |
+| `stride_robust.pt` | yes: from terrain_low up, blended into sprint | `lineage/stride_control_v2/`: prior control → control warm start → terrain smoke 39 → terrain model 100 |
+| `stride_grip_{0,1,2}.pt` | yes: low grip caps robust's speed | `lineage/stride_control_v2/grip_classifiers/` (data from `data_generator_policy/`) |
+| `stride_sprint.pt` | yes: from 7 m/s | this folder's code + [`../gallop_sprint/`](../gallop_sprint/README.md) (`code.patch`, stages, export) |
+| `stride_nominal.pt`, `stride_recovery.pt`, `stride_sprint_conf_{0,1,2}.pt` | no (the gallop takes the nominal slot; recovery and the sprint gate are off) | not kept (see "What was left out") |
 
-Start with the [Stride model card](submission/MODEL_CARD.md) for the design,
-training and limitations. Its results describe the original release and its
-test conditions. For the newer optional candidate, see
-[Stride stability v1](../../policy/alternatives/stride_stability_v1/README.md).
-The combined team default remains unchanged.
+## Folders
 
-## 02 — Find the right folder
-
-Paths below are relative to this folder.
-
-| Folder | What it contains |
+| folder | what it holds |
 |---|---|
-| [submission/](submission/) | Stride's historical model card, actor settings and verification records. The repository's top-level `submission/` is the combined team policy. |
-| [lineage/](lineage/README.md) | Training history: starting models, stage settings, saved code and which results were selected. Follow the two guides below. |
-| [iterations/stride_control/](iterations/stride_control/) | The policy and training task: observations, rewards, commands, actor selection and historical benchmarks. |
-| [scripts/stride_control/](scripts/stride_control/) | Commands to train, export (save a runnable policy), evaluate and verify Stride. |
-| [tests/stride_control/](tests/stride_control/) | Checks for individual parts of Stride's implementation. |
-| [backtester/](backtester/README.md) | Historical evaluation runner, measurements and framework checks. This is a partial copy; use PR #22 for new comparisons. |
-| [xterra_loco/](xterra_loco/) | Stride-specific versions of shared robot and deployment files used by this training tree. |
+| [iterations/stride_control/](iterations/stride_control/) | the training task: observations, rewards, commands, actor selection, benchmark suite definitions |
+| [scripts/stride_control/](scripts/stride_control/README.md) | train, export (`export.py`), grip-classifier data and training, benchmarks |
+| [xterra_loco/](xterra_loco/) | Stride's versions of the shared robot and deployment files |
+| [lineage/](lineage/README.md) | the training stages behind `stride_robust.pt` and the grip classifiers: settings, saved source, experiment records |
+| [submission/](submission/README.md) | Stride's own model card and actor settings (pose, robust); `router_build/` reads its yamls |
 
-## 03 — Follow the training history
+This folder is an overlay (added or changed files only) on the starter code, not a standalone checkout. To train,
+lay it over a separate checkout of `main`, then restore the files stored once elsewhere:
 
-1. [V2 ancestry](lineage/stride_control_v2/README.md): earlier checkpoints,
-   control, sprint and terrain training, plus grip classifiers.
-2. [V3 development](lineage/stride_control_v3/README.md): sprint refinement,
-   a separate recovery branch, sprint-confidence classifiers and final assembly.
+```bash
+bash scripts/restore_copies.sh outer_policy_training/stride_v3/   # from the repository root
+```
 
-The flow is **starting models → training stages → selected actors and classifiers
-→ combined Stride policy → verification**. Sprint and recovery have separate
-training branches; they are not one continuous training run.
-
-## 04 — Use Stride or evaluate it
-
-The current Stride networks are in [policy/nets/](../../policy/nets/).
-To rebuild **Stride alone**, run from the repository root:
+To rebuild Stride on its own from `policy/nets/` (its actors and arbitration, without the team's outer routes):
 
 ```bash
 python -I policy/split_stride.py join policy/nets /tmp/stride_v3.pt
 ```
 
-Use it with [deploy.yaml](../../submission/deploy.yaml). This export contains
-Stride's own actors and selection logic; it does not include the team's outer
-slow/gallop routes or torque clamp. See [policy/README.md](../../policy/README.md)
-for the full combined policy.
-
-For new comparisons, use [PR #22's realism backtester](https://github.com/platipusperry13/xterra-central/pull/22).
-Enable the agreed sensing and delay options explicitly: they are off by default.
-Report ideal, realistic and hard conditions separately.
-
-## Additional inherited folders
-
-- [docs/](docs/README.md): see its guide for contents and restoration.
-- [iterations/](iterations/README.md): see its guide for contents and restoration.
-- [scripts/](scripts/README.md): see its guide for contents and restoration.
-- [submission/](submission/README.md): see its guide for contents and restoration.
-- [tests/](tests/README.md): see its guide for contents and restoration.
-- [xterra_loco/](xterra_loco/README.md): see its guide for contents and restoration.
-
-# MISC
-
-Technical references and reconstruction details:
-
-- **Renamed historical stages:** see the [lineage path map](lineage/path_renames.json).
-  Saved run records retain original identifiers; guides and verification scripts
-  use the current paths.
-
-- **Original Stride release:** branch `stride-control/version-3`, commit
-  [`d38256b3101e325fb989ae473565c5151772f811`](https://github.com/platipusperry13/xterra-central/tree/d38256b3101e325fb989ae473565c5151772f811).
-- **Required evaluator:** branch `backtester/version-3`, commit
-  [`4cca37f2af62af951bae3a9d9590dd941a06e661`](https://github.com/platipusperry13/xterra-central/tree/4cca37f2af62af951bae3a9d9590dd941a06e661).
-  Organisers' physics is 0.5 ms RK4. Sensing presets and motor laws must also match
-  when comparing results.
-- **Network checksums:** [policy/nets/SHA256SUMS](../../policy/nets/SHA256SUMS).
-  The five actors and six classifiers are the files named `stride_*.pt`.
-- **Historical reconstruction:** this folder is an overlay (only added or changed
-  files), not a standalone training checkout. For historical retraining, use a
-  separate checkout of the original release and follow its model card. Saved
-  stage code and settings describe what each stage actually used.
-- **Deduplicated files:** [COPIES.tsv](../../COPIES.tsv) lists copies stored
-  elsewhere in this repository. From the repository root, restore this subtree
-  with:
-
-  ```bash
-  bash scripts/restore_copies.sh outer_policy_training/stride_v3/
-  ```
-
-- **Artifacts kept on the original release branch:** raw stage checkpoints,
-  classifier datasets and the original `submission/final.pt` / `final_weights.pt`.
-  The restore command above does not download those artifacts.
+## What was left out
+The training records of the networks `final.pt` does not use (the control actor in the nominal slot, the original
+sprint line, recovery and the sprint-confidence classifiers), the release's verification records, its partial
+backtester copy, unit tests and recorded benchmark results. None of them is needed to retrain or re-export the
+networks above.
 
 ## Files restored from COPIES
 
-These files belong here but are stored once elsewhere. The restore command in
-the Stride entry guide recreates them at these paths with verified bytes.
+These files belong here but are stored once elsewhere; the restore command above recreates them with verified bytes.
 
 | Restored filename | Stored copy |
 |---|---|

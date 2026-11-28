@@ -18,22 +18,9 @@ Command-line tools used to train, export and check Stride.
 | [scorecard_dhav1w.py](scorecard_dhav1w.py) | Team scorecard for DHAV-1W high-speed policies. |
 | [sim2sim_mujoco_dhav1w.py](sim2sim_mujoco_dhav1w.py) | Sim2sim driver for DHAV-1W (wheeled) PPO policies in MuJoCo. |
 
-## 03 — How to use this folder
-
-Use the file map to locate the implementation or evidence you need. For current
-policy assembly and the required PR #22 evaluation baseline, start at the Stride
-folder guide. This historical subtree needs the original repository dependencies.
-
 ## Additional inherited folders
 
 - [mjlab/](mjlab/README.md): see its guide for contents and restoration.
-
-# MISC
-
-Saved experiment records retain their original run IDs and paths. Current stage
-names are mapped in the lineage rename record. Python package names, checkpoint
-filenames and saved source code retain their original meanings. See the Stride
-entry guide for file restoration and the complete historical checkout.
 
 ## Files restored from COPIES
 
