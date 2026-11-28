@@ -21,7 +21,7 @@ Where everything is, what it is for, and which folder to open for a given questi
 final.pt  (no torque clamp; `{"clamp_on": true}` in policy/tree.py adds one)
 └─ SpeedBands: the gallop drives 2.5-6.5 m/s, the outer policy elsewhere ...... policy/blocks.py
    ├─ gallop ............................................................ policy/nets/gallop.pt
-   │     trained in gallop_chain/stages/01-03, then gallop_chain/sideways_retrain/ (04-13)
+   │     trained in gallop_chain/stages/ (01-13)
    └─ outer policy: slow net below 2.5 m/s, Stride v3 above 3.0 m/s, and for reverse and pose
       ├─ slow net, calm ................................................. policy/nets/slow_calm.pt
       │     trained in outer_policy_training/slow_net_sideways/ (7 stages)
@@ -38,7 +38,7 @@ The switching rules hold no trained weights; they are all in `policy/blocks.py`.
 |---|---|
 | `submission/` | what is evaluated: `final.pt`, `final_weights.pt` (the gallop's raw checkpoint), `deploy.yaml`, `agent.yaml`, `MODEL_CARD.md` |
 | `policy/` | the policy's source: `nets/` (each network once), `blocks.py` (switching), `tree.py` (layout and settings), `build.py` (rebuild and check), `clamp_consts.py` / `.json` (the measured actuator curve), `split_stride.py` (Stride v3 into its 11 networks and back), `training/` (the two networks trained for this policy) |
-| `gallop_chain/` | how the gallop was trained: `stages/01_…` to `14_…` (the original chain), `sideways_retrain/04_…` to `13_…` (stages 04-13 re-run with sideways tracking: the gallop in `final.pt`), one folder per stage with its checkpoint, `params/`, `STAGE.md` and, where the code differed, `code.patch`; `legs_only_trainer/` (the legs-only trainer of stages 01-03, wheels held still) |
+| `gallop_chain/` | how the gallop was trained: `stages/01_…` to `13_…` (04-13 with sideways tracking, whose code is in `sideways_retrain/`), one folder per stage with its checkpoint, `params/`, `STAGE.md` and, where the code differed, `code.patch`; `legs_only_trainer/` (the legs-only trainer of stages 01-03, wheels held still) |
 | `outer_policy_training/` | how the outer policy (slow net + Stride v3) was trained and chosen; treat it as its own repo root for the commands in its documents (see below) |
 | `iterations/` | training code of the gallop chain, one folder per experiment ([`iterations/README.md`](iterations/README.md)) |
 | `scripts/` | starter scripts (training, evaluation, `sim2sim_mujoco_dhav1w.py`, `export_final.py`), `chain/chain_stage.sh` (the driver of every chain stage), `restore_copies.sh` |
@@ -69,14 +69,10 @@ Its own copy of the code the outer policy trained with, because it and the gallo
 01_bound_from_scratch → 02_bound_to_gallop → 03_yaw_tracking → 04_wheels_freed_heading_features
 → 05_hard_conditions_motor_limits → 06_sprint_tilt_calf_limits → 07_stiff_knee → 08_speed_cap_7_sideways_tracking
 → 09_calf_limits_and_anchor_removed → 10_physics_2p5ms → 11_physics_2p5ms_continued → 12_commands_up_to_8p5
-→ 13_pushes_1p6 → 14_pushes_2p0_exported_gallop
-```
-
-**Gallop in `final.pt`** (`gallop_chain/sideways_retrain/`): from `03_yaw_tracking`, stages 04-13 again with sideways tracking:
-```
-03_yaw_tracking → 04_wheels_freed_heading_features → … → 12_commands_up_to_8p5
 → 13_pushes_1p6_exported_gallop  (= submission/final_weights.pt, exported as policy/nets/gallop.pt)
 ```
+
+Stages 04-13 ran with sideways tracking (`gallop_chain/sideways_retrain/`).
 
 **Slow net** (`outer_policy_training/slow_net/`):
 ```
@@ -129,9 +125,8 @@ Folders are named for what they hold. Older documents, logs and saved configs us
 | dt25 | `gallop_chain/stages/10_physics_2p5ms/` |
 | dt25b | `gallop_chain/stages/11_physics_2p5ms_continued/` |
 | cap85 | `gallop_chain/stages/12_commands_up_to_8p5/` |
-| push16 | `gallop_chain/stages/13_pushes_1p6/` |
-| push16to20 | `gallop_chain/stages/14_pushes_2p0_exported_gallop/` |
-| sg2_sfw … sg2_skp16 (sg2 = sideways gallop) | `gallop_chain/sideways_retrain/04_…` to `13_…` (each `STAGE.md` names its run) |
+| push16 | `gallop_chain/stages/13_pushes_1p6_exported_gallop/` |
+| sg2_sfw … sg2_skp16 (sg2 = sideways gallop) | `gallop_chain/stages/04_…` to `13_…` (each `STAGE.md` names its run) |
 | sideways v5lim, v6w5, it11_b, it16_c, it21b, spike600, spikepush600 | `outer_policy_training/slow_net_sideways/01_…` to `07_…` |
 | AT_sprint_skp16_s1, AT_sprint2_skp16_s2 | `outer_policy_training/gallop_sprint/01_…`, `02_…` |
 | **Other** | |
@@ -140,7 +135,7 @@ Folders are named for what they hold. Older documents, logs and saved configs us
 | router_v2 | `outer_policy_training/router_build/` |
 | stride_v3_training | `outer_policy_training/stride_v3/` |
 | legs_only (repo root) | `gallop_chain/legs_only_trainer/` |
-| 03_wheels_chain_end, 05_stronger_pushes, shove_net, shove_net_parent_new_robot_xml, 02_gallop_gap, 03_yaw_terms, 08_speed_cap_7_lateral_term, 14_pushes_1p6_to_2p0 | names used for one day before the current ones; same folders as above |
+| 03_wheels_chain_end, 05_stronger_pushes, shove_net, shove_net_parent_new_robot_xml, 02_gallop_gap, 03_yaw_terms, 08_speed_cap_7_lateral_term | names used for one day before the current ones; same folders as above |
 
 Code folders keep their experiment names (`iterations/it10_heading/`, `it16_sprint/`, …) because every saved
 `params/env.yaml` imports them by path; [`iterations/README.md`](iterations/README.md) says what each one is.

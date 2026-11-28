@@ -36,7 +36,7 @@ It writes `/tmp/out/final.pt` and `deploy.yaml` and prints the largest action di
 ## The networks
 | file | parameters | what it is | trained in |
 |---|---|---|---|
-| `gallop.pt` | 357k | transverse gallop on the legs with driven wheels, sideways tracking; `submission/final_weights.pt` exported, hips held to ±25° | `gallop_chain/stages/01-03` + `gallop_chain/sideways_retrain/` |
+| `gallop.pt` | 357k | transverse gallop on the legs with driven wheels, sideways tracking; `submission/final_weights.pt` exported, hips held to ±25° | `gallop_chain/stages/` |
 | `slow_calm.pt` | 357k | spikepush600 retrained with sideways tracking, the low-speed net; hips held to ±25° | `outer_policy_training/slow_net_sideways/` |
 | `slow_shove.pt` | 357k | hh400: spikepush600 re-run on the current `dhav1w.xml`, then 400 more iterations with heading-hold -4.0. On its own it falls on wet marble, so it drives only during shoves | `policy/training/slow_shove_01_retrained_current_robot/`, `policy/training/slow_shove_02_final/` |
 | `stride_nominal.pt` | 357k | Stride v2's control actor; not used by default (`stride_nominal_net` puts the gallop in its slot) | `outer_policy_training/stride_v3/` |
@@ -53,7 +53,7 @@ The five actors keep a heading filter and have `reset()`; the classifiers are st
 
 **Exports.** Each actor file is an export of a training checkpoint:
 ```bash
-python iterations/it10_heading/make_submission.py submission/final_weights.pt gallop_chain/sideways_retrain/13_pushes_1p6_exported_gallop/params gallop --sym 0 --vx 8.5
+python iterations/it10_heading/make_submission.py submission/final_weights.pt gallop_chain/stages/13_pushes_1p6_exported_gallop/params gallop --sym 0 --vx 8.5
 python iterations/it10_heading/make_submission.py policy/training/slow_shove_02_final/model_400.pt policy/training/slow_shove_02_final/params hh400 --add_gI 12 --vx 7.0
 python iterations/it10_heading/make_submission.py outer_policy_training/slow_net_sideways/07_pushes_1p6_exported_slow_calm/model_600.pt outer_policy_training/slow_net_sideways/07_pushes_1p6_exported_slow_calm/params slow --sym 0 --vx 7.0
 # stride_sprint: outer_policy_training/gallop_sprint/02_sprint_longer_calf_free_exported_stride_sprint/STAGE.md, "Export"
