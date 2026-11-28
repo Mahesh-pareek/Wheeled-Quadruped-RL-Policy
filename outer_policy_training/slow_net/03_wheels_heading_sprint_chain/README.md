@@ -30,5 +30,5 @@ The tree was copied from the run's training folder, whose last code edit came be
 comments, docstrings, names and machine paths were cleaned (Python files whose text changed were checked to have
 identical syntax trees, ignoring comments and docstrings); the stage-script folder is `scripts/chain/`; job-submission
 files are left out. If the root code is edited later, the rebuild reports the changed files as FAILED.
-Overrides that matter for training: older `iterations/self_clearance.py`, `iterations/hard_conditions.py`, `iterations/it17_fastcap/commands.py`, `iterations/eval_ckpt.py`, `xterra_loco/deploy/mjlab_writer.py` and the chain's `scripts/chain/chain_stage.sh`. The rest (older simulator driver, scene files, README, warm-start params,
+Overrides that matter for training: older `iterations/self_clearance.py`, `iterations/hard_conditions.py`, `iterations/it17_fastcap/commands.py`, `xterra_loco/deploy/mjlab_writer.py` and the chain's `scripts/chain/chain_stage.sh`. The rest (older simulator driver, scene files, README, warm-start params,
 `requirements.txt` without Pillow, `pyproject.toml` without the `iterations` package) are not used by training.

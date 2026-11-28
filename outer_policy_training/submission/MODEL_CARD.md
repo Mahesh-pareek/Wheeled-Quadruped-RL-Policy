@@ -33,7 +33,7 @@ iterations with stronger training pushes, ±1.6 instead of ±1.1 m/s (`XT_PUSH_X
 router uses this net only at 2.5 m/s and below, where shoves were its weak spot. Checkpoints 200 / 400 / 600 / 800 were
 each built into the router and run on the whole arena; 600 had the fewest falls.
 
-**Fast net, Stride v3** (`router_build/inputs/stride_v3`): byte-identical to `submission/final.pt` on the `stride-control/version-3_2026-11-11_02-04-57` branch, wrapped by
+**Fast net, Stride v3** (`router_build/inputs/stride_v3`): byte-identical to Stride v3's released `final.pt`, wrapped by
 `router_build/build/stride_retry.py --step_warmup 75 --retry_s 1.5`. Stride's low-confidence recovery route (above a 7 m/s request,
 10 ticks of filtered sprint score < 0.35 -> 3 s at 3 m/s) used to fire after any command step above 7 (the score is an
 EMA that starts near 0 after a stand), and the slow gait kept it locked at 3.7-4.7 m/s. The wrapper suppresses that

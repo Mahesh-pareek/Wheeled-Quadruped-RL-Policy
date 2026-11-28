@@ -40,7 +40,7 @@ With the released Stride file this gave the F2 router's shipped file's weights, 
 ## Folders
 | path | what |
 |---|---|
-| `inputs/stride_v3/` | the fast net's yamls and model card (stored once in `stride_v3/submission/`, put back by `scripts/restore_copies.sh`). The released network (`submission/final.pt` on the `stride-control/version-3_2026-11-11_02-04-57` branch, md5 913ed761) is stored split in `policy/nets/stride_*.pt` |
+| `inputs/stride_v3/` | the fast net's yamls and model card (stored once in `stride_v3/submission/`, put back by `scripts/restore_copies.sh`). The released network (Stride v3's released `final.pt`, md5 913ed761) is stored split in `policy/nets/stride_*.pt` |
 | `inputs/spikepush600/` | the slow net's deploy.yaml (vx -0.5..7.0). The exported network (md5 2fa46a89, debug info stripped) is `policy/nets/slow_calm.pt` |
 | `../slow_net/05_pushes_1p6_exported_slow_calm/` | its training checkpoint, params, exact code and README (recipe, pick, retrain, export) |
 | `../slow_net/04_spike_thigh_clearance/` | its parent (the slow net of router v1 / v2), same layout |

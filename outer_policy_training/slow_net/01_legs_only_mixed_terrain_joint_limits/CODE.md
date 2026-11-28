@@ -6,7 +6,7 @@
 | `code/` | the legs-only task code of this run: `register.py`, `train.py`, `acs_command.py`, `speed_curriculum.py`, `wheel_lock.py`, `play.py`, `scripts/` |
 
 **How exact:** reconstructed. The launcher did not save code snapshots at this version, so `code/` was rebuilt
-from file-history backups of the working copy (same files as `iterations/legs_v5lim/` on the `legs-only-locked/version-6w5_2026-11-04_22-06-35` branch, with names, machine-specific
+from file-history backups of the working copy (same files as the run's own `iterations/legs_v5lim/` folder, with names, machine-specific
 wording and the job file removed). Checked: `../02_legs_only_no_veering/code/verify_cfg.py` rebuilds the task from `code/` on this
 repo's shared code and compares it with `params/env.yaml`: 31 of 31 reward terms, wheel armature, wheel action scale
 and curriculum match. Function bodies and `scripts/train_legs_only.sh` are not covered by that check.

@@ -7,7 +7,7 @@ Where everything is, what it is for, and which folder to open for a given questi
 | I want to… | Open |
 |---|---|
 | use the policy | `submission/final.pt` (TorchScript) with `submission/deploy.yaml`; what it is and cannot do: `submission/MODEL_CARD.md` |
-| compare the optional stability version with the default | [Stride stability v1](policy/alternatives/stride_stability_v1/README.md); select its model explicitly, the default is unchanged |
+| compare the optional stability version with the default | [Stride stability v1](policy/stride_stability_v1/README.md); select its model explicitly, the default is unchanged |
 | see how the policy is put together | `policy/README.md` (the tree of networks and switches), `policy/tree.py` (every number in `SETTINGS`) |
 | rebuild `final.pt` and check it | `python -I policy/build.py /tmp/out --check submission/final.pt` (prints the largest action difference, 0) |
 | know where a network was trained | the table in `policy/README.md`, then the training folder it names (below) |
@@ -94,7 +94,7 @@ Stages 04-13 ran with sideways tracking (`gallop_chain/sideways_retrain/`).
 (`slow_shove_01_retrained_current_robot/`), then `slow_shove_02_final/` (exported as `policy/nets/slow_shove.pt`).
 
 **Stride v3** (`outer_policy_training/stride_v3/`): the Stride networks `final.pt` still uses. The robust actor starts
-from the earlier it21 checkpoint, then prior control and terrain stages (`lineage/stride_control_v2/`); the grip
+from the earlier it21 checkpoint, then prior control and terrain stages (`lineage/`); the grip
 classifiers are in the same folder; pose is an export of it11 model 600. The sprint net is in `gallop_sprint/`.
 
 ## Names

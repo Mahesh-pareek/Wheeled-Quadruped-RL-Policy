@@ -1,6 +1,6 @@
 # policy: everything that makes `submission/final.pt`
 
-**Default unchanged.** An optional [Stride stability v1](alternatives/stride_stability_v1/README.md) is available for separate evaluation. Its files do not replace `submission/final.pt`; the tree below still describes the default.
+**Default unchanged.** An optional [Stride stability v1](stride_stability_v1/README.md) is available for separate evaluation. Its files do not replace `submission/final.pt`; the tree below still describes the default.
 
 `final.pt` is 14 trained networks (`nets/`) joined by switching rules that hold no trained weights (`blocks.py`). `tree.py` shows the whole tree in one place and holds every number it uses (`SETTINGS`). Each network is stored once; nothing in the repo duplicates it.
 

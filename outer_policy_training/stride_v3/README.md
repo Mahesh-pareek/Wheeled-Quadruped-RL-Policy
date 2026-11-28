@@ -9,8 +9,8 @@ folder is how those networks were trained and how they can be retrained or re-ex
 | network (`policy/nets/`) | used in `final.pt` | training record |
 |---|---|---|
 | `stride_pose.pt` | yes: crouch / pitch / roll commands | an export of the it11 model 600 checkpoint (`submission/experts/pose/`), no Stride training stage |
-| `stride_robust.pt` | yes: from terrain_low up, blended into sprint | `lineage/stride_control_v2/`: prior control → control warm start → terrain smoke 39 → terrain model 100 |
-| `stride_grip_{0,1,2}.pt` | yes: low grip caps robust's speed | `lineage/stride_control_v2/grip_classifiers/` (data from `data_generator_policy/`) |
+| `stride_robust.pt` | yes: from terrain_low up, blended into sprint | `lineage/`: prior control → control warm start → terrain smoke 39 → terrain model 100 |
+| `stride_grip_{0,1,2}.pt` | yes: low grip caps robust's speed | `lineage/grip_classifiers/` (data from `data_generator_policy/`) |
 | `stride_sprint.pt` | yes: from 7 m/s | this folder's code + [`../gallop_sprint/`](../gallop_sprint/README.md) (`code.patch`, stages, export) |
 | `stride_nominal.pt`, `stride_recovery.pt`, `stride_sprint_conf_{0,1,2}.pt` | no (the gallop takes the nominal slot; recovery and the sprint gate are off) | not kept (see "What was left out") |
 

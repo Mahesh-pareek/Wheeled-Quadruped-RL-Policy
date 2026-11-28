@@ -4,7 +4,7 @@
 shows the ±1.6 push range). The slow net in `submission/final.pt` (`policy/nets/slow_calm.pt`) is its sideways re-run, `../../slow_net_sideways/07_pushes_1p6_exported_slow_calm/`.
 
 ## Recipe
-- **Parent:** `../04_spike_thigh_clearance/model_600.pt`.
+- **Parent:** `../04_spike_thigh_clearance/model_600.pt` (not stored).
 - **Recipe:** spike600's recipe plus one knob, `XT_PUSH_XY=1.6`: the random push velocity range in x and y goes from
   ±1.1 to ±1.6 m/s (the arena's 300 N x 0.15 s shove on the ~33 kg robot is about 1.4 m/s). The router uses this net
   only at 2.5 m/s and below, where spike600 was weakest to shoves.

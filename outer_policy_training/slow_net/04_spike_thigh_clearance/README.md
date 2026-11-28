@@ -4,7 +4,7 @@
 routers.
 
 ## Recipe
-- **Parent:** `../03_wheels_heading_sprint_chain/model_1600.pt`.
+- **Parent:** `../03_wheels_heading_sprint_chain/model_1600.pt` (not stored).
 - **Recipe:** it21_b's recipe unchanged (it20_cheetah task, 7.0 m/s ceiling, hard knobs XTH_MOTOR_MIN 0.85 / LOWGRIP
   0.25 / SIDECOLL -5 / SIDECLEAR -1 / HEAVY 0.2, XTC_W -1.0, anchor to the parent 1.0 -> 0.2 over 300 iterations, LR
   1e-4) plus one knob, `XTC_SPIKE=1` (`iterations/self_clearance.py`): the 8 trunk-front-spike x front-thigh pairs are

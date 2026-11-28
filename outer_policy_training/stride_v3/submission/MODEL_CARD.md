@@ -1,5 +1,10 @@
 # Stride Control v3
 
+> Stride v3's own release card, kept as written. Several files it names were left out of this repository because
+> `final.pt` does not need them: `lineage/stride_control_v3/`, `verification/`, `results/`, `review.json`, `tests/`
+> and the release's verification scripts (see `../README.md`, "What was left out"). Commands that use them do not
+> run here. The Stride networks `final.pt` uses and their training record are listed in `../README.md`.
+
 This is the frozen candidate 06: a faster sprint actor with a separate rough-ground
 recovery actor, retaining v2's lower-speed and pose controllers. It is a local
 simulation submission, not an official leaderboard result or hardware validation.

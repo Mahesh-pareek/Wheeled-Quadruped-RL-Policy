@@ -21,7 +21,7 @@ Use the restoration command in the Stride entry guide from the repository root.
 It copies the listed files here and verifies their hashes. This does not fetch
 raw learner checkpoints or provide an independently runnable training environment.
 
-# MISC
+## Notes
 
 The listed source paths come from COPIES.tsv. Configuration values, source bytes
 and original filenames are preserved. Historical README copies refer to the
