@@ -1,0 +1,307 @@
+{
+ "name": "L0b_hard",
+ "schema_version": 2,
+ "split": "arena",
+ "scenarios": [
+  {
+   "category": "arena",
+   "model": "arena/scenes/hard0.xml",
+   "cmd_vel": [
+    3,
+    0,
+    0
+   ],
+   "duration_s": 12,
+   "sim_timestep": 0.005,
+   "terminate_on_safety": true,
+   "randomize": {
+    "payload_kg": [
+     0,
+     5
+    ],
+    "payload_com_x": [
+     -0.07,
+     0.07
+    ],
+    "payload_com_y": [
+     -0.07,
+     0.07
+    ],
+    "payload_com_z": [
+     0.1,
+     0.24
+    ],
+    "friction_scale": [
+     0.35,
+     1.25
+    ],
+    "actuator_scale": [
+     0.85,
+     1.0
+    ],
+    "sensor_std": {
+     "base_ang_vel": [
+      0,
+      0.02
+     ],
+     "joint_vel_rel": [
+      0,
+      0.08
+     ]
+    },
+    "sensor_bias": {
+     "joint_pos_rel": [
+      -0.005,
+      0.005
+     ]
+    }
+   },
+   "id": "hard0_cruise3",
+   "coverage_bounds_m": [
+    -19.0,
+    19.0,
+    -19.0,
+    19.0
+   ]
+  },
+  {
+   "category": "arena",
+   "model": "arena/scenes/hard0.xml",
+   "cmd_vel": [
+    6,
+    0,
+    0
+   ],
+   "duration_s": 10,
+   "sim_timestep": 0.005,
+   "terminate_on_safety": true,
+   "randomize": {
+    "payload_kg": [
+     0,
+     5
+    ],
+    "payload_com_x": [
+     -0.07,
+     0.07
+    ],
+    "payload_com_y": [
+     -0.07,
+     0.07
+    ],
+    "payload_com_z": [
+     0.1,
+     0.24
+    ],
+    "friction_scale": [
+     0.35,
+     1.25
+    ],
+    "actuator_scale": [
+     0.85,
+     1.0
+    ],
+    "sensor_std": {
+     "base_ang_vel": [
+      0,
+      0.02
+     ],
+     "joint_vel_rel": [
+      0,
+      0.08
+     ]
+    },
+    "sensor_bias": {
+     "joint_pos_rel": [
+      -0.005,
+      0.005
+     ]
+    }
+   },
+   "id": "hard0_fast6",
+   "coverage_bounds_m": [
+    -19.0,
+    19.0,
+    -19.0,
+    19.0
+   ]
+  },
+  {
+   "category": "arena",
+   "model": "arena/scenes/hard0.xml",
+   "cmd_vel": [
+    8,
+    0,
+    0
+   ],
+   "duration_s": 10,
+   "sim_timestep": 0.005,
+   "terminate_on_safety": true,
+   "randomize": {
+    "payload_kg": [
+     0,
+     5
+    ],
+    "payload_com_x": [
+     -0.07,
+     0.07
+    ],
+    "payload_com_y": [
+     -0.07,
+     0.07
+    ],
+    "payload_com_z": [
+     0.1,
+     0.24
+    ],
+    "friction_scale": [
+     0.35,
+     1.25
+    ],
+    "actuator_scale": [
+     0.85,
+     1.0
+    ],
+    "sensor_std": {
+     "base_ang_vel": [
+      0,
+      0.02
+     ],
+     "joint_vel_rel": [
+      0,
+      0.08
+     ]
+    },
+    "sensor_bias": {
+     "joint_pos_rel": [
+      -0.005,
+      0.005
+     ]
+    }
+   },
+   "id": "hard0_full8",
+   "coverage_bounds_m": [
+    -19.0,
+    19.0,
+    -19.0,
+    19.0
+   ]
+  },
+  {
+   "category": "arena",
+   "model": "arena/scenes/hard0.xml",
+   "cmd_vel": [
+    2.5,
+    0,
+    0.6
+   ],
+   "duration_s": 12,
+   "sim_timestep": 0.005,
+   "terminate_on_safety": true,
+   "randomize": {
+    "payload_kg": [
+     0,
+     5
+    ],
+    "payload_com_x": [
+     -0.07,
+     0.07
+    ],
+    "payload_com_y": [
+     -0.07,
+     0.07
+    ],
+    "payload_com_z": [
+     0.1,
+     0.24
+    ],
+    "friction_scale": [
+     0.35,
+     1.25
+    ],
+    "actuator_scale": [
+     0.85,
+     1.0
+    ],
+    "sensor_std": {
+     "base_ang_vel": [
+      0,
+      0.02
+     ],
+     "joint_vel_rel": [
+      0,
+      0.08
+     ]
+    },
+    "sensor_bias": {
+     "joint_pos_rel": [
+      -0.005,
+      0.005
+     ]
+    }
+   },
+   "id": "hard0_turn",
+   "coverage_bounds_m": [
+    -19.0,
+    19.0,
+    -19.0,
+    19.0
+   ]
+  },
+  {
+   "category": "arena",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+   "cmd_vel": [
+    8,
+    0,
+    0
+   ],
+   "duration_s": 12,
+   "sim_timestep": 0.005,
+   "terminate_on_safety": true,
+   "randomize": {
+    "payload_kg": [
+     0,
+     5
+    ],
+    "payload_com_x": [
+     -0.07,
+     0.07
+    ],
+    "payload_com_y": [
+     -0.07,
+     0.07
+    ],
+    "payload_com_z": [
+     0.1,
+     0.24
+    ],
+    "friction_scale": [
+     0.35,
+     1.25
+    ],
+    "actuator_scale": [
+     0.85,
+     1.0
+    ],
+    "sensor_std": {
+     "base_ang_vel": [
+      0,
+      0.02
+     ],
+     "joint_vel_rel": [
+      0,
+      0.08
+     ]
+    },
+    "sensor_bias": {
+     "joint_pos_rel": [
+      -0.005,
+      0.005
+     ]
+    }
+   },
+   "id": "flat_full8"
+  }
+ ],
+ "notes": "policy-arena adversary level built from L0b_hard.spec.json"
+}

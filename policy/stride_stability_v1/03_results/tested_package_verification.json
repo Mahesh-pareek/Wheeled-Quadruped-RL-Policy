@@ -1,0 +1,7 @@
+{
+  "sha256": "a4a5828e3f5fa54f6e9a9895ab30f3c107a2983aa1b51c698197f9f8982aff82",
+  "parameter_tensors_exact": 116,
+  "mixed_command_replay_exact_frames": 500,
+  "max_action_difference": 0.0,
+  "local_final_pt_is_exact_hpc_tested_archive": true
+}

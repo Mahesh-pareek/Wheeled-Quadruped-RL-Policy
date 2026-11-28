@@ -1,0 +1,12 @@
+{
+  "official_commit": "4cca37f2af62af951bae3a9d9590dd941a06e661",
+  "tracked_source_files_matched": 247,
+  "mismatches": [],
+  "team_suite_scene_commit": "72c60b2dc742cdf9e3abd6c0fd61d5db6f5723b8",
+  "measured_overrides": [
+    "backtester/runner.py",
+    "scripts/_actuator.py",
+    "scripts/_measured_motor.py",
+    "scripts/sim2sim_mujoco_dhav1w.py"
+  ]
+}

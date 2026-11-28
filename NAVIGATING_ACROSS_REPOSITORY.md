@@ -1,0 +1,151 @@
+# Navigating across the repository
+
+Where everything is, what it is for, and which folder to open for a given question. Paths are from the repo root.
+
+## Start here
+
+| I want to… | Open |
+|---|---|
+| use the policy | `submission/final.pt` (TorchScript) with `submission/deploy.yaml`; what it is and cannot do: `submission/MODEL_CARD.md` |
+| compare the optional stability version with the default | [Stride stability v1](policy/stride_stability_v1/README.md); select its model explicitly, the default is unchanged |
+| see how the policy is put together | `policy/README.md` (the tree of networks and switches), `policy/tree.py` (every number in `SETTINGS`) |
+| rebuild `final.pt` and check it | `python -I policy/build.py /tmp/out --check submission/final.pt` (prints the largest action difference, 0) |
+| know where a network was trained | the table in `policy/README.md`, then the training folder it names (below) |
+| retrain a stage | its folder's `README.md` or `STAGE.md`: parent checkpoint, exact settings, code patch, command |
+| look up an experiment name (`it10_heading`, `it17_a`, `v6w5`, …) | [Names](#names) below |
+| find a file that seems missing | `COPIES.tsv` (byte-identical copies are stored once; `bash scripts/restore_copies.sh [folder]` puts them back) |
+
+## What `final.pt` is made of
+
+```
+final.pt  (no torque clamp; `{"clamp_on": true}` in policy/tree.py adds one)
+└─ SpeedBands: the gallop drives 2.5-6.5 m/s, the outer policy elsewhere ...... policy/blocks.py
+   ├─ gallop ............................................................ policy/nets/gallop.pt
+   │     trained in gallop_chain/stages/ (01-13)
+   └─ outer policy: slow net below 2.5 m/s, Stride v3 above 3.0 m/s, and for reverse and pose
+      ├─ slow net, calm ................................................. policy/nets/slow_calm.pt
+      │     trained in outer_policy_training/slow_net_sideways/ (7 stages)
+      ├─ slow net, shove (drives only while the gyro reports a shove) .. policy/nets/slow_shove.pt
+      │     trained in policy/training/slow_shove_02_final/
+      └─ Stride v3 (11 networks) ........................................ policy/nets/stride_*.pt
+            trained with outer_policy_training/stride_v3/; the sprint net in outer_policy_training/gallop_sprint/
+```
+The switching rules hold no trained weights; they are all in `policy/blocks.py`.
+
+## Top-level folders
+
+| path | what it is |
+|---|---|
+| `submission/` | what is evaluated: `final.pt`, `final_weights.pt` (the gallop's raw checkpoint), `deploy.yaml`, `agent.yaml`, `MODEL_CARD.md` |
+| `policy/` | the policy's source: `nets/` (each network once), `blocks.py` (switching), `tree.py` (layout and settings), `build.py` (rebuild and check), `clamp_consts.py` / `.json` (the measured actuator curve), `split_stride.py` (Stride v3 into its 11 networks and back), `training/` (the two networks trained for this policy) |
+| `gallop_chain/` | how the gallop was trained: `stages/01_…` to `13_…` (04-13 with sideways tracking, whose code is in `sideways_retrain/`), one folder per stage with its checkpoint, `params/`, `STAGE.md` and, where the code differed, `code.patch`; `legs_only_trainer/` (the legs-only trainer of stages 01-03, wheels held still) |
+| `outer_policy_training/` | how the outer policy (slow net + Stride v3) was trained and chosen; treat it as its own repo root for the commands in its documents (see below) |
+| `iterations/` | training code of the gallop chain, one folder per experiment ([`iterations/README.md`](iterations/README.md)) |
+| `scripts/` | starter scripts (training, evaluation, `sim2sim_mujoco_dhav1w.py`, `export_final.py`), `chain/chain_stage.sh` (the driver of every chain stage), `restore_copies.sh` |
+| `xterra_loco/` | the starter code: robot model (`mjlab/assets/dhav1w/`), runner, task configs, rewards, terrains |
+| `COPIES.tsv` | files stored once: each removed copy, its sha256 and the file it equals |
+| `README.md`, `xTerra Robotics.pdf`, `docs/`, `TEST.md`, `licenses/` | the organisers' starter material: problem statement, reading list, contract |
+
+## Inside `outer_policy_training/`
+
+Its own copy of the code the outer policy trained with, because it and the gallop chain changed the same files in different ways. Run its documented commands from inside it (`cd outer_policy_training`).
+
+| path | what it is |
+|---|---|
+| `slow_net/` | code and recipes of the original slow-net lineage, five stages (speed bands v2's slow net; checkpoints not stored) ([`slow_net/README.md`](outer_policy_training/slow_net/README.md)); `rebuild_tree.sh <stage>` rebuilds a stage's exact code and checks it against its `TREE.sha256` |
+| `slow_net_sideways/` | the slow net in `final.pt`: `slow_net/`'s lineage re-run with sideways tracking, seven stages ([`README.md`](outer_policy_training/slow_net_sideways/README.md)) |
+| `gallop_sprint/` | the sprint net in `final.pt`: Stride v3's sprint recipe from the sideways gallop, two stages and `code.patch` ([`README.md`](outer_policy_training/gallop_sprint/README.md)) |
+| `router_build/` | how the slow net and Stride v3 were first joined into one file (`build/`, `inputs/`); `policy/blocks.py` now does the same with identical actions |
+| `stride_v3/` | Stride v3's training and export code as an overlay on the starter code, with `lineage/` (the stages behind the robust actor and the grip classifiers) and `submission/` (its model card, pose and robust settings) |
+| `arena/` | the arena levels and scorer used to choose between candidates |
+| `backtester/` | the evaluation package the arena runs |
+| `submission/` | the outer policy's own model card, glossary of terms, and yamls |
+| `iterations/`, `scripts/`, `xterra_loco/` | the code versions its training used ([`iterations/README.md`](outer_policy_training/iterations/README.md)) |
+
+## Lineages
+
+**Gallop** (`gallop_chain/stages/`), each stage warm-started from the one before:
+```
+01_bound_from_scratch → 02_bound_to_gallop → 03_yaw_tracking → 04_wheels_freed_heading_features
+→ 05_hard_conditions_motor_limits → 06_sprint_tilt_calf_limits → 07_stiff_knee → 08_speed_cap_7_sideways_tracking
+→ 09_calf_limits_and_anchor_removed → 10_physics_2p5ms → 11_physics_2p5ms_continued → 12_commands_up_to_8p5
+→ 13_pushes_1p6_exported_gallop  (= submission/final_weights.pt, exported as policy/nets/gallop.pt)
+```
+
+Stages 04-13 ran with sideways tracking (`gallop_chain/sideways_retrain/`).
+
+**Slow net, original lineage** (`outer_policy_training/slow_net/`, code and recipes; `slow_net_sideways/` re-ran it for `final.pt`):
+```
+01_legs_only_mixed_terrain_joint_limits → 02_legs_only_no_veering → 03_wheels_heading_sprint_chain
+→ 04_spike_thigh_clearance → 05_pushes_1p6_exported_slow_calm
+```
+
+**Slow net in `final.pt`** (`outer_policy_training/slow_net_sideways/`):
+```
+01_legs_only_mixed_terrain_joint_limits → 02_legs_only_no_veering → 03_wheels_freed_heading_hard_conditions
+→ 04_sprint_tilt_calf_limits_stock_rewards → 05_fast_cap_and_cheetah_stages → 06_spike_thigh_clearance
+→ 07_pushes_1p6_exported_slow_calm  (exported as policy/nets/slow_calm.pt)
+```
+
+**Sprint net in `final.pt`** (`outer_policy_training/gallop_sprint/`): gallop stage 13 → `01_sprint_from_sideways_gallop`
+→ `02_sprint_longer_calf_free_exported_stride_sprint` (exported as policy/nets/stride_sprint.pt).
+
+**Shove net** (`policy/training/`): the slow-net lineage retrained on the current robot model
+(`slow_shove_01_retrained_current_robot/`), then `slow_shove_02_final/` (exported as `policy/nets/slow_shove.pt`).
+
+**Stride v3** (`outer_policy_training/stride_v3/`): the Stride networks `final.pt` still uses. The robust actor starts
+from the earlier it21 checkpoint, then prior control and terrain stages (`lineage/`); the grip
+classifiers are in the same folder; pose is an export of it11 model 600. The sprint net is in `gallop_sprint/`.
+
+## Names
+
+Folders are named for what they hold. Older documents, logs and saved configs use the run names; this maps them.
+
+| run name | folder |
+|---|---|
+| **Slow net** | |
+| v5lim | `outer_policy_training/slow_net/01_legs_only_mixed_terrain_joint_limits/` |
+| v6w5 | `outer_policy_training/slow_net/02_legs_only_no_veering/` |
+| it21b (end of it10_sfw, it11_b, it16_c, it17_a, it18_f, it21_b) | `outer_policy_training/slow_net/03_wheels_heading_sprint_chain/` |
+| spike600 | `outer_policy_training/slow_net/04_spike_thigh_clearance/` |
+| spikepush600 | `outer_policy_training/slow_net/05_pushes_1p6_exported_slow_calm/` |
+| **Shove net** | |
+| spikepush600_newxml | `policy/training/slow_shove_01_retrained_current_robot/` |
+| hh400 | `policy/training/slow_shove_02_final/` |
+| **Gallop** | |
+| bound_sym | `gallop_chain/stages/01_bound_from_scratch/` |
+| gallop_ft | `gallop_chain/stages/02_bound_to_gallop/` |
+| gallop_yaw | `gallop_chain/stages/03_yaw_tracking/` |
+| it10_sfw | `gallop_chain/stages/04_wheels_freed_heading_features/` |
+| it11_b | `gallop_chain/stages/05_hard_conditions_motor_limits/` |
+| it16_c | `gallop_chain/stages/06_sprint_tilt_calf_limits/` |
+| stiffknee | `gallop_chain/stages/07_stiff_knee/` |
+| it17_a | `gallop_chain/stages/08_speed_cap_7_sideways_tracking/` |
+| speed | `gallop_chain/stages/09_calf_limits_and_anchor_removed/` |
+| dt25 | `gallop_chain/stages/10_physics_2p5ms/` |
+| dt25b | `gallop_chain/stages/11_physics_2p5ms_continued/` |
+| cap85 | `gallop_chain/stages/12_commands_up_to_8p5/` |
+| push16 | `gallop_chain/stages/13_pushes_1p6_exported_gallop/` |
+| sg2_sfw … sg2_skp16 (sg2 = sideways gallop) | `gallop_chain/stages/04_…` to `13_…` (each `STAGE.md` names its run) |
+| sideways v5lim, v6w5, it11_b, it16_c, it21b, spike600, spikepush600 | `outer_policy_training/slow_net_sideways/01_…` to `07_…` |
+| AT_sprint_skp16_s1, AT_sprint2_skp16_s2 | `outer_policy_training/gallop_sprint/01_…`, `02_…` |
+| **Other** | |
+| F2 router | the outer policy: slow net + Stride v3, trained in `outer_policy_training/` |
+| outer_router | `outer_policy_training/` |
+| router_v2 | `outer_policy_training/router_build/` |
+| stride_v3_training | `outer_policy_training/stride_v3/` |
+| legs_only (repo root) | `gallop_chain/legs_only_trainer/` |
+| 03_wheels_chain_end, 05_stronger_pushes, shove_net, shove_net_parent_new_robot_xml, 02_gallop_gap, 03_yaw_terms, 08_speed_cap_7_lateral_term | names used for one day before the current ones; same folders as above |
+
+Code folders keep their experiment names (`iterations/it10_heading/`, `it16_sprint/`, …) because every saved
+`params/env.yaml` imports them by path; [`iterations/README.md`](iterations/README.md) says what each one is.
+The stage names inside `stride_v3/lineage/` are also kept, because its saved run records use them.
+
+## Files that seem to be missing
+
+Byte-identical copies are stored once and listed in `COPIES.tsv`. Some folders therefore hold only an empty
+`__init__.py`, and a few documents name a file that is not on disk:
+
+- `bash scripts/restore_copies.sh` puts every copy back and checks each against its sha256; with a folder (for example
+  `outer_policy_training/stride_v3/`) it restores only that folder; `--clean` takes them out again;
+- `outer_policy_training/slow_net/rebuild_tree.sh` reads `COPIES.tsv` itself and needs no restore.

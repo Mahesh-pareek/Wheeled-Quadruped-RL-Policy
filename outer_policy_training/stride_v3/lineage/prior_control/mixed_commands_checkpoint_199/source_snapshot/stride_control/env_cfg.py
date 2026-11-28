@@ -1,0 +1,125 @@
+import dataclasses
+import math
+import os
+
+from mjlab.envs.mdp.dr import geom_friction
+from mjlab.managers import EventTermCfg, RewardTermCfg, SceneEntityCfg, TerminationTermCfg
+from mjlab.managers.observation_manager import ObservationTermCfg
+from mjlab.sensor import ContactMatch, ContactSensorCfg
+from mjlab.tasks.velocity import mdp
+
+from xterra_loco.mjlab.tasks.velocity.config.dhav1w.phase1_env_cfg import dhav1w_phase1_env_cfg
+from xterra_loco.mjlab.tasks.velocity.mdp.go2_parity_rewards import joint_pos_limits
+from .commands import StrideCommandCfg
+from .events import payload_reset
+from .observations import heading_feat, measured_gyro, reset_filters
+from . import rewards
+
+
+def env_cfg(play=False):
+    cfg = dhav1w_phase1_env_cfg(play=play)
+    cap = float(os.environ.get("STRIDE_SPEED_CAP", "7.0"))
+    if not 5.5 <= cap <= 8.0:
+        raise ValueError("Training ceiling must be between 5.5 and 8 m/s")
+    cfg.episode_length_s = 22.0
+    cfg.sim.mujoco.timestep = 0.005
+    cfg.sim.mujoco.impratio = 100
+    cfg.decimation = 4
+    cfg.sim.njmax = 600
+    cfg.sim.contact_sensor_maxmatch = 150
+    cfg.scene.terrain.terrain_type = "plane"
+    cfg.scene.terrain.terrain_generator = None
+    cfg.curriculum = {}
+    old = cfg.commands["twist"]
+    twist = StrideCommandCfg(**{f.name: getattr(old, f.name) for f in dataclasses.fields(old)})
+    twist.ranges.lin_vel_x = (-0.5, cap)
+    twist.ranges.lin_vel_y = (-0.5, 0.5)
+    twist.ranges.ang_vel_z = (-1.0, 1.0)
+    twist.ranges.heading = None
+    twist.heading_command = False
+    twist.rel_heading_envs = 0.0
+    twist.rel_forward_envs = 0.0
+    twist.rel_standing_envs = 0.0
+    twist.rel_atcap_envs = 0.0
+    twist.rel_lowspeed_envs = 0.0
+    twist.rel_probe_envs = 0.0
+    twist.init_velocity_prob = 0.0
+    twist.resampling_time_range = (3.0, 5.0)
+    cfg.commands["twist"] = twist
+    pose = cfg.commands["base_pose"]
+    pose.rel_default_envs = 0.85
+    pose.ranges.height = (-0.12, 0.03)
+    pose.ranges.pitch = (-0.15, 0.15)
+    pose.ranges.roll = (-0.12, 0.12)
+    for name in ("FL", "FR", "RL", "RR"):
+        cfg.actions[f"Vel_{name}"].scale = {".*_wheel_joint": 10.0}
+    actor = cfg.observations["actor"].terms
+    actor["base_ang_vel"].func = measured_gyro
+    actor["base_ang_vel"].noise = None
+    for group in ("actor", "critic"):
+        cfg.observations[group].terms["heading_feat"] = ObservationTermCfg(
+            func=heading_feat, params={"tau_i": 4.0}, clip=(-100.0, 100.0))
+    cfg.events["heading_reset"] = EventTermCfg(func=reset_filters, mode="reset")
+    robot = cfg.scene.entities["robot"]
+    collisions = []
+    for collision in robot.collisions:
+        dimensions = dict(collision.condim or {})
+        friction = dict(collision.friction or {})
+        for key in dimensions:
+            if "wheel" in key:
+                dimensions[key] = 6
+                friction[key] = (0.8, 0.02, 0.01)
+        collisions.append(dataclasses.replace(collision, condim=dimensions, friction=friction,
+                                                contype=1, conaffinity=1))
+    robot.collisions = tuple(collisions)
+    sensors = list(cfg.scene.sensors or ())
+    for index, leg in enumerate(("FL", "FR", "RL", "RR")):
+        sensor_name = f"stride_self_{index}"
+        sensors.append(ContactSensorCfg(name=sensor_name,
+            primary=ContactMatch(mode="geom", entity="robot", pattern=(f"{leg}_.*_collision",)),
+            secondary=ContactMatch(mode="subtree", entity="robot", pattern="base"),
+            fields=("found", "force"), reduce="maxforce", secondary_policy="error", num_slots=1, history_length=4))
+        cfg.terminations[sensor_name] = TerminationTermCfg(func=mdp.illegal_contact,
+            params={"sensor_name": sensor_name, "force_threshold": 1.0})
+    cfg.scene.sensors = tuple(sensors)
+    cfg.terminations["unsafe_tilt"] = TerminationTermCfg(func=rewards.excessive_tilt)
+    cfg.terminations["bad_root_state"].params["max_lin_vel"] = 12.0
+    rw = cfg.rewards
+    weights = {"track_lin_vel_x": 1.2, "track_lin_vel_y": 0.8, "track_ang_vel_z": 1.2,
+        "ang_vel_xy": -0.02, "flat_orientation": -3.0, "base_height": -6.0,
+        "action_rate": -0.01, "smoothness": -0.005, "wheel_action_rate": -0.01,
+        "wheel_action_smoothness": -0.005, "soft_landing": -0.002,
+        "joint_deviation_hip": -0.1, "stand_still": -0.5, "no_command_motion": -0.005}
+    for name, weight in weights.items():
+        if name in rw:
+            rw[name].weight = weight
+    for name in ("wheel_air_dwell", "joint_pos_penalty"):
+        rw.pop(name, None)
+    for name, std in (("track_lin_vel_x", 0.4 * cap), ("track_avg_lin_vel_xy", 0.27 * cap)):
+        rw[name].params.update(std_min=0.25, std_max=std)
+    rw["directional_progress"] = RewardTermCfg(func=rewards.progress, weight=1.2)
+    rw["joint_position_limits"] = RewardTermCfg(func=joint_pos_limits, weight=-5.0,
+        params={"asset_cfg": SceneEntityCfg("robot", joint_names=(".*_hip_joint", ".*_thigh_joint", ".*_calf_joint"))})
+    for name, function, weight in [("heading_error", rewards.heading_error, -1.5),
+                                  ("yaw_error", rewards.yaw_error, -0.5),
+                                  ("launch_progress", rewards.launch_progress, 0.4),
+                                  ("zero_stance", rewards.zero_stance, -2.0),
+                                  ("joint_speed_margin", rewards.joint_speed_margin, -0.1)]:
+        rw[name] = RewardTermCfg(func=function, weight=weight)
+    if not play:
+        inertia = cfg.events["base_inertia"]
+        cfg.events["base_inertia"] = dataclasses.replace(inertia, func=payload_reset, mode="reset", interval_range_s=None,
+            is_global_time=False, params={"asset_cfg": inertia.params["asset_cfg"],
+                "alpha_range": (0.0, 0.5 * math.log1p(5.0 / 8.07906075)),
+                "t1_range": (-0.04, 0.04), "t2_range": (-0.04, 0.04),
+                "t3_range": (0.0, 0.08), "zero_frac": 0.35})
+        cfg.events["foot_friction"].params.update(ranges=(0.55, 1.05), axes=[0])
+        cfg.events["rolling_friction"] = EventTermCfg(func=geom_friction, mode="startup",
+            params={"asset_cfg": SceneEntityCfg("robot", geom_names=tuple(
+                f"{leg}_wheel_collision" for leg in ("FL", "FR", "RL", "RR"))),
+                "ranges": (0.007, 0.012), "axes": [2], "operation": "abs"})
+        cfg.events["push_robot"].interval_range_s = (8.0, 14.0)
+        cfg.events["push_robot"].params["velocity_range"] = {
+            "x": (-0.4, 0.4), "y": (-0.6, 0.6), "yaw": (-0.25, 0.25)}
+        cfg.events["reset_base"].params["velocity_range"] = {}
+    return cfg

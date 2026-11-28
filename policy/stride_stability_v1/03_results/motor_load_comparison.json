@@ -1,0 +1,134 @@
+{
+  "stop_nominal_299": [
+    {
+      "case": "0001_actuator_graph_flat_8-5_0kg_t001",
+      "delivered_joint_torque_rms_Nm": {
+        "FL_hip_joint": 3.084800766945314,
+        "FL_thigh_joint": 15.500992173595428,
+        "FL_calf_joint": 21.69345396770071,
+        "FR_hip_joint": 2.976830063068776,
+        "FR_thigh_joint": 11.398752356215828,
+        "FR_calf_joint": 18.2230537554101,
+        "RL_hip_joint": 5.1378049226244755,
+        "RL_thigh_joint": 11.727335749616001,
+        "RL_calf_joint": 13.214250129077408,
+        "RR_hip_joint": 4.917172844729348,
+        "RR_thigh_joint": 12.187641257057715,
+        "RR_calf_joint": 13.04811765101428
+      },
+      "knee_near_available_limit_fraction": 0.023576178808940446,
+      "any_knee_near_limit_fraction": 0.08995449772488624,
+      "mean_positive_leg_mechanical_power_W": 215.24351064601666,
+      "note": "Delivered torque at physics rate; near-limit excludes available bounds<5Nm. These quantities do not establish thermal safety."
+    },
+    {
+      "case": "0002_actuator_graph_flat_8-5_5kg_offset_lowgrip_t001",
+      "delivered_joint_torque_rms_Nm": {
+        "FL_hip_joint": 3.3544354654374864,
+        "FL_thigh_joint": 12.76643096315163,
+        "FL_calf_joint": 20.023303156601845,
+        "FR_hip_joint": 4.64703596958079,
+        "FR_thigh_joint": 16.15835336557924,
+        "FR_calf_joint": 23.42485531726759,
+        "RL_hip_joint": 4.326243430159038,
+        "RL_thigh_joint": 12.5923120468017,
+        "RL_calf_joint": 13.65552510036613,
+        "RR_hip_joint": 5.135605938622227,
+        "RR_thigh_joint": 13.004772717985277,
+        "RR_calf_joint": 16.37946365298457
+      },
+      "knee_near_available_limit_fraction": 0.03526426321316066,
+      "any_knee_near_limit_fraction": 0.13245662283114157,
+      "mean_positive_leg_mechanical_power_W": 249.04830733642189,
+      "note": "Delivered torque at physics rate; near-limit excludes available bounds<5Nm. These quantities do not establish thermal safety."
+    }
+  ],
+  "speed_blend25": [
+    {
+      "case": "0001_actuator_graph_flat_8-5_0kg_t001",
+      "delivered_joint_torque_rms_Nm": {
+        "FL_hip_joint": 8.790634391033871,
+        "FL_thigh_joint": 23.701892636593886,
+        "FL_calf_joint": 24.107513810626752,
+        "FR_hip_joint": 8.975491959840218,
+        "FR_thigh_joint": 25.679133789450933,
+        "FR_calf_joint": 19.95035425291426,
+        "RL_hip_joint": 9.642887350330032,
+        "RL_thigh_joint": 21.577449493539913,
+        "RL_calf_joint": 24.384462082126102,
+        "RR_hip_joint": 8.051540283260815,
+        "RR_thigh_joint": 18.67738140024566,
+        "RR_calf_joint": 24.558769633344216
+      },
+      "knee_near_available_limit_fraction": 0.14099454972748637,
+      "any_knee_near_limit_fraction": 0.4726236311815591,
+      "mean_positive_leg_mechanical_power_W": 519.6156378508832,
+      "note": "Delivered torque at physics rate; near-limit excludes available bounds<5Nm. These quantities do not establish thermal safety."
+    },
+    {
+      "case": "0002_actuator_graph_flat_8-5_5kg_offset_lowgrip_t001",
+      "delivered_joint_torque_rms_Nm": {
+        "FL_hip_joint": 8.505194547510733,
+        "FL_thigh_joint": 21.291599773510406,
+        "FL_calf_joint": 23.05677178162978,
+        "FR_hip_joint": 10.081135819400696,
+        "FR_thigh_joint": 21.621743731270616,
+        "FR_calf_joint": 25.165754323848983,
+        "RL_hip_joint": 9.166729650232895,
+        "RL_thigh_joint": 18.43063813994334,
+        "RL_calf_joint": 21.910728157003547,
+        "RR_hip_joint": 8.995400726951324,
+        "RR_thigh_joint": 18.29758871442101,
+        "RR_calf_joint": 26.44765175790683
+      },
+      "knee_near_available_limit_fraction": 0.10450522526126306,
+      "any_knee_near_limit_fraction": 0.39561978098904943,
+      "mean_positive_leg_mechanical_power_W": 457.99270145337215,
+      "note": "Delivered torque at physics rate; near-limit excludes available bounds<5Nm. These quantities do not establish thermal safety."
+    }
+  ],
+  "speed_accel25": [
+    {
+      "case": "0001_actuator_graph_flat_8-5_0kg_t001",
+      "delivered_joint_torque_rms_Nm": {
+        "FL_hip_joint": 8.926183816041435,
+        "FL_thigh_joint": 22.903768621881795,
+        "FL_calf_joint": 22.67146991371711,
+        "FR_hip_joint": 9.91013627333821,
+        "FR_thigh_joint": 23.381451749098375,
+        "FR_calf_joint": 20.571751606570427,
+        "RL_hip_joint": 9.389958717329963,
+        "RL_thigh_joint": 20.10006910090848,
+        "RL_calf_joint": 25.17152056066268,
+        "RR_hip_joint": 8.461430096034457,
+        "RR_thigh_joint": 17.986720049195434,
+        "RR_calf_joint": 24.402358790523927
+      },
+      "knee_near_available_limit_fraction": 0.10593029651482574,
+      "any_knee_near_limit_fraction": 0.34841742087104355,
+      "mean_positive_leg_mechanical_power_W": 494.47262527182073,
+      "note": "Delivered torque at physics rate; near-limit excludes available bounds<5Nm. These quantities do not establish thermal safety."
+    },
+    {
+      "case": "0002_actuator_graph_flat_8-5_5kg_offset_lowgrip_t001",
+      "delivered_joint_torque_rms_Nm": {
+        "FL_hip_joint": 7.7812676005728,
+        "FL_thigh_joint": 19.19296556336557,
+        "FL_calf_joint": 21.313291530012815,
+        "FR_hip_joint": 9.82879284456315,
+        "FR_thigh_joint": 18.146411666492828,
+        "FR_calf_joint": 24.72721813638691,
+        "RL_hip_joint": 8.553601674076118,
+        "RL_thigh_joint": 16.477010747775,
+        "RL_calf_joint": 22.04519330766981,
+        "RR_hip_joint": 8.718518590722699,
+        "RR_thigh_joint": 16.994465272935198,
+        "RR_calf_joint": 24.516182139154665
+      },
+      "knee_near_available_limit_fraction": 0.05550277513875694,
+      "any_knee_near_limit_fraction": 0.21246062303115157,
+      "mean_positive_leg_mechanical_power_W": 398.335112063135,
+      "note": "Delivered torque at physics rate; near-limit excludes available bounds<5Nm. These quantities do not establish thermal safety."
+    }
+  ]
+}
