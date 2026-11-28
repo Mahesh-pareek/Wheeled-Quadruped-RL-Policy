@@ -5,7 +5,8 @@
 #   (the old run names it21b / spike600 / spikepush600 also work)
 #
 # TREE.sha256 lists every file of the tree the model was trained with (code, robot model, meshes), as copied from its
-# training folder with only comments, names and machine paths cleaned. Files equal to the repo root are taken from
+# training folder with only comments, names and machine paths cleaned, minus the development check and evaluation
+# scripts under iterations/ that the training run never imports (iterations/README.md lists them). Files equal to the repo root are taken from
 # the root; the rest are in code_overrides/. Copies stored once are found through the repo root's COPIES.tsv. The last step checks every file against TREE.sha256, so a later edit of
 # the root code shows up as a FAILED line instead of silently changing the rebuilt tree.
 set -euo pipefail

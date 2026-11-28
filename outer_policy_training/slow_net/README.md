@@ -19,4 +19,4 @@ The shove net that takes over during shoves is this lineage retrained on the cur
 - `LEGS_ONLY_HISTORY.md`: the runs that led to 01 and 02, and what was learned.
 - Each stage folder has its checkpoint, `params/` and a README with the recipe. Stages 03 to 05 also have
   `TREE.sha256` and `code_overrides/`; `bash slow_net/rebuild_tree.sh <folder> <out_dir>` (from `outer_policy_training/`)
-  rebuilds the exact code tree a stage trained with and checks every file.
+  rebuilds the code tree a stage trained with (every file the run loads, byte-exact) and checks every file.
