@@ -1,4 +1,4 @@
-"""it16 gate, CPU, small env count. Run with the job's env knobs plus
+"""it16 gate, CPU, small env count. Run with the run's env knobs plus
 XT16_W_SPIN=1 to read the raw wheel pre-spin rate:
 
     XT10_FEAT=1 XT10_WHEEL_SCALE=10 XT10_GATE_V0=0.3 LEGS_WHEEL_ARMATURE=0.01 XT16_W_SPIN=1 \

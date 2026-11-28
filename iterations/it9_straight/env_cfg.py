@@ -1,9 +1,9 @@
 """it9: legs_v5lim's own training env plus pressure against heading drift.
 
 it7 moved the donor into a different env (unlocked wheels, it5 penalties) and
-the fleet fell over (first smoke run: fall rate 0.9998 by iteration 299). it9 keeps
-the env the donor was trained in, rebuilt from the teammate's source in
-``donor_env/`` with the knobs the v5lim run used, and changes only what
+the fleet fell over (smoke run 1: fall rate 0.9998 by iteration 299). it9 keeps
+the env the donor was trained in, rebuilt from the legs_only source in
+``donor_env/`` with the knobs the v5lim run ran with, and changes only what
 bears on going straight. ``check_gates.py`` verifies the rebuild against the
 donor's ``params/env.yaml`` before any training.
 
@@ -17,7 +17,7 @@ What the donor's env lets through (backtester, badterrain_hs, 36 cases):
   so in training the command itself steers the drift back; the backtester and
   the dash hold wz = 0 open loop.
 * The bound oscillates yaw by ~0.3 rad/s within every stride. An
-  instantaneous |wz| term (the teammate's v6/v7 ``yaw_hold``) mostly prices
+  instantaneous |wz| term (legs_only v6/v7 ``yaw_hold``) mostly prices
   that oscillation and has barely moved in 1,100 iterations; the bias is
   what integrates into a circle.
 

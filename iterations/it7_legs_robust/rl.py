@@ -5,7 +5,7 @@ from iterations.it1_leg_unlock.rl import GuardedRunner, leg_unlock_runner_cfg
 from iterations.it3_symmetry_yaw.rl import SymmetricPpoCfg
 
 # Iterations with the actor frozen while the critic learns this task's reward
-# scale. The first smoke run started from the donor's critic, hit
+# scale. The first smoke run (smoke run 1) started from the donor's critic, hit
 # value loss 39 by iteration 20, and the actor degraded on that noise
 # (reward -1.3 -> -33.6). Safe with the fixed LR schedule; an adaptive one would
 # raise the LR while KL is 0.

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Early-exit sidecar for an it15 training job. Stdlib only: it runs on the
-host python, beside the trainer.
+"""Early-exit sidecar for an it15 training run. Stdlib only: it runs with plain
+python next to the trainer.
 
     monitor.py --log <trainer stdout> --status <status.json> --match <pgrep -f pattern>
                [--ckpt_dir_glob <glob of the run's log dir>]
@@ -17,7 +17,7 @@ trainer (SIGINT, then TERM, then KILL) on the first rule that fires:
   std_growth        action std above 0.85 for 50 iterations (the cap is 0.8;
                     above ~0.8 the deterministic policy slows, handover §3.4).
   stalled           no new iteration for 20 minutes.
-  eval_regression   (with --eval_dir, it16) the last 3 in-job evals at or after
+  eval_regression   (with --eval_dir, it16) the last 3 in-training evals at or after
                     it 1000 all have a 0 kg 100 m time missing or more than
                     --eval_margin s slower than the warm start's (eval_ref.json).
   converged         after it 3000, rolling-300 calf share above the CaT speed

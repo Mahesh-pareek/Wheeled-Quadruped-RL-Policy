@@ -1,6 +1,6 @@
 # it9: stop legs_v5lim from circling, in its own env
 
-Donor: `legs_v5lim` model_3999 (`logs/warm/legs_v5lim_model_3999.pt`, copied from the teammate's run folder with its `params/`).
+Donor: `legs_v5lim` model_3999 (`logs/warm/legs_v5lim_model_3999.pt`, copied from its run folder with its `params/`).
 
 ## The problem
 
@@ -22,14 +22,14 @@ From the donor's `params/env.yaml`:
 - `rel_heading_envs` is 0.5. Half the fleet receives a heading P-controller command, so during training the command steers the drift back. The backtester and the dash hold wz = 0 open loop.
 - The terrain is only flat and random rough. There are no slopes, which is where the drift is worst.
 
-## Why not it7, and why not the teammate's v6/v7
+## Why not it7, and why not legs_only v6/v7
 
-- **it7** moved the donor into it5's env: unlocked wheels, different penalties, payloads and pushes. In the first smoke run the fall rate reached 0.9998 by iteration 299, and the cap dropped from 4.5 to 3.2. The env shift made the donor fall before any anti-circling could act.
-- **Teammate v6w5 / v7w5** (`legs_only/yaw_rewards.py`) add an instantaneous \|wz\| (or \|wz − cmd\|) penalty, a squared yaw rate and a hip-abduction mirror. Their `yaw_hold` moved only from −0.32 to −0.28 in about 1,100 iterations, because an instantaneous term mostly measures the within-stride wobble (~0.3 rad/s) that a bound cannot remove. The bias, which integrates into the circle, is a small share of it.
+- **it7** moved the donor into it5's env: unlocked wheels, different penalties, payloads and pushes. In smoke run 1 the fall rate reached 0.9998 by iteration 299, and the cap dropped from 4.5 to 3.2. The env shift made the donor fall before any anti-circling could act.
+- **legs_only v6w5 / v7w5** (`legs_only/models/v6w5/code/yaw_rewards.py`) add an instantaneous \|wz\| (or \|wz − cmd\|) penalty, a squared yaw rate and a hip-abduction mirror. Their `yaw_hold` moved only from −0.32 to −0.28 in about 1,100 iterations, because an instantaneous term mostly measures the within-stride wobble (~0.3 rad/s) that a bound cannot remove. The bias, which integrates into the circle, is a small share of it.
 
 ## What it9 changes
 
-The env is the donor's own. `donor_env/` is the teammate's `legs_only` source, unchanged, run with the v5lim run's knobs (`LEGS_TERRAIN=mixed`, `LEGS_LIMIT_PEN=1`, −5 / −0.3 / −0.15). Gate 0 checks the dumped config against the donor's `env.yaml`: the only differences are run-time `num_envs` and seed. The PPO settings are the donor's `agent.yaml`; the shared `rl_cfg.py` has since moved to 3e-5 fixed.
+The env is the donor's own. `donor_env/` is the `legs_only` source, unchanged, run with the v5lim run's knobs (`LEGS_TERRAIN=mixed`, `LEGS_LIMIT_PEN=1`, −5 / −0.3 / −0.15). Gate 0 checks the dumped config against the donor's `env.yaml`: the only differences are run-time `num_envs` and seed. The PPO settings are the donor's `agent.yaml`; the shared `rl_cfg.py` has since moved to 3e-5 fixed.
 
 On top of that:
 
@@ -71,11 +71,11 @@ The heading now holds on average, but partly through weaving. Slopes are unconst
 
 ## Runs
 
-| Run | Schedule | What | Status (4 Nov, 23:06) |
-|---|---|---|---|
-| `it9_a` | 3 chained runs | it9 defaults, 1,500 iterations, seeds 42/43/44 | chunk 1 at model_500; cap 5.0, symmetry loss 0.16, terminations flat |
-| `it9_b` | one 3 h 45 min run | it9 + `XT_SLOPES=1`, 5,000 iterations, seed 7, warm start from the donor (a clean A/B against `it9_a`) | **stopped at iteration ~250: collapsed** (see below) |
-| `it9_c` | 3 chained runs | it9 + self-collision fix (`XT_W_CLEARANCE=-2.0 XT_W_SELFCOLL=-5.0 XT_PUSH_XY=1.1`), 1,500 iterations, warm start from `it9_a` model_1000 | not finished |
+| Run | What | Status (4 Nov, 23:06) |
+|---|---|---|
+| `it9_a` | it9 defaults, 1,500 iterations, seeds 42/43/44 | chunk 1 at model_500; cap 5.0, symmetry loss 0.16, terminations flat |
+| `it9_b` | it9 + `XT_SLOPES=1`, 5,000 iterations, seed 7, warm start from the donor (a clean A/B against `it9_a`) | **stopped at iteration ~250: collapsed** (see below) |
+| `it9_c` | it9 + self-collision fix (`XT_W_CLEARANCE=-2.0 XT_W_SELFCOLL=-5.0 XT_PUSH_XY=1.1`), 1,500 iterations, warm start from `it9_a` model_1000 | not finished |
 
 Gate C with slopes (`results/feasibility/it9_gates_c_slopes.json`): trunk contacts were 0.5 per env-minute, against 0.625 for the donor in its own env, and the new terms were 9.1% of positive reward. The terrain ladder starts at row 0, where the slopes are nearly flat, so the gate covers the start of training only.
 

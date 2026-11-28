@@ -20,12 +20,6 @@ from iterations.it16_sprint.commands import SprintVelocityCommand, SprintVelocit
 
 from .rewards import FAST_CMD
 
-import os
-# XT17_SPRINT_HI (used only by the 2.5 ms experiments, not by the final policy): the sprint draw used max(curriculum cap, FAST_CMD) as its top. The tracking curriculum cap
-# hovers 5.5-6.75 (it backs off when the high band tracks badly), so sprints were ~6 m/s and a raised ceiling
-# (LEGS_X_CEIL / XT10_X_MAX) never reached the commands. XT17_SPRINT_HI sets the sprint top directly.
-SPRINT_HI = float(os.environ["XT17_SPRINT_HI"]) if os.environ.get("XT17_SPRINT_HI") else None
-
 
 class FlatSprintVelocityCommand(SprintVelocityCommand):
     def reset(self, env_ids):
@@ -36,11 +30,8 @@ class FlatSprintVelocityCommand(SprintVelocityCommand):
             if types is not None:
                 draw &= types[env_ids] == int(self.cfg.flat_column)
             self.is_sprint_env[env_ids] = draw
-            cap = SPRINT_HI if SPRINT_HI is not None else max(float(self.cfg.ranges.lin_vel_x[1]), FAST_CMD)
+            cap = max(float(self.cfg.ranges.lin_vel_x[1]), FAST_CMD)
             self.sprint_vx[env_ids] = FAST_CMD + torch.rand(env_ids.numel(), device=self.device) * (cap - FAST_CMD)
-            if os.environ.get("XT17_DEBUG") and bool(self.is_sprint_env[env_ids].any()):
-                v = self.sprint_vx[env_ids][self.is_sprint_env[env_ids]]
-                print(f"[sprint] n={v.numel()} vx min {float(v.min()):.2f} max {float(v.max()):.2f} (top {cap:.2f})", flush=True)
         return AcsVelocityCommand.reset(self, env_ids)
 
 

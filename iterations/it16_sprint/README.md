@@ -36,7 +36,7 @@
 | it16_b | off | on | Does the anchor keep the speed? |
 | it16_c | on | off | What speed do the sprint lane and pre-spin give with no calf constraint? |
 
-## In-job evaluation and early exit
+## In-training evaluation and early exit
 
 `eval_loop.py` packages the warm start first (`eval_ref.json`), then every 250th checkpoint, exactly as a submission is packaged. Each one runs `eval_suite.json`: a full-stick 100 m from standing at 0 and 5 kg. It runs twice, once with the training motor law and once with `--overspeed-torque coast`.
 

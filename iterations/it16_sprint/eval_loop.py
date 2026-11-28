@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""In-job checkpoint evaluation for it16. Stdlib only (host python); the
-packaging and backtests run through the wrapper.
+"""In-training checkpoint evaluation for it16. Stdlib only (host python); the
+packaging and backtests run through the --wrapper command (e.g. a venv activation script).
 
-    eval_loop.py --run_glob <host glob of the run's log dir> --wrapper <run_container.sh>
+    eval_loop.py --run_glob <host glob of the run's log dir> --wrapper <wrapper script>
                  --repo <host repo path> --ref <warm-start ckpt, repo-relative>
                  [--every 250]
 
@@ -37,7 +37,7 @@ EVAL_VX = os.environ.get("XT_EVAL_VX", "5.5")
 EVAL_SUITE = os.environ.get("XT_EVAL_SUITE", "iterations/it16_sprint/eval_suite.json")
 
 
-def run_in_container(wrapper, cmd, log):
+def run_wrapped(wrapper, cmd, log):
     with open(log, "a") as f:
         return subprocess.run([wrapper, "bash", "-c", cmd], stdout=f, stderr=subprocess.STDOUT).returncode
 
@@ -68,7 +68,7 @@ def evaluate(args, run_dir, ckpt_rel, tag):
            f"{env} python -m backtester --policy {pkg_rel}/policy.pt --deploy-cfg {pkg_rel}/deploy.yaml "
            f"--suite {EVAL_SUITE} --mode nominal --seed 42 --out {out_rel}/bt_{tag}_coast "
            f"--overspeed-torque coast")
-    rc = run_in_container(args.wrapper, cmd, log)
+    rc = run_wrapped(args.wrapper, cmd, log)
     nominal = summarize(os.path.join(run_dir, "eval", f"bt_{tag}"))
     coast = summarize(os.path.join(run_dir, "eval", f"bt_{tag}_coast"))
     res = {"tag": tag, "rc": rc, "time": time.strftime("%Y-%m-%dT%H:%M:%S"),

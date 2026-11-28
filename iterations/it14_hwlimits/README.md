@@ -31,7 +31,7 @@ The `a` weights make these cost about 0.4, 0.1, 0.17, 0.04 and 5.5 per second. T
 # warm start: it11_b model_600 with std reset to 0.5 legs / 0.3 wheels (it13's lesson: std > 0.8 slows the policy)
 python iterations/it10_heading/pad_ckpt.py logs/runs/it11_b_600/model_600.pt \
     logs/runs/it14_warm/b600_std05.pt --leg_std 0.5 --wheel_std 0.3
-# from the run directory, after syncing repo/ and the warm start:
+# from the run directory, with repo/ and the warm start in place:
 bash repo/iterations/it14_hwlimits/launch.sh a b
 ```
 

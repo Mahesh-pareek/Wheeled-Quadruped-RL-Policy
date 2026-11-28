@@ -34,7 +34,7 @@ Starting point: it9_e model_1499 (`submissions/it9_e_model1499_REPORT.md`). Fold
 
 ## Reproduce
 
-The checkpoints this chain starts from are committed under `iterations/it10_heading/warm/`, and the it11_b run that produced the submission is under `iterations/it10_heading/runs/2026-11-05_05-07-07_it11_b/` (model_600 plus its `params/`).
+This section records the original 5 Nov chain (legs v5lim -> it9_e -> it10_sfw -> it11_b), which produced an earlier submission. Its warm-start checkpoints (it9_e model_1499, it10_sfw model_500) are not in this repo: the final policy's chain skips it9_e and starts from legs-only v6w5 (`scripts/chain/chain_stage.sh`; the exact training tree is rebuilt by `outer_policy_training/slow_net/rebuild_tree.sh 03_wheels_heading_sprint_chain`). That run's checkpoints are not in this repo either.
 
 ```bash
 W=iterations/it10_heading/warm
@@ -42,7 +42,7 @@ W=iterations/it10_heading/warm
 python iterations/it10_heading/pad_ckpt.py $W/it9_e_model_1499/model_1499.pt warm_sfw.pt --leg_std 0.6 --wheel_std 0.3 \
     --zero_wheel_out --actor_pad 12 --critic_pad 2
 BASE="XT_HEADING_LONG=1 XT_W_YAW=-1.0 XT_W_CLEARANCE=-2.0 XT_W_SELFCOLL=-5.0 XT_PUSH_XY=1.1 LEGS_WHEEL_ARMATURE=0.01"
-# it10_sfw (model_500 is committed as $W/it10_sfw_model_500)
+# it10_sfw (model_500 was saved as $W/it10_sfw_model_500)
 env $BASE XT_W_HEADING=-1.5 XT_ENTROPY=0.003 XT_STD_MAX=1.0 XT10_FEAT=1 XT10_WHEEL_SCALE=10 \
   python iterations/train.py it10_heading --task xTerra-Mjlab-Velocity-Heading-Dhav1w-Phase1 \
   --warm_start warm_sfw.pt --num_envs 4096 --max_iterations 600 --headless

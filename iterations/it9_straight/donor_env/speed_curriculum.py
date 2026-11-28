@@ -2,7 +2,7 @@
 
 The stock `speed_from_terrain_level` ties the speed cap to the mean TERRAIN
 level.  On flat ground nothing is ever promoted, so the cap never moves (and the
-shared CLAUDE.md warns the stock curriculum can deadlock even on rough ground).
+stock curriculum is known to deadlock even on rough ground).
 
 The paper's grid curriculum is cited from another paper and no formulas are
 given, so this is a simple rule of my own in the same spirit:

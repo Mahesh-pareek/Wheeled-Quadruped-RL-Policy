@@ -19,9 +19,7 @@ There are two guards because this env's reward is not always positive, and CaT a
 ## Files
 
 - `cat.py`: `CatRunner`, which is `GuardedRunner` plus CaT. It wraps `env.step` for δ and the reward. Around rsl_rl's `compute_returns` it swaps in float dones `1 − (1 − done)(1 − δ)`. Each iteration it prints a `[cat] it=N …` line and logs the same values to tensorboard under `CaT/`.
-- `monitor.py`: the early-exit sidecar. It uses host Python only and runs beside the trainer. Its rules are `nan`, `collapse`, `speed_regression`, `std_growth`, `stalled` and `converged`. It rewrites `jobs/it15/<run>/status.json` on every pass.
-- The job script (not included here): It runs a preflight (unit tests, plus a check of the installed rsl_rl GAE form), then the trainer and the monitor side by side.
-- `launch.sh smoke|long`: holds the full knob set.
+- `monitor.py`: the early-exit sidecar. It uses plain Python and runs next to the trainer. Its rules are `nan`, `collapse`, `speed_regression`, `std_growth`, `stalled` and `converged`. It rewrites the `--status` JSON file on every pass.
 - `test_cat.py`: tests for the CaT formula, the guards, the ramp and the monitor rules, using the real log format.
 
 ## Choosing a checkpoint

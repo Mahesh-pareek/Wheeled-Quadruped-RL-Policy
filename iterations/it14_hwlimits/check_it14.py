@@ -1,4 +1,4 @@
-"""it14 gate, CPU, small env count. Run with the job's env knobs, e.g.
+"""it14 gate, CPU, small env count. Run with the run's env knobs, e.g.
 
     XT10_FEAT=1 XT10_WHEEL_SCALE=10 XT10_GATE_V0=0.3 LEGS_WHEEL_ARMATURE=0.01 \
     XT14_W_CALF_VEL=1 XT14_W_CALF_STOP=1 XT14_W_WHEEL_CMD=1 XT14_W_WHEEL_VEL=1 XT14_W_STANCE=1 \

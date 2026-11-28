@@ -90,7 +90,7 @@ def training_mix(num_envs, device, policies, seconds):
     Training command mix, terrain, pushes and curriculum all on. Reports the
     weighted per-step reward of every term and terminations per env-minute by
     term, so a penalty that dominates outside the two pinned commands of gate B
-    (as smoothness and action rate did at low speed in the first smoke run) shows up
+    (as smoothness and action rate did at low speed in smoke run 1) shows up
     before GPU time.
     """
     cfg = load_env_cfg(it7.TASK_ID)

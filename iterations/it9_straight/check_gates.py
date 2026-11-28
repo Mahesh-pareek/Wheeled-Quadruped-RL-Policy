@@ -4,7 +4,7 @@ Gate C (no env shift): the donor in the it9 training env, full command mix,
 terrain, pushes and curriculum, against the same donor in its own env (it9
 with the anti-circling changes off). Terminations must match, and the new
 terms must be a modest share of the positive reward, not the largest penalty.
-it7 failed here: a different env made the donor fall (first smoke run).
+it7 failed here: a different env made the donor fall (smoke run 1).
 
 Gate S (the terms see the drift): straight commands pinned on flat ground.
 Per env, the stride-averaged yaw bias and the two new terms are recorded; the

@@ -1,4 +1,4 @@
-"""it10 gates, CPU, 32 envs. Run with the env knobs of the job, e.g.
+"""it10 gates, CPU, 32 envs. Run with the env knobs of the run, e.g.
 
     XT10_FEAT=1 LEGS_WHEEL_ARMATURE=0.01 python iterations/it10_heading/check_it10.py \
         --src logs/runs/it9_e1499/model_1499.pt --vx 5.0

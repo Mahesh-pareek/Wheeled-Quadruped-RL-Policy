@@ -5,7 +5,7 @@ Idea: first learn the fastest pure LEG gait with the wheels held at zero velocit
 later stages (not in this file) hand the wheels back and fine-tune.
 
 Everything is built by calling the shared recipe and then MODIFYING THE RETURNED
-CONFIG OBJECT in memory.  No shared file is edited, per the repo CLAUDE.md.
+CONFIG OBJECT in memory.  No shared file is edited.
 """
 
 import copy                                              # deep-copy shared configs before changing them
@@ -248,9 +248,8 @@ def legs_only_cfg(play: bool = False):
         cfg.rewards["track_ang_vel_z"].weight = 1.0                       # was 0.5 in v2-v5
         # LEGS_YAW_REL=1 (v7) measures both yaw terms from the COMMAND instead of from
         # zero, so a commanded turn is never charged.  Default 0 keeps v6's terms.
-        # The two runs v6w4 / v6w5 were started WITHOUT
-        # LEGS_YAW_REL, and a started run's environment cannot be edited.
-        # They do carry their RUN_NAME, so the
+        # The runs v6w4 / v6w5 were started WITHOUT LEGS_YAW_REL and their environment
+        # could not be changed afterwards.  They do carry their RUN_NAME, so the
         # corrected terms are selected by name.  v6scratch is deliberately NOT listed:
         # it is already training with the original terms, and a crash-restart re-imports
         # this file, which must not change its reward mid-run.
