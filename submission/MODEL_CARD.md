@@ -4,7 +4,7 @@ Speed bands v2 with three networks replaced by sideways-tracking versions, the s
 
 1. **Sideways-tracking gallop.** `policy/nets/gallop.pt` is the gallop chain's stages 04-13 re-run from the same stage 03 checkpoint with the sideways-velocity reward raised (`gallop_chain/sideways_retrain/`). Every other setting of each stage is the original's.
 2. **Sideways-tracking slow net, used up to 2.5 m/s.** `policy/nets/slow_calm.pt` is the slow-net lineage re-run with sideways tracking (`outer_policy_training/slow_net_sideways/`). It rolls on its wheels at 1-2 m/s and sidesteps from a standstill. The slow band now runs to 2.5 m/s (gallop from 2.5, hand-back below 2.2; Stride above 3.0 when the gallop is not driving), so the slow net drives at 2 m/s instead of the gallop.
-3. **Sprint net trained from the gallop drives all of the top band.** `policy/nets/stride_sprint.pt` is Stride v3's sprint recipe started from the sideways gallop, then 2000 more iterations with the calf free of the torque and joint-limit penalties (`outer_policy_training/gallop_sprint/`). From 6.0 m/s (`sprint_from` in `policy/tree.py`) it drives alone: Stride's nominal and robust nets no longer drive forward above the gallop band, and its confidence gate and recovery expert are off.
+3. **Gallop up to 7 m/s, then the gallop-trained sprint net.** Stride's nominal slot holds the sideways gallop (`stride_nominal_net` in `policy/tree.py`), so above the gallop band the gallop keeps driving up to 7 m/s; Stride then blends it through its robust net into `policy/nets/stride_sprint.pt` between 7 and 7.5 m/s. The sprint net is Stride v3's sprint recipe started from the sideways gallop, then 2000 more iterations with the calf free of the torque and joint-limit penalties (`outer_policy_training/gallop_sprint/`). Its confidence gate and Stride's recovery expert are off. Stride's nominal slot also takes reverse commands, so the gallop drives in reverse too.
 4. **No torque clamp.** The networks' PD targets go to the actuators unchanged. `{"clamp_on": true}` in `policy/tree.py` puts v2's clamp back (with braking mirrored and wheels at 0.9 of the simulator's law).
 
 All three new networks hold the hip side joints to ±25° around the default (`policy/hip_clamp.py`, applied at export).
@@ -13,7 +13,7 @@ All three new networks hold the hip side joints to ±25° around the default (`p
 |---|---|
 | below 2.5 m/s | **outer**: the slow nets (calm, and the shove net during shoves) with the brake ramp |
 | 2.5 to 6.5 m/s | **gallop** |
-| above 6.5 m/s | **outer**: the gallop-trained sprint net alone (from 6.0 while handing back) |
+| above 6.5 m/s | **outer**: the gallop again up to 7 (in Stride's nominal slot), blended into the gallop-trained sprint net from 7 to 7.5, the sprint net above |
 
 ## Interface
 - **Input:** the stock 360-value deploy observation (`deploy.yaml`), 50 Hz. `deploy.yaml` is byte-identical to v2's.
@@ -23,7 +23,7 @@ All three new networks hold the hip side joints to ±25° around the default (`p
 - **Size:** 2.96 M parameters, 12 MB; the same number and shapes of networks as v2.
 
 ## Evaluation
-The arena and top-speed numbers below were measured before the sprint net took over the whole top band (`sprint_from` 6.0); `{"stride": {"sprint_from": 99}}` rebuilds that earlier file exactly.
+The arena and top-speed numbers below were measured with Stride's own nominal net in its nominal slot. `{"stride_nominal_net": "stride_nominal"}` rebuilds that earlier file exactly; the 6.5-7.5 m/s numbers for this file are in the PR description.
 
 Same arena as v2's card: 28 suites at seeds 42 and 43, 4,640 runs per policy, MuJoCo RK4 at the standard 5 ms step. Unsafe run = a fall (tilt over 70°) or any two parts touching.
 
@@ -50,19 +50,13 @@ v2 does not move at (0, 0.5).
 
 **Top speed** (20 s at cmd 8.5, best 2 s): 6.9 m/s on simulator motors, 7.9 m/s on measured motors (v2: 8.29 / 7.24). That was with Stride's nominal net at 6.5-7 and the sprint net from 7.5.
 
-**Sprint net alone above the gallop band** (this file; 15 s flat runs, mean of the last 6 s, no falls):
-
-| command | simulator motors | measured motors |
-|---|---|---|
-| 7 | 4.74 m/s | 6.28 m/s |
-| 8.5 | 4.86 m/s | 6.34 m/s |
-
-With Stride's nominal net at cmd 7 the same run gave 6.15 / 6.50 m/s, so the top band is slower now, most of all on simulator motors.
+**6-7 m/s, this file** (simulator motors, friction 0.4, mean over a 10 s run from standstill, no falls): cmd 6.0 6.01, 6.5 6.39, 6.8 6.31, 7.0 6.47 m/s. With the sprint net taking over at 7.0 instead, cmd 7.0 gave 5.28.
 
 ## Known limitations
 - **Less safe than v2** in the arena (table above).
 - **No torque limit.** Without the clamp the calves ask for up to 170-180 N·m in spikes at a sprint (p95 61-65 N·m); the calf motor peaks at about 77 N·m.
-- **Top speed on simulator motors** is well below v2's: the gallop-trained sprint net holds about 4.9 m/s at cmd 8.5 there (6.3 on measured motors).
+- **Top speed on simulator motors** is about 1.4 m/s below v2's.
+- **Reverse is driven by the gallop,** which trained only down to -0.5 m/s.
 - **The sprint net drifts sideways** at full speed (vy about -0.4 m/s on simulator motors, up to -1.0 on measured motors).
 - **At a 2.5 m/s command** the gallop takes over and steps; the slow net rolls only below that.
 - **The shove net (hh400) is v2's.** It was not retrained with sideways tracking.
@@ -70,5 +64,5 @@ With Stride's nominal net at cmd 7 the same run gave 6.15 / 6.50 m/s, so the top
 - **Sim only.** Nothing here has run on the real robot.
 
 ## Checksums (sha256)
-- `final.pt`: `50eedd26a9db38af731b57261c7dfc62afb5f6ac72d59af3cee83b465c32e92b`. `python -I policy/build.py <out> --check submission/final.pt` rebuilds it from `policy/nets/` with max action difference 0 over 3,072 stateful steps.
+- `final.pt`: `21b083ae3c59cb2d7ed3694c9529c7579d1bf808ff23f1a2a9a502bfb23b7319`. `python -I policy/build.py <out> --check submission/final.pt` rebuilds it from `policy/nets/` with max action difference 0 over 3,072 stateful steps.
 - `final_weights.pt`: `fd636ec7d34f73bce0a758d7f0bb3c7c55eda0e297a450181aaa0f1c8d264602`, the sideways gallop's raw checkpoint (`gallop_chain/sideways_retrain/13_pushes_1p6_exported_gallop`, `model_2400`).

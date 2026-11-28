@@ -14,10 +14,10 @@ final.pt
       │  └─ shove, only while the gyro reports a shove ......... nets/slow_shove.pt
       └─ StrideRetry > StrideV3
          ├─ PoseControl
-         │  ├─ nominal: reverse, and below terrain_low ......... nets/stride_nominal.pt
+         │  ├─ nominal: reverse, and below terrain_low ......... nets/gallop.pt (stride_nominal_net)
          │  └─ pose: crouch / pitch / roll commands ............ nets/stride_pose.pt
          ├─ robust: from terrain_low up ........................ nets/stride_robust.pt
-         ├─ sprint: alone from 6.0 m/s (sprint_from) ........... nets/stride_sprint.pt (sprint trained from the gallop)
+         ├─ sprint: blended in from 7 to 7.5 m/s, gate off ..... nets/stride_sprint.pt (sprint trained from the gallop)
          ├─ recovery: off (threshold -1) ....................... nets/stride_recovery.pt
          ├─ sprint confidence (unused while the gate is off) ... nets/stride_sprint_conf_*.pt
          └─ grip (minimum; low grip caps robust's speed) ....... nets/stride_grip_*.pt
@@ -39,7 +39,7 @@ It writes `/tmp/out/final.pt` and `deploy.yaml` and prints the largest action di
 | `gallop.pt` | 357k | transverse gallop on the legs with driven wheels, sideways tracking; `submission/final_weights.pt` exported, hips held to ±25° | `gallop_chain/stages/01-03` + `gallop_chain/sideways_retrain/` |
 | `slow_calm.pt` | 357k | spikepush600 retrained with sideways tracking, the low-speed net; hips held to ±25° | `outer_policy_training/slow_net_sideways/` |
 | `slow_shove.pt` | 357k | hh400: spikepush600 re-run on the current `dhav1w.xml`, then 400 more iterations with heading-hold -4.0. On its own it falls on wet marble, so it drives only during shoves | `policy/training/slow_shove_01_retrained_current_robot/`, `policy/training/slow_shove_02_final/` |
-| `stride_nominal.pt` | 357k | Stride v2's control actor | `outer_policy_training/stride_v3/` |
+| `stride_nominal.pt` | 357k | Stride v2's control actor; not used by default (`stride_nominal_net` puts the gallop in its slot) | `outer_policy_training/stride_v3/` |
 | `stride_pose.pt` | 357k | Stride's pose expert | same |
 | `stride_robust.pt` | 357k | Stride's robust expert | same |
 | `stride_sprint.pt` | 357k | Stride v3's sprint recipe from the sideways gallop, calf free; hips held to ±25° | `outer_policy_training/gallop_sprint/` |

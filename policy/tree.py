@@ -9,10 +9,10 @@ final.pt
       │  └─ shove, only while the gyro reports a shove ......... nets/slow_shove.pt (hh400)
       └─ StrideRetry > StrideV3
          ├─ base = PoseControl
-         │  ├─ nominal (below terrain_low, reverse) ............ nets/stride_nominal.pt
+         │  ├─ nominal (below terrain_low, reverse) ............ nets/gallop.pt (stride_nominal_net)
          │  └─ pose (crouch / pitch / roll commands) ........... nets/stride_pose.pt
          ├─ robust (terrain_low .. terrain_high and up) ........ nets/stride_robust.pt
-         ├─ sprint, alone from 6.0 m/s (sprint_from) ........... nets/stride_sprint.pt (gallop sprint, calf free)
+         ├─ sprint (blended in from 7 to 7.5 m/s; gate off) .... nets/stride_sprint.pt (gallop sprint, calf free)
          ├─ recovery (off: recovery_confidence_threshold -1) ... nets/stride_recovery.pt
          ├─ sprint confidence (min of these; unused, gate off) . nets/stride_sprint_conf_*.pt
          └─ grip (min of these; low grip caps robust's speed) .. nets/stride_grip_*.pt
@@ -40,13 +40,14 @@ SETTINGS = {
                "sprint_rise": 0.05, "sprint_guard_tilt": 0.4, "sprint_guard_rate": 10.5,
                "sprint_guard_innovation": 0.095, "recovery_forward_cap": 3.0, "recovery_min_speed": 7.0,
                "recovery_confidence_threshold": -1.0,   # -1: sprint gate and recovery off
-               "sprint_from": 6.0},                     # the sprint net alone from 6.0 m/s (no nominal / robust)
+               "sprint_from": 99.0},                    # 99: off (Stride blends nominal -> robust -> sprint from 7 to 7.5)
     "stride_sprint_conf": [0, 1, 2],     # which sprint-confidence classifiers are used (their minimum)
     "stride_grip": [0, 1, 2],            # which grip classifiers are used (their minimum)
     "stride_retry": {"warmup": 75, "retry_s": 1.5},
     "slow_or_stride": {"sw_lo": 2.5, "sw_hi": 3.0, "fade_s": 0.2, "wheel_gain": 2.0, "decay": 3.0, "rev_min": -0.5},
     "brake_ramp": {"decel": 3.0, "span": 2.4, "gate": 2.5},
     "speed_bands": {"lo_up": 2.5, "lo_dn": 2.2, "hi_up": 6.5, "hi_dn": 6.0, "decel": 3.0, "fade_s": 0.2},
+    "stride_nominal_net": "gallop",      # the net in Stride's nominal slot ("stride_nominal" = Stride v2's control actor)
     "clamp_on": False,                   # True: wrap the tree in Clamp
     "clamp": {"cap": 1.0, "wheel_cap": 0.9},
 }
@@ -66,7 +67,7 @@ def build(nets: Path, deploy: Dict, consts: Dict, over: Dict = None) -> torch.nn
     s = merged(over)
     L = lambda name: torch.jit.load(str(nets / f"{name}.pt"), map_location="cpu")
     slow = SlowNet(L("slow_calm"), L("slow_shove"), **s["slow_net"])
-    base = PoseControl(L("stride_nominal"), L("stride_pose"), **s["pose_control"])
+    base = PoseControl(L(s["stride_nominal_net"]), L("stride_pose"), **s["pose_control"])
     stride = StrideV3(base, L("stride_robust"), L("stride_sprint"), L("stride_recovery"),
                       [L(f"stride_sprint_conf_{i}") for i in s["stride_sprint_conf"]],
                       [L(f"stride_grip_{i}") for i in s["stride_grip"]], **s["stride"])
