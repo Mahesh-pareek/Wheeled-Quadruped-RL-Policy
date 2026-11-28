@@ -23,7 +23,7 @@ All three new networks hold the hip side joints to ±25° around the default (`p
 - **Size:** 2.96 M parameters, 12 MB; the same number and shapes of networks as v2.
 
 ## Evaluation
-The arena and top-speed numbers below were measured with Stride's own nominal net in its nominal slot. `{"stride_nominal_net": "stride_nominal"}` rebuilds that earlier file exactly; the 6.5-7.5 m/s numbers for this file are in the PR description.
+The arena and top-speed numbers below were measured with Stride's own nominal net in its nominal slot. `{"stride_nominal_net": "stride_nominal"}` rebuilds that earlier file exactly. The 6-7 m/s numbers for this file are given below.
 
 Same arena as v2's card: 28 suites at seeds 42 and 43, 4,640 runs per policy, MuJoCo RK4 at the standard 5 ms step. Unsafe run = a fall (tilt over 70°) or any two parts touching.
 
