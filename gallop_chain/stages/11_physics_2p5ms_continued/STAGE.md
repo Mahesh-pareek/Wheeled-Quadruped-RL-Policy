@@ -6,7 +6,7 @@ Continuation of 10 for 2401 iterations, same settings. Drift over 40 s at cmd 7:
 - **Code:** chain commit `a56a4f0` = this branch's code (as committed)
 - **Driver stage:** `it17_a`, 2401 iterations, picked `model_2400`
 - **Run folder:** `2026-11-19_03-40-18_skdt25b_it17_a`
-- **Checkpoint:** `model_2400.pt`, sha256 `ed513e7d58748164b448ad575d033e3a7656538fa440346735c01432ee7be462`
+- **Checkpoint:** `model_2400.pt` (not stored), sha256 `ed513e7d58748164b448ad575d033e3a7656538fa440346735c01432ee7be462`
 - **Params:** `params/` (the run's own agent/env/deploy yaml)
 - **Exact knobs** (as printed by `scripts/chain/chain_stage.sh`, last value wins):
 

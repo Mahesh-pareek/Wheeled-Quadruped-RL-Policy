@@ -6,7 +6,7 @@ First chain stage: heading-feature network (it10), wheels freed. Gallop terms (p
 - **Code:** chain commit `03370a3` = this branch's code + `code.patch` (apply with `git apply gallop_chain/stages/04_wheels_freed_heading_features/code.patch` from the repo root, reverse it afterwards)
 - **Driver stage:** `it10_sfw`, 501 iterations, picked `model_500`
 - **Run folder:** `2026-11-18_00-35-57_gallopchain_it10_sfw`
-- **Checkpoint:** `model_500.pt`, sha256 `8818f407d0d572fbebca988d48eac2b4d13c6495ffe9fc540504d99664810392`
+- **Checkpoint:** `model_500.pt` (not stored), sha256 `8818f407d0d572fbebca988d48eac2b4d13c6495ffe9fc540504d99664810392`
 - **Params:** `params/` (the run's own agent/env/deploy yaml)
 - **Exact knobs** (as printed by `scripts/chain/chain_stage.sh`, last value wins):
 

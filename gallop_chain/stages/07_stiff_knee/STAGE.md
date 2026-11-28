@@ -6,7 +6,7 @@ Stiff-knee fine-tune in the it16 env, 800 iterations: knee_band -1 outside +-0.2
 - **Code:** chain commit `52a1e00` = this branch's code + `code.patch` (apply with `git apply gallop_chain/stages/07_stiff_knee/code.patch` from the repo root, reverse it afterwards)
 - **Driver stage:** `it16_c`, 800 iterations, picked `model_799`
 - **Run folder:** `2026-11-18_16-01-31_stiffknee_it16_c`
-- **Checkpoint:** `model_799.pt`, sha256 `87ba82a005aa8d87ff4e27b769c8f1c01f740c0dad342a608159064f679ff9bb`
+- **Checkpoint:** `model_799.pt` (not stored), sha256 `87ba82a005aa8d87ff4e27b769c8f1c01f740c0dad342a608159064f679ff9bb`
 - **Params:** `params/` (the run's own agent/env/deploy yaml)
 - **Exact knobs** (as printed by `scripts/chain/chain_stage.sh`, last value wins):
 

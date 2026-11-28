@@ -6,7 +6,7 @@ Hard conditions start here (weak motors 0.85, low grip 0.25, side-collision term
 - **Code:** chain commit `7ed46f8` = this branch's code + `code.patch` (apply with `git apply gallop_chain/stages/05_hard_conditions_motor_limits/code.patch` from the repo root, reverse it afterwards)
 - **Driver stage:** `it11_b`, 601 iterations, picked `model_600`
 - **Run folder:** `2026-11-18_13-30-45_gallopchain_it11_b`
-- **Checkpoint:** `model_600.pt`, sha256 `289f4b09354ef9e036bf8eb51f201b74bc2b1aa84c9d4135a5f8ed42c1404212`
+- **Checkpoint:** `model_600.pt` (not stored), sha256 `289f4b09354ef9e036bf8eb51f201b74bc2b1aa84c9d4135a5f8ed42c1404212`
 - **Params:** `params/` (the run's own agent/env/deploy yaml)
 - **Exact knobs** (as printed by `scripts/chain/chain_stage.sh`, last value wins):
 

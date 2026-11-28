@@ -6,7 +6,7 @@ Speed run: knee_band, calf_speed, motor_sat count and the parent anchor removed;
 - **Code:** chain commit `9816a5b` = this branch's code + stage 08's `code.patch` (the same chain commit; apply with `git apply gallop_chain/stages/08_speed_cap_7_sideways_tracking/code.patch` from the repo root, reverse it afterwards)
 - **Driver stage:** `it17_a`, 2401 iterations, picked `model_2400`
 - **Run folder:** `2026-11-18_22-01-14_skspeed_it17_a`
-- **Checkpoint:** `model_2400.pt`, sha256 `9b3f4425983e37d5783e7e4b094584047d48868d2473fed233308a32aafb9be7`
+- **Checkpoint:** `model_2400.pt` (not stored), sha256 `9b3f4425983e37d5783e7e4b094584047d48868d2473fed233308a32aafb9be7`
 - **Params:** `params/` (the run's own agent/env/deploy yaml)
 - **Exact knobs** (as printed by `scripts/chain/chain_stage.sh`, last value wins):
 

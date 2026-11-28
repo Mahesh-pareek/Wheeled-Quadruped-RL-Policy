@@ -6,7 +6,7 @@ Commands up to 8.5 m/s in training (`XT10_X_MAX=8.5`, start 8.5). Parent of stag
 - **Code:** chain commit `a56a4f0` = this branch's code (as committed)
 - **Driver stage:** `it17_a`, 2401 iterations, picked `model_2400`
 - **Run folder:** `2026-11-19_07-28-14_skcap85_it17_a`
-- **Checkpoint:** `model_2400.pt`, sha256 `dc95cff6aa6475e2a95db318e138e27c6b27f794b9ba0dc2dd4b2d1acea3fdac`
+- **Checkpoint:** `model_2400.pt` (not stored), sha256 `dc95cff6aa6475e2a95db318e138e27c6b27f794b9ba0dc2dd4b2d1acea3fdac`
 - **Params:** `params/` (the run's own agent/env/deploy yaml)
 - **Exact knobs** (as printed by `scripts/chain/chain_stage.sh`, last value wins):
 

@@ -1,6 +1,13 @@
-# Gallop chain: how the gallop inside `submission/final.pt` was trained
+# Gallop chain: how the gallops were trained
 
-The gallop drives `submission/final.pt` from 1.5 to 6.5 m/s (`policy/README.md` has how it is combined with the other networks). Fourteen stages, each warm-started from the one before. Every stage folder in `stages/` holds the checkpoint it handed on, the run's own `params/` (agent, env and deploy yaml), a `STAGE.md` with the exact settings, and, where the code differed from this branch, a `code.patch`. Twelve stage files that equal another file of the repo (mostly `params/deploy.yaml`, which changes only when the observation or action setup does) are stored once and listed in the repo root's `COPIES.tsv`; `bash scripts/restore_copies.sh gallop_chain/` puts them back.
+`stages/` is the original gallop chain: fourteen stages, each warm-started from the one before. The gallop in
+`submission/final.pt` (`policy/nets/gallop.pt`) comes from `sideways_retrain/`, which re-ran stages 04-13 from stage
+03's checkpoint with sideways tracking added; it takes each stage's settings and code from the matching folder in
+`stages/` (`sideways_retrain/README.md`). The original chain's own result, stage 14, was the gallop of speed bands v2.
+
+Stages 01-03 hold the checkpoint they handed on (stage 03's `model_5500.pt` starts the sideways retrain). Stages 04-14
+keep only their recipe: their checkpoints are in no network's ancestry in `final.pt` and are not stored; each
+`STAGE.md` still gives the checkpoint's sha256. Every stage folder has the run's own `params/` (agent, env and deploy yaml), a `STAGE.md` with the exact settings, and, where the code differed from this branch, a `code.patch`. Twelve stage files that equal another file of the repo (mostly `params/deploy.yaml`, which changes only when the observation or action setup does) are stored once and listed in the repo root's `COPIES.tsv`; `bash scripts/restore_copies.sh gallop_chain/` puts them back.
 
 ```
 01_bound_from_scratch              [bound_sym] legs only, from scratch: pair similarity -> transverse gallop, ~4 m/s
@@ -39,9 +46,9 @@ stage it17_a, parent stages/13_pushes_1p6/model_2400.pt, 1201 iterations,
 EXTRA_KNOBS=XTS=1+XTS_W_BAND=0+XTG_LAT=1+XT_W_HEADING=-4.0+XT10_X_MAX=8.5+XT_SPEED_X_START=8.5+XTM_W_CALFV=0+XTM_W_SAT=0+XT16_ANCHOR_W=0+XT_DT=0.0025+XT_PUSH_XY=2.0
 ```
 
-Stage 13 is the same with parent `stages/12_commands_up_to_8p5/model_2400.pt`, 2401 iterations and `XT_PUSH_XY=1.6`, after its own patch.
+Stage 13 is the same with parent `stages/12_commands_up_to_8p5/model_2400.pt`, 2401 iterations and `XT_PUSH_XY=1.6`, after its own patch. Those parent checkpoints are not stored; a rebuild trains each stage from the one before, starting at stage 03's `model_5500.pt`.
 
 **Config checks:** a 2-iteration CPU run from this branch's code writes an `env.yaml`, `agent.yaml` and `deploy.yaml` identical to the stage's own `params/`, apart from the number of envs and the iteration count. This was checked for stage 12 (no patch) and stage 14 (its patch applied). The printed settings line also matches, apart from the anchor checkpoint path, which is unused at `XT16_ANCHOR_W=0`.
 
 ## Packaging
-`iterations/it10_heading/make_submission.py <model.pt> <params dir> <name> --sym 0 --vx 8.5` builds the gallop's TorchScript policy (the heading-feature wrapper around the actor) and its deploy contract. From `submission/final_weights.pt` and `stages/14_pushes_2p0_exported_gallop/params` it reproduces `policy/nets/gallop.pt` exactly.
+`iterations/it10_heading/make_submission.py <model.pt> <params dir> <name> --sym 0 --vx 8.5` builds the gallop's TorchScript policy (the heading-feature wrapper around the actor) and its deploy contract. For this branch's gallop, `sideways_retrain/13_pushes_1p6_exported_gallop/STAGE.md` has the export from `submission/final_weights.pt`, which reproduces `policy/nets/gallop.pt` exactly.

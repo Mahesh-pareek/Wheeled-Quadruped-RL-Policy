@@ -6,7 +6,7 @@ Sprint stage (it16) with a 20 deg tilt penalty and stronger calf limits (calf_sp
 - **Code:** chain commit `c742481` = this branch's code + `code.patch` (apply with `git apply gallop_chain/stages/06_sprint_tilt_calf_limits/code.patch` from the repo root, reverse it afterwards)
 - **Driver stage:** `it16_c`, 1501 iterations, picked `model_1500`
 - **Run folder:** `2026-11-18_14-34-10_gallopchain_it16_c`
-- **Checkpoint:** `model_1500.pt`, sha256 `31ac2fbb88d5bc6de3d696cdce4609d6c15c9a35eb504cda7a9e14fcd8da9296`
+- **Checkpoint:** `model_1500.pt` (not stored), sha256 `31ac2fbb88d5bc6de3d696cdce4609d6c15c9a35eb504cda7a9e14fcd8da9296`
 - **Params:** `params/` (the run's own agent/env/deploy yaml)
 - **Exact knobs** (as printed by `scripts/chain/chain_stage.sh`, last value wins):
 

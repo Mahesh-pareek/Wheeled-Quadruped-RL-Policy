@@ -6,7 +6,7 @@ Stronger random pushes: velocity kicks up to 1.6 m/s instead of 1.1 m/s (`XT_PUS
 - **Code:** chain commit `281ae5d` = this branch's code + `code.patch` (apply with `git apply gallop_chain/stages/13_pushes_1p6/code.patch` from the repo root, reverse it afterwards). The patch only adds knobs that are off unless set (`XTI_*` IMU knobs), so with this stage's settings the trained task matches stages 10-12 except for the push strength.
 - **Driver stage:** `it17_a`, 2401 iterations, picked `model_2400`
 - **Run folder:** `2026-11-19_12-36-01_skp16_it17_a`
-- **Checkpoint:** `model_2400.pt`, sha256 `343028249e367d8b2bbf97d55caac1e725ddbc6d01e9ee4df36a19472c2fe21b`
+- **Checkpoint:** `model_2400.pt` (not stored), sha256 `343028249e367d8b2bbf97d55caac1e725ddbc6d01e9ee4df36a19472c2fe21b`
 - **Params:** `params/` (the run's own agent/env/deploy yaml)
 - **Exact knobs** (as printed by `scripts/chain/chain_stage.sh`, last value wins; `XT16_ANCHOR_W=0` makes the anchor checkpoint unused):
 

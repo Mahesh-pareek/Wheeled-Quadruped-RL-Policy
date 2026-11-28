@@ -6,7 +6,7 @@ Same settings, trained at 2.5 ms physics with decimation 8 (`XT_DT=0.0025`; poli
 - **Code:** chain commit `a56a4f0` = this branch's code (as committed)
 - **Driver stage:** `it17_a`, 1201 iterations, picked `model_1200`
 - **Run folder:** `2026-11-19_02-13-43_skdt25_it17_a`
-- **Checkpoint:** `model_1200.pt`, sha256 `91acceb3472de26a126f4a7ee047d0991ad1d9cbc7376964318c8c3e46a1554d`
+- **Checkpoint:** `model_1200.pt` (not stored), sha256 `91acceb3472de26a126f4a7ee047d0991ad1d9cbc7376964318c8c3e46a1554d`
 - **Params:** `params/` (the run's own agent/env/deploy yaml)
 - **Exact knobs** (as printed by `scripts/chain/chain_stage.sh`, last value wins):
 
