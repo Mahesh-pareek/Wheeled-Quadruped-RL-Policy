@@ -1,3 +1,183 @@
+# stride-cpg-idh/version-1 (this branch)
+
+stride-cpg/version-1's CPG sprint actor (PR #29), retrained from the same S0 base with an **Intrinsic Dynamics Head**
+(an auxiliary loss that predicts the applied joint torques). The method, lineage and limitations are in
+`submission/MODEL_CARD.md`. This section shows how to reproduce everything and the full evaluation. The organisers'
+starter README follows below, unchanged.
+
+## What is in the branch
+
+| path | what |
+|---|---|
+| `iterations/stride_cpg/` | CPG env, rewards, curriculum, runner, `idh.py` (IDH variant), `deploy.py` (TorchScript wrapper) |
+| `iterations/stride_rmaid/`, `iterations/stride_control/` | the IDH head / torque capture (reused unchanged) and the Stride base it builds on |
+| `scripts/stride_cpg/` | `train.py`, `stages.sh` (stage `sprint_idh`), `job.pbs`, `launch.sh`, `verify_idh.py`, `verify_contract.py`, `strip_debug.py` |
+| `runs/stride-cpg-idh_v1/` | every run in the chain: S0 model_200 → S0 model_2999 → sprint_idh model_1999, each with `params/`, `experiment.json`, `source_snapshot/` |
+| `submission/` | `final.pt`, `final_weights.pt`, `deploy.yaml`, `agent.yaml`, `MODEL_CARD.md` |
+| `scoring/` | the team scoring platform used for the evaluation below (scenarios, gates, monitor, web viewer) |
+| `docs/stride-cpg-idh_v1/evaluation/` | per-scenario `score.json` + `metrics.json` for this policy and stride-cpg v1, both motor models, plus the command-sweep CSVs |
+
+The training code is exactly what ran on the cluster, with two exceptions:
+- `deploy.py`, `verify_contract.py` and `strip_debug.py` are the later packaging versions from PR #29's check-1
+  fix. `deploy.py` is a backward-compatible superset, and training does not import it.
+- The cluster project name was removed from `launch.sh`, which now requires `XT_PBS_PROJECT`.
+
+One field of the run record was blanked: `XT_BUNDLE`, the bundle path, in the sprint_idh `experiment.json`.
+
+## Reproduce
+
+**1. Verify the submission against the runs** (laptop, CPU, about a minute):
+
+```bash
+python scripts/stride_cpg/verify_idh.py
+```
+
+It checks:
+- the lineage (warm-start sha256 and resume chain);
+- `final_weights.pt` is byte-identical to `model_1999.pt`;
+- a fresh export of the checkpoint acts exactly like `final.pt` (max difference 0.0 over 1000 stateful steps);
+- `deploy.yaml` / `agent.yaml` (PR check 1).
+
+**2. Rebuild `final.pt` from the checkpoint:**
+
+```bash
+python -m iterations.stride_cpg.deploy runs/stride-cpg-idh_v1/2026-11-27_21-48-06_sprint_idh/model_1999.pt out/ \
+    --gait free --run-params runs/stride-cpg-idh_v1/2026-11-27_21-48-06_sprint_idh/params
+python scripts/stride_cpg/strip_debug.py out/final.pt submission/final.pt     # removes debug members, same actions
+```
+
+**3. Retrain** (PBS cluster with the team's container bundle; 1 GPU, 2048 envs, 2000 iterations, seed 42):
+
+```bash
+export XT_PBS_PROJECT=<your project code>
+bash scripts/stride_cpg/launch.sh child-smoke sprint_idh <path to a stride-cpg iteration with an s0_base run>   # debug queue
+bash scripts/stride_cpg/launch.sh child       sprint_idh <same path>
+```
+
+`child` copies the parent's newest `s0_base` checkpoint into `./warm/` and logs its sha256. Here that is S0
+model_2999, `597b33e57f27936f…`. The job then trains stage `sprint_idh`, which is `sprint` with `XT_VARIANT=IDH`.
+To rebuild S0 itself:
+```bash
+bash scripts/stride_cpg/launch.sh s0
+bash scripts/stride_cpg/launch.sh resume 2026-11-27_03-35-56_s0_base model_200.pt 200
+```
+That is S0 from scratch, then the resume that produced model_2999. The original S0 job stopped after model_200.
+`resume` also queues PR #29's five S1 actors after it; they are not needed for this policy, so `qdel` them. Only
+seed 42 was run, so a retrain matches in distribution, not bit for bit.
+
+**4. Evaluate** (laptop; needs the DriveLab checkout from PR #19 / #34; about 10-15 min per motor model):
+
+```bash
+export MUJOCO_GL=glfw                       # Windows / macOS; the organisers' driver otherwise picks egl
+python -m scoring.evaluate --policy submission/final.pt --label stride-cpg-idh-v1 --suite ensemble --motor both \
+    --drivelab <DriveLab>/drivelab --repo <DriveLab>
+python -m scoring.compare_table --motor dc stride-cpg-idh-v1 stride-cpg-v1
+python -m scoring.server --drivelab <DriveLab>/drivelab --repo <DriveLab>   # web viewer, http://127.0.0.1:8780
+```
+
+**5. Command-sweep video.** This uses PR #33's `scripts/mjlab/generate_video_clips.py`, which is not in this branch:
+check it out from branch `tools/sweep-video`.
+
+```bash
+python scripts/mjlab/generate_video_clips.py submission/final.pt submission/deploy.yaml videos/ --label stride-cpg-idh-v1 \
+    --vx-max 7 --vy-values 0,0.25,0.5 --yaw-values 0,0.5,1.0 --duration 10 --jobs 2 --repo <DriveLab>
+```
+
+## Evaluation (28 Nov 2026)
+
+Setup: DriveLab with the organisers' evaluator physics, 0.5 ms substeps. One run per scenario.
+
+Each scenario is checked against **8 gates**. A scenario passes only if every gate that applies to it passes:
+
+| # | gate | fails when |
+|---|---|---|
+| 1 | no fall | tilt ≥ 70° |
+| 2 | no self-collision | any contact between two parts of the robot |
+| 3 | no hard-stop impact | a leg joint hits its end stop faster than 1 rad/s |
+| 4 | real-motor torque | more than 2 % of substeps above the measured o40 curve |
+| 5 | straight line | drift > 10 m per 100 m (dashes only) |
+| 6 | finishes | 100 m takes more than 40 s (dashes only) |
+| 7 | sideways tracking | sideways-speed error > 0.15 m/s RMS |
+| 8 | yaw tracking | yaw-rate error > 0.2 rad/s RMS when spinning in place |
+
+The score (0–100) weights speed 3, stability 2.5, motors 2.5, safety 1.5, control 1 and energy 0.5. A scenario that
+fails a gate has its score halved. All thresholds are in `scoring/weights.json`.
+
+### Summary
+
+| policy | evaluator motor: score, scenarios passed | measured o40 motor: score, scenarios passed |
+|---|---|---|
+| **stride-cpg-idh v1** (this branch) | 42.6, 1 / 14 | 41.9, 1 / 14 |
+| stride-cpg v1 (PR #29) | 53.4, 5 / 14 | 42.3, 1 / 14 |
+
+Category scores (evaluator motor), IDH against stride-cpg v1:
+
+| | speed | stability | motors | safety | control | energy |
+|---|---|---|---|---|---|---|
+| IDH | 46.3 | 79.6 | 88.1 | 75.7 | 62.8 | 76.5 |
+| stride-cpg v1 | 50.3 | 78.4 | 87.7 | 87.2 | 60.5 | 76.0 |
+
+### Per scenario, evaluator motor
+
+"end stop 10.1" means a leg joint hit its end stop at 10.1 rad/s (gate 3).
+
+| scenario | stride-cpg-idh v1 | stride-cpg v1 |
+|---|---|---|
+| 100 m flat, ideal | 18.9 s, drift 14.7 m, end stop 10.1 — **fail** | 18.0 s, drift 4.9 m — pass |
+| 100 m flat, realistic sensing | 19.3 s, drift 23.2 m, end stop 10.6 — **fail** | 18.1 s, drift 9.6 m — pass |
+| 100 m with 250 N push | 18.8 s, drift 7.0 m, end stop 10.9 — **fail** | 18.1 s, drift 8.9 m, end stop 11.0 — **fail** |
+| 100 m grass field | 29.2 s, end stop 10.8 — **fail** | 28.8 s, end stop 10.4 — **fail** |
+| brake from max speed | end stop 10.1 — **fail** | pass |
+| turn at 5 m/s | end stop 9.7 — **fail** | pass |
+| stand still | pass | pass |
+| sideways 0.3 / 0.5 m/s, sideways + push | not tracked (RMS error 0.3 / 0.5 / 0.4 m/s) — **fail** | same — **fail** |
+| spin 0.5 / 1.0 rad/s | RMS error 0.35 / 0.24 rad/s — **fail** | 0.35 / 0.42 rad/s — **fail** |
+| manoeuvre sequence, hand-over sequence | sideways and yaw not tracked — **fail** | same — **fail** |
+
+Time on one loaded wheel or none, flat dash: IDH 43.5 %, stride-cpg v1 52.7 %.
+
+Peak hip abduction across the forward scenarios: IDH 0.26–0.36 rad, stride-cpg v1 0.24–0.35 rad.
+
+### Per scenario, measured o40 motor
+
+| scenario | stride-cpg-idh v1 | stride-cpg v1 |
+|---|---|---|
+| 100 m flat, ideal | 17.3 s, end stop 16.3 — **fail** | 16.5 s, end stop 12.0 — **fail** |
+| 100 m flat, realistic sensing | 17.0 s, end stop 16.8 — **fail** | 16.5 s, end stop 12.2, drift 11.0 m — **fail** |
+| 100 m with 250 N push | 17.5 s, end stop 16.4, drift 12.8 m — **fail** | 16.6 s, end stop 15.5 — **fail** |
+| 100 m grass field | **falls**, end stop 19.1 | **falls**, end stop 18.6 |
+| brake from max speed | end stop 16.3 — **fail** | end stop 12.0 — **fail** |
+| turn at 5 m/s | end stop 13.9 — **fail** | end stop 14.3 — **fail** |
+| hand-over sequence | end stop 16.0, 9.5 ms self-contact — **fail** | end stop 14.4 — **fail** |
+| stand still | pass | pass |
+| sideways / spin / manoeuvre | as with the evaluator motor — **fail** | same — **fail** |
+
+### Command sweep (flat ground, 10 s per command, speed reached)
+
+| command | stride-cpg-idh v1 | stride-cpg v1 |
+|---|---|---|
+| vx 1 / 2 / 3 m/s | 1.18 / 2.23 / 3.08 | 0.99 / 2.11 / 3.32 |
+| vx 4 / 5 m/s | 4.83 / 5.73 | 4.68 / 5.76 |
+| vx 6 / 7 m/s | 5.81 / 5.82 | 5.85 / 5.85 |
+| vy 0.25 / 0.5 m/s | 0.00 / 0.00 | 0.00 / 0.00 |
+| yaw 0.5 / 1.0 rad/s | 0.10 / 0.74 | 0.11 / 0.56 |
+
+No falls in either sweep.
+
+### Conclusion
+
+IDH did not make stride-cpg better at driving forward:
+- about 1 s slower per 100 m;
+- 2–3× more drift on flat dashes;
+- knee end-stop impacts in every forward scenario, including the flat dashes, brake and turn that stride-cpg v1
+  passes.
+
+It tracks yaw somewhat better (1.0 rad/s: 0.74 reached against 0.56) and spends less time on one loaded wheel or none
+(43.5 % against 52.7 %). The knee end-stop impacts and the inward-leaning legs remain the main problem for both
+policies.
+
+---
+
 # DHAV-Hy — High-Speed Locomotion
 
 Starter code for **Inter IIT Tech Meet 15.0 — High speed locomotion policy for a

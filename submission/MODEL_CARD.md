@@ -1,116 +1,76 @@
-# Model card — DHAV-Hy high-speed locomotion
+# stride-cpg-idh/version-1: stride-cpg sprint actor + Intrinsic Dynamics Head
 
-> **This is a worked example, not a baseline.** It ships so you can see the
-> shape of a filled-in card and so the submission folder has something the
-> eval can load. The policy is deliberately undertrained and tracks only one
-> axis — see **Known limitations**. Replace every section with your own.
+## What it is
 
-A forward velocity-tracking policy for DHAV-Hy, trained as an end-to-end check
-that the repository's train → evaluate loop works.
+stride-cpg/version-1's sprint stage (PR #29) retrained from the same S0 base with one change: an **Intrinsic Dynamics
+Head (IDH)** auxiliary loss. Everything that runs at deploy time is the same as stride-cpg/version-1:
 
-## Overview
+- **Action space:** each leg runs an oscillator (CPG). The policy sets the oscillator's amplitude, frequency and leg
+  length; analytic inverse kinematics turns that into a foot path; the policy adds small bounded joint residuals
+  (hip ±0.08 rad, thigh / calf ±0.6 rad). That gives 28 actions (6 per leg plus 1 wheel × 4), wrapped by `deploy.py`
+  into the evaluator's 16 joint targets.
+- **Leg motors:** the measured o40 torque-speed curve, τ = min(38.71, 53.34 − 0.9759ω − 0.04997ω²) N·m, doubled with
+  half the speed for the knee; Kp 40, Kd 1.
+- **Wheels:** DC model, 14 N·m, rated 40 rad/s.
+- **Network:** actor MLP 512-256-128, ELU, 444 training inputs, of which `deploy.py` computes the heading features
+  and oscillator state internally, so the deployed contract is 360 in / 16 out.
 
-- **Task:** `xTerra-Mjlab-Velocity-HighSpeed-Dhav1w-Phase1`
-- **Robot:** DHAV-Hy wheeled quadruped, 16 DoF — 12 leg joints
-  (FL/FR/RL/RR × hip/thigh/calf) + 4 driven wheels
-- **Algorithm:** `rsl_rl` PPO (rsl-rl-lib 5.4.0) via `XTerraOnPolicyRunner`;
-  actor and critic MLP `[512, 256, 128]`, ELU, adaptive-KL LR schedule
-- **Control:** 50 Hz. Leg joints take position targets, wheels take velocity
-  targets. Action scales: hip 0.125, thigh/calf 0.25, wheel 5.0.
+## The IDH change (`iterations/stride_cpg/idh.py`, reusing `iterations/stride_rmaid`)
 
-## Interfaces
+- The **head** is a linear layer (128 → 16) on the actor's last hidden layer. Every step it predicts the 16 joint
+  torques the simulator actually applied (legs and wheels).
+- **Loss:** `PPO + symmetry · |π(x) − M_a π(M_o x)|² + α · Σ_j (τ̂_j − τ_j)²`, with the CPG actor's own mirror loss
+  kept unchanged.
+- **α schedule:** α starts at 0.1 during a 10-iteration calibration, then settles at 0.003, with ρ = 0.05 (settings
+  in `runs/.../rmaid_variant.json`).
+- **Purpose:** to make the hidden layer encode the robot's dynamics (load, contact, motor saturation), which should
+  help the actor react to payload and pushes.
+- **Training only:** the head is not part of `final.pt`. `deploy.py` reads only the `mlp.*` weights, so the
+  deployed network has the same shape as stride-cpg/version-1's.
 
-**Actor observation — 360 dims.** A 6-frame history, **term-major**: each term
-holds its own 6 frames contiguously, oldest first. Per frame, 60 dims:
+## Lineage (all checkpoints in `runs/stride-cpg-idh_v1/`)
 
-| term | dims |
-|---|---|
-| velocity command | 3 |
-| base angular velocity | 3 |
-| projected gravity | 3 |
-| joint positions (rel. to default, wheels zeroed) | 16 |
-| joint velocities | 16 |
-| last action | 16 |
-| base-pose command (height, pitch, roll) | 3 |
+| stage | run | checkpoint | how it started |
+|---|---|---|---|
+| S0 base (from scratch) | `2026-11-27_03-35-56_s0_base` | model_200 | random weights |
+| S0 base (resumed) | `2026-11-27_04-34-31_s0_base` | model_2999 | resumed model_200 (`params/agent.yaml`) |
+| **sprint_idh** | `2026-11-27_21-48-06_sprint_idh` | **model_1999** | warm start from S0 model_2999, sha256 `597b33e57f27936f…` |
 
-Term-major matters. A step-major layout of the same numbers is a different
-input and the policy will behave like noise with no error raised.
+S0 is shared with stride-cpg/version-1 (PR #29). sprint_idh uses the same recipe as PR #29's sprint stage:
+- speed cap 9.5 m/s, grid edges 2/4/6/7.5/8.5/9.5 m/s;
+- payload 0–12 kg on 80 % of episodes;
+- velocity-kick pushes every 8–14 s;
+- latency 0–20 ms, gain and effort randomisation;
+- 2048 envs, 2000 iterations, seed 42.
 
-**Action — 16 dims**, interleaved per leg in order FL, FR, RL, RR; within each
-leg hip, thigh, calf, wheel. The first three are position targets, the fourth
-is a wheel velocity target.
+It adds `XT_VARIANT=IDH`. The exact variables are in `experiment.json` (`campaign_variables`).
 
-**Critic observation — 414 dims**, privileged: proprioception plus true base
-linear velocity and terrain features. Not available at deploy time.
-
-The authoritative machine-readable version of all of this is `deploy.yaml`.
-
-## Training
-
-- **Command:** `scripts/train_hs_dhav1w.sh` (task above), `--num_envs 1024`
-- **Stages:** 40 iterations from scratch → warm-started → 200 → resumed to
-  1000. Total ~1040 iterations, ~35 min wall clock.
-- **Seed:** 42 · **num_steps_per_env:** 24 · **LR:** 1e-3 adaptive-KL
-  (`desired_kl` 0.01) · **epochs:** 5 · **minibatches:** 8 · **γ** 0.99 ·
-  **λ** 0.95 · **entropy** 0.01 · **clip** 0.2
-- **Curriculum:** terrain levels (distance-based) and a fleet-wide forward
-  speed cap scaling 0.5 → 1.0 m/s with mean terrain level.
-- **Stack:** mjlab 1.5.3, MuJoCo 3.10.1, MuJoCo-Warp 3.10.0.3, Warp 1.15.0,
-  rsl-rl-lib 5.4.0, PyTorch 2.13.0, NumPy 2.4.6, Python 3.12.13
-- **Hardware:** 1× NVIDIA RTX 3060 Laptop (6 GB)
-
-## Artifacts
-
-| File | Purpose | SHA256 |
-|---|---|---|
-| `final.pt` | rsl_rl checkpoint, iteration 1000 | `886715d9b2f1590dd43fc55468d804b59e035efa65f05ecacd0ed3e629e35e58` |
-| `deploy.yaml` | action/observation/gain contract (schema v2) | `53cf4105e144f4cbb8959f145f1252783ff446b2913465666a725a1803a83f54` |
-| `agent.yaml` | runner config, incl. the activation function | `5d2e89e412d71712fba799bc6851690efc1abdd6924f81f6383e1c3a9b5f502b` |
+`final_weights.pt` is byte-identical to `model_1999.pt` (sha256 `10833c0f2d2c2037…`).
 
 ## Evaluation
 
-`scripts/eval_policy_dhav1w.py`, flat terrain, 8 s per command, 2.5 s
-transient discarded. Nominal stance height 0.44049 m.
+DriveLab with the organisers' evaluator physics, 14 scenarios, run on both the evaluator's motor model and the
+measured o40 curve. Full tables and how to re-run them are in the top-level `README.md`. Per-scenario scores and
+metrics are in `docs/stride-cpg-idh_v1/evaluation/`.
 
-| Command | Measured | Height (m) | Fell |
-|---|---|---|---|
-| vx −1.00 | vx −0.912 (err 0.088) | 0.414 | no |
-| vx −0.50 | vx −0.525 (err 0.028) | 0.406 | no |
-| vx 0.00 | vx −0.013 (err 0.013) | 0.430 | no |
-| vx +0.50 | vx +0.498 (err 0.006) | 0.398 | no |
-| vx +1.00 | vx +0.976 (err 0.024) | 0.427 | no |
-| vy −0.50 | vy −0.000 | 0.427 | no |
-| vy +0.50 | vy +0.001 | 0.426 | no |
-| ωz −0.50 | yaw err RMS 0.493 | 0.419 | no |
-| ωz +0.50 | yaw err RMS 0.490 | 0.414 | no |
-
-Aggregate over 9 runs: `vx_err_rms` 0.031 m/s, `track_lin_exp` 0.854,
-CoT 0.259, `alive_frac` 1.00, no falls.
+| | stride-cpg-idh v1 | stride-cpg v1 |
+|---|---|---|
+| overall score, evaluator / measured motor | 42.6 / 41.9 | 53.4 / 42.3 |
+| scenarios passing all gates, evaluator / measured | 1 / 1 of 14 | 5 / 1 of 14 |
+| 100 m flat, ideal / realistic (evaluator motor) | 18.9 / 19.3 s | 18.0 / 18.1 s |
+| drift per 100 m, ideal / realistic | 14.7 / 23.2 m | 4.9 / 9.6 m |
+| knee end-stop impact, flat dash (evaluator / measured) | 10.1 / 16.3 rad/s | none / 12.0 rad/s |
+| time on ≤ 1 loaded wheel, flat dash | 43.5 % | 52.7 % |
+| yaw tracking error at 1 rad/s | 0.24 rad/s | 0.42 rad/s |
 
 ## Known limitations
 
-- **Lateral and yaw are not tracked at all.** A ±0.5 m/s lateral command
-  produces 0.000 m/s, and a ±0.5 rad/s yaw command yields a yaw error RMS of
-  ~0.49 — the entire command. The policy learned forward and backward driving
-  and nothing else. Controllability and yaw-at-speed are judged, so this alone
-  would score poorly.
-- **Undertrained.** ~1040 iterations is far short of convergence; the run was
-  stopped deliberately once the loop was verified.
-- **Top speed is 1.0 m/s**, the curriculum ceiling, not the plant's. Rolling
-  alone reaches 3.44 m/s and the legs can take the robot beyond that.
-- **Flat terrain only in the table above.** It trained on the mixed terrain but
-  was not evaluated on it.
-- **Not hardware-validated.** Simulation only.
-- **Zero-command stance sits ~0.011 m below nominal** (0.430 vs 0.44049).
-  Within tolerance, but see the stance note in the main README.
-
-## Reproducing
-
-```bash
-scripts/eval_hs_dhav1w.sh submission/final.pt
-```
-
-## Provenance
-
-Config and code: this repository. Robot description (MJCF/STL/URDF):
-xTerra Robotics.
+- **IDH did not improve forward driving.** It is about 1 s slower per 100 m and drifts 2-3× more on straight dashes.
+  It hits the knee end stops in every forward scenario, including the flat ones that stride-cpg/version-1 passes.
+- It spends somewhat less time on one loaded wheel or none (43 % against 53 %), and tracks yaw better (0.24 against
+  0.42 rad/s RMS at 1 rad/s), but neither passes a gate.
+- Sideways motion is not trained (0.5 m/s commanded gives about 0.0 m/s), as in stride-cpg/version-1.
+- On grass with the measured motor curve it falls, as stride-cpg/version-1 does.
+- Legs lean inward under load: peak hip abduction is 0.26–0.36 rad across the forward scenarios (stride-cpg v1:
+  0.24–0.35), although the commanded hip residual is capped at 0.08 rad.
+- One seed, no real-robot test.

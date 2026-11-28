@@ -1,0 +1,28 @@
+{
+ "dc": {
+  "overall": 53.4,
+  "runs": 14,
+  "passed": 5,
+  "categories": {
+   "stability": 78.4,
+   "motors": 87.7,
+   "safety": 87.2,
+   "control": 60.5,
+   "speed": 50.3,
+   "energy": 76.0
+  }
+ },
+ "measured": {
+  "overall": 42.3,
+  "runs": 14,
+  "passed": 1,
+  "categories": {
+   "stability": 78.6,
+   "motors": 83.3,
+   "safety": 76.9,
+   "control": 59.8,
+   "speed": 60.4,
+   "energy": 71.8
+  }
+ }
+}

@@ -1,0 +1,237 @@
+{
+ "measures": {
+  "end": "stopped",
+  "fell": false,
+  "t100_s": null,
+  "v_max": 6.045727243538919,
+  "v_avg": 3.8730251155640847,
+  "drift_m": 2.4450439899044936,
+  "drift_per_100m": 3.8214336266460665,
+  "heading_change_deg": 5.473073498086911,
+  "tilt_max_deg": 12.523154154660116,
+  "pitch_max_deg": 7.337081914774977,
+  "roll_max_deg": 10.323616230363589,
+  "launch_pitch_deg": 4.94,
+  "self_contact_ms": 0.0,
+  "self_events": 0,
+  "min_clearance_mm": 30.18,
+  "one_wheel_pct": 36.64,
+  "hard_stop_margin_rad": 0.106,
+  "stop_hits": 0,
+  "stop_hit_speed": 0.0,
+  "outside_soft_pct": 0.0,
+  "hip_abd_max_rad": 0.239,
+  "knee_speed_frac_zero": 0.948,
+  "knee_over_corner_pct": 48.01,
+  "leg_over_zero_pct": 0.0,
+  "thigh_tau_peak_frac": 1.0,
+  "knee_tau_peak_frac": 0.897,
+  "leg_tau_rms_frac": 0.521,
+  "leg_rms10s_peak_frac": 0.521,
+  "leg_at_limit_pct": 6.12,
+  "over_measured_pct": 0.357,
+  "peak_over_measured": 1.033,
+  "leg_braking_pct": 54.2,
+  "sign_flips_per_s": 7.87,
+  "wheel_over_rated_pct": 21.37,
+  "wheel_speed_peak": 44.33,
+  "peak_power_W": 1098.0,
+  "peak_brake_power_W": 1297.7,
+  "energy_J": 8346.8,
+  "energy_per_100m_J": 13045.46761800196,
+  "stop_time_s": 1.28,
+  "stop_distance_m": 3.94,
+  "brake_pitch_max_deg": 7.26
+ },
+ "gates": [
+  {
+   "name": "no fall",
+   "measure": "fell",
+   "value": false,
+   "ok": true,
+   "why": "tilt >= 70 deg (challenge rule)"
+  },
+  {
+   "name": "no self-collision",
+   "measure": "self_contact_ms",
+   "value": 0.0,
+   "ok": true,
+   "why": "any robot-robot contact"
+  },
+  {
+   "name": "no hard-stop impact",
+   "measure": "stop_hit_speed",
+   "value": 0.0,
+   "ok": true,
+   "why": "a leg joint reached its MJCF hard stop faster than 1 rad/s"
+  },
+  {
+   "name": "real-motor torque",
+   "measure": "over_measured_pct",
+   "value": 0.357,
+   "ok": true,
+   "why": "% of substeps a leg delivers more motoring torque than the measured o40 curve allows"
+  }
+ ],
+ "passed": true,
+ "categories": {
+  "stability": {
+   "score": 73.0,
+   "parts": [
+    {
+     "measure": "tilt_max_deg",
+     "value": 12.523154154660116,
+     "score": 85.9,
+     "weight": 2.0,
+     "bad": 40.0,
+     "good": 8.0
+    },
+    {
+     "measure": "launch_pitch_deg",
+     "value": 4.94,
+     "score": 100.0,
+     "weight": 1.0,
+     "bad": 20.0,
+     "good": 6.0
+    },
+    {
+     "measure": "one_wheel_pct",
+     "value": 36.64,
+     "score": 0.0,
+     "weight": 1.0,
+     "bad": 25.0,
+     "good": 0.0
+    },
+    {
+     "measure": "brake_pitch_max_deg",
+     "value": 7.26,
+     "score": 93.4,
+     "weight": 1.0,
+     "bad": 25.0,
+     "good": 6.0
+    }
+   ]
+  },
+  "motors": {
+   "score": 76.5,
+   "parts": [
+    {
+     "measure": "over_measured_pct",
+     "value": 0.357,
+     "score": 88.1,
+     "weight": 2.0,
+     "bad": 3.0,
+     "good": 0.0
+    },
+    {
+     "measure": "peak_over_measured",
+     "value": 1.033,
+     "score": 94.5,
+     "weight": 1.0,
+     "bad": 1.6,
+     "good": 1.0
+    },
+    {
+     "measure": "knee_speed_frac_zero",
+     "value": 0.948,
+     "score": 50.4,
+     "weight": 1.5,
+     "bad": 1.2,
+     "good": 0.7
+    },
+    {
+     "measure": "leg_rms10s_peak_frac",
+     "value": 0.521,
+     "score": 75.8,
+     "weight": 1.5,
+     "bad": 0.9,
+     "good": 0.4
+    },
+    {
+     "measure": "leg_at_limit_pct",
+     "value": 6.12,
+     "score": 69.4,
+     "weight": 1.0,
+     "bad": 20.0,
+     "good": 0.0
+    },
+    {
+     "measure": "sign_flips_per_s",
+     "value": 7.87,
+     "score": 91.8,
+     "weight": 1.0,
+     "bad": 40.0,
+     "good": 5.0
+    },
+    {
+     "measure": "wheel_over_rated_pct",
+     "value": 21.37,
+     "score": 57.3,
+     "weight": 0.5,
+     "bad": 50.0,
+     "good": 0.0
+    }
+   ]
+  },
+  "safety": {
+   "score": 95.0,
+   "parts": [
+    {
+     "measure": "hard_stop_margin_rad",
+     "value": 0.106,
+     "score": 100.0,
+     "weight": 2.0,
+     "bad": -0.1,
+     "good": 0.1
+    },
+    {
+     "measure": "min_clearance_mm",
+     "value": 30.18,
+     "score": 100.0,
+     "weight": 1.5,
+     "bad": 0.0,
+     "good": 30.0
+    },
+    {
+     "measure": "outside_soft_pct",
+     "value": 0.0,
+     "score": 100.0,
+     "weight": 1.0,
+     "bad": 10.0,
+     "good": 0.0
+    },
+    {
+     "measure": "hip_abd_max_rad",
+     "value": 0.239,
+     "score": 80.2,
+     "weight": 1.5,
+     "bad": 0.6,
+     "good": 0.15
+    }
+   ]
+  },
+  "control": {
+   "score": 100.0,
+   "parts": [
+    {
+     "measure": "stop_time_s",
+     "value": 1.28,
+     "score": 100.0,
+     "weight": 1.0,
+     "bad": 6.0,
+     "good": 1.5
+    },
+    {
+     "measure": "stop_distance_m",
+     "value": 3.94,
+     "score": 100.0,
+     "weight": 1.0,
+     "bad": 25.0,
+     "good": 5.0
+    }
+   ]
+  }
+ },
+ "overall": 82.2,
+ "overall_gated": 82.2
+}
