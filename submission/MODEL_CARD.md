@@ -48,12 +48,21 @@ v3 has more falls and unsafe runs than v2 on both motor models, with the same pr
 
 v2 does not move at (0, 0.5).
 
-**Top speed** (20 s at cmd 8.5, best 2 s): 6.9 m/s on simulator motors, 7.9 m/s on measured motors (v2: 8.29 / 7.24).
+**Top speed** (20 s at cmd 8.5, best 2 s): 6.9 m/s on simulator motors, 7.9 m/s on measured motors (v2: 8.29 / 7.24). That was with Stride's nominal net at 6.5-7 and the sprint net from 7.5.
+
+**Sprint net alone above the gallop band** (this file; 15 s flat runs, mean of the last 6 s, no falls):
+
+| command | simulator motors | measured motors |
+|---|---|---|
+| 7 | 4.74 m/s | 6.28 m/s |
+| 8.5 | 4.86 m/s | 6.34 m/s |
+
+With Stride's nominal net at cmd 7 the same run gave 6.15 / 6.50 m/s, so the top band is slower now, most of all on simulator motors.
 
 ## Known limitations
 - **Less safe than v2** in the arena (table above).
 - **No torque limit.** Without the clamp the calves ask for up to 170-180 N·m in spikes at a sprint (p95 61-65 N·m); the calf motor peaks at about 77 N·m.
-- **Top speed on simulator motors** is about 1.4 m/s below v2's.
+- **Top speed on simulator motors** is well below v2's: the gallop-trained sprint net holds about 4.9 m/s at cmd 8.5 there (6.3 on measured motors).
 - **The sprint net drifts sideways** at full speed (vy about -0.4 m/s on simulator motors, up to -1.0 on measured motors).
 - **At a 2.5 m/s command** the gallop takes over and steps; the slow net rolls only below that.
 - **The shove net (hh400) is v2's.** It was not retrained with sideways tracking.
