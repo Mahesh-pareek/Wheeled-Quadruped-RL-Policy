@@ -4,8 +4,6 @@ from mjlab.envs import ManagerBasedRlEnvCfg
 from mjlab.managers import RewardTermCfg
 
 from iterations.it1_leg_unlock.env_cfg import GATED_FLOORS
-from iterations.it5_robust_efficient.env_cfg import robust_efficient_env_cfg
-from iterations.it6_trot.rewards import excess_speed, stride_air
 
 from .rewards import (froude_speed, heading_hold, peak_wheel_force, track_lat_stride_exp,
                       track_yaw_stride_exp, yaw_rate_error)
@@ -30,6 +28,16 @@ DONOR_ABSENT = ("wheel_air_dwell", "wheel_contact_cycles")
 
 
 def legs_robust_env_cfg(play: bool = False) -> ManagerBasedRlEnvCfg:
+    # it7 was built on it5_robust_efficient and it6_trot's rewards, which are not in this repository. Import them only
+    # here, so this module (and every later stage that uses it7's rewards) loads without them.
+    try:
+        from iterations.it5_robust_efficient.env_cfg import robust_efficient_env_cfg
+        from iterations.it6_trot.rewards import excess_speed, stride_air
+    except ModuleNotFoundError as e:
+        raise ModuleNotFoundError(
+            "it7's own environment builds on iterations/it5_robust_efficient and iterations/it6_trot/rewards.py, which "
+            "are not in this repository; later stages use only it7's rewards (iterations.it7_legs_robust.rewards), "
+            "which do not need them") from e
     cfg = robust_efficient_env_cfg(play=play)
     for name in GATED_FLOORS:
         cfg.rewards[name].params.update(v_lo=GATE_LO, v_hi=GATE_HI)
