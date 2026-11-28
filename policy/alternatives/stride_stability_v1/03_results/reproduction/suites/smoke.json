@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "name": "Integration execution preflight, not qualification",
+  "scenarios": [
+    {
+      "id": "preflight_v3.0",
+      "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+      "duration_s": 2.0,
+      "cmd_vel": [
+        3.0,
+        0,
+        0
+      ],
+      "terminate_on_safety": true,
+      "randomize": {}
+    },
+    {
+      "id": "preflight_v8.5",
+      "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+      "duration_s": 2.0,
+      "cmd_vel": [
+        8.5,
+        0,
+        0
+      ],
+      "terminate_on_safety": true,
+      "randomize": {}
+    }
+  ]
+}

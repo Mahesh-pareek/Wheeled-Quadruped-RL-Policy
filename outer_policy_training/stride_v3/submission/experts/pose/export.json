@@ -1,0 +1,21 @@
+{
+  "activation": "elu",
+  "export": {
+    "symmetry_weight": 0.5,
+    "integral_gain_added": 12.0
+  },
+  "state": {
+    "stateful": true,
+    "kind": "heading_error_filters",
+    "batch_size": 1,
+    "call": "one chronological call every 0.02 seconds",
+    "reset": "call reset() at episode start; full observation backfill also resets",
+    "tau_i_s": 4.0,
+    "tau_e_s": 0.5,
+    "integral_clip_rad": 1.5,
+    "reset_when_stopped": false,
+    "legacy_gyro_backfill_reset": true
+  },
+  "source_policy_sha256": "e1586af7fb69227a3c9f9782f5856120b61b7df80f5b9655be325158a456bfa9",
+  "source_weights_sha256": "6ef2d83e6361ff2645cc7609607f3866f00f47cbc700d964ea71b4f9f18a7af2"
+}

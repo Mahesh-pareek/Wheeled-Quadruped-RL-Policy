@@ -1,0 +1,163 @@
+diff --git a/iterations/gallop_terms.py b/iterations/gallop_terms.py
+index 90f3d61..28d1da6 100644
+--- a/iterations/gallop_terms.py
++++ b/iterations/gallop_terms.py
+@@ -4,7 +4,6 @@ pair_rewards.py / yaw_rewards.py). No-op unless the XTG_* knobs are set.
+   XTG_GALLOP=1   pair_similarity (XTG_W_PAIR 0.5) + gallop_gap (XTG_W_GALLOP 2.0, 40 ms);
+                  drops flat_orientation, ang_vel_xy, lin_vel_z (no tilt / wobble terms)
+   XTG_YAW=1      abad_mirror -0.5, yaw_rate_rel -0.5, yaw_hold_rel -1.5 (command-relative)
+-  XTG_LAT=1      lat_vel: |v_y - cmd_vy| while driving forward (crabbing / sideways slide), weight XTG_W_LAT -1
+   XTG_TILT=1     tilt_over: (tilt - XTG_TILT_DEG 20 deg) in rad, 0 below; weight XTG_W_TILT -5
+                  (stands in for the dropped flat_orientation in the later, faster stages)
+ """
+@@ -79,14 +78,6 @@ def yaw_hold_rel(env, command_name: str, speed_threshold: float = 0.5, asset_cfg
+     return (asset.data.root_link_ang_vel_b[:, 2] - cmd[:, 2]).abs() * gate
+ 
+ 
+-def lat_vel(env, command_name: str, speed_threshold: float = 0.5, asset_cfg=_ROBOT):
+-    """|v_y - cmd_vy| in the body frame while driving forward."""
+-    asset = env.scene[asset_cfg.name]
+-    cmd = env.command_manager.get_command(command_name)
+-    gate = (cmd[:, 0].abs() > speed_threshold).float()
+-    return (asset.data.root_link_lin_vel_b[:, 1] - cmd[:, 1]).abs() * gate
+-
+-
+ def tilt_over(env, limit_deg: float = 20.0, asset_cfg=_ROBOT):
+     """Body tilt from vertical beyond limit_deg, in rad (0 below the limit)."""
+     g = env.scene[asset_cfg.name].data.projected_gravity_b
+@@ -110,8 +101,6 @@ def apply(cfg, play: bool = False):
+             weight=float(os.environ.get("XTG_W_YAWRATE", "-0.5")))
+         rw["yaw_hold_rel"] = RewardTermCfg(func=yaw_hold_rel, params=tw,
+             weight=float(os.environ.get("XTG_W_YAWHOLD", "-1.5")))
+-    if os.environ.get("XTG_LAT", "0") == "1":
+-        rw["lat_vel"] = RewardTermCfg(func=lat_vel, params=tw, weight=float(os.environ.get("XTG_W_LAT", "-1.0")))
+     if os.environ.get("XTG_TILT", "0") == "1":
+         rw["tilt_over"] = RewardTermCfg(func=tilt_over,
+             params={"limit_deg": float(os.environ.get("XTG_TILT_DEG", "20"))},
+diff --git a/iterations/hard_conditions.py b/iterations/hard_conditions.py
+index 21a83cf..44b5952 100644
+--- a/iterations/hard_conditions.py
++++ b/iterations/hard_conditions.py
+@@ -124,15 +124,8 @@ def apply(cfg, play: bool = False):
+     gallop_terms.apply(cfg, play)
+     from iterations import motor_limits    # DC-curve torque / hard-stop / speed penalties, XTM_* knobs
+     motor_limits.apply(cfg, play)
+-    from iterations import stiff_knee      # stiff-knee gait terms, XTS_* knobs
+-    stiff_knee.apply(cfg, play)
+     from iterations import self_clearance  # 1.5 cm self-clearance penalty, XTC_* knobs
+     self_clearance.apply(cfg, play)
+-    from iterations import sim_dt          # finer training physics, XT_DT knob (last: resizes sensor histories)
+-    return sim_dt.apply(_hard_body(cfg, play), play)
+-
+-
+-def _hard_body(cfg, play):
+     if not active():
+         return cfg
+     from mjlab.managers import EventTermCfg, RewardTermCfg
+diff --git a56a4f0/iterations/sim_dt.py a56a4f0/iterations/sim_dt.py
+deleted file mode 100644
+index 3008fc5..0000000
+--- a/iterations/sim_dt.py
++++ /dev/null
+@@ -1,30 +0,0 @@
+-"""Finer training physics (XT_DT knob).
+-
+-    XT_DT   physics timestep [s], e.g. 0.0025. Decimation is rescaled so the policy still runs at the
+-            same rate (5 ms x 4 = 20 ms -> 2.5 ms x 8). Contact-sensor histories that were sized to the old
+-            decimation (one entry per physics substep) are resized to the new one, so first-contact
+-            impact peaks are not dropped.
+-
+-Why: mjlab's 5 ms implicitfast physics cannot simulate a fast sprint; Stride v3 manages ~4.3 m/s
+-there but ~8 m/s at 2.5 ms. Every policy in this chain plateaus at 4.8-5.5 m/s.
+-"""
+-
+-import os
+-
+-
+-def apply(cfg, play: bool = False):
+-    dt = os.environ.get("XT_DT")
+-    if not dt:
+-        return cfg
+-    dt = float(dt)
+-    old_dec = int(cfg.decimation)
+-    policy_dt = cfg.sim.mujoco.timestep * old_dec
+-    new_dec = int(round(policy_dt / dt))
+-    assert abs(new_dec * dt - policy_dt) < 1e-9, (policy_dt, dt)
+-    cfg.sim.mujoco.timestep = dt
+-    cfg.decimation = new_dec
+-    for s in cfg.scene.sensors or ():
+-        if getattr(s, "history_length", None) == old_dec:
+-            s.history_length = new_dec
+-    print(f"[sim_dt] timestep {dt} decimation {old_dec} -> {new_dec} (policy dt {policy_dt})", flush=True)
+-    return cfg
+diff --git a56a4f0/iterations/stiff_knee.py a56a4f0/iterations/stiff_knee.py
+deleted file mode 100644
+index 6f2cf9b..0000000
+--- a/iterations/stiff_knee.py
++++ /dev/null
+@@ -1,52 +0,0 @@
+-"""Stiff-knee gait (18 Nov): swing the leg from the thigh (19 rad/s no-load) instead of the calf
+-(9.5 rad/s, the speed-limited motor). No-op unless XTS=1.
+-
+-  knee_band    sum over 4 calves of clamp(|q - q_default| - XTS_BAND (0.25 rad), 0)^2   weight XTS_W_BAND  (-1.0)
+-  swing_share  mean over legs of |w_thigh| / (|w_thigh| + |w_calf| + 0.5), times forward progress,
+-               while moving: 1 = all swing from the thigh                               weight XTS_W_SHARE (2.0)
+-"""
+-import os
+-
+-import torch
+-from mjlab.managers.scene_entity_config import SceneEntityCfg
+-
+-_ROBOT = SceneEntityCfg("robot")
+-_LEGS = ("FL", "FR", "RL", "RR")
+-
+-
+-def _ids(env):
+-    p = getattr(env, "_xts", None)
+-    if p is None:
+-        a = env.scene[_ROBOT.name]
+-        p = {j: torch.tensor([a.find_joints(f"{l}_{j}_joint")[0][0] for l in _LEGS], device=env.device)
+-             for j in ("thigh", "calf")}
+-        env._xts = p
+-    return p
+-
+-
+-def knee_band(env, band: float = 0.25):
+-    """Calf angle outside +-band of its default (stance) angle, squared, summed."""
+-    d, c = env.scene[_ROBOT.name].data, _ids(env)["calf"]
+-    dev = (d.joint_pos[:, c] - d.default_joint_pos[:, c]).abs()
+-    return (dev - band).clamp(min=0.0).square().sum(dim=1)
+-
+-
+-def swing_share(env, command_name: str = "twist"):
+-    """Share of the leg's joint speed carried by the thigh, times progress (0 when standing)."""
+-    d, p = env.scene[_ROBOT.name].data, _ids(env)
+-    wt, wc = d.joint_vel[:, p["thigh"]].abs(), d.joint_vel[:, p["calf"]].abs()
+-    share = (wt / (wt + wc + 0.5)).mean(dim=1)
+-    cmd = env.command_manager.get_command(command_name)[:, 0]
+-    progress = (d.root_link_lin_vel_b[:, 0] / cmd.clamp(min=0.5)).clamp(0.0, 1.0)
+-    return share * progress * (cmd > 0.5).float()
+-
+-
+-def apply(cfg, play: bool = False):
+-    if os.environ.get("XTS", "0") != "1":
+-        return cfg
+-    from mjlab.managers import RewardTermCfg
+-    f = lambda k, v: float(os.environ.get(k, v))  # noqa: E731
+-    cfg.rewards["knee_band"] = RewardTermCfg(func=knee_band, weight=f("XTS_W_BAND", "-1.0"),
+-                                             params={"band": f("XTS_BAND", "0.25")})
+-    cfg.rewards["swing_share"] = RewardTermCfg(func=swing_share, weight=f("XTS_W_SHARE", "2.0"))
+-    return cfg
+diff --git a/scripts/chain/chain_stage.sh b/scripts/chain/chain_stage.sh
+index e85c737..1760883 100644
+--- a/scripts/chain/chain_stage.sh
++++ b/scripts/chain/chain_stage.sh
+@@ -76,7 +76,7 @@ case "$STAGE" in it16_c|it17_a|it18_f|it21_b) [ "${GALLOP:-1}" = 1 ] && KN="$KN
+ # stronger calf limits from it16_c (user, 18 Nov): firm calf speed limit, saturation count, motor_excess -2
+ case "$STAGE" in it16_c|it17_a|it18_f|it21_b) [ "${MOTOR:-1}" = 1 ] && KN="$KN ${CALF_KNOBS:-XTM_CALF=1 XTM_W_TRQ=-2.0 XTM_W_CALFV=-2.0 XTM_W_SAT=-0.3}" ;; esac
+ # extra per-stage knobs, last = wins (18 Nov: XT_SPEED_X_START=5.0 carries the speed cap forward into it16_c)
+-if [ -n "${EXTRA_KNOBS:-}" ]; then E=${EXTRA_KNOBS//,/ }; KN="$KN ${E//+/ }"; fi   # "," or "+" separated
++[ -n "${EXTRA_KNOBS:-}" ] && KN="$KN ${EXTRA_KNOBS//,/ }"
+ ITERS=${ITERS_OVERRIDE:-$((PICK + 1))}
+ [ -n "$ITERS_OVERRIDE" ] && PICK=$((ITERS - 1))
+ RUN="${TAG}_${STAGE}"
