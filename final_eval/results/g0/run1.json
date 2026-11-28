@@ -1,0 +1,80 @@
+{
+ "pr35": {
+  "params": 2601462,
+  "mean": 0.8748220801353455,
+  "p50": 0.8674579858779907,
+  "p95": 0.9235312938690186,
+  "p99": 0.9829092025756836,
+  "max": 2.2175838947296143,
+  "over_10ms": 0,
+  "n": 3000,
+  "trace": "ran",
+  "trace_max_action_diff": 0.6198129057884216,
+  "onnx": "failed: Exporting the operator 'aten::searchsorted' to ONNX opset version 20 is not supported"
+ },
+ "final_v1": {
+  "params": 2551155,
+  "mean": 0.873777449131012,
+  "p50": 0.8560835123062134,
+  "p95": 0.982454240322113,
+  "p99": 1.1781271696090698,
+  "max": 2.0551249980926514,
+  "over_10ms": 0,
+  "n": 3000,
+  "trace": "ran",
+  "trace_max_action_diff": 0.6198129057884216,
+  "onnx": "failed: Exporting the operator 'aten::searchsorted' to ONNX opset version 20 is not supported"
+ },
+ "pr37": {
+  "params": 2958726,
+  "mean": 0.8196155428886414,
+  "p50": 0.8059579730033875,
+  "p95": 0.904660165309906,
+  "p99": 1.046094298362732,
+  "max": 1.7895419597625732,
+  "over_10ms": 0,
+  "n": 3000,
+  "trace": "ran",
+  "trace_max_action_diff": 0.6105566024780273,
+  "onnx": "failed: Exporting the operator 'prim::abs' to ONNX opset version 20 is not supported"
+ },
+ "pr36": {
+  "params": 1110204,
+  "mean": 0.32282555103302,
+  "p50": 0.3199164867401123,
+  "p95": 0.33758604526519775,
+  "p99": 0.3910888433456421,
+  "max": 1.0034589767456055,
+  "over_10ms": 0,
+  "n": 3000,
+  "trace": "ran",
+  "trace_max_action_diff": 0.0,
+  "onnx": "failed: Exporting the operator 'prim::abs' to ONNX opset version 20 is not supported"
+ },
+ "pr28": {
+  "params": 2958726,
+  "mean": 0.9891992807388306,
+  "p50": 0.9751250147819519,
+  "p95": 1.093960165977478,
+  "p99": 1.1822859048843384,
+  "max": 1.7296669483184814,
+  "over_10ms": 0,
+  "n": 3000,
+  "trace": "ran",
+  "trace_max_action_diff": 0.8549194931983948,
+  "onnx": "failed: Exporting the operator 'prim::abs' to ONNX opset version 20 is not supported"
+ },
+ "pr28alt": {
+  "params": 3673254,
+  "mean": 1.3970953226089478,
+  "p50": 1.3607499599456787,
+  "p95": 1.5017318725585938,
+  "p99": 1.7535715103149414,
+  "max": 19.961374282836914,
+  "over_10ms": 2,
+  "n": 3000,
+  "trace": "ran",
+  "trace_max_action_diff": 0.0,
+  "onnx": "failed: Exporting the operator 'prim::abs' to ONNX opset version 20 is not supported"
+ }
+}

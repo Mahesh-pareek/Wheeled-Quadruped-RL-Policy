@@ -1,0 +1,67 @@
+run                            safe  score  100m s 2s top  lat m  tilt°  calf×  COT+
+pr28__hard_M1_s42             16/21   3.09   22.70   5.46  17.80   19.6   2.46  0.66
+pr28__hard_M1_s7              18/21   3.49   23.34   5.36  30.99   19.1   2.35  0.65
+pr28__real_M1_s42             18/21   4.42   17.71   7.18  11.97   21.1   2.20  0.72
+pr28__real_M1_s7              19/21   4.51   18.35   6.73  19.25   18.3   2.25  0.67
+pr28alt__hard_M1_s42          21/21   4.73   20.30   5.37  16.60   18.5   2.00  0.65
+pr28alt__hard_M1_s7           21/21   4.70   20.89   5.45  25.22   18.0   1.99  0.65
+pr28alt__real_M1_s42          21/21   4.82   19.50   5.91  13.91   15.3   1.58  0.63
+pr28alt__real_M1_s7           21/21   4.94   19.65   5.83  20.86   16.4   1.58  0.64
+pr35__hard_M1_s42             19/21   4.33   19.57   7.46  20.48   47.3   2.36  0.68
+pr35__hard_M1_s7              15/21   3.61   20.43   7.02  25.31   47.9   2.58  0.68
+pr35__real_M1_s42             21/21   6.07   13.43   9.00  11.33   30.1   2.33  0.72
+pr35__real_M1_s7              21/21   5.87   13.37   9.01  14.08   38.6   2.57  0.72
+pr36__hard_M1_s42             19/21   4.97   16.79   6.45   8.84   22.5   2.45  0.65
+pr36__hard_M1_s7              18/21   4.72   17.01   6.44  16.12   26.2   2.47  0.65
+pr36__real_M1_s42             19/21   5.02   17.10   6.37  12.73   14.4   2.49  0.64
+pr36__real_M1_s7              20/21   5.26   17.34   6.38  19.70   23.1   2.48  0.64
+pr37__hard_M1_s42             15/21   3.25   20.79   5.93  11.90   41.5   2.19  0.64
+pr37__hard_M1_s7              17/21   3.65   21.43   5.94  17.85   64.6   2.48  0.64
+pr37__real_M1_s42             17/21   3.91   19.62   6.63   8.07   24.4   2.19  0.62
+pr37__real_M1_s7              20/21   4.50   19.76   7.27  22.16   24.3   2.10  0.62
+
+unsafe cases:
+  pr28__hard_M1_s42            fullstick_dash_8.5_5kg__realistic          fell_at      - ['self_collision']
+  pr28__hard_M1_s42            holdout_adv_grass_dash_0kg__realistic      fell_at      - ['self_collision']
+  pr28__hard_M1_s42            holdout_adv_marble_dash_0kg                fell_at      - ['self_collision']
+  pr28__hard_M1_s42            holdout_adv_grip_drop_dash_0kg             fell_at      - ['self_collision']
+  pr28__hard_M1_s42            holdout_adv_cross_slope_5_dash_0kg         fell_at      - ['self_collision']
+  pr28__hard_M1_s7             holdout_adv_grass_dash_0kg                 fell_at      - ['self_collision']
+  pr28__hard_M1_s7             holdout_adv_tussock_dash_0kg               fell_at      - ['self_collision']
+  pr28__hard_M1_s7             holdout_adv_slope_+5_dash_0kg              fell_at      - ['self_collision']
+  pr28__real_M1_s42            holdout_adv_tussock_dash_0kg               fell_at      - ['self_collision']
+  pr28__real_M1_s42            holdout_adv_marble_dash_5kg                fell_at      - ['self_collision']
+  pr28__real_M1_s42            holdout_adv_wet_patches_dash_0kg           fell_at      - ['self_collision']
+  pr28__real_M1_s7             holdout_adv_marble_dash_0kg__realistic     fell_at      - ['self_collision']
+  pr28__real_M1_s7             holdout_adv_lane_change_7                  fell_at      - ['self_collision']
+  pr35__hard_M1_s42            holdout_adv_marble_dash_0kg__realistic     fell_at      - ['self_collision']
+  pr35__hard_M1_s42            holdout_adv_grip_drop_dash_0kg             fell_at      - ['self_collision']
+  pr35__hard_M1_s7             holdout_adv_marble_dash_0kg__realistic     fell_at      - ['self_collision']
+  pr35__hard_M1_s7             holdout_adv_marble_dash_0kg                fell_at      - ['self_collision']
+  pr35__hard_M1_s7             holdout_adv_marble_dash_5kg                fell_at      - ['self_collision']
+  pr35__hard_M1_s7             holdout_adv_wet_patches_dash_0kg           fell_at      - ['self_collision']
+  pr35__hard_M1_s7             holdout_adv_curb_10cm_3mps                 fell_at      - ['self_collision']
+  pr35__hard_M1_s7             holdout_adv_marble_full_stop               fell_at      - ['self_collision']
+  pr36__hard_M1_s42            holdout_adv_curb_10cm_3mps                 fell_at      - ['self_collision']
+  pr36__hard_M1_s42            holdout_adv_curb_10cm_5mps                 fell_at      - ['self_collision']
+  pr36__hard_M1_s7             holdout_adv_curb_10cm_3mps                 fell_at      - ['self_collision']
+  pr36__hard_M1_s7             holdout_adv_curb_10cm_5mps                 fell_at      - ['self_collision']
+  pr36__hard_M1_s7             holdout_adv_cross_slope_5_dash_0kg         fell_at      - ['self_collision']
+  pr36__real_M1_s42            holdout_adv_curb_10cm_3mps                 fell_at      - ['self_collision']
+  pr36__real_M1_s42            holdout_adv_grass_full_stop                fell_at      - ['self_collision']
+  pr36__real_M1_s7             holdout_adv_curb_10cm_3mps                 fell_at      - ['self_collision']
+  pr37__hard_M1_s42            holdout_adv_grass_dash_0kg__realistic      fell_at      - ['self_collision']
+  pr37__hard_M1_s42            holdout_adv_marble_dash_0kg__realistic     fell_at      - ['self_collision']
+  pr37__hard_M1_s42            holdout_adv_tussock_dash_0kg               fell_at      - ['self_collision']
+  pr37__hard_M1_s42            holdout_adv_marble_dash_0kg                fell_at      - ['self_collision']
+  pr37__hard_M1_s42            holdout_adv_wet_patches_dash_0kg           fell_at      - ['self_collision']
+  pr37__hard_M1_s42            holdout_adv_slope_+5_dash_0kg              fell_at      - ['self_collision']
+  pr37__hard_M1_s7             holdout_adv_marble_dash_0kg__realistic     fell_at      - ['self_collision']
+  pr37__hard_M1_s7             holdout_adv_grip_drop_dash_0kg             fell_at      - ['self_collision']
+  pr37__hard_M1_s7             holdout_adv_grass_full_stop                fell_at      - ['self_collision']
+  pr37__hard_M1_s7             holdout_adv_marble_full_stop               fell_at      - ['self_collision']
+  pr37__real_M1_s42            holdout_adv_grass_dash_0kg__realistic      fell_at      - ['self_collision']
+  pr37__real_M1_s42            holdout_adv_grass_dash_0kg                 fell_at      - ['self_collision']
+  pr37__real_M1_s42            holdout_adv_tussock_dash_0kg               fell_at      - ['self_collision']
+  pr37__real_M1_s42            holdout_adv_slope_+5_dash_0kg              fell_at      - ['self_collision']
+  pr37__real_M1_s7             holdout_adv_grass_dash_0kg__realistic      fell_at      - ['self_collision']
