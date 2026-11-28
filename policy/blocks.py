@@ -118,16 +118,18 @@ class StrideV3(nn.Module):
                filtered) has stayed > threshold for 25 ticks with the tilt / gyro / gravity-innovation guard quiet
       result = base, blended into fast between terrain_low and terrain_high (no pose command), then recovery above
                recovery_min_speed while guarded or after sprint confidence stays < 0.35 for 10 ticks (held 3 s)
-    The grip classifiers (min, filtered) lower robust's forward ceiling to low_grip_cap on low grip."""
+    The grip classifiers (min, filtered) lower robust's forward ceiling to low_grip_cap on low grip.
+    sprint_from: at forward commands >= sprint_from with no pose command, the sprint net alone drives (default 99 = off)."""
 
     def __init__(self, base, robust, sprint, recovery, sprint_conf: List[nn.Module], grip: List[nn.Module],
                  threshold: float = 0.9, warmup_s: float = 1.5, terrain_low: float = 7.0, terrain_high: float = 7.5,
                  low_grip_cap: float = 5.5, sprint_rise: float = 0.05, sprint_guard_tilt: float = 0.4,
                  sprint_guard_rate: float = 10.5, sprint_guard_innovation: float = 0.095,
                  recovery_forward_cap: float = 3.0, recovery_min_speed: float = 7.0,
-                 recovery_confidence_threshold: float = 0.35):
+                 recovery_confidence_threshold: float = 0.35, sprint_from: float = 99.0):
         super().__init__()
         self.baseline, self.robust, self.sprint, self.recovery = base, robust, sprint, recovery
+        self.sprint_from = float(sprint_from)
         self.classifiers = nn.ModuleList(sprint_conf)
         self.grip_classifiers = nn.ModuleList(grip)
         self.threshold, self.warmup_ticks = float(threshold), int(warmup_s / .02)
@@ -219,7 +221,8 @@ class StrideV3(nn.Module):
         recovery_weight = recovery_weight * pose_fraction
         recovery_weight = recovery_weight * (self.noisy_ticks == 0.).float().reshape(-1, 1)
         result = (1. - recovery_weight) * result + recovery_weight * recovery_action
-        return result
+        sprint_only = ((speed >= self.sprint_from) & (pose_fraction >= 1.)).float()
+        return (1. - sprint_only) * result + sprint_only * sprint
 
 
 class StrideRetry(nn.Module):

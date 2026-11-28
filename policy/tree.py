@@ -12,7 +12,7 @@ final.pt
          │  ├─ nominal (below terrain_low, reverse) ............ nets/stride_nominal.pt
          │  └─ pose (crouch / pitch / roll commands) ........... nets/stride_pose.pt
          ├─ robust (terrain_low .. terrain_high and up) ........ nets/stride_robust.pt
-         ├─ sprint (7.5 m/s and up; confidence gate off) ....... nets/stride_sprint.pt (gallop sprint, calf free)
+         ├─ sprint, alone from 6.0 m/s (sprint_from) ........... nets/stride_sprint.pt (gallop sprint, calf free)
          ├─ recovery (off: recovery_confidence_threshold -1) ... nets/stride_recovery.pt
          ├─ sprint confidence (min of these; unused, gate off) . nets/stride_sprint_conf_*.pt
          └─ grip (min of these; low grip caps robust's speed) .. nets/stride_grip_*.pt
@@ -39,7 +39,8 @@ SETTINGS = {
     "stride": {"threshold": -1.0, "warmup_s": 1.5, "terrain_low": 7.0, "terrain_high": 7.5, "low_grip_cap": 5.5,
                "sprint_rise": 0.05, "sprint_guard_tilt": 0.4, "sprint_guard_rate": 10.5,
                "sprint_guard_innovation": 0.095, "recovery_forward_cap": 3.0, "recovery_min_speed": 7.0,
-               "recovery_confidence_threshold": -1.0},   # -1: sprint gate and recovery off
+               "recovery_confidence_threshold": -1.0,   # -1: sprint gate and recovery off
+               "sprint_from": 6.0},                     # the sprint net alone from 6.0 m/s (no nominal / robust)
     "stride_sprint_conf": [0, 1, 2],     # which sprint-confidence classifiers are used (their minimum)
     "stride_grip": [0, 1, 2],            # which grip classifiers are used (their minimum)
     "stride_retry": {"warmup": 75, "retry_s": 1.5},
