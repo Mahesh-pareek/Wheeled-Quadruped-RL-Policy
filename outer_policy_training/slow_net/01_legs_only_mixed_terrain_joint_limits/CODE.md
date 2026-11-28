@@ -2,7 +2,7 @@
 
 | path | what |
 |---|---|
-| `model_3999.pt`, `params/` | final checkpoint (4000 iterations, from scratch) and its env / agent / deploy params |
+| `params/` | the params of the final checkpoint `model_3999.pt` (4000 iterations, from scratch; not stored, sha256 in `../README.md`): its env / agent / deploy params |
 | `code/` | the legs-only task code of this run: `register.py`, `train.py`, `acs_command.py`, `speed_curriculum.py`, `wheel_lock.py`, `play.py`, `scripts/` |
 
 **How exact:** reconstructed. The launcher did not save code snapshots at this version, so `code/` was rebuilt

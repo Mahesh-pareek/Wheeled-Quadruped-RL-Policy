@@ -1,7 +1,7 @@
-# spikepush600: the slow net of `submission/final.pt`
+# spikepush600: the slow net of speed bands v2
 
-`model_600.pt` is spike600 fine-tuned with stronger training pushes; `params/` is from the resumed run (its env.yaml
-shows the ±1.6 push range). The exported policy is `policy/nets/slow_calm.pt` at the repo root.
+`model_600.pt` (not stored; sha256 in `../README.md`) is spike600 fine-tuned with stronger training pushes; `params/` is from the resumed run (its env.yaml
+shows the ±1.6 push range). The slow net in `submission/final.pt` (`policy/nets/slow_calm.pt`) is its sideways re-run, `../../slow_net_sideways/07_pushes_1p6_exported_slow_calm/`.
 
 ## Recipe
 - **Parent:** `../04_spike_thigh_clearance/model_600.pt`.

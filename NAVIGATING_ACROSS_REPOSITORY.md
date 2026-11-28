@@ -52,7 +52,7 @@ Its own copy of the code the outer policy trained with, because it and the gallo
 
 | path | what it is |
 |---|---|
-| `slow_net/` | the slow net's five stages in training order ([`slow_net/README.md`](outer_policy_training/slow_net/README.md)); `rebuild_tree.sh <stage>` rebuilds a stage's exact code and checks it against its `TREE.sha256` |
+| `slow_net/` | code and recipes of the original slow-net lineage, five stages (speed bands v2's slow net; checkpoints not stored) ([`slow_net/README.md`](outer_policy_training/slow_net/README.md)); `rebuild_tree.sh <stage>` rebuilds a stage's exact code and checks it against its `TREE.sha256` |
 | `slow_net_sideways/` | the slow net in `final.pt`: `slow_net/`'s lineage re-run with sideways tracking, seven stages ([`README.md`](outer_policy_training/slow_net_sideways/README.md)) |
 | `gallop_sprint/` | the sprint net in `final.pt`: Stride v3's sprint recipe from the sideways gallop, two stages and `code.patch` ([`README.md`](outer_policy_training/gallop_sprint/README.md)) |
 | `router_build/` | how the slow net and Stride v3 were first joined into one file (`build/`, `inputs/`); `policy/blocks.py` now does the same with identical actions |
@@ -74,7 +74,7 @@ Its own copy of the code the outer policy trained with, because it and the gallo
 
 Stages 04-13 ran with sideways tracking (`gallop_chain/sideways_retrain/`).
 
-**Slow net** (`outer_policy_training/slow_net/`):
+**Slow net, original lineage** (`outer_policy_training/slow_net/`, code and recipes; `slow_net_sideways/` re-ran it for `final.pt`):
 ```
 01_legs_only_mixed_terrain_joint_limits → 02_legs_only_no_veering → 03_wheels_heading_sprint_chain
 → 04_spike_thigh_clearance → 05_pushes_1p6_exported_slow_calm

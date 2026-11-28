@@ -18,7 +18,7 @@ inputs/stride_v3/policy.pt ──> stride_retry.py ──┐
                                                  ├─> lowspeed_router.py ──> input_clip.py ──> strip_debug.py ──> final.pt
 inputs/spikepush600/policy.pt ───────────────────┘
         ▲ export (make_submission.py)
-../slow_net/05_pushes_1p6_exported_slow_calm/model_600.pt ◄── ../slow_net/04_spike_thigh_clearance ◄── ../slow_net/03_wheels_heading_sprint_chain ◄── ../slow_net/02_legs_only_no_veering
+../slow_net/05_pushes_1p6_exported_slow_calm (model_600.pt, not stored) ◄── ../slow_net/04_spike_thigh_clearance ◄── ../slow_net/03_wheels_heading_sprint_chain ◄── ../slow_net/02_legs_only_no_veering
 ```
 From the repo root:
 ```

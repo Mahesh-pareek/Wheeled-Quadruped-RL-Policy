@@ -1,6 +1,6 @@
 # spike600: spikepush600's parent
 
-`model_600.pt` is it21b fine-tuned for 600 iterations; `params/` is the run's. It was the slow net of the v1 and v2
+`model_600.pt` (not stored; sha256 in `../README.md`) is it21b fine-tuned for 600 iterations; `params/` is the run's. It was the slow net of the v1 and v2
 routers.
 
 ## Recipe

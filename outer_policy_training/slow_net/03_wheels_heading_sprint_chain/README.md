@@ -1,6 +1,6 @@
 # it21b: spike600's parent
 
-`model_1600.pt` (md5 43abfae9) is it21_b model 1600 from chain r3, the slow net's training chain started from
+`model_1600.pt` (not stored; sha256 in `../README.md`) is it21_b model 1600 from chain r3, the slow net's training chain started from
 legs-only v6w5. `params/` is that run's.
 
 ## Lineage
