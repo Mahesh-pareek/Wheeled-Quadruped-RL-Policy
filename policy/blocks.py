@@ -472,10 +472,10 @@ class Clamp(nn.Module):
     q and dq, stays inside the window:
         hip/thigh driving side  min(38.71, 53.34 - 0.9759 w - 0.04997 w^2), 0 above 24.3 rad/s (w = |dq|)
         calf                    the same with torque x2, speed /2 (2:1 knee linkage)
-        braking side            flat at the plateau            wheels: the simulator's straight-line law
+        braking side            the driving curve mirrored     wheels: wheel_cap x the simulator's straight-line law
     margin = (1 - cap) x plateau."""
 
-    def __init__(self, inner, c: Dict, cap: float = 1.0):
+    def __init__(self, inner, c: Dict, cap: float = 1.0, wheel_cap: float = 1.0):
         super().__init__()
         assert c["history_layout"] == "term_major_oldest_first" and c["num_obs_history"] == 360
         assert c["action_to_joint"] == list(range(16))
@@ -495,17 +495,19 @@ class Clamp(nn.Module):
         self.register_buffer("legs", torch.tensor(["wheel" not in n for n in c["joint_names"]]))
         self.register_buffer("bmargin", (1.0 - cap) * 38.71 * kn)
         self.jv_scale = float(c["joint_vel_scale"])
+        self.wheel_cap = float(wheel_cap)
 
     def window(self, dq: torch.Tensor):
         v = torch.maximum(torch.minimum(dq, self.vcorner), -self.vcorner)
         hi_s = torch.minimum(self.sat * (1.0 - v / self.vnl), self.effort) - self.margin
         lo_s = torch.maximum(self.sat * (-1.0 - v / self.vnl), -self.effort) + self.margin
+        hi_s = torch.where(self.legs, hi_s, self.wheel_cap * hi_s)
+        lo_s = torch.where(self.legs, lo_s, self.wheel_cap * lo_s)
         w = torch.abs(dq) * self.kn
         drive = torch.clamp(torch.minimum(torch.full_like(w, 38.71), 53.34 - 0.9759 * w - 0.04997 * w * w), min=0.0)
         drive = torch.where(w > 24.3, torch.zeros_like(w), drive) * self.kn
-        top = 38.71 * self.kn
-        hi = torch.where(dq >= 0, drive, top) - self.bmargin
-        lo = torch.where(dq >= 0, -top, -drive) + self.bmargin
+        hi = torch.clamp(drive - self.bmargin, min=0.0)
+        lo = -hi
         return torch.where(self.legs, lo, lo_s), torch.where(self.legs, hi, hi_s)
 
     def forward(self, obs: torch.Tensor) -> torch.Tensor:
