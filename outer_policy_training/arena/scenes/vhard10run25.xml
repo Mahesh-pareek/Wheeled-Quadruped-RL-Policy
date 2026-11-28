@@ -1,5 +1,6 @@
-<mujoco model="dhav1w_arena_L3_vhard10run25">
-  <include file="dhav1w.xml"/>
+<mujoco model="dhav1w_arena_vhard10run25">
+  <include file="../../xterra_loco/mjlab/assets/dhav1w/xmls/dhav1w.xml"/>
+  <compiler meshdir="../../xterra_loco/mjlab/assets/dhav1w/meshes/"/>
   <statistic center="0 0 0.2" extent="1.2"/>
   <visual>
     <headlight diffuse="0.6 0.6 0.6" ambient="0.3 0.3 0.3" specular="0 0 0"/>

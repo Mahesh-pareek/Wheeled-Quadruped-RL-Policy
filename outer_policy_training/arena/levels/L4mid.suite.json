@@ -1496,7 +1496,7 @@
   },
   {
    "category": "stress",
-   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/arena_L0b_hard_hard0.xml",
+   "model": "arena/scenes/hard0.xml",
    "cmd_vel": [
     3.0,
     0,
@@ -1576,7 +1576,7 @@
   },
   {
    "category": "stress",
-   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/arena_L0b_hard_hard0.xml",
+   "model": "arena/scenes/hard0.xml",
    "cmd_vel": [
     7.0,
     0,
@@ -1656,7 +1656,7 @@
   },
   {
    "category": "stress",
-   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/arena_L0b_hard_hard0.xml",
+   "model": "arena/scenes/hard0.xml",
    "cmd_vel": [
     5.0,
     0,

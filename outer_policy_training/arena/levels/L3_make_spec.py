@@ -46,8 +46,8 @@ s = copy.deepcopy(hu); s["id"] = "handover_up_300N_10kg"; s["impulses"][0]["forc
 s = copy.deepcopy(hu); s["id"] = "handover_up_300N_10kg_noswitch_ctrl"; s["impulses"][0]["force_n"] = 300
 s["cmd_vel"] = X(2.0); s["command_timeline"] = tl((0, X(2.0))); sc.append(s)
 # --- 3. rubble controls (exact L0b / L1 scenes) + 25 m flat run-in into very hard rubble at 8.5
-for sid, scene, src in (("hard0_full8", "arena_L0b_hard_hard0.xml", None), ("dense5_full8", "arena_L1_dense5.xml", L1)):
-    base = copy.deepcopy(L1["dense5_full8"]); base["id"] = sid; base["scene"] = os.path.join(SC, scene)
+for sid, scene, src in (("hard0_full8", "hard0.xml", None), ("dense5_full8", "dense5.xml", L1)):
+    base = copy.deepcopy(L1["dense5_full8"]); base["id"] = sid; base["scene"] = os.path.join("arena/scenes", scene)
     base["duration_s"] = 10 if sid == "hard0_full8" else 8; base["cmd_vel"] = X(8.0); sc.append(base)
 sc.append(flat("vhard10_run25_85", 11, tl((0, X(0)), (2, X(8.5))), scene="vhard10run25",
                coverage_bounds_m=[-34, 34, -34, 34]))

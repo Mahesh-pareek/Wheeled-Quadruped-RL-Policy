@@ -1447,7 +1447,7 @@
   },
   {
    "id": "hard0_full8",
-   "scene": "xterra_loco/mjlab/assets/dhav1w/xmls/arena_L0b_hard_hard0.xml",
+   "scene": "arena/scenes/hard0.xml",
    "cmd_vel": [
     8.0,
     0,
@@ -1499,7 +1499,7 @@
   },
   {
    "id": "dense5_full8",
-   "scene": "xterra_loco/mjlab/assets/dhav1w/xmls/arena_L1_dense5.xml",
+   "scene": "arena/scenes/dense5.xml",
    "cmd_vel": [
     8.0,
     0,

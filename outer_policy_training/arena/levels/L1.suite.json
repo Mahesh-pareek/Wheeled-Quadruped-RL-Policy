@@ -690,7 +690,7 @@
   },
   {
    "category": "arena",
-   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/arena_L1_hard3.xml",
+   "model": "arena/scenes/hard3.xml",
    "cmd_vel": [
     6.0,
     0,
@@ -751,7 +751,7 @@
   },
   {
    "category": "arena",
-   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/arena_L1_dense5.xml",
+   "model": "arena/scenes/dense5.xml",
    "cmd_vel": [
     8.0,
     0,
@@ -812,7 +812,7 @@
   },
   {
    "category": "arena",
-   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/arena_L1_dense5.xml",
+   "model": "arena/scenes/dense5.xml",
    "cmd_vel": [
     7.0,
     0,
@@ -873,7 +873,7 @@
   },
   {
    "category": "arena",
-   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/arena_L1_hard0.xml",
+   "model": "arena/scenes/hard0.xml",
    "cmd_vel": [
     3.0,
     0,

@@ -1473,7 +1473,7 @@
   },
   {
    "category": "arena",
-   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/arena_L0b_hard_hard0.xml",
+   "model": "arena/scenes/hard0.xml",
    "cmd_vel": [
     8.0,
     0,
@@ -1534,7 +1534,7 @@
   },
   {
    "category": "arena",
-   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/arena_L1_dense5.xml",
+   "model": "arena/scenes/dense5.xml",
    "cmd_vel": [
     8.0,
     0,
@@ -1595,7 +1595,7 @@
   },
   {
    "category": "terrain",
-   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/arena_L3_vhard10run25.xml",
+   "model": "arena/scenes/vhard10run25.xml",
    "cmd_vel": [
     0,
     0,
