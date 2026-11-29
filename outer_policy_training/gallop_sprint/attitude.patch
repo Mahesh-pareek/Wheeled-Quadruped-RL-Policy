@@ -1,0 +1,398 @@
+diff --git a/iterations/gate.py b/iterations/gate.py
+--- a/iterations/gate.py
++++ b/iterations/gate.py
+@@ -34,6 +34,11 @@
+   GATE_HFLOOR_DROP  default 0.03 m
+   GATE_W_HEADING  weight given to the existing heading_error term (Stride: squared leaky integral of yaw error;
+                   pair with STRIDE_HEADING_TAU=20 so slow drift is not forgotten)                     e.g. -4.0
++  GATE_W_HEADING_HI  (29 Nov) weight of heading_error once the robot's forward speed v_x (body frame, measured) is at or above
++                  GATE_HEADING_VMIN; below it the term keeps its weight (stock, or GATE_W_HEADING). Linear 0.5 m/s ramp from VMIN.
++                  The top-speed heading creep (9-30 deg over 15 s, 2-3 m/s of world sideways speed at 7 m/s) costs ~500x
++                  less than the progress reward at stock weight.                                     e.g. -40
++  GATE_HEADING_VMIN  default 6.0 m/s
+   GATE_W_FEETAIR  weight given to the existing feet_air_time reward (the gallop chain pays +0.5 for air time)  e.g. 0
+ 
+ Used by the gallop chain (iterations/hard_conditions.apply) and the Stride stack (stride_control/env_cfg.py).
+@@ -58,6 +63,8 @@
+ VY_SCALE = E("GATE_VY_SCALE")
+ HIP_CLIP = E("GATE_HIP_CLIP_DEG")
+ W_HEADING = E("GATE_W_HEADING")
++W_HEADING_HI = E("GATE_W_HEADING_HI")
++HEADING_VMIN = float(E("GATE_HEADING_VMIN", "6.0"))
+ STOCK_STRAIGHT = E("GATE_STOCK_STRAIGHT", "0") == "1"
+ W_HFLOOR = float(E("GATE_W_HFLOOR", "0"))
+ HFLOOR_DROP = float(E("GATE_HFLOOR_DROP", "0.03"))
+@@ -137,8 +144,18 @@
+     return ((d0 - g) / 0.01).clamp(min=0.0, max=3.0).sum(-1)
+ 
+ 
++def _heading_fast(func, low_ratio, vmin):
++    """heading_error scaled so that weight x value = low weight below vmin, high weight from vmin + 0.5 (measured v_x)."""
++    def fn(env, **kw):
++        vx = env.scene["robot"].data.root_link_lin_vel_b[:, 0]
++        f = ((vx - vmin) / 0.5).clamp(0.0, 1.0)
++        return func(env, **kw) * (low_ratio + (1.0 - low_ratio) * f)
++    return fn
++
++
+ def active() -> bool:
+-    return any((W_ACC, W_AIR, W_GAP, W_VY is not None, W_HIP is not None, W_FEETAIR is not None, W_HIPACC, W_HIPVEL, W_HIPBAND, VY_SCALE, W_HEADING is not None, W_HFLOOR))
++    return any((W_ACC, W_AIR, W_GAP, W_VY is not None, W_HIP is not None, W_FEETAIR is not None, W_HIPACC, W_HIPVEL, W_HIPBAND, VY_SCALE, W_HEADING is not None, W_HFLOOR,
++                W_HEADING_HI is not None))
+ 
+ 
+ def hip_clip(cfg):
+@@ -204,6 +221,17 @@
+               f"(sensor {prm['height_sensor_name']})", flush=True)
+     if W_HEADING is not None and "heading_error" in rw:
+         rw["heading_error"].weight = float(W_HEADING)
++    if W_HEADING_HI is not None and "heading_error" in rw:
++        if isinstance(rw["heading_error"].func, type):
++            raise TypeError("GATE_W_HEADING_HI: heading_error is a class term, not supported")
++        low = float(rw["heading_error"].weight)
++        high = float(W_HEADING_HI)
++        if high == 0.0:
++            raise ValueError("GATE_W_HEADING_HI must be non-zero")
++        rw["heading_error"].func = _heading_fast(rw["heading_error"].func, low / high, HEADING_VMIN)
++        rw["heading_error"].weight = high
++        print(f"[gate] heading_error weight {low} below v_x {HEADING_VMIN} m/s, {high} from {HEADING_VMIN + 0.5} m/s "
++              f"(linear in between)", flush=True)
+     if W_FEETAIR is not None and "feet_air_time" in rw:
+         rw["feet_air_time"].weight = float(W_FEETAIR)
+     return cfg
+diff --git a/iterations/stride_control/env_cfg.py b/iterations/stride_control/env_cfg.py
+--- a/iterations/stride_control/env_cfg.py
++++ b/iterations/stride_control/env_cfg.py
+@@ -12,7 +12,7 @@
+ from xterra_loco.mjlab.tasks.velocity.mdp.go2_parity_rewards import joint_pos_limits
+ from .commands import StrideCommandCfg
+ from .events import payload_reset, rigid_payload_reset
+-from .observations import heading_feat, measured_gyro, reset_filters
++from .observations import heading_feat, imu_gravity, measured_gyro, reset_filters
+ from . import rewards
+ from .surfaces import randomize_surfaces, strict_self_contact, self_contact_penalty
+ 
+@@ -28,6 +28,48 @@
+     return ~ok
+ 
+ 
++def _finite_term(func, name):
++    """Observation term with non-finite entries replaced by 0; the envs they came from are flagged for reset."""
++    import torch
++
++    def fn(env, **kw):
++        out = func(env, **kw)
++        bad = ~torch.isfinite(out.reshape(out.shape[0], -1)).all(-1)
++        if bool(bad.any()):
++            flag = getattr(env, "_stride_obs_bad", None)
++            env._stride_obs_bad = bad if flag is None else (flag | bad)
++            n = getattr(env, "_stride_obs_bad_count", {})
++            n[name] = n.get(name, 0) + int(bad.sum())
++            env._stride_obs_bad_count = n
++            out = torch.nan_to_num(out, nan=0.0, posinf=0.0, neginf=0.0)
++        return out
++    return fn
++
++
++def nonfinite_observation(env):
++    """29 Nov: True for envs whose observations had a non-finite entry last step (e.g. a critic contact or height-scan
++    term after a blow-up that left the root and joint states finite); they are reset instead of stopping the trainer
++    (the control recipe from the gallop stopped on 'critic contains NaN' after 140 iterations)."""
++    import torch
++    flag = getattr(env, "_stride_obs_bad", None)
++    if flag is None:
++        return torch.zeros(env.num_envs, dtype=torch.bool, device=env.device)
++    env._stride_obs_bad = None
++    return flag
++
++
++def finite_observations(cfg):
++    """STRIDE_OBS_FINITE=1 (default): every actor and critic observation term goes through _finite_term."""
++    for group in ("actor", "critic"):
++        if group not in cfg.observations:
++            continue
++        for name, term in cfg.observations[group].terms.items():
++            if isinstance(term.func, type):
++                raise TypeError(f"STRIDE_OBS_FINITE: observation {group}/{name} is a class term, not supported")
++            term.func = _finite_term(term.func, f"{group}/{name}")
++    cfg.terminations["nonfinite_observation"] = TerminationTermCfg(func=nonfinite_observation)
++
++
+ def env_cfg(play=False):
+     cfg = dhav1w_phase1_env_cfg(play=play)
+     cap = float(os.environ.get("STRIDE_SPEED_CAP", "7.0"))
+@@ -113,7 +155,18 @@
+     for group in ("actor", "critic"):
+         cfg.observations[group].terms["heading_feat"] = ObservationTermCfg(
+             func=heading_feat, params={"tau_i": heading_tau, "yaw_rate_blend": float(os.environ.get("STRIDE_YAW_RATE", "0.0"))}, clip=(-100.0, 100.0))
+-    cfg.events["heading_reset"] = EventTermCfg(func=reset_filters, mode="reset")
++    # 29 Nov (ported from the stride-hwfaith/version-1 branch, its it29): IMU-filtered actor tilt (STRIDE_IMU_TAU=lo:hi s; STRIDE_IMU_EXACT share of episodes
++    # keeps the truth, default 0.3) and a fixed per-episode gyro bias (STRIDE_GYRO_BIAS rad/s). Unset = unchanged.
++    imu_tau = os.environ.get("STRIDE_IMU_TAU")
++    imu_tau = tuple(float(x) for x in imu_tau.split(":")) if imu_tau else None
++    if imu_tau is not None and not (len(imu_tau) == 2 and 0.05 <= imu_tau[0] <= imu_tau[1]):
++        raise ValueError("STRIDE_IMU_TAU must be lo:hi seconds with 0.05 <= lo <= hi")
++    if imu_tau is not None:
++        actor["projected_gravity"].func = imu_gravity
++        print(f"[stride] IMU-filtered tilt: tau {imu_tau} s, exact share {os.environ.get('STRIDE_IMU_EXACT', '0.3')}", flush=True)
++    cfg.events["heading_reset"] = EventTermCfg(func=reset_filters, mode="reset", params={
++        "imu_tau": imu_tau, "imu_exact": float(os.environ.get("STRIDE_IMU_EXACT", "0.3")),
++        "gyro_bias": float(os.environ.get("STRIDE_GYRO_BIAS", "0"))})
+     robot = cfg.scene.entities["robot"]
+     from .bench_motor import bench_frac
+     if bench_frac() > 0.0:        # 26 Nov: measured leg-actuator curve, mirrored for braking; 28 Nov: mix:<p> share of worlds
+@@ -264,4 +317,12 @@
+         from .bench_motor import torque_over_90
+         cfg.rewards["torque_over_90"] = RewardTermCfg(func=torque_over_90, weight=w_trq90)
+     from iterations import gate   # review-meet gate terms, GATE_* knobs (off unless set)
+-    return gate.apply(cfg, play)
++    cfg = gate.apply(cfg, play)
++    if not play:                  # 29 Nov: STRIDE_HANDOVER=1 slow-net -> gallop handover recipe (no-op unset)
++        from .handover import apply as handover_apply
++        cfg = handover_apply(cfg)
++        from .low_pose import apply as low_pose_apply     # 29 Nov: STRIDE_LOWPOSE_W gallop pose below 4 m/s (no-op unset)
++        cfg = low_pose_apply(cfg)
++    if not play and os.environ.get("STRIDE_OBS_FINITE", "1") == "1":
++        finite_observations(cfg)
++    return cfg
+diff --git a/iterations/stride_control/runner.py b/iterations/stride_control/runner.py
+--- a/iterations/stride_control/runner.py
++++ b/iterations/stride_control/runner.py
+@@ -45,7 +45,9 @@
+     def __init__(self, env, train_cfg, log_dir=None, device="cpu", **kwargs):
+         super().__init__(env, train_cfg, log_dir, device, **kwargs)
+         self.logger.git_status_repos.clear()
+-        if not os.environ.get("XTERRA_WARM_START") and not SCRATCH:
++        # STRIDE_RESUMED=1 (gate_stage.sh, 29 Nov): a crash-resume of a warm-started run continues its own checkpoint;
++        # without it every restart stopped here and an interrupted run never resumed training
++        if not os.environ.get("XTERRA_WARM_START") and not SCRATCH and os.environ.get("STRIDE_RESUMED") != "1":
+             raise ValueError("This experiment requires an explicit warm-start checkpoint (or STRIDE_SCRATCH=1)")
+         if self.alg.actor.obs_dim != 372 or self.alg.critic.obs_dim != 416:
+             raise ValueError("Unexpected heading-augmented observation contract")
+diff --git a/gate_stage.sh b/gate_stage.sh
+--- a/gate_stage.sh
++++ b/gate_stage.sh
+@@ -55,7 +55,8 @@
+ if [ -n "$last" ]; then
+   n=$(basename "$last" .pt); n=${n#model_}
+   if [ "$n" -ge $((ITERS - 1)) ]; then echo "[gate] already at model_$n"; ITERS=0
+-  else START="--resume true --load_run $(basename "$(dirname "$last")") --checkpoint $(basename "$last")"; ITERS=$((ITERS - n)); fi
++  else START="--resume true --load_run $(basename "$(dirname "$last")") --checkpoint $(basename "$last")"; ITERS=$((ITERS - n))
++       KN="$KN STRIDE_RESUMED=1"; echo "[gate] resuming $last"; fi
+ fi
+ if [ "$ITERS" -gt 0 ]; then
+   env $KN python -u scripts/stride_control/train.py --task xTerra-StrideControl-Dhav1w-v1 $START \
+diff --git a/iterations/stride_control/observations.py b/iterations/stride_control/observations.py
+--- a/iterations/stride_control/observations.py
++++ b/iterations/stride_control/observations.py
+@@ -10,7 +10,7 @@
+     if cached is None or cached[0] != stamp:
+         gyro = mdp.builtin_sensor(env, sensor_name=sensor_name).clone()
+         if env.cfg.observations["actor"].enable_corruption:
+-            gyro += (2.0 * torch.rand_like(gyro) - 1.0) * noise
++            gyro += (2.0 * torch.rand_like(gyro) - 1.0) * noise + _imu_state(env)["bias"]
+         cached = (stamp, gyro)
+         env._stride_gyro = cached
+     return cached[1]
+@@ -50,7 +50,45 @@
+     return 2.0 * torch.stack([state["integral"], state["filtered"]], dim=-1)
+ 
+ 
+-def reset_filters(env, env_ids):
++def _imu_state(env):
++    state = getattr(env, "_stride_imu", None)
++    if state is None:
++        data = env.scene["robot"].data
++        z = torch.zeros(env.num_envs, device=env.device)
++        state = {"stamp": -1, "g": data.gravity_vec_w.clone(), "v": data.root_link_lin_vel_w.clone(),
++                 "tau": z.clone(), "bias": torch.zeros(env.num_envs, 3, device=env.device),
++                 "pending": torch.ones(env.num_envs, device=env.device, dtype=torch.bool)}
++        env._stride_imu = state
++    return state
++
++
++def imu_gravity(env):
++    """29 Nov, ported from the stride-hwfaith/version-1 branch (its it29): tilt as an IMU attitude filter reports it. The accelerometer's
++    specific force pulls a world-frame gravity estimate with time constant tau, so it leans under sustained
++    acceleration (the realistic preset of final-eval/version-1 uses Mahony kp 0.5, ~2 s: 11.7 deg mean / 22 deg max tilt error on the
++    flat 8.5 dash, and the sprint net slows to 4-5 m/s). Envs with tau 0 see the true projected gravity."""
++    from mjlab.utils.lab_api.math import quat_apply_inverse
++    data = env.scene["robot"].data
++    state = _imu_state(env)
++    stamp = int(env.common_step_counter)
++    pending = state["pending"]
++    if state["stamp"] != stamp:
++        accel = (data.root_link_lin_vel_w - state["v"]) / env.step_dt
++        force = accel - 9.81 * data.gravity_vec_w
++        down = -force / torch.linalg.vector_norm(force, dim=1, keepdim=True).clamp_min(1e-6)
++        alpha = (env.step_dt / state["tau"].clamp_min(env.step_dt)).unsqueeze(1)
++        g = state["g"] + alpha * (down - state["g"])
++        state["g"] = g / torch.linalg.vector_norm(g, dim=1, keepdim=True)
++        state["stamp"] = stamp
++    if pending.any():  # a reset teleports the base: restart from the truth, not from a velocity jump
++        state["g"][pending] = data.gravity_vec_w[pending]
++        pending.zero_()
++    state["v"] = data.root_link_lin_vel_w.clone()
++    estimate = quat_apply_inverse(data.root_link_quat_w, state["g"])
++    return torch.where((state["tau"] > 0).unsqueeze(1), estimate, data.projected_gravity_b)
++
++
++def reset_filters(env, env_ids, imu_tau=None, imu_exact=1.0, gyro_bias=0.0):
+     if hasattr(env, "_stride_heading"):
+         state = env._stride_heading
+         state["integral"][env_ids] = 0.0
+@@ -58,3 +96,11 @@
+         state["pending_reset"][env_ids] = True
+         state["reset_pending"] = True
+     env._stride_gyro = None
++    imu = _imu_state(env)
++    imu["pending"][env_ids] = True
++    n = len(env_ids) if not isinstance(env_ids, slice) else env.num_envs
++    if imu_tau is not None:
++        tau = torch.empty(n, device=env.device).uniform_(*imu_tau)
++        imu["tau"][env_ids] = torch.where(torch.rand(n, device=env.device) < imu_exact, 0.0, tau)
++    if gyro_bias:
++        imu["bias"][env_ids] = (2.0 * torch.rand(n, 3, device=env.device) - 1.0) * gyro_bias
+diff --git a/iterations/stride_control/handover.py b/iterations/stride_control/handover.py
+new file mode 100644
+--- /dev/null
++++ b/iterations/stride_control/handover.py
+@@ -0,0 +1,88 @@
++"""Slow-net -> gallop handover net (29 Nov, user: "train a handover network between 4.5 to 5 that smoothly switches
++between stride and gallop"; chosen seam: slow net -> gallop, the one at 4.5-5 m/s in the slow-to-5 build).
++
++STRIDE_HANDOVER=1 (training only):
++  * forward commands STRIDE_HO_VX lo:hi (default 3.5:5.5), sideways +-0.3, turn +-0.5, resampled every 2-4 s, so a
++    command crosses the 4.5-5.0 band up and down inside an episode;
++  * a share STRIDE_HO_START (default 0.8) of episodes starts the way the build hands over: already rolling forward at
++    U(STRIDE_HO_V0 lo:hi, default 4.0:5.2) m/s in the slow net's cruise posture (measured from slow_calm at 3 m/s:
++    hips 0.21-0.29 rad inward, thighs ~1.05, calves ~-1.23, +-0.08 rad noise), wheels spinning at v / 0.086 rad/s
++    (no slip), all four wheels on the ground. The rest start as stock (standing).
++  * STRIDE_HO_W_RATE (default -0.02) extra weight on the squared action change: the handover should not jerk.
++The reset term is appended after the stock resets, so it overrides their base velocity and joint state.
++"""
++import os
++
++import torch
++from mjlab.managers import EventTermCfg, RewardTermCfg
++
++E = os.environ.get
++LEGS = ("FL", "FR", "RL", "RR")
++WHEEL_R = 0.086
++# slow_calm cruise at 3 m/s (sim2sim, after 4 s): hip (left -, right +), thigh, calf
++CRUISE = {"FL": (-0.21, 1.03, -1.30), "FR": (0.25, 1.04, -1.27), "RL": (-0.29, 1.10, -1.23), "RR": (0.27, 1.09, -1.14)}
++
++
++def _rng(name, default):
++    lo, hi = (float(x) for x in E(name, default).split(":"))
++    return lo, hi
++
++
++def rolling_start(env, env_ids, share: float = 0.8, v0=(4.0, 5.2), noise: float = 0.08):
++    if env_ids is None or len(env_ids) == 0:
++        return
++    robot = env.scene["robot"]
++    ids = getattr(env, "_ho_ids", None)
++    if ids is None:
++        legs = [robot.find_joints([f"{l}_{j}_joint" for j in ("hip", "thigh", "calf")], preserve_order=True)[0] for l in LEGS]
++        wheels = robot.find_joints([f"{l}_wheel_joint" for l in LEGS], preserve_order=True)[0]
++        ids = env._ho_ids = (torch.as_tensor(sum(legs, []), device=env.device), torch.as_tensor(wheels, device=env.device))
++        env._ho_pose = torch.tensor([x for l in LEGS for x in CRUISE[l]], device=env.device)
++    leg_ids, wheel_ids = ids
++    pick = env_ids[torch.rand(len(env_ids), device=env.device) < share]
++    n = len(pick)
++    if n == 0:
++        return
++    v = torch.empty(n, device=env.device).uniform_(*v0)
++    q = robot.data.joint_pos[pick].clone()
++    dq = torch.zeros_like(q)
++    q[:, leg_ids] = env._ho_pose + torch.empty(n, len(leg_ids), device=env.device).uniform_(-noise, noise)
++    dq[:, wheel_ids] = (v / WHEEL_R).unsqueeze(1)
++    lim = robot.data.soft_joint_pos_limits[pick]
++    q = torch.maximum(torch.minimum(q, lim[..., 1]), lim[..., 0])
++    robot.write_joint_state_to_sim(q, dq, env_ids=pick)
++    pos = robot.data.root_link_pos_w[pick].clone()
++    quat = robot.data.root_link_quat_w[pick].clone()
++    from mjlab.utils.lab_api.math import quat_apply
++    lin_b = torch.zeros(n, 3, device=env.device)
++    lin_b[:, 0] = v
++    lin_w = quat_apply(quat, lin_b)
++    ang_b = torch.zeros(n, 3, device=env.device)
++    robot.write_root_state_to_sim(torch.cat([pos, quat, lin_w, ang_b], -1), pick)
++
++
++def action_jerk(env):
++    a = env.action_manager.action
++    p = env.action_manager.prev_action
++    return torch.square(a - p).sum(-1)
++
++
++def apply(cfg):
++    if E("STRIDE_HANDOVER", "0") != "1":
++        return cfg
++    tw = cfg.commands["twist"]
++    tw.ranges.lin_vel_x = _rng("STRIDE_HO_VX", "3.5:5.5")
++    tw.ranges.lin_vel_y = (-0.3, 0.3)
++    tw.ranges.ang_vel_z = (-0.5, 0.5)
++    tw.resampling_time_range = (2.0, 4.0)
++    for k in ("rel_standing_envs", "rel_lowspeed_envs", "rel_atcap_envs", "rel_probe_envs", "rel_forward_envs", "rel_heading_envs"):
++        if hasattr(tw, k):
++            setattr(tw, k, 0.0)
++    cfg.events["ho_rolling_start"] = EventTermCfg(func=rolling_start, mode="reset", params={
++        "share": float(E("STRIDE_HO_START", "0.8")), "v0": _rng("STRIDE_HO_V0", "4.0:5.2")})
++    w = float(E("STRIDE_HO_W_RATE", "-0.02"))
++    if w:
++        cfg.rewards["ho_action_jerk"] = RewardTermCfg(func=action_jerk, weight=w, params={})
++    print(f"[handover] vx {tw.ranges.lin_vel_x}, rolling start {E('STRIDE_HO_START', '0.8')} at {E('STRIDE_HO_V0', '4.0:5.2')} m/s, "
++          f"action jerk {w}", flush=True)
++    return cfg
+diff --git a/iterations/stride_control/low_pose.py b/iterations/stride_control/low_pose.py
+new file mode 100644
+--- /dev/null
++++ b/iterations/stride_control/low_pose.py
+@@ -0,0 +1,45 @@
++"""Gallop pose below 4 m/s (29 Nov, user: "fine tune the gallop chain for its weird poses under 4").
++
++Measured on the shipped gallop (flat, sim2sim, cmd 3 m/s, mean after 4 s), against the stand pose (thigh 0.65, calf -1.44):
++front thighs 0.41-0.45 (-0.22), front calves -1.66..-1.75 (-0.3), rear thighs 0.80 / 1.08 (+0.15 / +0.43, left != right),
++rear calves -1.25..-1.32; body 0.41 m (stand 0.44), +5.5 deg nose-up.
++
++STRIDE_LOWPOSE_W=<w> (training only, 0 = off) adds
++  low_pose = gate(cmd) * sum over the 8 thigh / calf joints of clamp((|q - q_stand| - STRIDE_LOWPOSE_BAND) / 0.1 rad, 0, 3)^2
++           + gate(cmd) * sum over the 4 left/right pairs (front/rear thigh, calf) of ((q_L - q_R) / 0.1 rad)^2 clamped to 9
++  gate = 1 for a forward command <= STRIDE_LOWPOSE_V (default 4.0), fading to 0 by V + 0.5; legs free above.
++STRIDE_LOWPOSE_BAND default 0.15 rad.
++"""
++import os
++
++import torch
++from mjlab.managers import RewardTermCfg
++
++E = os.environ.get
++LEGS = ("FL", "FR", "RL", "RR")
++
++
++def low_pose(env, v0: float = 4.0, band: float = 0.15):
++    robot = env.scene["robot"]
++    ids = getattr(env, "_lp_ids", None)
++    if ids is None:
++        names = [f"{l}_{j}_joint" for l in LEGS for j in ("thigh", "calf")]
++        ids = env._lp_ids = torch.as_tensor(robot.find_joints(names, preserve_order=True)[0], device=env.device)
++    q = robot.data.joint_pos[:, ids]
++    d = robot.data.default_joint_pos[:, ids]
++    dev = torch.square((((q - d).abs() - band) / 0.1).clamp(min=0.0, max=3.0)).sum(-1)
++    qq = q.view(-1, 4, 2)                                    # FL, FR, RL, RR x (thigh, calf)
++    pair = torch.square((qq[:, 0::2] - qq[:, 1::2]) / 0.1).clamp(max=9.0).sum((-1, -2))
++    cmd = env.command_manager.get_command("twist")[:, 0]
++    gate = (1.0 - (cmd.abs() - v0) / 0.5).clamp(0.0, 1.0)
++    return gate * (dev + pair)
++
++
++def apply(cfg):
++    w = float(E("STRIDE_LOWPOSE_W", "0"))
++    if not w:
++        return cfg
++    v0 = float(E("STRIDE_LOWPOSE_V", "4.0")); band = float(E("STRIDE_LOWPOSE_BAND", "0.15"))
++    cfg.rewards["low_pose"] = RewardTermCfg(func=low_pose, weight=w, params={"v0": v0, "band": band})
++    print(f"[low_pose] weight {w}, below {v0} m/s (fade +0.5), band {band} rad", flush=True)
++    return cfg

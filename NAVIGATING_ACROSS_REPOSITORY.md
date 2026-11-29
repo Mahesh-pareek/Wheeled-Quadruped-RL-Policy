@@ -24,11 +24,12 @@ final.pt  (no torque clamp; `{"clamp_on": true}` in policy/tree.py adds one)
    │     trained in gallop_chain/stages/ (01-13)
    └─ outer policy: slow net below 2.5 m/s, Stride v3 above 3.0 m/s, and for reverse and pose
       ├─ slow net, calm ................................................. policy/nets/slow_calm.pt
-      │     trained in outer_policy_training/slow_net_sideways/ (7 stages)
+      │     trained in outer_policy_training/slow_net_sideways/ (9 stages)
       ├─ slow net, shove (drives only while the gyro reports a shove) .. policy/nets/slow_shove.pt
       │     trained in policy/training/slow_shove_02_final/
       └─ Stride v3 (11 networks) ........................................ policy/nets/stride_*.pt
-            trained with outer_policy_training/stride_v3/; the sprint net in outer_policy_training/gallop_sprint/
+            trained with outer_policy_training/stride_v3/; the sprint net in outer_policy_training/gallop_sprint/,
+            the robust net in outer_policy_training/gallop_robust/
 ```
 The switching rules hold no trained weights; they are all in `policy/blocks.py`.
 
@@ -53,8 +54,9 @@ Its own copy of the code the outer policy trained with, because it and the gallo
 | path | what it is |
 |---|---|
 | `slow_net/` | code and recipes of the original slow-net lineage, five stages (speed bands v2's slow net; checkpoints not stored) ([`slow_net/README.md`](outer_policy_training/slow_net/README.md)); `rebuild_tree.sh <stage>` rebuilds a stage's exact code and checks it against its `TREE.sha256` |
-| `slow_net_sideways/` | the slow net in `final.pt`: `slow_net/`'s lineage re-run with sideways tracking, seven stages ([`README.md`](outer_policy_training/slow_net_sideways/README.md)) |
-| `gallop_sprint/` | the sprint net in `final.pt`: Stride v3's sprint recipe from the sideways gallop, two stages and `code.patch` ([`README.md`](outer_policy_training/gallop_sprint/README.md)) |
+| `slow_net_sideways/` | the slow net in `final.pt`: `slow_net/`'s lineage re-run with sideways tracking, then taught to roll up to 3 m/s with less hip tuck, nine stages ([`README.md`](outer_policy_training/slow_net_sideways/README.md)) |
+| `gallop_sprint/` | the sprint net in `final.pt`: Stride v3's sprint recipe from the sideways gallop, three stages (the last trained on an IMU-filter tilt), `code.patch` and `attitude.patch` ([`README.md`](outer_policy_training/gallop_sprint/README.md)) |
+| `gallop_robust/` | the robust net in `final.pt`: Stride v3's robust recipe from the sideways gallop, one stage and `code.patch` ([`README.md`](outer_policy_training/gallop_robust/README.md)) |
 | `router_build/` | how the slow net and Stride v3 were first joined into one file (`build/`, `inputs/`); `policy/blocks.py` now does the same with identical actions |
 | `stride_v3/` | Stride v3's training and export code as an overlay on the starter code, with `lineage/` (the stages behind the robust actor and the grip classifiers) and `submission/` (its model card, pose and robust settings) |
 | `arena/` | the arena levels and scorer used to choose between candidates |
@@ -84,18 +86,24 @@ Stages 04-13 ran with sideways tracking (`gallop_chain/sideways_retrain/`).
 ```
 01_legs_only_mixed_terrain_joint_limits → 02_legs_only_no_veering → 03_wheels_freed_heading_hard_conditions
 → 04_sprint_tilt_calf_limits_stock_rewards → 05_fast_cap_and_cheetah_stages → 06_spike_thigh_clearance
-→ 07_pushes_1p6_exported_slow_calm  (exported as policy/nets/slow_calm.pt)
+→ 07_pushes_1p6_exported_slow_calm (speed bands v3's slow net) → 08_wheel_rolling_up_to_3
+→ 09_hip_tuck_exported_slow_calm  (exported as policy/nets/slow_calm.pt)
 ```
 
 **Sprint net in `final.pt`** (`outer_policy_training/gallop_sprint/`): gallop stage 13 → `01_sprint_from_sideways_gallop`
-→ `02_sprint_longer_calf_free_exported_stride_sprint` (exported as policy/nets/stride_sprint.pt).
+→ `02_sprint_longer_calf_free_exported_stride_sprint` (speed bands v3's sprint net) → `03_attitude_filter_exported_stride_sprint`
+(exported as policy/nets/stride_sprint.pt).
+
+**Robust net in `final.pt`** (`outer_policy_training/gallop_robust/`): a gain-12 export of gallop stage 13 →
+`01_robust_from_sideways_gallop_exported_stride_robust` (exported as policy/nets/stride_robust.pt).
 
 **Shove net** (`policy/training/`): the slow-net lineage retrained on the current robot model
 (`slow_shove_01_retrained_current_robot/`), then `slow_shove_02_final/` (exported as `policy/nets/slow_shove.pt`).
 
-**Stride v3** (`outer_policy_training/stride_v3/`): the Stride networks `final.pt` still uses. The robust actor starts
-from the earlier it21 checkpoint, then prior control and terrain stages (`lineage/`); the grip
-classifiers are in the same folder; pose is an export of it11 model 600. The sprint net is in `gallop_sprint/`.
+**Stride v3** (`outer_policy_training/stride_v3/`): the Stride networks `final.pt` still uses. Speed bands v3's robust
+actor started from the earlier it21 checkpoint, then prior control and terrain stages (`lineage/`); the grip
+classifiers are in the same folder; pose is an export of it11 model 600. The sprint net is in `gallop_sprint/`, the
+robust net now in `gallop_robust/`.
 
 ## Names
 
@@ -127,8 +135,9 @@ Folders are named for what they hold. Older documents, logs and saved configs us
 | cap85 | `gallop_chain/stages/12_commands_up_to_8p5/` |
 | push16 | `gallop_chain/stages/13_pushes_1p6_exported_gallop/` |
 | sg2_sfw … sg2_skp16 (sg2 = sideways gallop) | `gallop_chain/stages/04_…` to `13_…` (each `STAGE.md` names its run) |
-| sideways v5lim, v6w5, it11_b, it16_c, it21b, spike600, spikepush600 | `outer_policy_training/slow_net_sideways/01_…` to `07_…` |
-| AT_sprint_skp16_s1, AT_sprint2_skp16_s2 | `outer_policy_training/gallop_sprint/01_…`, `02_…` |
+| sideways v5lim, v6w5, it11_b, it16_c, it21b, spike600, spikepush600, roll_v1, tuckB_v1 | `outer_policy_training/slow_net_sideways/01_…` to `09_…` |
+| AT_sprint_skp16_s1, AT_sprint2_skp16_s2, IS_b | `outer_policy_training/gallop_sprint/01_…`, `02_…`, `03_…` |
+| RB_gal | `outer_policy_training/gallop_robust/01_…` |
 | **Other** | |
 | F2 router | the outer policy: slow net + Stride v3, trained in `outer_policy_training/` |
 | outer_router | `outer_policy_training/` |

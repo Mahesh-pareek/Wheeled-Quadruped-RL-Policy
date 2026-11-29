@@ -1,6 +1,6 @@
 # slow_net_sideways: how the slow net in `submission/final.pt` was trained
 
-`policy/nets/slow_calm.pt` drives below 2.5 m/s. It is the lineage of `outer_policy_training/slow_net/` re-run with
+`policy/nets/slow_calm.pt` drives below 2.5 m/s. Speed bands v4 uses stage 09; v3 used stage 07. It is the lineage of `outer_policy_training/slow_net/` re-run with
 sideways tracking, each stage warm-started from the one before. Folders are numbered in training order; the run name
 is in brackets.
 
@@ -12,7 +12,9 @@ is in brackets.
 | `04_sprint_tilt_calf_limits_stock_rewards/` | it16_c | the chain's it16_c with the stock rewards (no sideways or hip knobs) |
 | `05_fast_cap_and_cheetah_stages/` | it17_a, it18_f, it21_b | the rest of the chain, sideways tracking with the weight falling with speed, no hip knob |
 | `06_spike_thigh_clearance/` | spike600 | `slow_net/04` with sideways tracking |
-| `07_pushes_1p6_exported_slow_calm/` | spikepush600 | `slow_net/05` with sideways tracking; exported with the ±25° hip clamp as `policy/nets/slow_calm.pt` |
+| `07_pushes_1p6_exported_slow_calm/` | spikepush600 | `slow_net/05` with sideways tracking; speed bands v3's `policy/nets/slow_calm.pt` |
+| `08_wheel_rolling_up_to_3/` | roll_v1 | 07 taught to roll on its wheels up to 3 m/s (no wheel off the ground, track the forward command), with the posture guard (knees, pitch, body height); 800 iterations |
+| `09_hip_tuck_exported_slow_calm/` | tuckB_v1 | 08 plus a hip tuck-in penalty; 400 iterations; exported with the ±25° hip clamp as `policy/nets/slow_calm.pt` |
 
 Why stage 04 has no sideways or hip knobs: it was a control run, to see whether the knobs caused the earlier runs to
 roll on their wheels at 2-3 m/s commands instead of stepping. Stage 05 continues from it with the sideways knobs back
@@ -29,3 +31,21 @@ and called once:
 The knobs (`XTY_*`, table in `gallop_chain/sideways_retrain/README.md`) are in each `STAGE.md`. The `side_track.py`
 in the repo is the newest version; the earlier stages ran versions without the knobs they did not set, so their code
 paths are the same.
+
+**Stages 08-09** ran the tree of `slow_net/05_*` with two files added to `iterations/` and two hooks:
+- `iterations/side_track.py` = `gallop_chain/sideways_retrain/side_track.py` (this version adds the roll-band terms
+  `XTY_W_ROLL`, `XTY_W_ROLLTRK`, `XTY_ROLL_VX`, `XTY_ROLL_VY_FREE` and `XTY_W_HIPBAND`; all are off unless set, so the
+  earlier stages' code paths are unchanged);
+- `iterations/posture_guard.py` = `slow_net_sideways/posture_guard.py` (`XTP_*`: knee floor, pitch dive, body floor,
+  hip tuck-in; all off unless set);
+- `rolling_hooks.patch`: the two `side_track` lines and two `posture_guard` lines in `hard_conditions.apply`, and
+  `CHAIN_EXTRA` / `CHAIN_W_HEADING` in `scripts/chain/chain_stage.sh` (extra knobs placed last, so they override the stage's).
+
+```bash
+bash slow_net/rebuild_tree.sh 05_pushes_1p6_exported_slow_calm /tmp/tree     # from outer_policy_training/
+cp ../gallop_chain/sideways_retrain/side_track.py slow_net_sideways/posture_guard.py /tmp/tree/iterations/
+cp slow_net_sideways/stage_rolling.sh /tmp/tree/
+(cd /tmp/tree && git apply "$OLDPWD/slow_net_sideways/rolling_hooks.patch")
+# parents into /tmp/tree/logs/warm/: 07's model_600.pt as slowcalm_model_600.pt, 08's model_800.pt as roll800.pt
+cd /tmp/tree && bash stage_rolling.sh roll 4096 cuda:0 && bash stage_rolling.sh tuck 4096 cuda:0
+```

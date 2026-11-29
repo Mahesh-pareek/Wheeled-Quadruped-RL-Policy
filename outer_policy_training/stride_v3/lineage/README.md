@@ -1,7 +1,8 @@
 # Lineage
 
-The training stages behind the Stride networks that `submission/final.pt` still uses: the robust actor
-(`policy/nets/stride_robust.pt`) and the grip classifiers (`policy/nets/stride_grip_*.pt`).
+The training stages behind the Stride networks that `submission/final.pt` still uses, the grip classifiers
+(`policy/nets/stride_grip_*.pt`), and behind speed bands v3's robust actor (speed bands v4's `policy/nets/stride_robust.pt`
+was trained in `../../gallop_robust/`).
 
 1. **Prior control** (`prior_control/`): from the it21 model 1400 and it11 model 600 checkpoints, a mixed-command
    stage (model 199) and a control stage (model 399).
@@ -27,4 +28,4 @@ records keep their original run IDs and paths, so a saved path or checkpoint nam
 file that must exist here.
 
 The pose actor has no stage here: it is an export of the it11 model 600 checkpoint
-(`../submission/experts/pose/`). The sprint net now in `final.pt` was trained in `../../gallop_sprint/`.
+(`../submission/experts/pose/`). The sprint net now in `final.pt` was trained in `../../gallop_sprint/`, the robust net in `../../gallop_robust/`.

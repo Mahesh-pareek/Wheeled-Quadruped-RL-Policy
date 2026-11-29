@@ -11,8 +11,10 @@ reset() resets the block and its children.
     StrideRetry  Stride v3 with a 75-step warm-up and a 1.5 s sprint retry
     SlowOrStride slow net below 2.0 m/s, Stride above 2.5 m/s; Stride always for reverse < -0.5 and pose commands
     InputClip    clips every input to the deploy ranges
-    BrakeRamp    a brake that starts above 2.5 m/s lowers the forward command at <= 3 m/s^2
+    BrakeRamp    a brake that starts above 2.5 m/s lowers the forward command at <= decel m/s^2 (6 in this build)
     SpeedBands   gallop between 1.5 and 6.5 m/s, the rest (the "outer" policy) elsewhere
+    Unstick      hole escape: when the wheels stall under a forward command with the body still, back up, then
+                 charge with the shove net until the wheels turn freely
     Clamp        moves each leg's PD target so its torque fits the measured actuator curve; feeds the inner
                  policy its own raw past actions
 """
@@ -466,6 +468,79 @@ class SpeedBands(nn.Module):
     def reset(self):
         self.started.fill_(0.0)
         self.outer.reset(); self.mid.reset()
+
+
+class Unstick(nn.Module):
+    """Hole escape around the whole tree.
+    stuck  = forward command > 0.3 (no pose command), the body calm (|gyro| < calm_w rad/s, newest frame) and the wheel
+             rim speed (mean |wheel dq| x 0.086 m, newest frame) below max(stuck_v, stuck_frac x min(command, 2)),
+             for stuck_s seconds in a row; any other step resets the count. A robot jammed in a hole sits still and
+             its wheels barely turn; one being shoved or crossing rough ground rotates.
+    escape = back up (inner tree, forward command back_v) for back_s, then charge (escape net, forward command
+             charge_v) until the rim speed stays above free_v for free_s, or charge_s pass; then the inner tree again
+             (0.1 s fade in, 0.2 s fade out). Sideways and turn commands are kept; only forward commands are replaced.
+    Both nets run every step, so their observation histories stay current."""
+
+    def __init__(self, inner, esc, stuck_v: float = 0.15, stuck_s: float = 2.0, back_v: float = -1.5,
+                 back_s: float = 0.8, charge_v: float = 4.0, charge_s: float = 4.0, free_v: float = 1.2,
+                 free_s: float = 0.5, stuck_frac: float = 0.5, calm_w: float = 0.5):
+        super().__init__()
+        self.inner, self.esc = inner, esc
+        self.stuck_v, self.back_v, self.charge_v, self.free_v = stuck_v, back_v, charge_v, free_v
+        self.stuck_n = float(round(stuck_s / DT)); self.back_n = float(round(back_s / DT))
+        self.charge_n = float(round(charge_s / DT)); self.free_n = float(round(free_s / DT))
+        self.fade = DT / 0.2
+        self.stuck_frac = stuck_frac
+        self.calm_w = calm_w
+        self.register_buffer("widx", torch.tensor([JV_NEW + 3, JV_NEW + 7, JV_NEW + 11, JV_NEW + 15], dtype=torch.long))
+        for b in ("slow", "phase", "t", "free", "w", "events"):
+            self.register_buffer(b, torch.zeros(1))
+
+    def forward(self, obs: torch.Tensor) -> torch.Tensor:
+        c = float(obs[0, 15].item())
+        pose_on = bool(torch.max(torch.abs(obs[0, 357:360])) > 1e-3)
+        v = float((obs[0, self.widx].abs().mean() * (0.086 / 0.05)).item())
+        ph = float(self.phase.item())
+        if c <= 0.3 or pose_on:
+            self.phase.zero_(); self.slow.zero_(); ph = 0.0
+        elif ph == 0.0:
+            gyro = float((obs[0, 33:36] / 0.25).norm().item())
+            calm = self.calm_w <= 0.0 or gyro < self.calm_w
+            if calm and v < max(self.stuck_v, self.stuck_frac * min(c, 2.0)):
+                self.slow.add_(1.0)
+            else:
+                self.slow.zero_()
+            if float(self.slow.item()) >= self.stuck_n:
+                self.phase.fill_(1.0); self.t.zero_(); self.slow.zero_(); self.events.add_(1.0); ph = 1.0
+        elif ph == 1.0:
+            self.t.add_(1.0)
+            if float(self.t.item()) >= self.back_n:
+                self.phase.fill_(2.0); self.t.zero_(); self.free.zero_(); ph = 2.0
+        else:
+            self.t.add_(1.0)
+            if v > self.free_v:
+                self.free.add_(1.0)
+            else:
+                self.free.zero_()
+            if float(self.free.item()) >= self.free_n or float(self.t.item()) >= self.charge_n:
+                self.phase.zero_(); ph = 0.0
+        oi = obs.clone()
+        if ph == 1.0:
+            oi[:, 0:18:3] = self.back_v
+        oe = obs.clone()
+        oe[:, 0:18:3] = self.charge_v
+        a_in = self.inner(oi)
+        a_es = self.esc(oe)
+        tgt = 1.0 if ph == 2.0 else 0.0
+        w = float(self.w.item())
+        w = min(w + self.fade * 2.0, tgt) if tgt > w else max(w - self.fade, tgt)
+        self.w.fill_(w)
+        return (1.0 - w) * a_in + w * a_es
+
+    @torch.jit.export
+    def reset(self):
+        self.slow.zero_(); self.phase.zero_(); self.t.zero_(); self.free.zero_(); self.w.zero_(); self.events.zero_()
+        self.inner.reset(); self.esc.reset()
 
 
 class Clamp(nn.Module):

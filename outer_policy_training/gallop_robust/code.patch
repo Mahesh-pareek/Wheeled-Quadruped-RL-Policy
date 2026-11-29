@@ -1,0 +1,123 @@
+diff --git a/iterations/gate.py b/iterations/gate.py
+--- a/iterations/gate.py
++++ b/iterations/gate.py
+@@ -34,6 +34,11 @@
+   GATE_HFLOOR_DROP  default 0.03 m
+   GATE_W_HEADING  weight given to the existing heading_error term (Stride: squared leaky integral of yaw error;
+                   pair with STRIDE_HEADING_TAU=20 so slow drift is not forgotten)                     e.g. -4.0
++  GATE_W_HEADING_HI  (29 Nov) weight of heading_error once the robot's forward speed v_x (body frame, measured) is at or above
++                  GATE_HEADING_VMIN; below it the term keeps its weight (stock, or GATE_W_HEADING). Linear 0.5 m/s ramp from VMIN.
++                  The top-speed heading creep (9-30 deg over 15 s, 2-3 m/s of world sideways speed at 7 m/s) costs ~500x
++                  less than the progress reward at stock weight.                                     e.g. -40
++  GATE_HEADING_VMIN  default 6.0 m/s
+   GATE_W_FEETAIR  weight given to the existing feet_air_time reward (the gallop chain pays +0.5 for air time)  e.g. 0
+ 
+ Used by the gallop chain (iterations/hard_conditions.apply) and the Stride stack (stride_control/env_cfg.py).
+@@ -58,6 +63,8 @@
+ VY_SCALE = E("GATE_VY_SCALE")
+ HIP_CLIP = E("GATE_HIP_CLIP_DEG")
+ W_HEADING = E("GATE_W_HEADING")
++W_HEADING_HI = E("GATE_W_HEADING_HI")
++HEADING_VMIN = float(E("GATE_HEADING_VMIN", "6.0"))
+ STOCK_STRAIGHT = E("GATE_STOCK_STRAIGHT", "0") == "1"
+ W_HFLOOR = float(E("GATE_W_HFLOOR", "0"))
+ HFLOOR_DROP = float(E("GATE_HFLOOR_DROP", "0.03"))
+@@ -137,8 +144,18 @@
+     return ((d0 - g) / 0.01).clamp(min=0.0, max=3.0).sum(-1)
+ 
+ 
++def _heading_fast(func, low_ratio, vmin):
++    """heading_error scaled so that weight x value = low weight below vmin, high weight from vmin + 0.5 (measured v_x)."""
++    def fn(env, **kw):
++        vx = env.scene["robot"].data.root_link_lin_vel_b[:, 0]
++        f = ((vx - vmin) / 0.5).clamp(0.0, 1.0)
++        return func(env, **kw) * (low_ratio + (1.0 - low_ratio) * f)
++    return fn
++
++
+ def active() -> bool:
+-    return any((W_ACC, W_AIR, W_GAP, W_VY is not None, W_HIP is not None, W_FEETAIR is not None, W_HIPACC, W_HIPVEL, W_HIPBAND, VY_SCALE, W_HEADING is not None, W_HFLOOR))
++    return any((W_ACC, W_AIR, W_GAP, W_VY is not None, W_HIP is not None, W_FEETAIR is not None, W_HIPACC, W_HIPVEL, W_HIPBAND, VY_SCALE, W_HEADING is not None, W_HFLOOR,
++                W_HEADING_HI is not None))
+ 
+ 
+ def hip_clip(cfg):
+@@ -204,6 +221,17 @@
+               f"(sensor {prm['height_sensor_name']})", flush=True)
+     if W_HEADING is not None and "heading_error" in rw:
+         rw["heading_error"].weight = float(W_HEADING)
++    if W_HEADING_HI is not None and "heading_error" in rw:
++        if isinstance(rw["heading_error"].func, type):
++            raise TypeError("GATE_W_HEADING_HI: heading_error is a class term, not supported")
++        low = float(rw["heading_error"].weight)
++        high = float(W_HEADING_HI)
++        if high == 0.0:
++            raise ValueError("GATE_W_HEADING_HI must be non-zero")
++        rw["heading_error"].func = _heading_fast(rw["heading_error"].func, low / high, HEADING_VMIN)
++        rw["heading_error"].weight = high
++        print(f"[gate] heading_error weight {low} below v_x {HEADING_VMIN} m/s, {high} from {HEADING_VMIN + 0.5} m/s "
++              f"(linear in between)", flush=True)
+     if W_FEETAIR is not None and "feet_air_time" in rw:
+         rw["feet_air_time"].weight = float(W_FEETAIR)
+     return cfg
+diff --git a/iterations/stride_control/env_cfg.py b/iterations/stride_control/env_cfg.py
+--- a/iterations/stride_control/env_cfg.py
++++ b/iterations/stride_control/env_cfg.py
+@@ -28,6 +28,48 @@
+     return ~ok
+ 
+ 
++def _finite_term(func, name):
++    """Observation term with non-finite entries replaced by 0; the envs they came from are flagged for reset."""
++    import torch
++
++    def fn(env, **kw):
++        out = func(env, **kw)
++        bad = ~torch.isfinite(out.reshape(out.shape[0], -1)).all(-1)
++        if bool(bad.any()):
++            flag = getattr(env, "_stride_obs_bad", None)
++            env._stride_obs_bad = bad if flag is None else (flag | bad)
++            n = getattr(env, "_stride_obs_bad_count", {})
++            n[name] = n.get(name, 0) + int(bad.sum())
++            env._stride_obs_bad_count = n
++            out = torch.nan_to_num(out, nan=0.0, posinf=0.0, neginf=0.0)
++        return out
++    return fn
++
++
++def nonfinite_observation(env):
++    """29 Nov: True for envs whose observations had a non-finite entry last step (e.g. a critic contact or height-scan
++    term after a blow-up that left the root and joint states finite); they are reset instead of stopping the trainer
++    (the control recipe from the gallop stopped on 'critic contains NaN' after 140 iterations)."""
++    import torch
++    flag = getattr(env, "_stride_obs_bad", None)
++    if flag is None:
++        return torch.zeros(env.num_envs, dtype=torch.bool, device=env.device)
++    env._stride_obs_bad = None
++    return flag
++
++
++def finite_observations(cfg):
++    """STRIDE_OBS_FINITE=1 (default): every actor and critic observation term goes through _finite_term."""
++    for group in ("actor", "critic"):
++        if group not in cfg.observations:
++            continue
++        for name, term in cfg.observations[group].terms.items():
++            if isinstance(term.func, type):
++                raise TypeError(f"STRIDE_OBS_FINITE: observation {group}/{name} is a class term, not supported")
++            term.func = _finite_term(term.func, f"{group}/{name}")
++    cfg.terminations["nonfinite_observation"] = TerminationTermCfg(func=nonfinite_observation)
++
++
+ def env_cfg(play=False):
+     cfg = dhav1w_phase1_env_cfg(play=play)
+     cap = float(os.environ.get("STRIDE_SPEED_CAP", "7.0"))
+@@ -264,4 +306,7 @@
+         from .bench_motor import torque_over_90
+         cfg.rewards["torque_over_90"] = RewardTermCfg(func=torque_over_90, weight=w_trq90)
+     from iterations import gate   # review-meet gate terms, GATE_* knobs (off unless set)
+-    return gate.apply(cfg, play)
++    cfg = gate.apply(cfg, play)
++    if not play and os.environ.get("STRIDE_OBS_FINITE", "1") == "1":
++        finite_observations(cfg)
++    return cfg
