@@ -1,0 +1,88 @@
+diff --git a/iterations/gallop_terms.py b/iterations/gallop_terms.py
+index 90f3d61..28d1da6 100644
+--- a/iterations/gallop_terms.py
++++ b/iterations/gallop_terms.py
+@@ -4,7 +4,6 @@ pair_rewards.py / yaw_rewards.py). No-op unless the XTG_* knobs are set.
+   XTG_GALLOP=1   pair_similarity (XTG_W_PAIR 0.5) + gallop_gap (XTG_W_GALLOP 2.0, 40 ms);
+                  drops flat_orientation, ang_vel_xy, lin_vel_z (no tilt / wobble terms)
+   XTG_YAW=1      abad_mirror -0.5, yaw_rate_rel -0.5, yaw_hold_rel -1.5 (command-relative)
+-  XTG_LAT=1      lat_vel: |v_y - cmd_vy| while driving forward (crabbing / sideways slide), weight XTG_W_LAT -1
+   XTG_TILT=1     tilt_over: (tilt - XTG_TILT_DEG 20 deg) in rad, 0 below; weight XTG_W_TILT -5
+                  (stands in for the dropped flat_orientation in the later, faster stages)
+ """
+@@ -79,14 +78,6 @@ def yaw_hold_rel(env, command_name: str, speed_threshold: float = 0.5, asset_cfg
+     return (asset.data.root_link_ang_vel_b[:, 2] - cmd[:, 2]).abs() * gate
+ 
+ 
+-def lat_vel(env, command_name: str, speed_threshold: float = 0.5, asset_cfg=_ROBOT):
+-    """|v_y - cmd_vy| in the body frame while driving forward."""
+-    asset = env.scene[asset_cfg.name]
+-    cmd = env.command_manager.get_command(command_name)
+-    gate = (cmd[:, 0].abs() > speed_threshold).float()
+-    return (asset.data.root_link_lin_vel_b[:, 1] - cmd[:, 1]).abs() * gate
+-
+-
+ def tilt_over(env, limit_deg: float = 20.0, asset_cfg=_ROBOT):
+     """Body tilt from vertical beyond limit_deg, in rad (0 below the limit)."""
+     g = env.scene[asset_cfg.name].data.projected_gravity_b
+@@ -110,8 +101,6 @@ def apply(cfg, play: bool = False):
+             weight=float(os.environ.get("XTG_W_YAWRATE", "-0.5")))
+         rw["yaw_hold_rel"] = RewardTermCfg(func=yaw_hold_rel, params=tw,
+             weight=float(os.environ.get("XTG_W_YAWHOLD", "-1.5")))
+-    if os.environ.get("XTG_LAT", "0") == "1":
+-        rw["lat_vel"] = RewardTermCfg(func=lat_vel, params=tw, weight=float(os.environ.get("XTG_W_LAT", "-1.0")))
+     if os.environ.get("XTG_TILT", "0") == "1":
+         rw["tilt_over"] = RewardTermCfg(func=tilt_over,
+             params={"limit_deg": float(os.environ.get("XTG_TILT_DEG", "20"))},
+diff --git a/iterations/hard_conditions.py b/iterations/hard_conditions.py
+index 21a83cf..7f015f3 100644
+--- a/iterations/hard_conditions.py
++++ b/iterations/hard_conditions.py
+@@ -128,11 +128,6 @@ def apply(cfg, play: bool = False):
+     stiff_knee.apply(cfg, play)
+     from iterations import self_clearance  # 1.5 cm self-clearance penalty, XTC_* knobs
+     self_clearance.apply(cfg, play)
+-    from iterations import sim_dt          # finer training physics, XT_DT knob (last: resizes sensor histories)
+-    return sim_dt.apply(_hard_body(cfg, play), play)
+-
+-
+-def _hard_body(cfg, play):
+     if not active():
+         return cfg
+     from mjlab.managers import EventTermCfg, RewardTermCfg
+diff --git a56a4f0/iterations/sim_dt.py a56a4f0/iterations/sim_dt.py
+deleted file mode 100644
+index 3008fc5..0000000
+--- a/iterations/sim_dt.py
++++ /dev/null
+@@ -1,30 +0,0 @@
+-"""Finer training physics (XT_DT knob).
+-
+-    XT_DT   physics timestep [s], e.g. 0.0025. Decimation is rescaled so the policy still runs at the
+-            same rate (5 ms x 4 = 20 ms -> 2.5 ms x 8). Contact-sensor histories that were sized to the old
+-            decimation (one entry per physics substep) are resized to the new one, so first-contact
+-            impact peaks are not dropped.
+-
+-Why: mjlab's 5 ms implicitfast physics cannot simulate a fast sprint; Stride v3 manages ~4.3 m/s
+-there but ~8 m/s at 2.5 ms. Every policy in this chain plateaus at 4.8-5.5 m/s.
+-"""
+-
+-import os
+-
+-
+-def apply(cfg, play: bool = False):
+-    dt = os.environ.get("XT_DT")
+-    if not dt:
+-        return cfg
+-    dt = float(dt)
+-    old_dec = int(cfg.decimation)
+-    policy_dt = cfg.sim.mujoco.timestep * old_dec
+-    new_dec = int(round(policy_dt / dt))
+-    assert abs(new_dec * dt - policy_dt) < 1e-9, (policy_dt, dt)
+-    cfg.sim.mujoco.timestep = dt
+-    cfg.decimation = new_dec
+-    for s in cfg.scene.sensors or ():
+-        if getattr(s, "history_length", None) == old_dec:
+-            s.history_length = new_dec
+-    print(f"[sim_dt] timestep {dt} decimation {old_dec} -> {new_dec} (policy dt {policy_dt})", flush=True)
+-    return cfg

@@ -1,0 +1,26 @@
+# Mjlab
+
+Robot simulation overrides in the inherited mjlab package layout.
+
+## 01 — Where this fits
+
+[Parent folder](../README.md) → **mjlab**.
+
+## 02 — Contents
+
+| Name | What it is for |
+|---|---|
+| [assets/](assets/README.md) | Simulation assets used by the preserved Stride evaluation scenes. |
+
+## 03 — How to use this folder
+
+Use the file map to locate the implementation or evidence you need. For current
+policy assembly and the required PR #22 evaluation baseline, start at the Stride
+folder guide. This historical subtree needs the original repository dependencies.
+
+# MISC
+
+Saved experiment records retain their original run IDs and paths. Current stage
+names are mapped in the lineage rename record. Python package names, checkpoint
+filenames and saved source code retain their original meanings. See the Stride
+entry guide for file restoration and the complete historical checkout.

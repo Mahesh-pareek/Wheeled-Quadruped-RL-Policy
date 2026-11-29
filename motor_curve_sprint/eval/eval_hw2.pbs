@@ -1,0 +1,10 @@
+#!/bin/bash
+#PBS -q standard
+#PBS -l select=1:ncpus=32
+#PBS -l walltime=02:00:00
+#PBS -j oe
+# hwfaith read-out on CPU: qsub -v ITER,ITEMS="<run>:<N> pkg:<name> ...",SUITES="real look look_p50" eval_hw.pbs
+module load Apptainer/1.4.5
+echo "[eval] $(date) items=$ITEMS suites=$SUITES"
+"$ITER/scripts/hpc_iter/run.sh" bash scripts/hpc_iter/eval_inner2.sh "$ITEMS" "${SUITES:-real look look_p50}" "${SEED:-}"
+echo "[eval] done $(date)"

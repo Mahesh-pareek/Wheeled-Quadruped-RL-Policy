@@ -1,0 +1,45 @@
+#!/bin/bash
+#PBS -q debug
+#PBS -l select=1:ngpus=1:ncpus=8
+#PBS -l walltime=00:29:00
+#PBS -j oe
+# riskfix: one training link of $RUN with PR #27's it28 trainer (dynamics head off: XT28_DYN_COEF=0 in the knobs).
+# Continues the newest intact model_N.pt of $RUN (--resume keeps the iteration counter), or warm-starts from $WARM_CKPT.
+# launch_rf.sh overrides the queue (standard) and walltime (1 h).
+# qsub -v: ITER, RUN, TOTAL_ITER, NUM_ENVS, ENVFILE (knobs, one line), CHUNK_SECONDS, WARM_CKPT (fresh-run warm start, default model_400).
+module load Apptainer/1.4.5
+nvidia-smi --query-gpu=name,memory.total --format=csv,noheader
+W="$ITER/scripts/hpc_iter/run.sh"; ENVS=$(cat "$ENVFILE")
+WARM=${WARM_CKPT:-iterations/it27_sprint_cat/warm/model_400.pt}
+RUNGLOB="$ITER/logs/him_rsl_rl/mjlab/stride_control/*_$RUN"
+OUT="$ITER/run/jobs/$RUN"
+mkdir -p "$OUT"
+best="" bestn=-1
+for f in $RUNGLOB/model_*.pt; do
+  [ -e "$f" ] || continue
+  n=$(basename "$f" .pt); n=${n#model_}
+  case "$n" in ''|*[!0-9]*) continue;; esac
+  [ "$n" -gt "$bestn" ] || continue
+  best=$f bestn=$n
+done
+if [ -n "$best" ]; then
+  left=$((TOTAL_ITER - bestn))
+  [ "$left" -gt 0 ] || { echo "[chunk] $RUN already at model_$bestn"; exit 0; }
+  START="--resume true --load_run $(basename "$(dirname "$best")") --checkpoint $(basename "$best")"
+  # StrideRunner insists on XTERRA_WARM_START (it records it); a resume must not pass --warm_start
+  ENVS="XTERRA_WARM_START=/workspace/xterra/$WARM $ENVS"
+  echo "[chunk] $RUN: continuing from model_$bestn, $left iterations left"
+else
+  left=$TOTAL_ITER
+  START="--warm_start $WARM"
+  echo "[chunk] $RUN: fresh run, warm start $WARM"
+fi
+link="$OUT/train_$(date +%H%M%S)_${PBS_JOBID%%.*}.log"
+echo "[chunk] iter=$ITER run=$RUN envs=$NUM_ENVS left=$left log=$link ENVS=$ENVS"
+"$W" bash -c "$ENVS timeout --signal=INT --kill-after=60 ${CHUNK_SECONDS:-1380} \
+  python -u iterations/it28_dynamics/train.py --task xTerra-StrideDynamics-Dhav1w-v1 \
+  --num_envs $NUM_ENVS --device cuda:0 --max_iterations $left --run_name $RUN $START \
+  --sim_dt 0.0025 --decimation 8 --logger tensorboard --headless" > "$link" 2>&1
+echo "[chunk] trainer exit $?"
+grep -a -E "Learning iteration|Traceback|dyn_r2_lin_vel" "$link" | tail -3
+exit 0

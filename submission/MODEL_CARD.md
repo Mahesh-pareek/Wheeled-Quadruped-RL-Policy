@@ -1,116 +1,85 @@
-# Model card — DHAV-Hy high-speed locomotion
+# Model card: payload-sprint v1 (H2p1r3)
 
-> **This is a worked example, not a baseline.** It ships so you can see the
-> shape of a filled-in card and so the submission folder has something the
-> eval can load. The policy is deliberately undertrained and tracks only one
-> axis — see **Known limitations**. Replace every section with your own.
+**What it is.** `final.pt` is one TorchScript controller. Input: 360 proprioceptive values (6 frames × 60: commands,
+gyro, projected gravity, joint positions and speeds, last action, pose command). Output: 16 actions (12 leg position
+targets, 4 wheel speed targets), one call every 20 ms. It has no privileged inputs.
 
-A forward velocity-tracking policy for DHAV-Hy, trained as an end-to-end check
-that the repository's train → evaluate loop works.
+It is PR #28's stability alternative (P5) with three changes:
+1. The sprint network is replaced. It is PR #35's sprint (rf2_s3 model 3996) trained for 1,102 more PPO iterations with
+   payloads of 0–10 kg (`STRIDE_PAYLOAD_MAX=10`) and every other setting unchanged. The result is run `pl_p1`,
+   model 5098, shipped as `final_weights.pt`.
+2. The sprint gate is opened as in PR #35: confidence threshold 0.9 → 0, recovery-confidence threshold 0.35 → 0.
+3. The sprint fades in over 1 s instead of 0.4 s (`sprint_rise` 0.02).
 
-## Overview
+The other 15 network instances, every switching block, the torque-window clamp and `deploy.yaml` are PR #28's, byte
+for byte.
 
-- **Task:** `xTerra-Mjlab-Velocity-HighSpeed-Dhav1w-Phase1`
-- **Robot:** DHAV-Hy wheeled quadruped, 16 DoF — 12 leg joints
-  (FL/FR/RL/RR × hip/thigh/calf) + 4 driven wheels
-- **Algorithm:** `rsl_rl` PPO (rsl-rl-lib 5.4.0) via `XTerraOnPolicyRunner`;
-  actor and critic MLP `[512, 256, 128]`, ELU, adaptive-KL LR schedule
-- **Control:** 50 Hz. Leg joints take position targets, wheels take velocity
-  targets. Action scales: hip 0.125, thigh/calf 0.25, wheel 5.0.
-
-## Interfaces
-
-**Actor observation — 360 dims.** A 6-frame history, **term-major**: each term
-holds its own 6 frames contiguously, oldest first. Per frame, 60 dims:
-
-| term | dims |
-|---|---|
-| velocity command | 3 |
-| base angular velocity | 3 |
-| projected gravity | 3 |
-| joint positions (rel. to default, wheels zeroed) | 16 |
-| joint velocities | 16 |
-| last action | 16 |
-| base-pose command (height, pitch, roll) | 3 |
-
-Term-major matters. A step-major layout of the same numbers is a different
-input and the policy will behave like noise with no error raised.
-
-**Action — 16 dims**, interleaved per leg in order FL, FR, RL, RR; within each
-leg hip, thigh, calf, wheel. The first three are position targets, the fourth
-is a wheel velocity target.
-
-**Critic observation — 414 dims**, privileged: proprioception plus true base
-linear velocity and terrain features. Not available at deploy time.
-
-The authoritative machine-readable version of all of this is `deploy.yaml`.
-
-## Training
-
-- **Command:** `scripts/train_hs_dhav1w.sh` (task above), `--num_envs 1024`
-- **Stages:** 40 iterations from scratch → warm-started → 200 → resumed to
-  1000. Total ~1040 iterations, ~35 min wall clock.
-- **Seed:** 42 · **num_steps_per_env:** 24 · **LR:** 1e-3 adaptive-KL
-  (`desired_kl` 0.01) · **epochs:** 5 · **minibatches:** 8 · **γ** 0.99 ·
-  **λ** 0.95 · **entropy** 0.01 · **clip** 0.2
-- **Curriculum:** terrain levels (distance-based) and a fleet-wide forward
-  speed cap scaling 0.5 → 1.0 m/s with mean terrain level.
-- **Stack:** mjlab 1.5.3, MuJoCo 3.10.1, MuJoCo-Warp 3.10.0.3, Warp 1.15.0,
-  rsl-rl-lib 5.4.0, PyTorch 2.13.0, NumPy 2.4.6, Python 3.12.13
-- **Hardware:** 1× NVIDIA RTX 3060 Laptop (6 GB)
-
-## Artifacts
-
-| File | Purpose | SHA256 |
-|---|---|---|
-| `final.pt` | rsl_rl checkpoint, iteration 1000 | `886715d9b2f1590dd43fc55468d804b59e035efa65f05ecacd0ed3e629e35e58` |
-| `deploy.yaml` | action/observation/gain contract (schema v2) | `53cf4105e144f4cbb8959f145f1252783ff446b2913465666a725a1803a83f54` |
-| `agent.yaml` | runner config, incl. the activation function | `5d2e89e412d71712fba799bc6851690efc1abdd6924f81f6383e1c3a9b5f502b` |
-
-## Evaluation
-
-`scripts/eval_policy_dhav1w.py`, flat terrain, 8 s per command, 2.5 s
-transient discarded. Nominal stance height 0.44049 m.
-
-| Command | Measured | Height (m) | Fell |
-|---|---|---|---|
-| vx −1.00 | vx −0.912 (err 0.088) | 0.414 | no |
-| vx −0.50 | vx −0.525 (err 0.028) | 0.406 | no |
-| vx 0.00 | vx −0.013 (err 0.013) | 0.430 | no |
-| vx +0.50 | vx +0.498 (err 0.006) | 0.398 | no |
-| vx +1.00 | vx +0.976 (err 0.024) | 0.427 | no |
-| vy −0.50 | vy −0.000 | 0.427 | no |
-| vy +0.50 | vy +0.001 | 0.426 | no |
-| ωz −0.50 | yaw err RMS 0.493 | 0.419 | no |
-| ωz +0.50 | yaw err RMS 0.490 | 0.414 | no |
-
-Aggregate over 9 runs: `vx_err_rms` 0.031 m/s, `track_lin_exp` 0.854,
-CoT 0.259, `alive_frac` 1.00, no falls.
-
-## Known limitations
-
-- **Lateral and yaw are not tracked at all.** A ±0.5 m/s lateral command
-  produces 0.000 m/s, and a ±0.5 rad/s yaw command yields a yaw error RMS of
-  ~0.49 — the entire command. The policy learned forward and backward driving
-  and nothing else. Controllability and yaw-at-speed are judged, so this alone
-  would score poorly.
-- **Undertrained.** ~1040 iterations is far short of convergence; the run was
-  stopped deliberately once the loop was verified.
-- **Top speed is 1.0 m/s**, the curriculum ceiling, not the plant's. Rolling
-  alone reaches 3.44 m/s and the legs can take the robot beyond that.
-- **Flat terrain only in the table above.** It trained on the mixed terrain but
-  was not evaluated on it.
-- **Not hardware-validated.** Simulation only.
-- **Zero-command stance sits ~0.011 m below nominal** (0.430 vs 0.44049).
-  Within tolerance, but see the stance note in the main README.
-
-## Reproducing
-
-```bash
-scripts/eval_hs_dhav1w.sh submission/final.pt
+```
+P5 tree (PR #28)   ──┐
+PR #35 sprint m3996 ─┴─ + 3 debug-queue links, payloads 0–10 kg ─→ pl_p1 m5098 ─→ swap into sprint slot ─→ final.pt
+                                                                                  + open gate, 1 s fade
 ```
 
-## Provenance
+| Speed command | What drives |
+|---|---|
+| below 1.5–2.5 m/s | slow calm / shove nets |
+| 1.5–6.5 m/s | gallop net |
+| from 6.5 m/s | Stride tree: stop-trained and moving actors, robust net, pose net; the sprint blends in from 7 to 7.5 m/s and drives above that |
 
-Config and code: this repository. Robot description (MJCF/STL/URDF):
-xTerra Robotics.
+Guards (tilt, roll/pitch rate, gravity–gyro mismatch) cap the command and hand over to the recovery net for 3 s. The
+outermost clamp keeps every leg target inside the measured motor torque window, 25 ms ahead at speed.
+
+**Training of the new network.** rsl_rl PPO on mjlab:
+- 4,096 envs, physics 2.5 ms × 8, seed 42;
+- lr 8e-5, clip 0.1, entropy 5e-4, symmetry loss 0.1;
+- realistic sensing (IMU filter, gyro bias, actuator and observation delay) on mixed surfaces;
+- PR #35's risk terms: brake lanes, wheel under hip, joint-speed margin, flat orientation.
+
+Payload per episode:
+- none in 65 % of episodes;
+- otherwise 0–10 kg, half of those at exactly 10 kg;
+- centre of mass ±7 cm in x/y and +14 cm in z.
+
+The three links ran from iteration 3996 to 4300 (timeout), 4699 and 5098.
+
+**Evaluation.** PR #22 back-tester @ `4cca37f` + PR #32 patch, with the organisers' physics, the measured motor curve
+and fall rule "either". Results are on the team's 21-case realistic suite:
+
+| | H2p1r3 (this) | P5 (PR #28 alt.) | H2 (PR #35 sprint in P5) |
+|---|---|---|---|
+| safe, 6 seeds × real + hard sensing | **252/252** | 252/252 | 251/252 |
+| mean speed score, real | **5.39–5.68** | 4.82–4.97 | 5.14–5.47 |
+| flat 100 m, real, seed 42 (6-seed mean) | **16.61 s** (17.09 s) | 19.50 s | 16.53 s |
+| 10 kg suite, 36 runs | 34/36 | 36/36 | 14/18 (s42) |
+| worst tilt | 31.8° | 18.5° | 37.1° |
+
+Sensing presets:
+- **real**: hardware noise, Mahony kp 0.5, 5 ms action delay.
+- **hard**: 10 ms action delay, 5 ms observation delay, kp 1.0.
+
+Ideal sensing (true attitude, no noise, no delay; seeds 42 and 7): H2p1r3 42/42 safe, score 5.55–5.61, 100 m
+15.3–16.8 s. P5: 42/42, 5.18–5.19, 17.4–17.5 s. PR #35: 42/42, 6.14–6.28, 13.6–13.8 s. PR #35 is faster when
+sensing is clean, but safe in only 34 of 42 hard-sensing cases. This policy has no failure under any of the three
+presets.
+
+**Limits.**
+- The sprint gait rolls more than P5's: about 7° RMS against 3°, and a mean worst tilt of about 20° against 13°.
+  Tilt-penalty arms of 4–30× did not fix this without failures.
+- At 10 kg it fails 2 of 36 runs (−5° slope and 5° cross-slope, seed 42).
+- No Raspberry Pi 4 timing yet. It runs 16 network instances per call; Mac single thread mean 5.5 ms, measured while
+  the machine was loaded.
+- No 250 N push case in the suites.
+- It does not export to ONNX (`aten::searchsorted`), like every team candidate.
+
+**Checksums (sha256).**
+- `final.pt` `465020ab779253f103a9cf4367041e657f4cf9697e255026bdf7b43e6483081e`: the evaluated file `f8238a56…87f4a1`
+  with its `*.debug_pkl` members removed; actions identical.
+- `final_weights.pt` `a6b34cb1d9436475c5b96f08b7008467120e2cc76eea2c0248a228cf11ae9bc6`.
+- `deploy.yaml` `f230fa8fa4c1ccf98a14efca31ac3cb682fdfbd1e680569513e2ac5be6dbe894`.
+- `agent.yaml`: the final link's `params/agent.yaml`.
+
+Everything needed to rebuild, retrain and re-evaluate is in [`payload_sprint/`](../payload_sprint/README.md):
+- [`architecture/FINAL_ARCHITECTURE.md`](../payload_sprint/architecture/FINAL_ARCHITECTURE.md);
+- [`RECONSTRUCTION_PROCEDURE.md`](../payload_sprint/RECONSTRUCTION_PROCEDURE.md).
+
+The upstream records are at their PR #28 and PR #35 paths in this repository.

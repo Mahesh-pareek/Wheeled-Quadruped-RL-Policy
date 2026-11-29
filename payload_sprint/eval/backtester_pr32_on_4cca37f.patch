@@ -1,0 +1,321 @@
+diff --git a/backtester/runner.py b/backtester/runner.py
+index 4fb4a5c..2221768 100644
+--- a/backtester/runner.py
++++ b/backtester/runner.py
+@@ -37,7 +37,7 @@ RANDOMIZABLE = {
+     "payload_kg", "payload_com_z", "friction_scale", "actuator_scale",
+     "push_force_n", "push_vel_mps", "payload_com_x", "payload_com_y",
+     "wheel_loss_scale", "action_delay_s", "wheel_action_delay_s", "obs_delay_s",
+-    "rolling_scale", "soil_scale",
++    "rolling_scale", "soil_scale", "voltage_scale",
+ }
+ DELAY_FIELDS = ("action_delay_s", "wheel_action_delay_s", "obs_delay_s")
+ SENSOR_RANDOMIZATION = ("sensor_std", "sensor_bias", "sensor_walk")
+@@ -200,7 +200,7 @@ def load_suite(path: Path) -> dict:
+         for field in ("payload_kg", "payload_com_z", "spawn_x", "spawn_y",
+                       "spawn_z", "spawn_yaw", "spawn_surface_z", "sim_timestep",
+                       "impratio",
+-                      "friction_scale", "actuator_scale", "wheel_loss_scale",
++                      "friction_scale", "actuator_scale", "wheel_loss_scale", "voltage_scale",
+                       "push_force_n", "push_start_s", "push_dur_s",
+                       "push_vel_mps", "push_vel_start_s", "rolling_scale", "soil_scale", *DELAY_FIELDS):
+             if field in item and item[field] is not None and not math.isfinite(float(item[field])):
+@@ -232,6 +232,8 @@ def load_suite(path: Path) -> dict:
+             raise ValueError(f"scenario {item['id']!r} actuator_model must be auto/dcmotor/ideal")
+         if float(item.get("wheel_loss_scale", 1.0)) <= 0:
+             raise ValueError(f"scenario {item['id']!r} wheel_loss_scale must be positive")
++        if float(item.get("voltage_scale", 1.0)) <= 0:
++            raise ValueError(f"scenario {item['id']!r} voltage_scale must be positive")
+         if item.get("overspeed_torque") not in (None, "brake", "coast", "clamp"):
+             raise ValueError(f"scenario {item['id']!r} overspeed_torque must be brake/coast/clamp")
+         if "hw_strict" in item and not isinstance(item["hw_strict"], bool):
+@@ -243,7 +245,7 @@ def load_suite(path: Path) -> dict:
+             "sim_timestep", "impratio", "push_force_n",
+             "push_dir", "push_start_s", "push_dur_s", "push_vel_mps",
+             "push_vel_dir", "push_vel_start_s", "actuator_model",
+-            "wheel_loss_scale", "overspeed_torque", "hw_strict",
++            "wheel_loss_scale", "voltage_scale", "overspeed_torque", "hw_strict",
+             "randomize", "notes",
+             "category", "command_timeline", "friction_timeline", "payload_motion",
+             "impulses", "spring_mass", "dynamic_payload",
+@@ -274,7 +276,7 @@ def load_suite(path: Path) -> dict:
+         for name, bounds in randomize.items():
+             if name in RANDOMIZABLE:
+                 low, high = _range(bounds, name)
+-                if name in ("friction_scale", "actuator_scale", "wheel_loss_scale") and low <= 0:
++                if name in ("friction_scale", "actuator_scale", "wheel_loss_scale", "voltage_scale") and low <= 0:
+                     raise ValueError(f"{name} randomization must stay positive")
+                 if name == "soil_scale" and low <= 0:
+                     raise ValueError("soil_scale randomization must stay positive")
+@@ -350,7 +352,7 @@ def realize_scenario(scenario: dict, mode: str, trial: int,
+     for stream, (name, bounds) in enumerate(sorted(randomize.items())):
+         if name in RANDOMIZABLE:
+             value = _draw(bounds, rng, mode, trial, stream)
+-            if name in ("payload_kg", "friction_scale", "actuator_scale", "wheel_loss_scale") and value <= 0:
++            if name in ("payload_kg", "friction_scale", "actuator_scale", "wheel_loss_scale", "voltage_scale") and value <= 0:
+                 if name == "payload_kg" and value == 0:
+                     pass
+                 else:
+@@ -709,6 +711,8 @@ def _build_driver_command(args, case: dict, case_dir: Path, model: Path,
+         "--cmd-vel", *[str(float(v)) for v in cmd_vel],
+         "--actuator-model", str(scenario.get("actuator_model", args.actuator_model)),
+         "--actuator-scale", str(float(scenario.get("actuator_scale", 1.0))),
++        "--voltage-scale", str(float(scenario.get("voltage_scale", 1.0))),
++        "--leg-curve", str(args.leg_curve),
+         "--overspeed-torque", str(scenario.get("overspeed_torque", args.overspeed_torque)),
+         "--wheel-loss-scale", str(float(scenario.get("wheel_loss_scale", args.wheel_loss_scale))),
+         "--motor-noise-std", str(float(args.motor_noise_std)),
+@@ -939,6 +943,7 @@ def run(args) -> int:
+                 realized["actuator_model"] = args.actuator_model
+             realized.setdefault("overspeed_torque", args.overspeed_torque)
+             realized.setdefault("wheel_loss_scale", args.wheel_loss_scale)
++            realized.setdefault("voltage_scale", 1.0)
+             realized.setdefault("hw_strict", args.hw_strict)
+             case_id = f"{case_index + 1:04d}_{slug(str(source['id']))}_t{trial + 1:03d}"
+             case = {
+@@ -1005,6 +1010,7 @@ def run(args) -> int:
+                                                            if args.sensor_noise_json else None),
+                               "analyze_decim": args.analyze_decim,
+                               "actuator_model": args.actuator_model,
++                              "leg_curve": args.leg_curve,
+                               "hw_strict": args.hw_strict,
+                               "overspeed_torque": args.overspeed_torque,
+                               "wheel_loss_scale": args.wheel_loss_scale,
+@@ -1048,7 +1054,7 @@ def run(args) -> int:
+             "model_sha256s": expected["model_sha256s"],
+             "suite_sha256": expected["suite_sha256"],
+             "mode": args.mode, "base_seed": int(args.seed),
+-            "actuator_model": args.actuator_model,
++            "actuator_model": args.actuator_model, "leg_curve": args.leg_curve,
+             "hw_strict": args.hw_strict, "overspeed_torque": args.overspeed_torque,
+             "wheel_loss_scale": args.wheel_loss_scale,
+             "motor_noise": {"std_fraction_of_torque_capacity": args.motor_noise_std,
+@@ -1267,6 +1273,9 @@ def parser() -> argparse.ArgumentParser:
+     p.add_argument("--out", help="Output directory; default results/backtester/<UTC run id>.")
+     p.add_argument("--resume", action="store_true", help="Resume matching incomplete output directory.")
+     p.add_argument("--actuator-model", choices=("auto", "dcmotor", "ideal"), default="auto")
++    p.add_argument("--leg-curve", choices=("dc", "bench"), default=os.environ.get("XT_ACT_CURVE") or "dc",
++                   help="Leg-joint torque-speed law: 'dc' (default) or 'bench', the bench-measured leg-actuator "
++                        "curve (hardware strength). Evaluation only; XT_ACT_CURVE=bench sets the default")
+     p.add_argument("--hw-strict", action="store_true",
+                    help="Fail a case on any joint above its measured no-load speed or past its "
+                         "range, with stiff joint stops; a scenario's hw_strict overrides it")
+diff --git a/backtester/test_framework.py b/backtester/test_framework.py
+index 13ba7f4..d750d45 100644
+--- a/backtester/test_framework.py
++++ b/backtester/test_framework.py
+@@ -386,6 +386,56 @@ class FrameworkTests(unittest.TestCase):
+                 with self.assertRaises(ValueError):
+                     load_suite(path)
+ 
++    def test_voltage_scale_scales_stall_and_no_load(self):
++        from types import SimpleNamespace
++        from scripts._actuator import ActuatorModel
++        names = ["FL_hip_joint"]
++        full = ActuatorModel(names, [40.0], None, SimpleNamespace(actuator_model="auto"))
++        sag = ActuatorModel(names, [40.0], None, SimpleNamespace(actuator_model="auto"))
++        sag.scale_voltage(0.85)
++        np.testing.assert_allclose(sag.sat, full.sat * 0.85)
++        np.testing.assert_allclose(sag.v_nl, full.v_nl * 0.85)
++        np.testing.assert_allclose(sag.effort, full.effort)   # current cap unchanged
++        self.assertLess(sag.limits([10.0])[1][0], full.limits([10.0])[1][0])
++        with self.assertRaises(ValueError):
++            sag.scale_voltage(0.0)
++
++    def test_bench_leg_curve(self):
++        from types import SimpleNamespace
++        from scripts._actuator import ActuatorModel
++        names = ["FL_hip_joint", "FL_calf_joint", "FL_wheel_joint"]
++        dc = ActuatorModel(names, [40.0, 80.0, 14.0], None, SimpleNamespace(actuator_model="auto"))
++        bench = ActuatorModel(names, [40.0, 80.0, 14.0], None,
++                              SimpleNamespace(actuator_model="auto", leg_curve="bench"))
++        lo, hi = bench.limits([0.0, 0.0, 0.0])
++        np.testing.assert_allclose(hi[:2], [38.71, 77.42])           # plateau, knee x2
++        lo, hi = bench.limits([20.0, 10.0, 30.0])
++        drive = 53.34 - 0.9759 * 20.0 - 0.04997 * 400.0
++        np.testing.assert_allclose(hi[:2], [drive, 2.0 * drive])      # driving side follows the fit
++        np.testing.assert_allclose(lo[:2], [-38.71, -77.42])         # braking side flat
++        self.assertGreater(hi[0], dc.limits([20.0, 10.0, 30.0])[1][0])  # stronger at speed than the DC line
++        np.testing.assert_allclose(lo[2], dc.limits([20.0, 10.0, 30.0])[0][2])  # wheel unchanged
++        np.testing.assert_allclose(hi[2], dc.limits([20.0, 10.0, 30.0])[1][2])
++        self.assertEqual(bench.limits([25.0, 0.0, 0.0])[1][0], 0.0)  # past 24.3 rad/s no drive
++        self.assertEqual(bench.limits([-20.0, 0.0, 0.0])[1][0], 38.71)  # opposite sign: braking side
++        with self.assertRaises(ValueError):
++            ActuatorModel(names, [40.0, 80.0, 14.0], None,
++                          SimpleNamespace(actuator_model="auto", leg_curve="x"))
++
++    def test_voltage_scale_field_and_randomization(self):
++        with tempfile.TemporaryDirectory() as tmp:
++            path = Path(tmp) / "suite.json"
++            path.write_text(json.dumps({"scenarios": [{"id": "bad", "voltage_scale": 0}]}))
++            with self.assertRaises(ValueError):
++                load_suite(path)
++            path.write_text(json.dumps({"scenarios": [{"id": "bad", "randomize": {"voltage_scale": [0.0, 1.0]}}]}))
++            with self.assertRaises(ValueError):
++                load_suite(path)
++            path.write_text(json.dumps({"scenarios": [{"id": "ok", "randomize": {"voltage_scale": [0.85, 1.0]}}]}))
++            scenario = load_suite(path)["scenarios"][0]
++            value = realize_scenario(scenario, "stress", 0, 42)[0]["voltage_scale"]
++            self.assertTrue(0.85 <= value <= 1.0)
++
+ 
+ if __name__ == "__main__":
+     unittest.main()
+diff --git a/scripts/_actuator.py b/scripts/_actuator.py
+index 8c116c4..85925b1 100644
+--- a/scripts/_actuator.py
++++ b/scripts/_actuator.py
+@@ -30,6 +30,7 @@ gait that only works by exceeding no-load speed shows up as a slower run.
+ from __future__ import annotations
+ 
+ import argparse
++import os
+ 
+ import numpy as np
+ 
+@@ -73,6 +74,13 @@ def add_actuator_args(parser: argparse.ArgumentParser) -> None:
+         "--motor-noise-correlation-s", type=float, default=0.02,
+         help="First-order correlation time for motor torque noise in seconds "
+              "(default 0.02).")
++    parser.add_argument(
++        "--leg-curve", choices=("dc", "bench"), default=os.environ.get("XT_ACT_CURVE") or "dc",
++        help="Leg-joint torque-speed law. 'dc' (default) is the straight-line DC model above. 'bench' is the "
++             "bench-measured leg-actuator curve (hardware strength, stronger at speed than the DC model): "
++             "hip/thigh driving min(38.71, 53.34 - 0.9759 w - 0.04997 w^2) N.m, 0 above 24.3 rad/s; knee = "
++             "torque x2, speed /2 (2:1 reduction); braking side (no bench data) flat at the plateau; wheels keep "
++             "the DC law. Evaluation only. The environment variable XT_ACT_CURVE=bench sets the default.")
+ 
+ 
+ class MotorResponseNoise:
+@@ -117,6 +125,9 @@ class ActuatorModel:
+         self.v_nl = np.full(n, np.nan)
+         self.source = ["none"] * n
+         self.overspeed = getattr(args, "overspeed_torque", "brake")
++        self.leg_curve = getattr(args, "leg_curve", "dc")
++        if self.leg_curve not in ("dc", "bench"):
++            raise ValueError(f"--leg-curve must be dc/bench, got {self.leg_curve!r}")
+         if self.overspeed not in ("brake", "coast", "clamp"):
+             raise ValueError(f"--overspeed-torque must be brake/coast/clamp, got {self.overspeed!r}")
+ 
+@@ -169,6 +180,35 @@ class ActuatorModel:
+                 brake = 0.0 if self.overspeed == "coast" else -np.sign(dq[over]) * self.effort[over]
+                 hi[over] = brake
+                 lo[over] = brake
++        if self.leg_curve == "bench":
++            lo, hi = self._bench_limits(dq, lo, hi)
++        return lo, hi
++
++    # Bench-measured leg actuator, JOINT side of hip/thigh (knee: torque x2, speed /2).
++    _BENCH_PLATEAU = 38.71
++    _BENCH_W_MAX = 24.3
++
++    @classmethod
++    def bench_drive(cls, w: float) -> float:
++        """Driving torque of the bench curve at |speed| w (hip/thigh units)."""
++        if w > cls._BENCH_W_MAX:
++            return 0.0
++        return max(0.0, min(cls._BENCH_PLATEAU, 53.34 - 0.9759 * w - 0.04997 * w * w))
++
++    def _bench_limits(self, dq, lo, hi):
++        """--leg-curve bench: leg joints use the bench-measured curve instead of the DC model.
++        The braking side (torque against the motion) has no bench data and stays flat at the plateau.
++        The curve is fixed: --actuator-scale and --voltage-scale do not change it (they still act on the
++        wheels). Wheels keep the DC law."""
++        lo, hi = lo.copy(), hi.copy()
++        for i, n in enumerate(self.names):
++            if "wheel" in n or not any(k in n for k in ("hip", "thigh", "calf")):
++                continue
++            k = 2.0 if "calf" in n else 1.0
++            w = abs(float(dq[i])) * k
++            drive = self.bench_drive(w) * k
++            top = self._BENCH_PLATEAU * k
++            hi[i], lo[i] = (drive, -top) if dq[i] >= 0 else (top, -drive)
+         return lo, hi
+ 
+     def clip(self, tau_desired, dq):
+@@ -187,6 +227,20 @@ class ActuatorModel:
+             self.v_corner = np.where(
+                 self.active, self.v_nl * (1.0 + self.effort / self.sat), np.inf)
+ 
++    def scale_voltage(self, scale: float) -> None:
++        """Supply-voltage derate (battery sag, ideal DC motor): stall torque and no-load speed both scale
++        with the voltage; the driver's continuous current cap (effort) does not."""
++        scale = float(scale)
++        if not np.isfinite(scale) or scale <= 0.0:
++            raise ValueError(f"supply voltage scale must be positive, got {scale!r}")
++        if scale == 1.0:
++            return
++        self.sat[self.active] *= scale
++        self.v_nl[self.active] *= scale
++        with np.errstate(invalid="ignore", divide="ignore"):
++            self.v_corner = np.where(
++                self.active, self.v_nl * (1.0 + self.effort / self.sat), np.inf)
++
+     def describe(self) -> str:
+         if not self.any_dc:
+             return ("[INFO] Actuator model: ideal PD (flat effort cap), "
+@@ -212,6 +266,9 @@ class ActuatorModel:
+             else:
+                 lines.append(
+                     f"         {label:<20s} tau_lim={eff:5.1f} N.m  (flat cap, no curve)")
++        if self.leg_curve == "bench":
++            lines.append("         Leg joints: BENCH-measured curve (hardware strength), replaces the "
++                         "DC law on hip/thigh/calf; wheels keep the DC law.")
+         if self.overspeed == "coast":
+             lines.append("         Overspeed: COAST (zero torque above no-load speed).")
+         elif self.overspeed == "clamp":
+diff --git a/scripts/_analytics.py b/scripts/_analytics.py
+index 94dbd30..ea8d5bf 100644
+--- a/scripts/_analytics.py
++++ b/scripts/_analytics.py
+@@ -1667,9 +1667,14 @@ class Analytics:
+         sat, v_nl = float(self.act.sat[i]), float(self.act.v_nl[i])
+         vc = float(self.act.v_corner[i])
+         v = np.linspace(-max(vc, dq_span) * 1.05, max(vc, dq_span) * 1.05, 400)
+-        vcl = np.clip(v, -vc, vc)
+-        top = np.minimum(sat * (1 - vcl / v_nl), eff)
+-        bot = np.maximum(sat * (-1 - vcl / v_nl), -eff)
++        # Ask the actuator itself, so the drawn envelope is the law that clipped the torque
++        # (this includes the --leg-curve bench measured curve, which the straight line does not).
++        n = len(self.act.effort)
++        bot, top = np.empty_like(v), np.empty_like(v)
++        for k, vk in enumerate(v):
++            dqv = np.zeros(n); dqv[i] = vk
++            lo_k, hi_k = self.act.limits(dqv)
++            bot[k], top[k] = lo_k[i], hi_k[i]
+         ax.fill_between(v, bot, top, color="tab:green", alpha=0.10,
+                         label="deliverable")
+         ax.plot(v, top, color="crimson", lw=1.4)
+diff --git a/scripts/sim2sim_mujoco_dhav1w.py b/scripts/sim2sim_mujoco_dhav1w.py
+index af54d89..2ca2bd7 100644
+--- a/scripts/sim2sim_mujoco_dhav1w.py
++++ b/scripts/sim2sim_mujoco_dhav1w.py
+@@ -954,6 +954,11 @@ def _build_parser():
+         "--actuator-scale", type=float, default=1.0,
+         help="Scale torque capacity while preserving motor no-load speed.",
+     )
++    parser.add_argument(
++        "--voltage-scale", type=float, default=1.0,
++        help="Supply-voltage derate: scales DC-motor stall torque AND no-load speed "
++             "(battery sag); the continuous current cap is unchanged. Default 1.0.",
++    )
+     parser.add_argument(
+         "--wheel-loss-scale", type=float, default=1.0,
+         help="Scale wheel joint damping and frictionloss (rolling losses). The "
+@@ -1294,6 +1299,7 @@ def build_context(args, existing_teleop_server=None):
+ 
+     actuator = ActuatorModel(POLICY_JOINT_NAMES, effort_arr, deploy_cfg, args)
+     actuator.scale_capacity(args.actuator_scale)
++    actuator.scale_voltage(args.voltage_scale)
+     print(actuator.describe())
+     motor_noise = MotorResponseNoise(
+         NUM_JOINTS, std_fraction=args.motor_noise_std,
+@@ -1368,6 +1374,8 @@ def build_context(args, existing_teleop_server=None):
+                   "pose_height_is_deviation": pose_height_is_deviation,
+                   "actuator_model": args.actuator_model,
+                   "actuator_scale": float(args.actuator_scale),
++                  "voltage_scale": float(args.voltage_scale),
++                  "leg_curve": actuator.leg_curve,
+                   "motor_noise": {
+                       "model": "first-order-correlated Gaussian torque disturbance",
+                       "std_fraction_of_torque_capacity": motor_noise.std_fraction,
