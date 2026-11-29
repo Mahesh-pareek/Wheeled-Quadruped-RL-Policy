@@ -19,17 +19,22 @@ Where everything is, what it is for, and which folder to open for a given questi
 
 ```
 final.pt  (no torque clamp; `{"clamp_on": true}` in policy/tree.py adds one)
-└─ SpeedBands: the gallop drives 2.5-6.5 m/s, the outer policy elsewhere ...... policy/blocks.py
-   ├─ gallop ............................................................ policy/nets/gallop.pt
-   │     trained in gallop_chain/stages/ (01-13)
-   └─ outer policy: slow net below 2.5 m/s, Stride v3 above 3.0 m/s, and for reverse and pose
-      ├─ slow net, calm ................................................. policy/nets/slow_calm.pt
-      │     trained in outer_policy_training/slow_net_sideways/ (9 stages)
-      ├─ slow net, shove (drives only while the gyro reports a shove) .. policy/nets/slow_shove.pt
-      │     trained in policy/training/slow_shove_02_final/
-      └─ Stride v3 (11 networks) ........................................ policy/nets/stride_*.pt
-            trained with outer_policy_training/stride_v3/; the sprint net in outer_policy_training/gallop_sprint/,
-            the robust net in outer_policy_training/gallop_robust/
+└─ TiltFix: tilt estimate in place of the filter's from 7 m/s .................. policy/blocks.py
+   │     estimator ...................................................... policy/nets/tilt_est.pt
+   │     trained in outer_policy_training/tilt_estimator/
+   └─ GyroCal: gyro bias learned while standing, removed from every frame ..... policy/blocks.py
+      └─ Unstick (hole escape) ................................................. policy/blocks.py
+         └─ SpeedBands: the gallop drives 2.5-6.5 m/s, the outer policy elsewhere policy/blocks.py
+            ├─ gallop ................................................... policy/nets/gallop.pt
+            │     trained in gallop_chain/stages/ (01-13)
+            └─ outer policy: slow net below 2.5 m/s, Stride v3 above 3.0 m/s, and for reverse and pose
+               ├─ slow net, calm ........................................ policy/nets/slow_calm.pt
+               │     trained in outer_policy_training/slow_net_sideways/ (9 stages)
+               ├─ slow net, shove (drives only while the gyro reports a shove) policy/nets/slow_shove.pt
+               │     trained in policy/training/slow_shove_02_final/
+               └─ Stride v3 (11 networks) ............................... policy/nets/stride_*.pt
+                     trained with outer_policy_training/stride_v3/; the sprint net in outer_policy_training/gallop_sprint/,
+                     the robust net in outer_policy_training/gallop_robust/
 ```
 The switching rules hold no trained weights; they are all in `policy/blocks.py`.
 
@@ -57,6 +62,7 @@ Its own copy of the code the outer policy trained with, because it and the gallo
 | `slow_net_sideways/` | the slow net in `final.pt`: `slow_net/`'s lineage re-run with sideways tracking, then taught to roll up to 3 m/s with less hip tuck, nine stages ([`README.md`](outer_policy_training/slow_net_sideways/README.md)) |
 | `gallop_sprint/` | the sprint net in `final.pt`: Stride v3's sprint recipe from the sideways gallop, two stages and `code.patch` ([`README.md`](outer_policy_training/gallop_sprint/README.md)) |
 | `gallop_robust/` | the robust net in `final.pt`: Stride v3's robust recipe from the sideways gallop, one stage and `code.patch` ([`README.md`](outer_policy_training/gallop_robust/README.md)) |
+| `tilt_estimator/` | the tilt estimator in `final.pt`: data suites, data policies, training and the shipped checkpoint ([`README.md`](outer_policy_training/tilt_estimator/README.md)) |
 | `router_build/` | how the slow net and Stride v3 were first joined into one file (`build/`, `inputs/`); `policy/blocks.py` now does the same with identical actions |
 | `stride_v3/` | Stride v3's training and export code as an overlay on the starter code, with `lineage/` (the stages behind the robust actor and the grip classifiers) and `submission/` (its model card, pose and robust settings) |
 | `arena/` | the arena levels and scorer used to choose between candidates |

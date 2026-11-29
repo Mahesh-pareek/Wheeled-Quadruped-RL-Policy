@@ -1,6 +1,7 @@
 """Build final.pt from nets/ and tree.py, and check it against a reference policy.
 
   python -I policy/build.py <out_dir> [--variant '{"stride": {"terrain_low": 5.5}}'] [--check submission/final.pt]
+                                 [--net NAME=PATH ...]   (PATH replaces nets/NAME.pt for this build)
 
 Writes <out_dir>/final.pt (TorchScript, debug members removed) and <out_dir>/deploy.yaml (= submission/deploy.yaml).
 --check compares the actions with another policy over 3,072 stateful steps (commands 0-9 m/s with reverse, sideways,
@@ -51,10 +52,18 @@ def sweep(a, b) -> float:
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("out"); ap.add_argument("--variant", default="{}"); ap.add_argument("--check", default="")
+    ap.add_argument("--net", action="append", default=[], metavar="NAME=PATH",
+                    help="use PATH in place of nets/NAME.pt (e.g. the networks the tilt estimator's training data was made with)")
     a = ap.parse_args()
     deploy = yaml.safe_load(open(ROOT / "submission/deploy.yaml"))
     consts = json.load(open(P / "clamp_consts.json"))
-    m = torch.jit.script(build(P / "nets", deploy, consts, json.loads(a.variant)))
+    nets = P / "nets"
+    if a.net:
+        import tempfile
+        tmp = Path(tempfile.mkdtemp()); shutil.copytree(nets, tmp / "nets"); nets = tmp / "nets"
+        for kv in a.net:
+            k, v = kv.split("=", 1); shutil.copy(v, nets / f"{k}.pt")
+    m = torch.jit.script(build(nets, deploy, consts, json.loads(a.variant)))
     out = Path(a.out); out.mkdir(parents=True, exist_ok=True)
     m.save(str(out / "final_debug.pt")); strip(out / "final_debug.pt", out / "final.pt"); (out / "final_debug.pt").unlink()
     shutil.copy(ROOT / "submission/deploy.yaml", out / "deploy.yaml")

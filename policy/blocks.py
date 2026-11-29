@@ -15,6 +15,9 @@ reset() resets the block and its children.
     SpeedBands   gallop between 1.5 and 6.5 m/s, the rest (the "outer" policy) elsewhere
     Unstick      hole escape: when the wheels stall under a forward command with the body still, back up, then
                  charge with the shove net until the wheels turn freely
+    TiltFix      replaces the projected-gravity frames with a learned tilt estimate (nets/tilt_est.pt, a small GRU that
+                 corrects the IMU filter's tilt from the observation history), blended in over a forward-command band
+    GyroCal      standstill gyro-bias calibration: averages the gyro while the robot stands still and subtracts it
     Clamp        moves each leg's PD target so its torque fits the measured actuator curve; feeds the inner
                  policy its own raw past actions
 """
@@ -541,6 +544,77 @@ class Unstick(nn.Module):
     def reset(self):
         self.slow.zero_(); self.phase.zero_(); self.t.zero_(); self.free.zero_(); self.w.zero_(); self.events.zero_()
         self.inner.reset(); self.esc.reset()
+
+
+class TiltFix(nn.Module):
+    """Learned tilt estimate in place of the IMU filter's. Every step the newest 60-value frame is rebuilt from the
+    term-major history and fed to the estimator, which keeps its last six estimates. The six projected-gravity frames
+    obs[36:54] become w * estimates + (1 - w) * incoming frames, w ramping from 0 at forward command gate_lo to 1 at
+    gate_hi, before the inner policy runs. On the first step after reset() the six slots start as the incoming gravity
+    frames; the estimator's own state starts at zero. The estimator runs every step, so its state is warm when w rises."""
+
+    def __init__(self, inner, est, gate_lo: float = 7.0, gate_hi: float = 7.5):
+        super().__init__()
+        self.inner, self.est = inner, est
+        self.gate_lo, self.gate_hi = float(gate_lo), float(gate_hi)
+        self.register_buffer("ring", torch.zeros(1, 18))
+        self.register_buffer("fresh", torch.ones(1))
+
+    def forward(self, obs: torch.Tensor) -> torch.Tensor:
+        o = torch.cat([obs[:, 15:18], obs[:, 33:36], obs[:, 51:54], obs[:, 134:150], obs[:, 230:246],
+                       obs[:, 326:342], obs[:, 357:360]], 1)
+        g = self.est(o)
+        if float(self.fresh.item()) > 0.5:
+            self.ring.copy_(obs[:, 36:54]); self.fresh.zero_()
+        self.ring.copy_(torch.cat([self.ring[:, 3:], g], 1))
+        w = min(max((float(obs[0, 15].item()) - self.gate_lo) / (self.gate_hi - self.gate_lo), 0.0), 1.0)
+        oi = obs.clone()
+        oi[:, 36:54] = w * self.ring + (1.0 - w) * obs[:, 36:54]
+        return self.inner(oi)
+
+    @torch.jit.export
+    def reset(self):
+        self.ring.zero_(); self.fresh.fill_(1.0)
+        self.est.reset(); self.inner.reset()
+
+
+class GyroCal(nn.Module):
+    """Standstill gyro-bias calibration. A real gyro reads a small rate at rest; the heading filters inside the networks
+    integrate it into a false heading error (the robust and sprint nets' filters, time constant 20 s, settle at 20 x the
+    bias). While the robot stands still (all commands within cmd_eps, no pose command, mean |leg joint velocity| of the
+    newest frame below still_jv rad/s, |gyro| below still_w rad/s) the bias is an exponential mean of the raw gyro with time
+    constant tau_s (the first still step seeds it); otherwise it is held. The inner policy sees all six gyro frames
+    (obs[18:36], scale 0.25) minus the bias. The bias survives reset(): it belongs to the sensor, not to an episode."""
+
+    def __init__(self, inner, tau_s: float = 1.0, still_jv: float = 0.5, still_w: float = 0.3, cmd_eps: float = 0.05):
+        super().__init__()
+        self.inner = inner
+        self.alpha = 0.02 / max(tau_s, 0.02)
+        self.still_jv, self.still_w, self.cmd_eps = float(still_jv), float(still_w), float(cmd_eps)
+        jv_new = 25 * 6 + 16 * 5                       # newest joint-velocity frame in the term-major history
+        self.register_buffer("legs", torch.tensor([jv_new + i for i in range(16) if i % 4 != 3], dtype=torch.long))
+        self.register_buffer("bias", torch.zeros(1, 3))
+        self.register_buffer("n", torch.zeros(1))
+
+    def forward(self, obs: torch.Tensor) -> torch.Tensor:
+        cmd = obs[0, 15:18].abs().max()
+        pose = obs[0, 357:360].abs().max()
+        jv = obs[0, self.legs].abs().mean() / 0.05
+        g = obs[:, 33:36] / 0.25
+        still = bool(cmd < self.cmd_eps) and bool(pose < 1e-3) and bool(jv < self.still_jv) and bool(g.norm() < self.still_w)
+        if still:
+            if float(self.n.item()) == 0.0:
+                self.bias.copy_(g)
+            else:
+                self.bias.copy_(self.bias + self.alpha * (g - self.bias))
+            self.n.add_(1.0)
+        oi = obs.clone()
+        oi[:, 18:36] = obs[:, 18:36] - (0.25 * self.bias).repeat(1, 6)
+        return self.inner(oi)
+
+    @torch.jit.export
+    def reset(self):
+        self.inner.reset()
 
 
 class Clamp(nn.Module):

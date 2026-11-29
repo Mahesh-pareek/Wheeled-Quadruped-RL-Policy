@@ -9,7 +9,7 @@ optimizer, iteration counter and curriculum fresh).
 - **Run folder:** `2026-11-29_13-08-40_RB_gal_warm`
 - **Checkpoint:** `model_599.pt`, sha256 `b10d6356e138f28337c35317fd4cedc487b3d2d2e59b95baf59e676059eeff1c`
 - **Params:** `params/` (the run's own agent/env/deploy yaml)
-- **Export:** `python scripts/stride_control/export.py --symmetry 0 --tau-i 4` (from `outer_policy_training/stride_v3/`) `model_599.pt params <dir>`, then `python policy/hip_clamp.py <dir> <out dir> 25`; the result equals `policy/nets/stride_robust.pt` (checked: max action difference 0). No gain flag: the warm start already carries gain 12.
+- **Export:** `python scripts/stride_control/export.py --symmetry 0 --tau-i 20 --yaw-rate-blend 1.0` (from `outer_policy_training/stride_v3/`) `model_599.pt params <dir>`, then `python policy/hip_clamp.py <dir> <out dir> 25`; the result equals `policy/nets/stride_robust.pt` (checked: max action difference 0). The heading filter's settings are the ones the run trained with (`params/env.yaml`, `heading_feat`: `tau_i: 20.0`, `yaw_rate_blend: 1.0`, i.e. the Euler yaw rate from the gyro and the projected gravity). Version 4 exported it with `--tau-i 4` and no blend (the export defaults), so the network's heading input integrated the body-z gyro instead, which misses the turn the gait's coupled pitch and roll cause. No gain flag: the warm start already carries gain 12.
 - **Exact knobs** (as printed by `gate_stage.sh`, last value wins):
 
 ```
