@@ -18,7 +18,7 @@ final.pt
          │  ├─ nominal: reverse, and below terrain_low ......... nets/gallop.pt (stride_nominal_net)
          │  └─ pose: crouch / pitch / roll commands ............ nets/stride_pose.pt
          ├─ robust: from terrain_low up ........................ nets/stride_robust.pt (robust recipe from the gallop)
-         ├─ sprint: blended in from 7 to 7.5 m/s, gate off ..... nets/stride_sprint.pt (gallop sprint, trained on an IMU-filter tilt)
+         ├─ sprint: blended in from 7 to 7.5 m/s, gate off ..... nets/stride_sprint.pt (sprint trained from the gallop)
          ├─ recovery: off (threshold -1) ....................... nets/stride_recovery.pt
          ├─ sprint confidence (unused while the gate is off) ... nets/stride_sprint_conf_*.pt
          └─ grip (minimum; low grip caps robust's speed) ....... nets/stride_grip_*.pt
@@ -53,14 +53,14 @@ It writes `/tmp/out/final.pt` and `deploy.yaml` and prints the largest action di
 | `stride_nominal.pt` | 357k | Stride v2's control actor; not used by default (`stride_nominal_net` puts the gallop in its slot) | `outer_policy_training/stride_v3/` |
 | `stride_pose.pt` | 357k | Stride's pose expert | same |
 | `stride_robust.pt` | 357k | Stride v3's robust recipe started from the sideways gallop; hips held to ±25° | `outer_policy_training/gallop_robust/` |
-| `stride_sprint.pt` | 357k | Stride v3's sprint recipe from the sideways gallop, calf free, then trained on an IMU-filter tilt estimate; hips held to ±25° | `outer_policy_training/gallop_sprint/` (stage 03) |
+| `stride_sprint.pt` | 357k | Stride v3's sprint recipe from the sideways gallop, calf free; hips held to ±25°; speed bands v3's | `outer_policy_training/gallop_sprint/` |
 | `stride_recovery.pt` | 357k | Stride's recovery expert (switched off in this build) | `outer_policy_training/stride_v3/` |
 | `stride_sprint_conf_{0,1,2}.pt` | 17k each | sprint-confidence classifiers | same |
 | `stride_grip_{0,1,2}.pt` | 17k each | grip classifiers | same |
 
 The five actors keep a heading filter and have `reset()`; the classifiers are stateless. `nets/SHA256SUMS` lists the checksums.
 
-**Where the Stride files come from.** Stride v3 was released as one TorchScript mixture. `split_stride.py split` cuts it into the 11 files above, and `blocks.StrideV3` re-implements its arbitration with the options it was released with. Joined back, they give the release's actions exactly (4,800 stateful steps, max difference 0); `split_stride.py join` writes that joined file. This build replaces `stride_robust.pt` and `stride_sprint.pt`, so the join of today's `nets/` is not the release.
+**Where the Stride files come from.** Stride v3 was released as one TorchScript mixture. `split_stride.py split` cuts it into the 11 files above, and `blocks.StrideV3` re-implements its arbitration with the options it was released with. Joined back, they give the release's actions exactly (4,800 stateful steps, max difference 0); `split_stride.py join` writes that joined file. This build replaces `stride_robust.pt` and `stride_sprint.pt` (the latter since speed bands v3), so the join of today's `nets/` is not the release.
 
 **Exports.** Each actor file is an export of a training checkpoint:
 ```bash
@@ -68,9 +68,9 @@ python iterations/it10_heading/make_submission.py submission/final_weights.pt ga
 python iterations/it10_heading/make_submission.py policy/training/slow_shove_02_final/model_400.pt policy/training/slow_shove_02_final/params hh400 --add_gI 12 --vx 7.0
 python iterations/it10_heading/make_submission.py outer_policy_training/slow_net_sideways/09_hip_tuck_exported_slow_calm/model_400.pt outer_policy_training/slow_net_sideways/09_hip_tuck_exported_slow_calm/params slow --add_gI 12 --vx 7.0
 # stride_robust: outer_policy_training/gallop_robust/01_robust_from_sideways_gallop_exported_stride_robust/STAGE.md, "Export"
-# stride_sprint: outer_policy_training/gallop_sprint/03_attitude_filter_exported_stride_sprint/STAGE.md, "Export"
+# stride_sprint: outer_policy_training/gallop_sprint/02_sprint_longer_calf_free_exported_stride_sprint/STAGE.md, "Export"
 ```
-Each writes `submissions/final/<name>/policy.pt` (the Stride exports write `<dir>/final.pt`). For gallop, slow, stride_robust and stride_sprint, `python policy/hip_clamp.py <export dir> <out> 25` then gives the file in `nets/`; for hh400, `iterations/it10_heading/strip_debug.py` does. The three networks new in this build were then copied without their TorchScript debug members (`iterations/it10_heading/strip_debug.py`, identical actions); for `stride_robust.pt` and `stride_sprint.pt` the `data.pkl` member was also rewritten with `pickletools.optimize` (unused memo entries dropped; identical actions over 1,024 stateful steps), because one memo byte pair matched a term of the identity scan. Rebuild difference 0.0 for all five.
+Each writes `submissions/final/<name>/policy.pt` (the Stride exports write `<dir>/final.pt`). For gallop, slow, stride_robust and stride_sprint, `python policy/hip_clamp.py <export dir> <out> 25` then gives the file in `nets/`; for hh400, `iterations/it10_heading/strip_debug.py` does. The two networks new in this build were then copied without their TorchScript debug members (`iterations/it10_heading/strip_debug.py`, identical actions); for `stride_robust.pt`, and for `stride_sprint.pt` (speed bands v3's net, otherwise unchanged), the `data.pkl` member was also rewritten with `pickletools.optimize` (unused memo entries dropped; identical actions over 1,024 stateful steps), because one memo byte pair matched a term of the identity scan. Rebuild difference 0.0 for all five.
 
 ## Files
 | file | what |

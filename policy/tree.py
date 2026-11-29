@@ -13,7 +13,7 @@ final.pt
          │  ├─ nominal (below terrain_low, reverse) ............ nets/gallop.pt (stride_nominal_net)
          │  └─ pose (crouch / pitch / roll commands) ........... nets/stride_pose.pt
          ├─ robust (terrain_low .. terrain_high and up) ........ nets/stride_robust.pt (robust recipe from the gallop)
-         ├─ sprint (blended in from 7 to 7.5 m/s; gate off) .... nets/stride_sprint.pt (gallop sprint, attitude-filter trained)
+         ├─ sprint (blended in from 7 to 7.5 m/s; gate off) .... nets/stride_sprint.pt (gallop sprint, calf free)
          ├─ recovery (off: recovery_confidence_threshold -1) ... nets/stride_recovery.pt
          ├─ sprint confidence (min of these; unused, gate off) . nets/stride_sprint_conf_*.pt
          └─ grip (min of these; low grip caps robust's speed) .. nets/stride_grip_*.pt
