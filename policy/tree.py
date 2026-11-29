@@ -3,11 +3,9 @@
 final.pt
 └─ SpeedBands: gallop for 2.5-6.5 m/s (hand-back 2.2 / 6.0), outer elsewhere and for reverse / pose
    ├─ gallop ................................................ nets/gallop.pt (sideways-tracking gallop)
-   └─ outer = BrakeRamp > InputClip > SlowOrStride (slow below 2.5, Stride above 3.0, reverse < -0.5, pose)
-      ├─ SlowNet
-      │  ├─ calm .............................................. nets/slow_calm.pt  (sideways-tracking slow net)
-      │  └─ shove, only while the gyro reports a shove ......... nets/slow_shove.pt (hh400)
-      └─ StrideRetry > StrideV3
+   └─ outer = BrakeRamp > InputClip > StandCalib > SlowOrStride
+      ├─ slow: OmniSwitch > SlowNet(calm, shove), or slow_omni.pt for standing lateral/yaw commands
+      └─ StrideRetry > StrideV3 (reverse < -0.5, pose, and above 3.0 m/s)
          ├─ base = PoseControl
          │  ├─ nominal (below terrain_low, reverse) ............ nets/gallop.pt (stride_nominal_net)
          │  └─ pose (crouch / pitch / roll commands) ........... nets/stride_pose.pt
@@ -30,11 +28,16 @@ from typing import Dict
 import torch
 import yaml
 
-from blocks import (BrakeRamp, Clamp, InputClip, PoseControl, SlowNet, SlowOrStride, SpeedBands, StrideRetry,
-                    StrideV3, input_clip_ranges)
+from blocks import (BrakeRamp, Clamp, InputClip, OmniSwitch, PoseControl, SlowNet, SlowOrStride,
+                    SpeedBands, StandCalib, StrideRetry, StrideV3, input_clip_ranges)
 
 SETTINGS = {
     "slow_net": {"on_lo": 1.4, "on_hi": 2.2, "roll_k": 0.7, "hold_s": 1.0, "in_s": 0.1, "out_s": 0.4},
+    "omni_switch": {"v_stand": 0.3, "on": 0.05, "fade_s": 0.2},
+    "stand_calib": {"vy_knots": [[0.0, 0.0], [0.05, 0.55], [0.38, 0.6], [0.79, 0.8], [1.10, 1.0], [1.27, 1.2]],
+                    "wz_knots": [[0.0, 0.0], [0.20, 0.5], [0.28, 0.6], [0.51, 0.75], [0.87, 1.0], [1.15, 1.25],
+                                 [1.42, 1.5]],
+                    "v_full": 0.2, "v_off": 0.5},
     "pose_control": {"scales": [0.06, 0.08, 0.06], "crouch_only": True},
     "stride": {"threshold": -1.0, "warmup_s": 1.5, "terrain_low": 7.0, "terrain_high": 7.5, "low_grip_cap": 5.5,
                "sprint_rise": 0.05, "sprint_guard_tilt": 0.4, "sprint_guard_rate": 10.5,
@@ -66,14 +69,19 @@ def merged(over: Dict) -> Dict:
 def build(nets: Path, deploy: Dict, consts: Dict, over: Dict = None) -> torch.nn.Module:
     s = merged(over)
     L = lambda name: torch.jit.load(str(nets / f"{name}.pt"), map_location="cpu")
-    slow = SlowNet(L("slow_calm"), L("slow_shove"), **s["slow_net"])
+    slow = OmniSwitch(
+        SlowNet(L("slow_calm"), L("slow_shove"), **s["slow_net"]), L("slow_omni"), **s["omni_switch"]
+    )
     base = PoseControl(L(s["stride_nominal_net"]), L("stride_pose"), **s["pose_control"])
     stride = StrideV3(base, L("stride_robust"), L("stride_sprint"), L("stride_recovery"),
                       [L(f"stride_sprint_conf_{i}") for i in s["stride_sprint_conf"]],
                       [L(f"stride_grip_{i}") for i in s["stride_grip"]], **s["stride"])
     router = SlowOrStride(slow, StrideRetry(stride, **s["stride_retry"]), **s["slow_or_stride"])
     vx = deploy["twist_command"]["lin_vel_x"]
-    outer = BrakeRamp(InputClip(router, **input_clip_ranges(deploy)), float(vx[0]), float(vx[1]), **s["brake_ramp"])
+    outer = BrakeRamp(
+        InputClip(StandCalib(router, **s["stand_calib"]), **input_clip_ranges(deploy)),
+        float(vx[0]), float(vx[1]), **s["brake_ramp"]
+    )
     bands = SpeedBands(outer, L("gallop"), **s["speed_bands"])
     if not s["clamp_on"]:
         return bands.eval()

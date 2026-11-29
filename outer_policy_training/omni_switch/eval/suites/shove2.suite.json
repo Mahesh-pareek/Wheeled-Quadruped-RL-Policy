@@ -1,0 +1,200 @@
+{
+ "name": "pr32_few",
+ "schema_version": 2,
+ "split": "arena",
+ "notes": "policy-arena adversary level built from L6.spec.json",
+ "scenarios": [
+  {
+   "category": "stress",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+   "cmd_vel": [
+    6.0,
+    0.0,
+    0.0
+   ],
+   "duration_s": 9,
+   "sim_timestep": 0.005,
+   "terminate_on_safety": true,
+   "randomize": {
+    "payload_kg": [
+     5,
+     5
+    ],
+    "payload_com_x": [
+     -0.07,
+     0.07
+    ],
+    "payload_com_y": [
+     -0.07,
+     0.07
+    ],
+    "payload_com_z": [
+     0.24,
+     0.24
+    ],
+    "friction_scale": [
+     0.35,
+     1.25
+    ],
+    "actuator_scale": [
+     0.85,
+     1.0
+    ],
+    "sensor_std": {
+     "base_ang_vel": [
+      0.02,
+      0.02
+     ],
+     "joint_vel_rel": [
+      0.08,
+      0.08
+     ]
+    },
+    "sensor_bias": {
+     "joint_pos_rel": [
+      -0.005,
+      0.005
+     ]
+    }
+   },
+   "id": "L6_brk_6_08_mid_250N",
+   "command_timeline": [
+    {
+     "time_s": 0,
+     "cmd_vel": [
+      6.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "time_s": 4.0,
+     "cmd_vel": [
+      0.8,
+      0.0,
+      0.0
+     ]
+    }
+   ],
+   "impulses": [
+    {
+     "start_s": 4.4,
+     "duration_s": 0.15,
+     "force_n": 250,
+     "direction": [
+      0,
+      1,
+      0
+     ],
+     "frame": "base",
+     "point_base_m": [
+      0.15,
+      0,
+      0.15
+     ]
+    }
+   ],
+   "notes": "raw step 6.0->0.8 at 4.0s; shove 4.40s = T+0.40: shaped cmd 2.0 (ramp 3.2 at T -> 0.8 at T+0.80), router s_mem >= 4.8 -> Stride drives (earliest hand-back T+1.33)"
+  },
+  {
+   "category": "stress",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+   "cmd_vel": [
+    8.0,
+    0.0,
+    0.0
+   ],
+   "duration_s": 8,
+   "sim_timestep": 0.005,
+   "terminate_on_safety": true,
+   "randomize": {
+    "payload_kg": [
+     5,
+     5
+    ],
+    "payload_com_x": [
+     -0.07,
+     0.07
+    ],
+    "payload_com_y": [
+     -0.07,
+     0.07
+    ],
+    "payload_com_z": [
+     0.24,
+     0.24
+    ],
+    "friction_scale": [
+     0.35,
+     1.25
+    ],
+    "actuator_scale": [
+     0.85,
+     1.0
+    ],
+    "sensor_std": {
+     "base_ang_vel": [
+      0.02,
+      0.02
+     ],
+     "joint_vel_rel": [
+      0.08,
+      0.08
+     ]
+    },
+    "sensor_bias": {
+     "joint_pos_rel": [
+      -0.005,
+      0.005
+     ]
+    }
+   },
+   "id": "L6_ctrl_cruise80_5kg_250N",
+   "command_timeline": [
+    {
+     "time_s": 0,
+     "cmd_vel": [
+      8.0,
+      0.0,
+      0.0
+     ]
+    }
+   ],
+   "impulses": [
+    {
+     "start_s": 3.5,
+     "duration_s": 0.15,
+     "force_n": 250,
+     "direction": [
+      0,
+      1,
+      0
+     ],
+     "frame": "base",
+     "point_base_m": [
+      0.15,
+      0,
+      0.15
+     ]
+    },
+    {
+     "start_s": 5.0,
+     "duration_s": 0.15,
+     "force_n": 250,
+     "direction": [
+      0,
+      -1,
+      0
+     ],
+     "frame": "base",
+     "point_base_m": [
+      -0.15,
+      0,
+      0.15
+     ]
+    }
+   ],
+   "notes": "full-speed row (cmd 8.0); 250 N rung below L5mid ctrl_cruise80_300N_stride (7/8 unsafe, 0 falls)"
+  }
+ ]
+}

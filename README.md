@@ -10,9 +10,7 @@ methodology — is yours.
 
 Read `xTerra Robotics.pdf` in this repo for the full problem statement.
 
-**Policy versions:** the default remains `submission/final.pt`. An optional
-[Stride stability v1](policy/stride_stability_v1/README.md) has separate
-model files, measured comparisons and known limitations; it is not selected automatically.
+**Policy versions:** `submission/final.pt` uses speed bands v3 with the standing OmniSwitch expert from PR #35. Its model and original evaluation records are in [`outer_policy_training/omni_switch/`](outer_policy_training/omni_switch/README.md). An optional [Stride stability v1](policy/stride_stability_v1/README.md) remains available for separate evaluation.
 
 ---
 

@@ -1,17 +1,15 @@
 # policy: everything that makes `submission/final.pt`
 
-**Default unchanged.** An optional [Stride stability v1](stride_stability_v1/README.md) is available for separate evaluation. Its files do not replace `submission/final.pt`; the tree below still describes the default.
+**Default:** speed bands v3 with the standing OmniSwitch expert. Optional [Stride stability v1](stride_stability_v1/README.md) is available for separate evaluation; it does not replace `submission/final.pt`.
 
-`final.pt` is 14 trained networks (`nets/`) joined by switching rules that hold no trained weights (`blocks.py`). `tree.py` shows the whole tree in one place and holds every number it uses (`SETTINGS`). Each network is stored once; nothing in the repo duplicates it.
+`final.pt` is 15 trained networks (`nets/`) joined by switching rules that hold no trained weights (`blocks.py`). `tree.py` shows the whole tree in one place and holds every number it uses (`SETTINGS`). Each network is stored once; nothing in the repo duplicates it.
 
 ```
 final.pt
 └─ SpeedBands: gallop for 2.5-6.5 m/s (hand-back below 2.2 / 6.0), outer elsewhere and for reverse / pose
    ├─ gallop ................................................ nets/gallop.pt (sideways-tracking gallop)
-   └─ outer = BrakeRamp > InputClip > SlowOrStride (slow below 2.5 m/s, Stride above 3.0, reverse, pose)
-      ├─ SlowNet
-      │  ├─ calm .............................................. nets/slow_calm.pt (sideways-tracking slow net)
-      │  └─ shove, only while the gyro reports a shove ......... nets/slow_shove.pt
+   └─ outer = BrakeRamp > InputClip > StandCalib > SlowOrStride (slow below 2.5 m/s, Stride above 3.0, reverse, pose)
+      ├─ OmniSwitch: SlowNet(calm, shove) by default; `slow_omni.pt` for standing lateral/yaw commands
       └─ StrideRetry > StrideV3
          ├─ PoseControl
          │  ├─ nominal: reverse, and below terrain_low ......... nets/gallop.pt (stride_nominal_net)
@@ -37,7 +35,8 @@ It writes `/tmp/out/final.pt` and `deploy.yaml` and prints the largest action di
 | file | parameters | what it is | trained in |
 |---|---|---|---|
 | `gallop.pt` | 357k | transverse gallop on the legs with driven wheels, sideways tracking; `submission/final_weights.pt` exported, hips held to ±25° | `gallop_chain/stages/` |
-| `slow_calm.pt` | 357k | spikepush600 retrained with sideways tracking, the low-speed net; hips held to ±25° | `outer_policy_training/slow_net_sideways/` |
+| `slow_calm.pt` | 357k | spikepush600 retrained with sideways tracking; hips held to ±25° | `outer_policy_training/slow_net_sideways/` |
+| `slow_omni.pt` | 357k | it23 c model 2499, specialized for standing lateral and yaw commands | `outer_policy_training/omni_switch/` |
 | `slow_shove.pt` | 357k | hh400: spikepush600 re-run on the current `dhav1w.xml`, then 400 more iterations with heading-hold -4.0. On its own it falls on wet marble, so it drives only during shoves | `policy/training/slow_shove_01_retrained_current_robot/`, `policy/training/slow_shove_02_final/` |
 | `stride_nominal.pt` | 357k | Stride v2's control actor; not used by default (`stride_nominal_net` puts the gallop in its slot) | `outer_policy_training/stride_v3/` |
 | `stride_pose.pt` | 357k | Stride's pose expert | same |
@@ -69,4 +68,4 @@ Each writes `submissions/final/<name>/policy.pt`. For gallop, slow and stride_sp
 | `split_stride.py` | splits / joins Stride v3 |
 | `hip_clamp.py` | wraps an exported policy so the four hip side-joint targets stay within ±<deg> of the default |
 | `clamp_consts.json` | gains, scales and motor law the clamp needs; `clamp_consts.py` regenerates it identically from the simulator |
-| `training/` | checkpoints and settings of the two slow nets trained for this policy (`slow_shove_01_retrained_current_robot`, `slow_shove_02_final`) |
+| `training/` | checkpoints and settings for the two slow-shove stages |
