@@ -91,7 +91,8 @@ if [ -n "$last" ]; then
   else START="--resume true --load_run $(basename "$(dirname "$last")") --checkpoint $(basename "$last")"; ITERS=$((PICK + 1 - n)); fi
 fi
 if [ "$ITERS" -gt 0 ]; then
-  env $KN python -u iterations/train.py "$MOD" --task "$TASK" --num_envs "$ENVS" --device "$DEV" \
+  # XT_PY_ENTRY: iterations/stability/run.py iterations/train.py runs the same call with the stability hooks
+  env $KN python -u ${XT_PY_ENTRY:-iterations/train.py} "$MOD" --task "$TASK" --num_envs "$ENVS" --device "$DEV" \
     --max_iterations "$ITERS" --experiment_name "mjlab/dhav1w/$MOD" --run_name "$RUN" $START $SEED \
     --logger tensorboard --headless
 fi

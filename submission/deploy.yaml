@@ -328,7 +328,7 @@ pose_command:
 twist_command:
   lin_vel_x:
   - -1.0
-  - 8.5
+  - 7.31
   lin_vel_y:
   - -0.5
   - 0.5

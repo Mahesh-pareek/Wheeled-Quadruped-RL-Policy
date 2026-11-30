@@ -1,0 +1,219 @@
+{
+  "action_quality": {
+    "component_mean_0_100": {
+      "actuator_headroom": 97.55828900384377,
+      "smoothness": 50.21766950167534,
+      "stability": 87.29120845544381,
+      "tracking": 50.782508984438444
+    },
+    "formula": "safety_gate * (0.50*tracking + 0.25*stability + 0.10*smoothness + 0.15*actuator_headroom)",
+    "grade_counts": {
+      "good": 3906,
+      "poor": 6818,
+      "watch": 12921
+    },
+    "grades": {
+      "good_min": 80.0,
+      "watch_min": 60.0
+    },
+    "interpretation": "Outcome observed at the next policy tick; diagnostic association, not causal credit for an individual action.",
+    "mean_score_0_100": 66.86956690682426,
+    "n_invalid": 0,
+    "n_scored": 23645,
+    "n_unobserved": 41,
+    "name": "Policy action outcome diagnostic (0-100)",
+    "weights": {
+      "actuator_headroom": 0.15,
+      "smoothness": 0.1,
+      "stability": 0.25,
+      "tracking": 0.5
+    }
+  },
+  "cases_completed": 41,
+  "cases_failed": 0,
+  "cases_total": 41,
+  "categories": {
+    "speed_terrain": {
+      "cot_abs": {
+        "max": 33.87260359667256,
+        "mean": 2.3779277145983158,
+        "median": 0.7171112936106401,
+        "min": 0.33540485772898415,
+        "n": 28,
+        "p05": 0.4023890556739085,
+        "p95": 6.267292895708648
+      },
+      "n": 41,
+      "success_rate": 0.3902439024390244,
+      "sustained_forward_2s_mps": {
+        "max": 7.404205924992051,
+        "mean": 3.7983726441632126,
+        "median": 3.8135028107282505,
+        "min": 0.494941639916142,
+        "n": 41,
+        "p05": 0.5680582988619944,
+        "p95": 6.652328390026589
+      }
+    }
+  },
+  "command_envelope_status_counts": {
+    "outside_deploy_range": 5,
+    "within_deploy_range": 36
+  },
+  "fall_count": 12,
+  "fall_rate": 0.2926829268292683,
+  "fall_rate_95ci": [
+    0.1760901763305888,
+    0.44479757076139725
+  ],
+  "mission_failure_reason_counts": {
+    "insufficient_progress": 18,
+    "safety:self_collision": 1,
+    "safety:tilt_over_70_deg": 12,
+    "tracking_tolerance_exceeded": 25
+  },
+  "mission_success_95ci": [
+    0.2565593521532712,
+    0.5427341610130745
+  ],
+  "mission_success_rate": 0.3902439024390244,
+  "mode": "nominal",
+  "safety_failure_reason_counts": {
+    "self_collision": 1,
+    "tilt_over_70_deg": 12
+  },
+  "safety_pass_rate": 0.6829268292682927,
+  "statistics": {
+    "achieved_vx_mean": {
+      "max": 5.872606696343449,
+      "mean": 2.844122750645506,
+      "median": 2.9713920313854154,
+      "min": -0.06293547608567258,
+      "n": 41,
+      "p05": 0.08182970662648911,
+      "p95": 5.496911480485112
+    },
+    "action_score_mean_0_100": {
+      "max": 88.808414297138,
+      "mean": 66.53477384083138,
+      "median": 64.30620509330268,
+      "min": 55.704961596386575,
+      "n": 41,
+      "p05": 57.801233766933166,
+      "p95": 85.99563917463122
+    },
+    "action_score_p10_0_100": {
+      "max": 84.42892908907052,
+      "mean": 55.35904468037765,
+      "median": 54.727280723209816,
+      "min": 32.83101606537465,
+      "n": 41,
+      "p05": 44.51048619765245,
+      "p95": 74.28589186360111
+    },
+    "cot_abs": {
+      "max": 33.87260359667256,
+      "mean": 2.3779277145983158,
+      "median": 0.7171112936106401,
+      "min": 0.33540485772898415,
+      "n": 28,
+      "p05": 0.4023890556739085,
+      "p95": 6.267292895708648
+    },
+    "cot_positive": {
+      "max": 31.007738748076513,
+      "mean": 1.964259541792645,
+      "median": 0.5751990708212806,
+      "min": 0.3262873883034059,
+      "n": 28,
+      "p05": 0.3619989216633404,
+      "p95": 4.117679729498029
+    },
+    "cot_signed": {
+      "max": 28.142873899480364,
+      "mean": 1.5505913689869644,
+      "median": 0.41054412285658437,
+      "min": 0.2711655675183119,
+      "n": 28,
+      "p05": 0.30118787298374416,
+      "p95": 1.968066563287331
+    },
+    "energy_J": {
+      "max": 23185.302344749514,
+      "mean": 6171.7318411406595,
+      "median": 4228.948536288791,
+      "min": 583.7959818846497,
+      "n": 41,
+      "p05": 870.9224218860268,
+      "p95": 12987.765622960549
+    },
+    "finish_100m_s": null,
+    "finish_cot_abs": null,
+    "finish_cot_signed": null,
+    "max_command_overspeed_mps": {
+      "max": 11.056334672172706,
+      "mean": 0.848477375781312,
+      "median": 0.4303225125291186,
+      "min": 0.0,
+      "n": 41,
+      "p05": 0.0,
+      "p95": 2.0762123132235004
+    },
+    "max_sustained_forward_2s_mps": {
+      "max": 7.404205924992051,
+      "mean": 3.7983726441632126,
+      "median": 3.8135028107282505,
+      "min": 0.494941639916142,
+      "n": 41,
+      "p05": 0.5680582988619944,
+      "p95": 6.652328390026589
+    },
+    "mean_vx_body_mps": {
+      "max": 5.877559594203774,
+      "mean": 2.847137167107285,
+      "median": 2.9712771742184154,
+      "min": -0.06293718530789301,
+      "n": 41,
+      "p05": 0.0818180251993029,
+      "p95": 5.500101700341689
+    },
+    "pitch_abs_max": {
+      "max": 1.2148493950473234,
+      "mean": 0.5217447066043328,
+      "median": 0.3031563389045295,
+      "min": 0.027181273890159344,
+      "n": 41,
+      "p05": 0.11509823343318877,
+      "p95": 1.2090026497992015
+    },
+    "saturated_frac_worst_joint": {
+      "max": 0.9953571428571428,
+      "mean": 0.7009292393419265,
+      "median": 0.9601554907677357,
+      "min": 0.0,
+      "n": 41,
+      "p05": 0.0,
+      "p95": 0.9869130100076983
+    },
+    "time_to_80pct_command_s": {
+      "max": 6.283499999999237,
+      "mean": 2.6763589743590086,
+      "median": 3.0460000000001846,
+      "min": 0.1465000000000001,
+      "n": 39,
+      "p05": 0.20650000000000016,
+      "p95": 5.726449999999547
+    },
+    "vx_err_rms": {
+      "max": 3.732344659027676,
+      "mean": 1.7742608405909426,
+      "median": 1.9808965545806136,
+      "min": 0.22409754461083806,
+      "n": 41,
+      "p05": 0.2965794643365616,
+      "p95": 3.4502526059458685
+    }
+  },
+  "terrain_families": {},
+  "terrain_gate_min_pass_rate": 0.9
+}
