@@ -39,7 +39,7 @@ function panel(el, o) {
   const g = cv.getContext("2d");
   g.clearRect(0, 0, W, H);
   if (!buf.length) return;
-  const padL = 30 * dpr, padR = 4 * dpr, padT = 6 * dpr, padB = 5 * dpr;     // title/value above, sub-line below the canvas
+  const padL = 40 * dpr, padR = 4 * dpr, padT = 6 * dpr, padB = 5 * dpr;     // title/value above, sub-line below the canvas
   const tEnd = buf[buf.length - 1].t, t0 = tEnd - windowS;
   let i0 = buf.length - 1;
   while (i0 > 0 && buf[i0 - 1].t >= t0) i0--;
@@ -52,7 +52,7 @@ function panel(el, o) {
   const mid = (hi + lo) / 2; lo = mid - span * 0.55; hi = mid + span * 0.55;
   const X = (t) => padL + ((t - t0) / windowS) * (W - padL - padR);
   const Y = (v) => padT + (1 - (v - lo) / (hi - lo)) * (H - padT - padB);
-  g.font = `${9 * dpr}px ui-monospace,monospace`;
+  g.font = `${11.5 * dpr}px ui-monospace,monospace`;
   // grid + ticks
   const step = nice((hi - lo) / 3);
   g.strokeStyle = "#1c2530"; g.fillStyle = "#5f6c7c"; g.lineWidth = 1;
@@ -81,7 +81,7 @@ function panel(el, o) {
     if (!Number.isFinite(l.v)) continue;
     g.strokeStyle = l.c; g.lineWidth = (l.w || 1.2) * dpr; g.setLineDash(l.dash ? l.dash.map((x) => x * dpr) : []);
     if (l.v >= lo && l.v <= hi) { g.beginPath(); g.moveTo(padL, Y(l.v)); g.lineTo(W - padR, Y(l.v)); g.stroke(); }
-    else { g.fillStyle = l.c; g.fillText(`${l.v > hi ? "↑" : "↓"}${l.v.toFixed(1)}`, W - 44 * dpr, l.v > hi ? padT + 8 * dpr : H - padB - 2 * dpr); }
+    else { g.fillStyle = l.c; g.fillText(`${l.v > hi ? "above " : "below "}${l.v.toFixed(1)}`, W - 80 * dpr, l.v > hi ? padT + 10 * dpr : H - padB - 2 * dpr); }
     g.setLineDash([]);
   }
   // traces
@@ -156,7 +156,7 @@ function drawAll() {
       // used = requested / what the motor can give in that direction (> 100 % = asked for more than it has)
       const w = want(last), edge = w >= 0 ? hi : lo;
       const used = Math.abs(w) < 1e-6 ? 0 : (w * edge > 1e-9 ? w / edge : Infinity);
-      const usedTxt = !Number.isFinite(used) ? "∞ (none left that way)" : used > 9.99 ? ">999%" : `${(100 * used).toFixed(0)}%`;
+      const usedTxt = !Number.isFinite(used) ? "unbounded (no torque available in that direction)" : used > 9.99 ? ">999%" : `${(100 * used).toFixed(0)}%`;
       panel(el, {
         series: [{ f: (m) => m.tau[i], c: COL.tau, w: 1.6 }, { f: want, c: COL.want, w: 1, dash: [3, 3] }],
         band: { lo: (m) => m.tlo[i], hi: (m) => m.thi[i] },
@@ -184,21 +184,21 @@ function envelope(J) {
 function tsPanel(ty, k) {
   const el = $(`ts_${ty}`), cv = el.querySelector("canvas");
   const J = L[k];
-  if (!J.v_nl || !J.sat) { el.querySelector(".v").textContent = "no DC-motor curve"; return; }
+  if (!J.v_nl || !J.sat) { el.querySelector(".v").textContent = "No DC-motor curve"; return; }
   const [W, H, dpr] = size(cv), g = cv.getContext("2d");
   g.clearRect(0, 0, W, H);
   const { pts, wmax } = envelope(J);
   const tmax = J.effort * 1.15;
-  const padL = 34 * dpr, padR = 6 * dpr, padT = 16 * dpr, padB = 16 * dpr;
+  const padL = 42 * dpr, padR = 6 * dpr, padT = 20 * dpr, padB = 19 * dpr;
   const X = (w) => padL + ((w + wmax) / (2 * wmax)) * (W - padL - padR);
   const Y = (t) => padT + (1 - (t + tmax) / (2 * tmax)) * (H - padT - padB);
-  g.font = `${9 * dpr}px ui-monospace,monospace`; g.fillStyle = "#5f6c7c"; g.strokeStyle = "#1c2530";
+  g.font = `${11.5 * dpr}px ui-monospace,monospace`; g.fillStyle = "#5f6c7c"; g.strokeStyle = "#1c2530";
   for (const t of [-J.effort, 0, J.effort]) { g.beginPath(); g.moveTo(padL, Y(t)); g.lineTo(W - padR, Y(t)); g.stroke(); g.fillText(t.toFixed(0), 2 * dpr, Y(t) + 3 * dpr); }
   for (const w of [-J.v_nl, 0, J.v_nl]) { g.beginPath(); g.moveTo(X(w), padT); g.lineTo(X(w), H - padB); g.stroke(); g.fillText(w.toFixed(0), X(w) - 8 * dpr, H - 3 * dpr); }
   g.beginPath(); pts.forEach(([w, t], i) => (i ? g.lineTo(X(w), Y(t)) : g.moveTo(X(w), Y(t)))); g.closePath();
   g.fillStyle = "rgba(76,194,255,0.13)"; g.fill(); g.strokeStyle = "#4cc2ff"; g.lineWidth = 1.3 * dpr; g.stroke();
   if (J.v_rated) { g.strokeStyle = COL.rated; g.setLineDash([3 * dpr, 3 * dpr]); for (const w of [-J.v_rated, J.v_rated]) { g.beginPath(); g.moveTo(X(w), padT); g.lineTo(X(w), H - padB); g.stroke(); } g.setLineDash([]); }
-  g.fillStyle = "#8b98a8"; g.fillText("ω [rad/s] →", W - 66 * dpr, padT - 4 * dpr); g.fillText("τ [N·m]", padL + 3 * dpr, padT - 4 * dpr);
+  g.fillStyle = "#8b98a8"; g.fillText("ω [rad/s]", W - 66 * dpr, padT - 5 * dpr); g.fillText("τ [N·m]", padL + 3 * dpr, padT - 4 * dpr);
   // trails (last 2 s) + current points
   const tEnd = buf.length ? buf[buf.length - 1].t : 0;
   let i0 = buf.length - 1;
@@ -222,8 +222,8 @@ function tsPanel(ty, k) {
 // ------------------------------------------------------------------ data
 function connect() {
   const es = new EventSource("/stream?hz=30");
-  es.onopen = () => { $("link").textContent = "live"; $("link").className = "pill ok"; };
-  es.onerror = () => { $("link").textContent = "link lost"; $("link").className = "pill bad"; };
+  es.onopen = () => { $("link").textContent = "Connected"; $("link").className = "pill ok"; };
+  es.onerror = () => { $("link").textContent = "Connection lost"; $("link").className = "pill bad"; };
   es.onmessage = (e) => {
     const m = JSON.parse(e.data);
     if (last && m.t + 1e-6 < last.t) buf.length = 0;
@@ -240,7 +240,7 @@ function connect() {
       if (m.ev.last) seen.set(m.ev.last.id, m.ev.last);
       if (m.ev.n < evs.length) seen.clear();
       evs = [...seen.values()];
-      $("evs").innerHTML = m.ev.open.map((e) => `<span style="color:${e.color}">● ${e.title}</span>`).join(" ");
+      $("evs").innerHTML = m.ev.open.map((e) => `<span style="color:${e.color};font-weight:600">${e.title}</span>`).join(" ");
     }
   };
 }

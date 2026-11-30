@@ -44,7 +44,7 @@ NOMINAL = np.array([0.0, 0.0, 0.10])        # organisers' payload mount, base fr
 TYPES = {
     "none": "no payload",
     "rigid": "rigid crate (bolted)",
-    "loose_box": "loose box on a tray (slides, slams into stops)",
+    "loose_box": "loose box on a tray (slides against end stops)",
     "water": "water cans, partly filled (sloshing)",
     "spring": "spring-mounted load (sways)",
     "sandbag": "shifting sandbag (COM creeps)",

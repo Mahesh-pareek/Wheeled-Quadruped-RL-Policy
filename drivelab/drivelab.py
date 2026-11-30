@@ -46,7 +46,10 @@ sys.path.insert(0, str(HERE))
 from events import KINDS, EventLog, SelfCollisionDetector, TiltDetector  # noqa: E402
 from jointlog import JointLimitLog  # noqa: E402
 from clips import ClipRecorder  # noqa: E402
+from dash import Dash  # noqa: E402
+import gait  # noqa: E402
 from media import Media  # noqa: E402
+import contact
 import payload as plmod  # noqa: E402
 
 WEB = HERE / "web"
@@ -206,6 +209,7 @@ class Sim:
         wheel_ids = [mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_GEOM, n) for n in self.smod.FOOT_GEOM_NAMES]
         self.wheel_geom = np.zeros(m.ngeom, bool)
         self.wheel_geom[[g for g in wheel_ids if g >= 0]] = True
+        self.wheel_ids = [int(g) for g in wheel_ids]            # FL, FR, RL, RR
         visible = (m.geom_group <= 2) & (m.geom_rgba[:, 3] > 0.01)
         # geoms whose body moves (anything under a free joint) are streamed every frame
         moving = np.array([m.body_dofnum[root[m.geom_bodyid[g]]] > 0 for g in range(m.ngeom)])
@@ -342,6 +346,18 @@ class Sim:
         self.tau_app = tau
         self.ps += 1
         return rot, proj_grav, ang_vel, jpos, jvel
+
+    def wheel_contact(self) -> list:
+        """Per wheel: None while airborne, else the axle -> ground contact point vector and angles (contact.py)."""
+        import mujoco
+
+        R = self.smod._rot_from_quat(self.data.xquat[self.base_id])
+        return contact.measure(mujoco, self.model, self.data, self.wheel_ids, self.robot_geom, R)
+
+    def wheel_edge_deg(self) -> float:
+        """Angle from straight down to the rim edge of the wheel cylinder (side angle)."""
+        size = self.model.geom_size[self.wheel_ids[0]]
+        return math.degrees(math.atan2(float(size[1]), float(size[0])))
 
     # ---------------------------------------------------------------- self-collision clearance
     def _init_clearance(self):
@@ -553,6 +569,16 @@ class Lab:
         self.ev_cfg = {"roll_thr": float(a.roll_thr), "pitch_thr": float(a.pitch_thr),
                        "roll_on": True, "pitch_on": bool(a.pitch_events) and not a.no_pitch_events, "selfcol_on": True}
         self.limits_cache = None
+        self.dash: Dash | None = None      # the 100 m dash that is running now
+        self.dash_n = 0
+        self.dash_saved: list[dict] = []   # finished dashes (all sessions of this run), newest last
+        self.dash_threads: list[threading.Thread] = []
+        self.gait_n = 0
+        self.gait_saved: list[dict] = []   # gait clips (all sessions of this run), newest last
+        self.gait_threads: list[threading.Thread] = []
+        self.contact_n = 0
+        self.contact_saved: list[dict] = []   # contact maps (all sessions of this run), newest last
+        self.contact_threads: list[threading.Thread] = []
         self.status = "starting"
         self._build()
         self.pose[:] = np.asarray(self.sim.c.cmd_pose, np.float32)  # descriptor nominal (deviation 0)
@@ -571,6 +597,9 @@ class Lab:
         return w
 
     def _build(self):
+        if self.dash is not None:
+            self.dash.finish("aborted", "reset / world or payload change")
+            self._dash_done()
         self._flush_log()
         if self.clips is not None:
             self.clips.close("reset / world or payload change")
@@ -614,6 +643,154 @@ class Lab:
         self.clips.meta_hooks = {"evlog": self.evlog, "jlog": self.jlog}
         self.status = "running"
 
+    def _dash_done(self):
+        d, self.dash = self.dash, None
+        if d is None or d.outcome is None:
+            return
+        self.dash_saved.append(d.entry)
+        self.dash_saved = self.dash_saved[-30:]
+        self.dash_threads = [t for t in self.dash_threads if t.is_alive()] + [d.thread]
+
+    def _dash_state(self):
+        return {"active": self.dash.state() if self.dash is not None else None,
+                "writing": sum(1 for t in self.dash_threads if t.is_alive()),
+                "saved": [{k: e[k] for k in ("id", "name", "session", "outcome", "reason", "status", "png", "mp4", "gait", "contact")}
+                          | {"summary": {k: v for k, v in (e.get("summary") or {}).items() if k != "joints"}}
+                          for e in self.dash_saved[-12:]]}
+
+    def gait_clip(self, length_s: float):
+        """Gait clip: heat map of the last `length_s` seconds (from the clip ring buffer), written in the
+        background to logs/<session>/gait/gaitNNN_t<time>/ (gait.png + gait.json)."""
+        length_s = max(1.0, min(float(length_s), 30.0))
+        t_now = float(self.sim.data.time)
+        rows = [r for t, r in list(self.clips.rows) if t >= t_now - length_s - 1e-9]
+        if len(rows) < 10:
+            print("[gait] not enough recorded yet (paused or just reset?) - not saved", flush=True)
+            return
+        self.gait_n += 1
+        n = self.gait_n
+        ix = {c: i for i, c in enumerate(LOG_COLS)}
+        col = lambda names: [[float(r[ix[c]]) for c in names] for r in rows]  # noqa: E731
+        T = [float(r[ix["t"]]) for r in rows]
+        try:
+            side = np.array(col([f"leg_{l}_{p}_{a}_cm" for l in LEGS for p in ("knee", "wheel") for a in "xyz"]),
+                            float).reshape(-1, 4, 2, 3)
+        except ValueError:
+            print("[gait] no leg side-view data in this model - not saved", flush=True)
+            return
+        CMD = col(["cmd_vx", "cmd_vy", "cmd_wz"])
+        V = col(["vx_b", "vy_b"])
+        name = f"gait{n:03d}_t{T[-1]:08.2f}"
+        out = self.session / "gait" / name
+        pc = self.payload_cfg
+        pl_txt = "no payload" if pc["type"] == "none" else f"payload {pc['type']} {pc['mass']:.1f} kg"
+        sp = [math.hypot(*v) for v in V]
+        meta = {"id": n, "name": name, "session": self.session.name, "world": self.world_key, "payload": dict(pc),
+                "policy_file": Path(self.policy).name, "t_start": T[0], "t_end": T[-1], "length_s": length_s,
+                "speed_mean_mps": round(sum(sp) / len(sp), 3), "speed_max_mps": round(max(sp), 3),
+                "cmd_vx_range": [min(c[0] for c in CMD), max(c[0] for c in CMD)]}
+        entry = {"id": n, "name": name, "session": self.session.name, "t_end": round(T[-1], 2), "length_s": length_s,
+                 "speed_mean_mps": meta["speed_mean_mps"], "status": "writing", "png": False, "folder": str(out)}
+
+        def work():
+            try:
+                out.mkdir(parents=True, exist_ok=True)
+                pts = {leg: {"knee": side[:, L, 0].round(2).tolist(), "wheel": side[:, L, 1].round(2).tolist()}
+                       for L, leg in enumerate(LEGS)}
+                (out / "gait.json").write_text(json.dumps({**meta, "frame": "base body frame, cm, origin at the leg's "
+                                                           "hip (abduction joint); x forward, y left, z up",
+                                                           "t": T, "cmd": CMD, "v_body_xy": V, **pts},
+                                                          separators=(",", ":")))
+                gait.render(out / "gait.png", [t - T[-1] for t in T], side,
+                            f"Gait clip #{n} · last {length_s:g} s before t = {T[-1]:.2f} s · {self.world_key} · "
+                            f"{pl_txt} · {meta['policy_file']}",
+                            f"time relative to the press [s] · speed mean {meta['speed_mean_mps']:.2f} / max "
+                            f"{meta['speed_max_mps']:.2f} m/s · cmd vx {meta['cmd_vx_range'][0]:.2f} .. "
+                            f"{meta['cmd_vx_range'][1]:.2f} m/s · one block per {gait.SPEED_BAND:g} m/s band of "
+                            f"forward speed", gait.speed_groups([v[0] for v in V]))
+                entry["png"], entry["status"] = True, "saved"
+                print(f"[gait] #{n} saved -> {out}", flush=True)
+            except Exception as e:  # noqa: BLE001  (never take the simulator down)
+                entry["status"] = f"failed: {e}"
+                print(f"[gait] #{n} could not be saved: {e}", flush=True)
+
+        print(f"[gait] #{n}: last {length_s:g} s before t={T[-1]:.2f}s", flush=True)
+        th = threading.Thread(target=work, daemon=False)
+        th.start()
+        self.gait_threads = [t for t in self.gait_threads if t.is_alive()] + [th]
+        self.gait_saved = (self.gait_saved + [entry])[-30:]
+
+    def _gait_state(self):
+        return {"writing": sum(1 for t in self.gait_threads if t.is_alive()),
+                "saved": [{k: e[k] for k in ("id", "name", "session", "t_end", "length_s", "speed_mean_mps",
+                                             "status", "png")} for e in self.gait_saved[-12:]]}
+
+    def contact_report(self, length_s: float):
+        """Contact map: contact time and contact direction of every wheel over the last `length_s` seconds (from
+        the clip ring buffer), written in the background to logs/<session>/contact/contactNNN_t<time>/."""
+        length_s = max(1.0, min(float(length_s), 30.0))
+        t_now = float(self.sim.data.time)
+        rows = [r for t, r in list(self.clips.rows) if t >= t_now - length_s - 1e-9]
+        if len(rows) < 10:
+            print("[contact] not enough recorded yet (paused or just reset?) - not saved", flush=True)
+            return
+        self.contact_n += 1
+        n = self.contact_n
+        ix = {c: i for i, c in enumerate(LOG_COLS)}
+        T = np.array([float(r[ix["t"]]) for r in rows])
+        vx = np.array([float(r[ix["vx_b"]]) for r in rows])
+        down = np.array([[bool(int(r[ix[f"wheel_{l}"]])) for l in LEGS] for r in rows])
+        num = lambda x: float("nan") if x == "" else float(x)  # noqa: E731
+        values = {k: np.array([[num(r[ix[f"contact_{l}_{k}_deg"]]) for l in LEGS] for r in rows])
+                  for k in contact.ANGLE_KEYS}
+        vec = np.array([[[num(r[ix[f"contact_{l}_{a}_cm"]]) for a in "xyz"] for l in LEGS] for r in rows])
+        ang = np.stack([values["fore"], values["side"]], axis=2)
+        groups = [(f"whole window (last {T[-1] - T[0]:.1f} s)", np.ones(len(T), bool))] + gait.speed_groups(vx)
+        name = f"contact{n:03d}_t{T[-1]:08.2f}"
+        out = self.session / "contact" / name
+        pc = self.payload_cfg
+        pl_txt = "no payload" if pc["type"] == "none" else f"payload {pc['type']} {pc['mass']:.1f} kg"
+        summary = contact.summarise(down, ang, groups)
+        pct = {l: summary[0]["wheels"][l]["contact_pct"] for l in LEGS}
+        meta = {"id": n, "name": name, "session": self.session.name, "world": self.world_key, "payload": dict(pc),
+                "policy_file": Path(self.policy).name, "t_start": float(T[0]), "t_end": float(T[-1]),
+                "length_s": length_s, "contact_pct": pct}
+        entry = {"id": n, "name": name, "session": self.session.name, "t_end": round(float(T[-1]), 2),
+                 "length_s": length_s, "contact_pct": pct, "status": "writing", "png": False, "folder": str(out)}
+        edge, world = self.sim.wheel_edge_deg(), self.world_key
+
+        def work():
+            try:
+                out.mkdir(parents=True, exist_ok=True)
+                clean = lambda a: np.where(np.isfinite(a), a.astype(object), None).tolist()  # noqa: E731
+                doc = {**meta, "definition": contact.__doc__, "t": T.tolist(), "vx_body": vx.tolist(),
+                       "summary": summary,
+                       "wheels": {l: {"contact": down[:, L].tolist(),
+                                      **{f"{k}_deg": clean(values[k][:, L]) for k in contact.ANGLE_KEYS},
+                                      "axle_to_contact_body_cm": clean(vec[:, L])} for L, l in enumerate(LEGS)}}
+                (out / "contact.json").write_text(json.dumps(doc, separators=(",", ":"), allow_nan=False))
+                contact.render(out / "contact.png", down, ang, groups,
+                               f"Wheel contact map #{n} · last {length_s:g} s before t = {T[-1]:.2f} s · {world} · "
+                               f"{pl_txt} · {meta['policy_file']}",
+                               f"one block for the whole window, then one per {gait.SPEED_BAND:g} m/s band of "
+                               f"forward speed", edge)
+                entry["png"], entry["status"] = True, "saved"
+                print(f"[contact] #{n} saved -> {out}", flush=True)
+            except Exception as e:  # noqa: BLE001  (never take the simulator down)
+                entry["status"] = f"failed: {e}"
+                print(f"[contact] #{n} could not be saved: {e}", flush=True)
+
+        print(f"[contact] #{n}: last {length_s:g} s before t={T[-1]:.2f}s", flush=True)
+        th = threading.Thread(target=work, daemon=False)
+        th.start()
+        self.contact_threads = [t for t in self.contact_threads if t.is_alive()] + [th]
+        self.contact_saved = (self.contact_saved + [entry])[-30:]
+
+    def _contact_state(self):
+        return {"writing": sum(1 for t in self.contact_threads if t.is_alive()),
+                "saved": [{k: e[k] for k in ("id", "name", "session", "t_end", "length_s", "contact_pct",
+                                             "status", "png")} for e in self.contact_saved[-12:]]}
+
     def _on_event(self, ev):
         if self.ev_pause:
             self.paused = True        # freeze within one policy step of the onset for inspection
@@ -621,6 +798,8 @@ class Lab:
     def _substep(self):
         self.det_sc.check()
         self.det_tilt.check()
+        if self.dash is not None:
+            self.dash.on_sub()
         if self.clips is not None and self.clips.sub_on:
             s, d = self.sim, self.sim.data
             self.clips.push_sub(float(d.time), d.qpos[s.qpos_idx], d.qvel[s.dof_idx],
@@ -721,6 +900,17 @@ class Lab:
                         self.clips.rec_start(float(self.sim.data.time), str(r.get("label", "")), str(r.get("note", "")))
                     else:
                         self.clips.rec_stop()
+                elif r["op"] in ("dash", "dash_abort"):
+                    if self.dash is not None:
+                        self.dash.finish("aborted", "aborted by the user")
+                        self._dash_done()
+                    elif r["op"] == "dash":
+                        self.dash_n += 1
+                        self.dash = Dash(self, self.dash_n, float(r.get("vmax", 10.0)), float(r.get("ramp", 2.0)), J)
+                elif r["op"] == "gait":
+                    self.gait_clip(float(r.get("len", 5.0)))
+                elif r["op"] == "contact":
+                    self.contact_report(float(r.get("len", 10.0)))
                 elif r["op"] == "clip_cfg":
                     self.clip_sub_on = bool(r.get("sub_on", self.clip_sub_on))
                     if self.clips.rec is None:
@@ -738,8 +928,14 @@ class Lab:
                     self.deadman = True
                 cmd, pose = self.cmd.copy(), self.pose.copy()
                 kick, self.kick = self.kick, None
+            if self.dash is not None:
+                cmd = self.dash.command()          # manual inputs are ignored during a dash
             self.evlog.cmd, self.evlog.pose = cmd, pose
             out = sim.step(cmd, pose, kick, on_substep=self._substep)
+            if self.dash is not None:
+                self.dash.on_step(cmd, pose)
+                if self.dash.outcome is not None:
+                    self._dash_done()
             v_b = sim.smod.root_link_lin_vel_b(sim.data, sim.base_id, sim.smod._rot_from_quat(sim.data.xquat[sim.base_id]))
             self.jlog.check(cmd, v_b, [e["title"] for e in self.evlog.open_events()])
             fps_n += 1
@@ -772,6 +968,7 @@ class Lab:
         rpy = sim.smod._rpy_from_rot(rot)
         tilt = math.degrees(math.acos(max(-1.0, min(1.0, -float(proj_grav[2])))))
         wheels, illegal, selfc = sim.contacts()
+        wc = sim.wheel_contact()
         p = d.xpos[sim.base_id]
         geo = np.concatenate([d.geom_xpos[sim.dyn], d.geom_xmat[sim.dyn]], axis=1)
         msg = {
@@ -782,6 +979,7 @@ class Lab:
             "w": [round(float(x), 4) for x in ang_vel],
             "rpy": [round(math.degrees(float(x)), 3) for x in rpy], "tilt": round(tilt, 2),
             "fall": tilt >= TILT_FALL_DEG, "wheels": wheels, "illegal": illegal, "self": selfc,
+            "wc": [None if c is None else [c["fore"], c["side"]] for c in wc],
             "q": [round(float(x), 4) for x in jpos], "dq": [round(float(x), 3) for x in jvel],
             "tau": [round(float(x), 2) for x in sim.tau_app],
             "tgt": [round(float(x), 4) for x in sim.targets],
@@ -798,6 +996,9 @@ class Lab:
             "cl": sim.clearance(),
             "fp": sim.floorproj(),
             "clips": self.clips.state(float(d.time)) if self.clips is not None else None,
+            "dash": self._dash_state(),
+            "gait": self._gait_state(),
+            "contact": self._contact_state(),
         }
         data = ("data: " + json.dumps(msg, separators=(",", ":")) + "\n\n").encode()
         with self.frame_cv:
@@ -818,7 +1019,7 @@ class Lab:
                                   *((msg["cl"] or {}).get("ww") or [""] * 6), *((msg["cl"] or {}).get("lp") or [""] * 6),
                                   (msg["cl"] or {}).get("trunk", ""), (msg["cl"] or {}).get("min_n", ""),
                                   *msg["tdes"], *msg["dqc"],
-                                  *fp_row(msg["fp"])])
+                                  *fp_row(msg["fp"]), *contact.row(wc)])
             self.log_rows.append(row)
             if self.clips is not None:
                 self.clips.push_row(float(msg["t"]), row)
@@ -854,7 +1055,8 @@ LOG_COLS = (["t", "cmd_vx", "cmd_vy", "cmd_wz", "pose_h", "pose_pitch", "pose_ro
             + [f"floor_{l}_{p}_{a}_cm" for l in LEGS for p in ("hip", "thigh", "knee", "wheel") for a in ("x", "y")]
             + ["floor_com_x_cm", "floor_com_y_cm"]
             + [f"leg_{l}_{p}_{a}_cm" for l in LEGS for p in ("thigh", "knee", "wheel") for a in ("x", "y", "z")]
-            + [f"dev_{l}_{p}_cm" for l in LEGS for p in ("thigh", "knee", "wheel")])
+            + [f"dev_{l}_{p}_cm" for l in LEGS for p in ("thigh", "knee", "wheel")]
+            + contact.COLS)
 
 
 def fp_row(fp):
@@ -935,6 +1137,33 @@ def make_handler(lab: Lab, vendor_local: bool):
                             ct = {"html": "text/html; charset=utf-8", "json": "application/json",
                                   "png": "image/png"}[fn.rsplit(".", 1)[1]]
                             return self._send(200, f.read_bytes(), ct)
+                return self._send(404, b"not found", "text/plain")
+            if path.startswith("/dash/"):
+                parts = path.split("/")
+                fn_ok = ("dash_side.png", "dash_gait.png", "dash_contact.png", "dash.json", "dash.mp4", "substeps.csv.gz")
+                if len(parts) == 4 and parts[2].isdigit() and parts[3] in fn_ok:
+                    e = next((e for e in lab.dash_saved if e["id"] == int(parts[2])), None)
+                    f = Path(e["folder"]) / parts[3] if e is not None else None
+                    if f is not None and f.is_file():
+                        ct = {"png": "image/png", "json": "application/json", "mp4": "video/mp4",
+                              "gz": "application/gzip"}[parts[3].rsplit(".", 1)[1]]
+                        return self._send(200, f.read_bytes(), ct)
+                return self._send(404, b"not found", "text/plain")
+            if path.startswith("/contact/"):
+                parts = path.split("/")
+                if len(parts) == 4 and parts[2].isdigit() and parts[3] in ("contact.png", "contact.json"):
+                    e = next((e for e in lab.contact_saved if e["id"] == int(parts[2])), None)
+                    f = Path(e["folder"]) / parts[3] if e is not None else None
+                    if f is not None and f.is_file():
+                        return self._send(200, f.read_bytes(), "image/png" if parts[3].endswith("png") else "application/json")
+                return self._send(404, b"not found", "text/plain")
+            if path.startswith("/gait/"):
+                parts = path.split("/")
+                if len(parts) == 4 and parts[2].isdigit() and parts[3] in ("gait.png", "gait.json"):
+                    e = next((e for e in lab.gait_saved if e["id"] == int(parts[2])), None)
+                    f = Path(e["folder"]) / parts[3] if e is not None else None
+                    if f is not None and f.is_file():
+                        return self._send(200, f.read_bytes(), "image/png" if parts[3].endswith("png") else "application/json")
                 return self._send(404, b"not found", "text/plain")
             if path == "/scene":
                 return self._json(dict(lab.sim.scene_json(), scene=lab.scene_ver))
@@ -1042,6 +1271,9 @@ def main():
     print(f"  worlds : {', '.join(lab.worlds)}")
     print(f"  logs   : {LOGS}/<session>/telemetry.csv (50 Hz) + events/ (one folder per event)")
     print(f"  joints : http://127.0.0.1:{a.port}/joints  (joint monitor: q, omega, torque with limits)")
+    print("  gait   : Gait clip button or key G -> <session>/gait/gaitNNN_t<time>/gait.png (last 5 s, side view)")
+    print("  contact: Contact map button or key T -> <session>/contact/contactNNN_t<time>/contact.png (last 10 s)")
+    print("  dash   : 100 m dash button or key M (Esc aborts) -> <session>/dash/dashNNN_<time>/")
     print(f"  joint log: <session>/joint_events.jsonl + joint_summary.json  (read: python {HERE / 'jointlog.py'} <session>)")
     print("  stop   : Ctrl+C\n")
     try:
@@ -1049,6 +1281,13 @@ def main():
     except KeyboardInterrupt:
         pass
     finally:
+        if lab.dash is not None:
+            lab.dash.finish("aborted", "DriveLab stopped")
+            lab._dash_done()
+        for t in lab.dash_threads + lab.gait_threads:
+            if t.is_alive():
+                print("[dash] waiting for the dash files to be written ...", flush=True)
+                t.join(timeout=300)
         lab._flush_log()
         if lab.evlog is not None:
             lab.evlog.close_all()

@@ -9,6 +9,15 @@ const isPhone = matchMedia("(max-width: 900px)").matches;
 const TAU_LIM = [40, 40, 80, 14];               // hip, thigh, calf, wheel peak torque [N·m]
 const R2D = 180 / Math.PI;
 
+// button text with its keyboard shortcut; the DOM is only touched when the text changes
+function setLabel(id, text, key) {
+  const el = $(id), sig = `${text}|${key || ""}`;
+  if (el.dataset.label === sig) return;
+  el.dataset.label = sig;
+  el.textContent = text;
+  if (key) { const k = document.createElement("kbd"); k.textContent = key; el.appendChild(k); }
+}
+
 // ------------------------------------------------------------------ state
 let info = null, last = null, sceneVer = -1, loadingScene = false;
 let spawn = null, yawUnwrap = 0, prevYaw = null;
@@ -228,7 +237,7 @@ function connect() {
 }
 function setLink(ok) {
   const el = $("sLink");
-  el.textContent = ok ? "live" : "link lost";
+  el.textContent = ok ? "Connected" : "Connection lost";
   el.className = "pill " + (ok ? "ok" : "bad");
 }
 function resetSession() {
@@ -261,6 +270,9 @@ function onFrame(m) {
   hud(m);
   try { health(m); } catch (e) { /* never let the strip break the page */ }
   try { onClips(m); } catch (e) { /* ditto */ }
+  try { onDash(m); } catch (e) { /* ditto */ }
+  try { onGait(m); } catch (e) { /* ditto */ }
+  try { onContact(m); } catch (e) { /* ditto */ }
   clInfo(m);
   fpPush(m);
   onEvents(m);
@@ -282,7 +294,7 @@ function onEvents(m) {
   document.body.classList.toggle("tiltev", now < holdTilt);
   const pill = $("sSc");
   const nsc = evEvents.filter((e) => e.kind === "self_collision").length;
-  pill.textContent = `events ${E.n}` + (E.n ? ` (self-col ${nsc}, tilt ${evEvents.length - nsc})` : "");
+  pill.textContent = `Events: ${E.n}` + (E.n ? ` (self-collision ${nsc}, tilt ${evEvents.length - nsc})` : "");
   pill.className = "pill " + (E.open.length ? "bad" : E.n ? "warn" : "ok");
   syncEvControls(E);
   if (E.n > evSeen) {
@@ -303,37 +315,37 @@ function syncEvControls(E) {
   if (a !== $("evRollThr")) $("evRollThr").value = c.roll_thr;
   if (a !== $("evPitchThr")) $("evPitchThr").value = c.pitch_thr;
   const t = E.tilt;
-  $("evHome").textContent = t.home ? `standing roll ${fmt(t.home[0], 1)}° pitch ${fmt(t.home[1], 1)}°` : "measuring standing pose…";
+  $("evHome").textContent = t.home ? `Standing: roll ${fmt(t.home[0], 1)}°, pitch ${fmt(t.home[1], 1)}°` : "Measuring standing pose…";
 }
 async function refreshEvents() {
   try {
     const r = await (await fetch("/events")).json();
     evEvents = r.events;
-    $("evInfo").textContent = r.render ? "" : "server images off: " + (r.render_error || "").slice(0, 60);
+    $("evInfo").textContent = r.render ? "" : "Server images unavailable: " + (r.render_error || "").slice(0, 60);
     renderEvList();
   } catch (e) { /* next frame retries */ }
 }
 const evUrl = (ev, f) => `/ev/${ev.name}/${f}`;
 const evDetail = (ev) => ev.kind === "self_collision" ? Object.keys(ev.detail.pairs || {}).join("<br>") : ev.label;
 function renderEvList() {
-  let h = "<tr><th>#</th><th>event</th><th>t [s]</th><th>dur</th><th>what</th><th>cmd</th><th></th></tr>";
+  let h = "<tr><th>#</th><th>Event</th><th>t [s]</th><th>Duration</th><th>Detail</th><th>Command</th><th></th></tr>";
   for (const ev of [...evEvents].reverse()) {
     h += `<tr class="${ev.open ? "open" : ""}"><td>${ev.id}</td><td><span class="evtag" style="background:${ev.color}">${ev.title}</span></td>`
       + `<td>${ev.t.toFixed(3)}</td><td>${ev.open ? "…" : ev.dur_ms + " ms"}</td><td>${evDetail(ev)}</td>`
       + `<td>${ev.cmd.map((x) => x.toFixed(2)).join(" ")}</td>`
-      + `<td><a href="${evUrl(ev, "report.html")}" target="_blank">report</a></td></tr>`;
+      + `<td><a href="${evUrl(ev, "report.html")}" target="_blank">Report</a></td></tr>`;
   }
   $("evlist").innerHTML = h;
 }
 function showToast(ev) {
   const t = $("sctoast");
   t.style.borderColor = ev.color;
-  t.innerHTML = `<div class="h" style="color:${ev.color}">⚠ ${ev.title} #${ev.id} · t = ${ev.t.toFixed(4)} s</div>`
+  t.innerHTML = `<div class="h" style="color:${ev.color}">${ev.title} #${ev.id} · t = ${ev.t.toFixed(4)} s</div>`
     + `<div>${ev.kind === "self_collision" ? Object.keys(ev.detail.pairs).join(" · ") : ev.label}</div>`
-    + `<div>cmd <span class="c">vx ${fmt(ev.cmd[0], 3)} vy ${fmt(ev.cmd[1], 3)} wz ${fmt(ev.cmd[2], 3)}</span></div>`
+    + `<div>Command <span class="c">vx ${fmt(ev.cmd[0], 3)} vy ${fmt(ev.cmd[1], 3)} wz ${fmt(ev.cmd[2], 3)}</span></div>`
     + `<div>v ${ev.v.map((x) => fmt(x, 2)).join(" ")} m/s · w ${ev.w.map((x) => fmt(x, 2)).join(" ")} rad/s</div>`
     + `<div>roll ${fmt(ev.rpy[0], 1)}° pitch ${fmt(ev.rpy[1], 1)}° yaw ${fmt(ev.rpy[2], 1)}° · tilt ${ev.tilt.toFixed(1)}°</div>`
-    + `<div style="margin-top:3px"><a href="${evUrl(ev, "report.html")}" target="_blank">open full report (photos + all states)</a> · tap to close</div>`;
+    + `<div style="margin-top:3px"><a href="${evUrl(ev, "report.html")}" target="_blank">Open full report (images and all states)</a> · select to close</div>`;
   t.classList.add("show");
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => t.classList.remove("show"), 8000);
@@ -394,35 +406,35 @@ function hud(m) {
     const isWater = /water|stream/.test(md.medium);
     hm.style.display = "";
     hm.innerHTML = isWater
-      ? `<span style="color:#7cc4ff">${md.medium}</span><br>wheels in ${md.water_mm.map((x) => x.toFixed(0)).join("/")} mm · buoy ${md.buoy_N} N · drag ${md.drag_N} N`
-      : `<span style="color:#e8cf95">${md.medium}</span><br>sink ${md.sink_mm.map((x) => x.toFixed(0)).join("/")} mm · resist ${md.Rc_N.reduce((a, b) => a + b, 0).toFixed(0)} N`
+      ? `<span style="color:#7cc4ff">${md.medium}</span><br>Wheel depth ${md.water_mm.map((x) => x.toFixed(0)).join("/")} mm · buoyancy ${md.buoy_N} N · drag ${md.drag_N} N`
+      : `<span style="color:#e8cf95">${md.medium}</span><br>Sinkage ${md.sink_mm.map((x) => x.toFixed(0)).join("/")} mm · resistance ${md.Rc_N.reduce((a, b) => a + b, 0).toFixed(0)} N`
         + (md.plough_parts ? ` · <b style="color:var(--bad)">${md.plough_parts} body part(s) in the ground</b>` : "");
-    if (isWater && md.flow_mps) hm.innerHTML += `<br>current ${md.flow_mps} m/s · push ${md.current_N} N`;
+    if (isWater && md.flow_mps) hm.innerHTML += `<br>Current ${md.flow_mps} m/s · force ${md.current_N} N`;
   } else hm.style.display = "none";
   $("p_media").style.display = md ? "" : "none";
   const pl = m.pl, hp = $("hPl");
   if (pl) {
     hp.style.display = "";
     const mv = Object.entries(pl.moving).map(([k, v]) => `${k} ${fmt(v, 0)}${k.startsWith("sway") ? "°" : "mm"}`).join(" · ");
-    hp.innerHTML = `<span style="color:#7cc4ff">payload ${pl.mass.toFixed(1)} kg · ${pl.label}</span>`
+    hp.innerHTML = `<span style="color:#7cc4ff">Payload ${pl.mass.toFixed(1)} kg · ${pl.label}</span>`
       + (pl.com_cm ? `<br>COM ${pl.com_cm.map((x) => fmt(x, 1)).join(" ")} cm` : "") + (mv ? `<br>${mv}` : "")
-      + (pl.slams ? ` · slams <b style="color:var(--cmd)">${pl.slams}</b>` : "");
-    $("plDesc").textContent = `on robot now: ${pl.label}, ${pl.mass.toFixed(1)} kg, offset ${pl.offset_cm.join("/")} cm`
+      + (pl.slams ? ` · impacts <b style="color:var(--cmd)">${pl.slams}</b>` : "");
+    $("plDesc").textContent = `On the robot: ${pl.label}, ${pl.mass.toFixed(1)} kg, offset ${pl.offset_cm.join("/")} cm`
       + (pl.slosh_hz ? ` · slosh ${pl.slosh_kg} kg at ${pl.slosh_hz.join(" / ")} Hz (x/y)` : "");
-  } else { hp.style.display = "none"; $("plDesc").textContent = "on robot now: no payload"; }
+  } else { hp.style.display = "none"; $("plDesc").textContent = "On the robot: no payload"; }
   $("p_pl").style.display = pl && Object.keys(pl.moving).length ? "" : "none";
   const ob = m.obj, ho = $("hObj");
-  if (ob) { ho.style.display = ""; ho.innerHTML = `objects knocked <b style="color:${ob.knocked ? "var(--cmd)" : "inherit"}">${ob.knocked}</b>/${ob.n} · moving ${ob.moving} · furthest ${ob.max_disp_m} m`; }
+  if (ob) { ho.style.display = ""; ho.innerHTML = `Objects displaced <b style="color:${ob.knocked ? "var(--cmd)" : "inherit"}">${ob.knocked}</b>/${ob.n} · moving ${ob.moving} · maximum displacement ${ob.max_disp_m} m`; }
   else ho.style.display = "none";
   const b = $("banner");
-  if (m.fall) { b.className = "fall"; b.textContent = `FALL · tilt ${m.tilt.toFixed(0)}° — press Reset`; }
-  else if (m.deadman) { b.className = "link"; b.textContent = "no command for 0.5 s → zeroed"; }
+  if (m.fall) { b.className = "fall"; b.textContent = `Fall detected (tilt ${m.tilt.toFixed(0)}°). Press Reset to continue.`; }
+  else if (m.deadman) { b.className = "link"; b.textContent = "No command received for 0.5 s: command set to zero"; }
   else b.className = "";
   $("btnPause").classList.toggle("on", m.paused);
-  $("btnPause").textContent = m.paused ? "Resume" : "Pause";
+  setLabel("btnPause", m.paused ? "Resume" : "Pause", "P");
   if ($("world").value !== m.world && document.activeElement !== $("world")) $("world").value = m.world;
-  ["FL", "FR", "RL", "RR"].forEach((n, i) => { const el = $("w" + n); el.className = m.wheels[i] ? "down" : "up"; });
-  $("contactsTxt").innerHTML = `illegal <span style="color:${m.illegal ? "var(--bad)" : "var(--ok)"}">${m.illegal}</span> · self <span style="color:${m.self ? "var(--bad)" : "var(--ok)"}">${m.self}</span>`;
+  ["FL", "FR", "RL", "RR"].forEach((n, i) => { const el = $("w" + n); el.className = m.wheels[i] ? "down" : "up"; });   // text: wheelStats()
+  $("contactsTxt").innerHTML = `Illegal contacts <span style="color:${m.illegal ? "var(--bad)" : "var(--ok)"}">${m.illegal}</span> · self-contacts <span style="color:${m.self ? "var(--bad)" : "var(--ok)"}">${m.self}</span>`;
   $("mAtt").innerHTML = `roll  <b>${fmt(m.rpy[0], 1)}°</b><br>pitch <b>${fmt(m.rpy[1], 1)}°</b><br>yaw   <b>${fmt(m.rpy[2], 1)}°</b><br>tilt  <b style="color:${m.tilt > 45 ? "var(--bad)" : "inherit"}">${m.tilt.toFixed(1)}°</b>`;
 }
 const fmt = (x, d) => (x >= 0 ? "+" : "") + x.toFixed(d);
@@ -430,7 +442,7 @@ const fmt = (x, d) => (x >= 0 ? "+" : "") + x.toFixed(d);
 // ------------------------------------------------------------------ joint table (10 Hz)
 const jtab = $("jtab");
 function buildJointTable() {
-  let h = "<tr><th>joint</th><th>q</th><th>dq</th><th>τ</th><th>|τ|/peak</th></tr>";
+  let h = "<tr><th>Joint</th><th>q</th><th>dq</th><th>τ</th><th>|τ|/peak</th></tr>";
   info.joints.forEach((n, i) => { h += `<tr><td>${n}</td><td id="jq${i}"></td><td id="jd${i}"></td><td id="jt${i}"></td><td><div class="bar"><i id="jb${i}"></i></div></td></tr>`; });
   jtab.innerHTML = h;
 }
@@ -491,31 +503,31 @@ function clSeries(key) {
 }
 function clInfo(m) {
   const el = $("clInfo");
-  if (!m.cl) { el.textContent = "n/a for this robot model"; return; }
+  if (!m.cl) { el.textContent = "Not available for this robot model"; return; }
   const v = m.cl.min, col = v < 0 ? "var(--bad)" : v < CL_WARN ? "var(--cmd)" : "var(--dim)";
-  el.innerHTML = `closest <span style="color:${col};font-weight:700">${v.toFixed(1)} cm</span> ${m.cl.min_n}`;
+  el.innerHTML = `Closest <span style="color:${col};font-weight:700">${v.toFixed(1)} cm</span> ${m.cl.min_n}`;
 }
 
 const plots = [
   { id: "p_vx", t: "vx [m/s]", s: [{ f: (m) => m.cmd[0], c: C.cmd, dash: true, n: "cmd" }, { f: (m) => m.v[0], c: C.act, n: "vx" }] },
   { id: "p_vy", t: "vy [m/s]", s: [{ f: (m) => m.cmd[1], c: C.cmd, dash: true, n: "cmd" }, { f: (m) => m.v[1], c: C.act, n: "vy" }], min: 0.3 },
-  { id: "p_wz", t: "yaw rate wz [rad/s]", s: [{ f: (m) => m.cmd[2], c: C.cmd, dash: true, n: "cmd" }, { f: (m) => m.w[2], c: C.act, n: "wz" }], min: 0.3 },
+  { id: "p_wz", t: "Yaw rate wz [rad/s]", s: [{ f: (m) => m.cmd[2], c: C.cmd, dash: true, n: "cmd" }, { f: (m) => m.w[2], c: C.act, n: "wz" }], min: 0.3 },
   { id: "p_vz", t: "vz [m/s]", s: [{ f: (m) => m.v[2], c: C.c, n: "vz" }], min: 0.2 },
-  { id: "p_rp", t: "roll/pitch [°]", s: [{ f: (m) => m.rpy[0], c: C.a, n: "r" }, { f: (m) => m.rpy[1], c: C.b, n: "p" },
-    { f: (m) => m.pose[1] * R2D, c: C.b, dash: true, n: "p*" }, { f: (m) => m.pose[2] * R2D, c: C.a, dash: true, n: "r*" }],
+  { id: "p_rp", t: "Roll and pitch [°]", s: [{ f: (m) => m.rpy[0], c: C.a, n: "roll" }, { f: (m) => m.rpy[1], c: C.b, n: "pitch" },
+    { f: (m) => m.pose[1] * R2D, c: C.b, dash: true, n: "pitch cmd" }, { f: (m) => m.pose[2] * R2D, c: C.a, dash: true, n: "roll cmd" }],
     min: 4, refs: rpRefs, refsExpand: true },
-  { id: "p_yaw", t: "yaw [deg] (unwrapped)", s: [{ f: (m) => m.yawU, c: C.d, n: "yaw" }], min: 4 },
-  { id: "p_rates", t: "roll/pitch rate [rad/s]", s: [{ f: (m) => m.w[0], c: C.a, n: "wx" }, { f: (m) => m.w[1], c: C.b, n: "wy" }], min: 0.5 },
-  { id: "p_h", t: "height z [m] · tilt/100", s: [{ f: (m) => m.pos[2], c: C.c, n: "z" }, { f: (m) => m.tilt / 100, c: C.e, n: "tilt/100" }], min: 0.1 },
-  { id: "p_drift", t: "path from spawn [m]", xy: true },
-  { id: "p_pl", t: "payload motion [mm | °]", s: [0, 1].map((k) => ({
+  { id: "p_yaw", t: "Yaw, unwrapped [°]", s: [{ f: (m) => m.yawU, c: C.d, n: "yaw" }], min: 4 },
+  { id: "p_rates", t: "Roll and pitch rate [rad/s]", s: [{ f: (m) => m.w[0], c: C.a, n: "wx" }, { f: (m) => m.w[1], c: C.b, n: "wy" }], min: 0.5 },
+  { id: "p_h", t: "Height z [m] and tilt/100", s: [{ f: (m) => m.pos[2], c: C.c, n: "z" }, { f: (m) => m.tilt / 100, c: C.e, n: "tilt/100" }], min: 0.1 },
+  { id: "p_drift", t: "Path from spawn [m]", xy: true },
+  { id: "p_pl", t: "Payload motion [mm or °]", s: [0, 1].map((k) => ({
     f: (m) => (m.pl ? Object.values(m.pl.moving)[k] ?? 0 : 0), c: [C.a, C.b][k], n: ["x/roll", "y/pitch"][k] })), min: 5 },
-  { id: "p_media", t: "sink | water [mm]", s: ["FL", "FR", "RL", "RR"].map((n, i) => ({
+  { id: "p_media", t: "Sinkage or water depth [mm]", s: ["FL", "FR", "RL", "RR"].map((n, i) => ({
     f: (m) => (m.media ? (m.media.sink_mm[i] || m.media.water_mm[i]) : 0), c: [C.a, C.b, C.c, C.e][i], n })), min: 10 },
-  { id: "p_ww", t: "wheel ↔ wheel gap [cm]", s: clSeries("ww"), min: 6, refs: clRefs, refsExpand: true },
-  { id: "p_lp", t: "closest parts per leg pair (thigh/calf/wheel) [cm]", s: clSeries("lp").concat([
+  { id: "p_ww", t: "Wheel-to-wheel gap [cm]", s: clSeries("ww"), min: 6, refs: clRefs, refsExpand: true },
+  { id: "p_lp", t: "Closest parts per leg pair [cm]", s: clSeries("lp").concat([
     { f: (m) => (m.cl ? m.cl.trunk : 0), c: "#e5e7eb", dashArr: [1, 3], n: "trunk", lw: 1.4 }]), min: 6, refs: clRefs, refsExpand: true },
-  { id: "p_tau", t: "motor torques", s: TAU_SERIES(), nokeys: true, min: 5, refs: tauRefs },
+  { id: "p_tau", t: "Motor torques", s: TAU_SERIES(), nokeys: true, min: 5, refs: tauRefs },
 ];
 // Overview tab: copies of three plots (own canvases, same data)
 for (const [src, id] of [["p_vx", "p_ov_vx"], ["p_wz", "p_ov_wz"], ["p_rp", "p_ov_rp"]]) {
@@ -560,7 +572,7 @@ function fpMargin(p, P) {
   }
   return inside ? best : -best;
 }
-// markers: 0 hip ○, 1 thigh □, 2 knee ◆, 3 wheel ●
+// markers: 0 hip (open circle), 1 thigh (square), 2 knee (diamond), 3 wheel (disc)
 function fpMarker(g, k, x, y, c, dpr, filled, bad) {
   g.lineWidth = 1.6 * dpr;
   if (k === 0) { g.strokeStyle = c; g.fillStyle = "#0f141b"; g.beginPath(); g.arc(x, y, 4 * dpr, 0, 7); g.fill(); g.stroke(); }
@@ -578,7 +590,7 @@ function fpLimit(g, x, y, r, c, dpr, bad) {
   g.setLineDash([3 * dpr, 3 * dpr]); g.beginPath(); g.arc(x, y, r, 0, 7); g.stroke(); g.setLineDash([]); g.globalAlpha = 1;
 }
 function fpRings(g, W, H, cx, cy, R, sc, dpr, step) {
-  g.lineWidth = 1 * dpr; g.font = `${10 * dpr}px ui-monospace,monospace`;
+  g.lineWidth = 1 * dpr; g.font = `${12 * dpr}px ui-monospace,monospace`;
   for (let r = step; r <= R; r += step) {
     g.strokeStyle = r % 50 === 0 ? "#2b3644" : "#1c2530"; g.beginPath(); g.arc(cx, cy, r * sc, 0, 7); g.stroke();
     if (r % 20 === 0) { g.fillStyle = "#56637a"; g.fillText(`${r}`, cx + r * sc * 0.71 + 2 * dpr, cy - r * sc * 0.71); }
@@ -593,15 +605,15 @@ function drawFloor() {
   const [W, H, dpr] = sizeCanvas(cv), g = cv.getContext("2d");
   g.clearRect(0, 0, W, H);
   const info = $("fpInfo");
-  if (!m || !m.fp) { info.textContent = "n/a for this robot model"; return; }
+  if (!m || !m.fp) { info.textContent = "Not available for this robot model"; return; }
   const P = m.fp.pts, ref = m.fp.ref, rad = fpRad();  // P per leg [hip, thigh, knee, wheel] x,y; ref per leg [thigh, knee, wheel] x,y
   let R = 60;
   for (const r of P) for (let k = 0; k < 8; k += 2) R = Math.max(R, Math.ceil(Math.hypot(r[k], r[k + 1]) / 10 + 0.5) * 10);
   R = Math.min(R, 150);
-  const cx = W / 2, cy = H / 2, sc = (Math.min(W, H) / 2 - 14 * dpr) / R;
+  const cx = W / 2, cy = H / 2, sc = (Math.min(W, H) / 2 - 18 * dpr) / R;
   const S = (x, y) => [cx - y * sc, cy - x * sc];      // x forward = up, y left = left
   fpRings(g, W, H, cx, cy, R, sc, dpr, 10);
-  g.fillStyle = "#8b98a8"; g.textAlign = "center"; g.fillText("FWD ▲", cx, 11 * dpr); g.fillText("REAR", cx, H - 4 * dpr);
+  g.fillStyle = "#8b98a8"; g.textAlign = "center"; g.fillText("FRONT", cx, 13 * dpr); g.fillText("REAR", cx, H - 4 * dpr);
   g.textAlign = "left"; g.fillText("L", 4 * dpr, cy + 4 * dpr); g.textAlign = "right"; g.fillText("R", W - 4 * dpr, cy + 4 * dpr); g.textAlign = "left";
   if (m.fp.trunk) {
     g.fillStyle = "rgba(201,212,223,0.07)"; g.strokeStyle = "#5b6878"; g.lineWidth = 1.2 * dpr; g.beginPath();
@@ -633,9 +645,9 @@ function drawFloor() {
     const r = P[L], c = FP_COL[L], q = [0, 1, 2, 3].map((k) => S(r[2 * k], r[2 * k + 1]));
     g.strokeStyle = c; g.lineWidth = 2 * dpr; g.beginPath(); q.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.stroke();
     for (let k = 0; k < 4; k++) fpMarker(g, k, q[k][0], q[k][1], c, dpr, m.wheels && m.wheels[L], k > 0 && fpR.show && bad[L][k - 1]);
-    g.fillStyle = c; g.font = `bold ${10 * dpr}px ui-monospace,monospace`; g.fillText(FP_LEGS[L], q[3][0] + 9 * dpr, q[3][1] + 3 * dpr);
+    g.fillStyle = c; g.font = `bold ${12 * dpr}px ui-monospace,monospace`; g.fillText(FP_LEGS[L], q[3][0] + 9 * dpr, q[3][1] + 3 * dpr);
   }
-  g.font = `${10 * dpr}px ui-monospace,monospace`;
+  g.font = `${12 * dpr}px ui-monospace,monospace`;
   const [mx, my] = S(m.fp.com[0], m.fp.com[1]), z = 7 * dpr;
   g.strokeStyle = "#ffffff"; g.lineWidth = 2 * dpr;
   g.beginPath(); g.moveTo(mx - z, my); g.lineTo(mx + z, my); g.moveTo(mx, my - z); g.lineTo(mx, my + z); g.stroke();
@@ -644,9 +656,9 @@ function drawFloor() {
   let txt = "";
   if (poly.length >= 3) {
     const mg = fpMargin(m.fp.com, poly), col = mg < 0 ? "var(--bad)" : mg < 5 ? "var(--cmd)" : "var(--dim)";
-    txt = `COM <span style="color:${col};font-weight:700">${mg >= 0 ? "inside" : "OUTSIDE"} ${Math.abs(mg).toFixed(1)} cm</span> · ${on.length} wheels down`;
+    txt = `COM <span style="color:${col};font-weight:700">${mg >= 0 ? "inside" : "outside"} ${Math.abs(mg).toFixed(1)} cm</span> · ${on.length} wheels down`;
   } else txt = `<span style="color:var(--bad);font-weight:700">${on.length} wheel${on.length === 1 ? "" : "s"} down</span>: no support polygon`;
-  txt += ref ? (fpR.show ? ` · <span style="color:${nb ? "var(--bad)" : "var(--dim)"}">${nb} outside limits</span>` : "") : " · standing ref: waiting…";
+  txt += ref ? (fpR.show ? ` · <span style="color:${nb ? "var(--bad)" : "var(--dim)"}">${nb} outside limits</span>` : "") : " · waiting for standing reference…";
   info.innerHTML = txt;
 }
 
@@ -664,19 +676,19 @@ function drawLegSides() {
     const [W, H, dpr] = sizeCanvas(cv), g = cv.getContext("2d"), c = FP_COL[L];
     g.clearRect(0, 0, W, H);
     // view box: x in [-R, R], z in [-1.6R, 0.4R]; hip at (0, 0)
-    const sc = (Math.min(W, H) - 24 * dpr) / (2 * R), ox = W / 2, oy = 14 * dpr + 0.4 * R * sc;
+    const sc = (Math.min(W, H) - 28 * dpr) / (2 * R), ox = W / 2, oy = 18 * dpr + 0.4 * R * sc;
     const S = (x, z) => [ox + x * sc, oy - z * sc];
-    g.lineWidth = 1 * dpr; g.font = `${9.5 * dpr}px ui-monospace,monospace`;
+    g.lineWidth = 1 * dpr; g.font = `${11.5 * dpr}px ui-monospace,monospace`;
     for (let v = -Math.floor(R / 10) * 10; v <= R; v += 10) {
-      const [x] = S(v, 0); g.strokeStyle = v === 0 ? "#2b3644" : "#1c2530"; g.beginPath(); g.moveTo(x, 12 * dpr); g.lineTo(x, H - 2 * dpr); g.stroke();
+      const [x] = S(v, 0); g.strokeStyle = v === 0 ? "#2b3644" : "#1c2530"; g.beginPath(); g.moveTo(x, 16 * dpr); g.lineTo(x, H - 2 * dpr); g.stroke();
     }
     for (let v = 0.4 * R; v >= -1.6 * R; v -= 10) {
-      const z = Math.round(v / 10) * 10, [, y] = S(0, z); if (y < 12 * dpr) continue;
+      const z = Math.round(v / 10) * 10, [, y] = S(0, z); if (y < 16 * dpr) continue;
       g.strokeStyle = z === 0 ? "#2b3644" : "#1c2530"; g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke();
       if (z % 20 === 0 && z !== 0) { g.fillStyle = "#56637a"; g.fillText(`${z}`, 3 * dpr, y - 2 * dpr); }
     }
-    g.fillStyle = c; g.font = `bold ${10.5 * dpr}px ui-monospace,monospace`; g.fillText(FP_LEGS[L], 4 * dpr, 11 * dpr);
-    g.font = `${9.5 * dpr}px ui-monospace,monospace`; g.fillStyle = "#8b98a8"; g.textAlign = "right"; g.fillText("FWD →", W - 4 * dpr, 11 * dpr); g.textAlign = "left";
+    g.fillStyle = c; g.font = `bold ${12.5 * dpr}px ui-monospace,monospace`; g.fillText(FP_LEGS[L], 4 * dpr, 13 * dpr);
+    g.font = `${11.5 * dpr}px ui-monospace,monospace`; g.fillStyle = "#8b98a8"; g.textAlign = "right"; g.fillText("FRONT", W - 4 * dpr, 13 * dpr); g.textAlign = "left";
     const s = m.fp.side[L], q = [[0, 0], [s[0], s[2]], [s[3], s[5]], [s[6], s[8]]].map(([x, z]) => S(x, z));
     const badL = [0, 1, 2].map((k) => !!home && Math.hypot(s[3 * k] - home[L][3 * k], s[3 * k + 2] - home[L][3 * k + 2]) > rad[k]);
     if (home && fpR.show) for (let k = 0; k < 3; k++) {
@@ -699,7 +711,7 @@ function drawLegSides() {
     const tx = ["th", "kn", "wh"];
     info.innerHTML = FP_LEGS.map((l, L) => `<b style="color:${FP_COL[L]}">${l}</b> ` + dev[L].map((v, k) =>
       `<span style="color:${fpR.show && v > rad[k] ? FP_BAD : "#8b98a8"}">${tx[k]} ${v.toFixed(1)}</span>`).join(" ")).join(" · ") + " cm";
-  } else info.textContent = "standing ref: waiting…";
+  } else info.textContent = "Waiting for standing reference…";
 }
 
 function sizeCanvas(cv) {
@@ -714,7 +726,7 @@ function drawPlot(p) {
   const g = p.cv.getContext("2d");
   g.clearRect(0, 0, W, H);
   if (!buf.length) return;
-  const padL = 34 * dpr, padR = 6 * dpr, padT = 6 * dpr, padB = 4 * dpr;   // title/keys sit above the canvas
+  const padL = 42 * dpr, padR = 6 * dpr, padT = 6 * dpr, padB = 4 * dpr;   // title/keys sit above the canvas
   if (p.xy) return drawXY(p, g, W, H, dpr, padL, padR, padT, padB);
   const tEnd = buf[buf.length - 1].t, t0 = tEnd - windowS;
   let i0 = buf.length - 1;
@@ -729,7 +741,7 @@ function drawPlot(p) {
   const X = (t) => padL + ((t - t0) / windowS) * (W - padL - padR);
   const Y = (v) => padT + (1 - (v - lo) / (hi - lo)) * (H - padT - padB);
   // grid
-  g.strokeStyle = "#1f2935"; g.lineWidth = 1; g.fillStyle = "#6b7888"; g.font = `${10 * dpr}px ui-monospace,monospace`;
+  g.strokeStyle = "#1f2935"; g.lineWidth = 1; g.fillStyle = "#6b7888"; g.font = `${12 * dpr}px ui-monospace,monospace`;
   const step = niceStep((hi - lo) / 4);
   for (let v = Math.ceil(lo / step) * step; v <= hi; v += step) {
     const y = Y(v); g.beginPath(); g.moveTo(padL, y); g.lineTo(W - padR, y); g.stroke();
@@ -773,7 +785,7 @@ function drawXY(p, g, W, H, dpr, padL, padR, padT, padB) {
   const span = Math.max(x1 - x0, (y1 - y0) * w / h, 2) * 1.1;
   const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, sc = w / span;
   const X = (x) => padL + w / 2 + (x - cx) * sc, Y = (y) => padT + h / 2 - (y - cy) * sc;
-  g.strokeStyle = "#1f2935"; g.lineWidth = 1; g.fillStyle = "#6b7888"; g.font = `${10 * dpr}px ui-monospace,monospace`;
+  g.strokeStyle = "#1f2935"; g.lineWidth = 1; g.fillStyle = "#6b7888"; g.font = `${12 * dpr}px ui-monospace,monospace`;
   const step = niceStep(span / 6);
   for (let v = Math.ceil((cx - span / 2) / step) * step; v <= cx + span / 2; v += step) { const x = X(v); g.beginPath(); g.moveTo(x, padT); g.lineTo(x, H - padB); g.stroke(); }
   for (let v = Math.ceil((cy - h / sc / 2) / step) * step; v <= cy + h / sc / 2; v += step) { const y = Y(v); g.beginPath(); g.moveTo(padL, y); g.lineTo(W - padR, y); g.stroke(); g.fillText(fmtTick(v, step), 2 * dpr, y + 3 * dpr); }
@@ -884,7 +896,7 @@ function update() {
   const [c, from] = computeCmd();
   sendState.cur = c.map((x) => +x.toFixed(4));
   $("cVx").textContent = fmt(sendState.cur[0], 3); $("cVy").textContent = fmt(sendState.cur[1], 3); $("cWz").textContent = fmt(sendState.cur[2], 3);
-  $("cSrc").textContent = "source: " + from;
+  $("cSrc").textContent = "Source: " + from;
   pump();
 }
 function pump() {
@@ -933,6 +945,10 @@ addEventListener("keydown", (e) => {
   else if (k === "c") clipNow();
   else if (k === "v") recToggle();
   else if (k === "p") control({ op: "pause" });
+  else if (k === "m") dashToggle();
+  else if (k === "g") gaitNow();
+  else if (k === "t") contactNow();
+  else if (k === "escape" && dashState && dashState.active) { control({ op: "dash_abort" }); e.preventDefault(); }
 });
 addEventListener("keyup", (e) => { const k = e.key.toLowerCase(); if (src.keys.delete(k)) update(); });
 addEventListener("blur", () => { src.keys.clear(); update(); });
@@ -980,7 +996,7 @@ function sendPose() {
 // ------------------------------------------------------------------ controls
 function control(body) { return fetch("/control", { method: "POST", body: JSON.stringify(body) }); }
 $("btnReset").onclick = () => control({ op: "reset" });
-// ---- clips: 📌 save the last pre s + next post s; ● REC start / stop
+// ---- clips: save the last pre s + next post s; recording start / stop
 let clipState = null;
 function clipNow() {
   const pre = parseFloat($("clipPre").value) || 10, post = parseFloat($("clipPost").value);
@@ -1007,11 +1023,11 @@ function onClips(m) {
   const pend = C.pending.length ? C.pending[C.pending.length - 1] : null;
   for (const id of ["btnClip", "btnClip2"]) {
     $(id).classList.toggle("on", !!pend);
-    $(id).textContent = pend ? `📌 saving in ${pend.remaining_s.toFixed(1)} s` : (id === "btnClip" ? "📌 Clip" : "📌 Clip now (C)");
+    if (pend) setLabel(id, `Saving in ${pend.remaining_s.toFixed(1)} s`); else setLabel(id, "Save clip", "C");
   }
   for (const id of ["btnRec", "btnRec2"]) {
     $(id).classList.toggle("on", !!C.rec);
-    $(id).textContent = C.rec ? `■ STOP REC ${C.rec.elapsed_s.toFixed(1)} s` : (id === "btnRec" ? "● REC" : "● Start REC (V)");
+    if (C.rec) setLabel(id, `Stop (${C.rec.elapsed_s.toFixed(1)} s)`, "V"); else setLabel(id, id === "btnRec" ? "Record" : "Start recording", "V");
   }
   if ($("clipSub").checked !== C.sub_on && document.activeElement !== $("clipSub")) $("clipSub").checked = C.sub_on;
   $("clipInfo").textContent = `${C.saved.length} saved this session` + (C.saving ? ` · writing ${C.saving}…` : "");
@@ -1019,10 +1035,125 @@ function onClips(m) {
   if (sig !== clipListSig) {
     clipListSig = sig;
     const esc = (x) => String(x ?? "").replace(/[&<>"]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]));
-    $("cliplist").innerHTML = '<tr><th>#</th><th>kind</th><th>label</th><th>length</th><th>events</th><th>limits</th><th>folder (hover: full path)</th></tr>'
-      + C.saved.slice().reverse().map((c) => `<tr><td>${c.id}</td><td>${c.kind === "rec" ? "● rec" : "📌 clip"}</td><td>${esc(c.label) || "-"}</td>`
+    $("cliplist").innerHTML = !C.saved.length ? "" : '<tr><th>#</th><th>Kind</th><th>Label</th><th>Length</th><th>Events</th><th>Limits</th><th>Folder</th></tr>'
+      + C.saved.slice().reverse().map((c) => `<tr><td>${c.id}</td><td>${c.kind === "rec" ? "Recording" : "Clip"}</td><td>${esc(c.label) || "-"}</td>`
         + `<td>${c.duration_s.toFixed(1)} s</td><td>${c.n_events}</td><td>${c.n_joint_eps}</td><td class="f" title="${esc(c.folder)}">clips/${esc(c.name)}</td></tr>`).join("");
   }
+}
+// ---- 100 m dash: the server drives (settle, ramp, brake at 100 m); manual inputs are ignored meanwhile
+let dashState = null, dashListSig = "";
+function dashRamp() { const r = parseFloat($("dashRamp").value); return Number.isFinite(r) && r > 0 ? r : 2; }
+function dashToggle() {
+  if (dashState && dashState.active) control({ op: "dash_abort" });
+  else control({ op: "dash", vmax: full("vxF"), ramp: dashRamp() });
+}
+$("btnDash").onclick = $("btnDash2").onclick = (e) => { dashToggle(); e.currentTarget.blur(); };
+try { const r = localStorage.getItem("drivelab_dash_ramp"); if (r) $("dashRamp").value = r; } catch (e) { /* ok */ }
+$("dashRamp").addEventListener("change", () => { try { localStorage.setItem("drivelab_dash_ramp", $("dashRamp").value); } catch (e) { /* ok */ } });
+function onDash(m) {
+  const D = m.dash; dashState = D;
+  if (!D) return;
+  $("dashVmax").textContent = full("vxF").toFixed(1);
+  const a = D.active;
+  for (const id of ["btnDash", "btnDash2"]) {
+    $(id).classList.toggle("on", !!a);
+    if (a) setLabel(id, "Abort dash", "Esc"); else setLabel(id, id === "btnDash" ? "100 m dash" : "Start 100 m dash", "M");
+  }
+  const pill = $("sDash");
+  pill.hidden = !a;
+  if (a) pill.textContent = `Dash: ${a.phase} · ${a.dist_m.toFixed(1)} m · ${a.speed.toFixed(2)} m/s`;
+  $("dashInfo").textContent = `${D.saved.length} this run` + (D.writing ? ` · rendering ${D.writing}…` : "");
+  const sig = D.saved.map((e) => `${e.id}:${e.status}`).join(",");
+  if (sig === dashListSig) return;
+  dashListSig = sig;
+  const esc = (x) => String(x ?? "").replace(/[&<>"]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]));
+  const f = (x, n, u) => (x === null || x === undefined ? "-" : `${(+x).toFixed(n)}${u}`);
+  $("dashlist").innerHTML = D.saved.slice().reverse().map((e) => {
+    const s = e.summary || {}, v = encodeURIComponent(e.status);
+    const rows = [["100 m time", f(s.time_to_100m_s, 2, " s")],
+      ["Top speed", `${f(s.top_speed_mps, 2, " m/s")} at ${f(s.top_speed_t_s, 1, " s")}`],
+      ["Braking", `${f(s.braking_distance_m, 2, " m")} in ${f(s.braking_time_s, 2, " s")}`],
+      ["Maximum roll / pitch", `${f(s.max_abs_roll_deg, 1, "°")} / ${f(s.max_abs_pitch_deg, 1, "°")}`],
+      ["Roll while braking", `${f(s.braking_max_roll_change_deg, 1, "°")} ${esc(s.braking_tip_side || "")}`],
+      ["Time in contact", shares(s.wheel_contact_pct)],
+      ["Events / limit episodes", `${s.n_events ?? "-"} / ${s.n_joint_limit_episodes ?? "-"}`],
+      ["Setup", `${esc(s.world || "")}, ${esc((s.payload || {}).type || "")}, ${esc(s.policy_file || "")}`]];
+    const links = [`<a href="/dash/${e.id}/dash.json" target="_blank">JSON</a>`,
+      e.gait ? `<a href="/dash/${e.id}/dash_gait.png?v=${v}" target="_blank">Gait plot</a>` : "",
+      e.contact ? `<a href="/dash/${e.id}/dash_contact.png?v=${v}" target="_blank">Contact map</a>` : "",
+      e.mp4 ? `<a href="/dash/${e.id}/dash.mp4" target="_blank">Video</a>` : ""].filter(Boolean).join(" · ");
+    const img = e.png ? `<a href="/dash/${e.id}/dash_side.png?v=${v}" target="_blank" title="Open at full size"><img src="/dash/${e.id}/dash_side.png?v=${v}" alt="Side view"></a>`
+      : `<span class="small">${e.status === "writing" ? "Rendering…" : "No image"}</span>`;
+    return `<div class="item" title="${esc(e.session)}/dash/${esc(e.name)}"><div class="ih"><b>Dash ${e.id}: ${esc(e.outcome)}</b><span>${links}</span></div>`
+      + (e.reason ? `<div class="small">${esc(e.reason)}</div>` : "")
+      + `<dl>${rows.map(([k, val]) => `<dt>${k}</dt><dd>${val}</dd>`).join("")}</dl>${img}</div>`;
+  }).join("");
+}
+// ---- gait clip: side-view gait plot of the last N seconds
+let gaitListSig = "";
+function gaitNow() { const n = parseFloat($("gaitLen").value); control({ op: "gait", len: Number.isFinite(n) && n > 0 ? n : 5 }); }
+$("btnGait").onclick = $("btnGait2").onclick = (e) => { gaitNow(); e.currentTarget.blur(); };
+try { const g = localStorage.getItem("drivelab_gait_len"); if (g) $("gaitLen").value = g; } catch (e) { /* ok */ }
+$("gaitLen").addEventListener("change", () => { try { localStorage.setItem("drivelab_gait_len", $("gaitLen").value); } catch (e) { /* ok */ } });
+function onGait(m) {
+  const G = m.gait;
+  if (!G) return;
+  $("gaitInfo").textContent = `${G.saved.length} this run` + (G.writing ? ` · drawing ${G.writing}…` : "");
+  const sig = G.saved.map((e) => `${e.id}:${e.status}`).join(",");
+  if (sig === gaitListSig) return;
+  gaitListSig = sig;
+  const esc = (x) => String(x ?? "").replace(/[&<>"]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]));
+  $("gaitlist").innerHTML = G.saved.slice().reverse().map((e) => {
+    const v = encodeURIComponent(e.status);
+    const img = e.png ? `<a href="/gait/${e.id}/gait.png?v=${v}" target="_blank" title="Open at full size"><img src="/gait/${e.id}/gait.png?v=${v}" alt="Gait plot"></a>`
+      : `<span class="small">${e.status === "writing" ? "Drawing…" : esc(e.status)}</span>`;
+    return `<div class="item" title="${esc(e.session)}/gait/${esc(e.name)}"><div class="ih"><b>Gait clip ${e.id}</b><a href="/gait/${e.id}/gait.json" target="_blank">JSON</a></div>`
+      + `<dl><dt>Ending at</dt><dd>${e.t_end.toFixed(2)} s (last ${e.length_s} s)</dd><dt>Mean speed</dt><dd>${e.speed_mean_mps.toFixed(2)} m/s</dd></dl>${img}</div>`;
+  }).join("");
+}
+// ---- wheel contact: live share of the time window each wheel is on the ground, and saved contact maps
+const WHEELS = ["FL", "FR", "RL", "RR"];
+function wheelStats() {
+  if (!last || !buf.length) return;
+  const t0 = buf[buf.length - 1].t - windowS;
+  let i0 = buf.length - 1;
+  while (i0 > 0 && buf[i0 - 1].t >= t0) i0--;
+  const n = buf.length - i0, on = [0, 0, 0, 0];
+  for (let i = i0; i < buf.length; i++) for (let k = 0; k < 4; k++) if (buf[i].wheels[k]) on[k]++;
+  const pct = on.map((c) => (100 * c) / n);
+  WHEELS.forEach((w, k) => { $("w" + w).textContent = `${w}\n${pct[k].toFixed(0)}%`; });
+  if ($("wctab").offsetParent === null) return;
+  const deg = (v) => `${fmt(v, 1)}°`;
+  $("wcInfo").textContent = `last ${(buf[buf.length - 1].t - buf[i0].t).toFixed(1)} s`;
+  $("wctab").innerHTML = "<tr><th>Wheel</th><th>Time in contact</th><th>Now</th><th>Fore</th><th>Side</th></tr>"
+    + WHEELS.map((w, k) => {
+      const c = last.wc && last.wc[k];
+      return `<tr><td><b style="color:${FP_COL[k]}">${w}</b></td><td class="share"><div class="bar"><i style="width:${pct[k].toFixed(1)}%;background:${FP_COL[k]}"></i></div><span class="n">${pct[k].toFixed(1)}%</span></td>`
+        + `<td>${last.wheels[k] ? "Ground" : "Air"}</td><td class="n">${c ? deg(c[0]) : "-"}</td><td class="n">${c ? deg(c[1]) : "-"}</td></tr>`;
+    }).join("");
+}
+setInterval(wheelStats, 150);
+let contactListSig = "";
+function contactNow() { const n = parseFloat($("contactLen").value); control({ op: "contact", len: Number.isFinite(n) && n > 0 ? n : 10 }); }
+$("btnContact").onclick = $("btnContact2").onclick = $("btnContact3").onclick = (e) => { contactNow(); e.currentTarget.blur(); };
+try { const c = localStorage.getItem("drivelab_contact_len"); if (c) $("contactLen").value = c; } catch (e) { /* ok */ }
+$("contactLen").addEventListener("change", () => { try { localStorage.setItem("drivelab_contact_len", $("contactLen").value); } catch (e) { /* ok */ } });
+const shares = (p) => WHEELS.map((w) => `${w} ${p && p[w] !== null && p[w] !== undefined ? p[w].toFixed(0) + "%" : "-"}`).join("  ");
+function onContact(m) {
+  const C = m.contact;
+  if (!C) return;
+  $("contactInfo").textContent = `${C.saved.length} this run` + (C.writing ? ` · drawing ${C.writing}…` : "");
+  const sig = C.saved.map((e) => `${e.id}:${e.status}`).join(",");
+  if (sig === contactListSig) return;
+  contactListSig = sig;
+  const esc = (x) => String(x ?? "").replace(/[&<>"]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]));
+  $("contactlist").innerHTML = C.saved.slice().reverse().map((e) => {
+    const v = encodeURIComponent(e.status);
+    const img = e.png ? `<a href="/contact/${e.id}/contact.png?v=${v}" target="_blank" title="Open at full size"><img src="/contact/${e.id}/contact.png?v=${v}" alt="Wheel contact map"></a>`
+      : `<span class="small">${e.status === "writing" ? "Drawing…" : esc(e.status)}</span>`;
+    return `<div class="item" title="${esc(e.session)}/contact/${esc(e.name)}"><div class="ih"><b>Contact map ${e.id}</b><a href="/contact/${e.id}/contact.json" target="_blank">JSON</a></div>`
+      + `<dl><dt>Ending at</dt><dd>${e.t_end.toFixed(2)} s (last ${e.length_s} s)</dd><dt>Time in contact</dt><dd>${shares(e.contact_pct)}</dd></dl>${img}</div>`;
+  }).join("");
 }
 $("btnPause").onclick = () => control({ op: "pause" });
 $("world").onchange = (e) => { control({ op: "world", world: e.target.value }); e.target.blur(); };
@@ -1074,7 +1205,7 @@ document.querySelectorAll("[data-cam]").forEach((b) => (b.onclick = () => {
     camera.position.set(p.x - 2.2, p.y - 2.2, p.z + 1.2); orbit.update();
   }
 }));
-$("btn3d").onclick = (e) => { render3d = !render3d; e.target.classList.toggle("on", render3d); e.target.textContent = render3d ? "3D on" : "3D off"; };
+$("btn3d").onclick = (e) => { render3d = !render3d; e.target.classList.toggle("on", render3d); e.target.textContent = render3d ? "3-D view: on" : "3-D view: off"; };
 $("btnFull").onclick = () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.());
 $("win").onchange = (e) => (windowS = +e.target.value);
 // ---- right-column tabs (remembered), control sub-tabs, health strip
@@ -1082,6 +1213,7 @@ function gtab(name) {
   document.querySelectorAll("#gtabs button[data-gtab]").forEach((b) => b.classList.toggle("on", b.dataset.gtab === name));
   document.querySelectorAll("#graphs section.gtab").forEach((x) => x.classList.toggle("on", x.dataset.gtab === name));
   if (name === "ev") $("gtabEv").classList.remove("alert");
+  $("gwin").hidden = name === "ev" || name === "cp";
   try { localStorage.setItem("drivelab_gtab", name); } catch (e) { /* ok */ }
   if (document.body.classList.contains("show-graphs") === false && innerWidth <= 900) $("tabGraphs").click();
   setTimeout(resize, 30);
@@ -1101,6 +1233,7 @@ $("sSc").onclick = () => gtab("ev");
   if (!document.querySelector(`#gtabs button[data-gtab="${g}"]`)) g = "ov";
   document.querySelectorAll("#gtabs button[data-gtab]").forEach((b) => b.classList.toggle("on", b.dataset.gtab === g));
   document.querySelectorAll("#graphs section.gtab").forEach((x) => x.classList.toggle("on", x.dataset.gtab === g));
+  $("gwin").hidden = g === "ev" || g === "cp";
   ctab(c);
 })();
 let hsEvSeen = 0;
@@ -1186,13 +1319,13 @@ tauButtons();
   if (tw) { env.vxF = tw.lin_vel_x[1]; env.vxB = -tw.lin_vel_x[0]; env.vy = Math.max(...tw.lin_vel_y.map(Math.abs)); env.wz = Math.max(...tw.ang_vel_z.map(Math.abs)); }
   // default full-scale 10 on every axis (outside the trained envelope is allowed by default; untick to clamp to it)
   maxes.vxF.value = DEFAULT_FS; maxes.vxB.value = DEFAULT_FS; maxes.vy.value = DEFAULT_FS; maxes.wz.value = DEFAULT_FS;
-  $("unlock").title = `trained envelope (deploy.yaml): vx ${-env.vxB}…${env.vxF} m/s, |vy| ${env.vy} m/s, |wz| ${env.wz} rad/s`;
+  $("unlock").title = `Trained envelope (deploy.yaml): vx ${-env.vxB}…${env.vxF} m/s, |vy| ${env.vy} m/s, |wz| ${env.wz} rad/s`;
   const sel = $("world");
   sel.innerHTML = info.worlds.map((w) => `<option>${w}</option>`).join("");
   sel.value = info.world;
   plInit();
-  $("logPath").textContent = "log: " + info.log;
-  $("polPath").textContent = "policy: " + info.policy.split("/").slice(-3).join("/");
+  $("logPath").textContent = "Log: " + info.log;
+  $("polPath").textContent = "Policy: " + info.policy.split("/").slice(-3).join("/");
   buildJointTable();
   poseInit();
   resize();

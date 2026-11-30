@@ -42,9 +42,9 @@ Options:
 |---|---|
 | main view | chase / orbit / top / side camera |
 | top-right inset | the robot alone, floating. Position and heading are removed; roll, pitch and every joint stay live. Arrows: orange = commanded velocity, blue = actual velocity, purple = body up. A level ring shows the horizon |
-| health strip (top bar) | live speed · tilt (worst of roll / pitch against its event limit) · COM margin to the support polygon · joints outside their standing limits · closest self-gap · worst joint torque request (wanted ÷ available). Orange = close to a limit, red = past it. Click an item to open its tab. The `events` pill opens the Events tab |
-| graphs (right side; phone: Graphs tab) | six tabs, one shared time window (top right of the tab bar); the browser remembers the last tab:<br>**Overview**: vx, wz and roll/pitch against command, wheel contacts<br>**Motion**: vx, vy, wz, vz; roll/pitch, yaw, roll/pitch rates, height + tilt; path<br>**Legs**: floor projection with standing limits; the four leg side views<br>**Contacts**: self-collision clearance; soft ground / water and payload motion (when present)<br>**Motors**: torque graph with its filters; joint table; link to the joint monitor<br>**Events**: event settings and the event list. The tab turns red when a new event happens while another tab is open |
-| controls | tabs on a laptop: **Drive** (full-scale, cruise) · **Pose** · **Payload** · **Disturb · Session**; the phone's Setup tab shows them all. See the table below |
+| status bar (header) | live speed · tilt (worst of roll / pitch against its event limit) · COM margin to the support polygon · joints outside their standing limits · closest self-gap · worst joint torque request (wanted ÷ available). Orange = close to a limit, red = past it. Click an item to open its tab. The **Events** counter opens the Events tab |
+| graphs (right side; phone: Graphs tab) | seven tabs; the graph tabs share one time window (under the tab bar); the browser remembers the last tab:<br>**Overview**: vx, wz and roll/pitch against command, wheel contacts<br>**Motion**: vx, vy, wz, vz; roll/pitch, yaw, roll/pitch rates, height + tilt; path<br>**Legs**: floor projection with standing limits; the four leg side views<br>**Contacts**: self-collision clearance; soft ground / water and payload motion (when present)<br>**Motors**: torque graph with its filters; joint table; link to the joint monitor<br>**Events**: event settings and the event list. The tab turns red when a new event happens while another tab is open<br>**Capture**: clips and recording, gait clips, 100 m dash |
+| controls | tabs on a laptop: **Drive** (command limits, constant command) · **Pose** · **Payload** · **Disturbance and session**; the phone's Setup tab shows them all. See the table below |
 
 Controls:
 
@@ -54,8 +54,8 @@ Controls:
 | right stick | wz |
 | keyboard | W/S = vx, A/D = vy, Q/E = wz at full scale; Space = stop, R = reset, P = pause |
 | gamepad | left stick and right X axis |
-| Stick / key full-scale | sets the full-scale values. All four (vx+, vx−, vy, wz) default to 10, and "allow outside trained envelope" is ticked by default. Untick it to clamp the stick and cruise commands to the trained envelope from deploy.yaml (hover the box to see it) |
-| Cruise | holds exact typed values until you press Stop |
+| Command limits | sets the full-scale values. All four (vx+, vx−, vy, wz) default to 10, and "Allow commands outside the trained envelope" is ticked by default. Untick it to clamp the stick and constant commands to the trained envelope from deploy.yaml (hover the box to see it) |
+| Constant command | holds exact typed values until you press Stop |
 | Pose | sliders within the trained ranges |
 | Payload | respawns the robot with the new payload |
 | Kicks | velocity impulse to the base, in the robot's heading frame |
@@ -70,7 +70,7 @@ After **every physics substep (0.5 ms)**, DriveLab checks for these events, so o
 | **TILT LEFT / TILT RIGHT** | roll moves more than ±20° away from the robot's own **standing** roll | amber |
 | **PITCH NOSE-DOWN / NOSE-UP** | pitch moves more than ±18° away from its standing pitch. **Off by default** | purple |
 
-- **Standing reference:** DriveLab measures the robot's standing roll and pitch 0.5–1.0 s after every spawn; events are off until then. **re-home** makes the current attitude the reference, e.g. when you start on a slope.
+- **Standing reference:** DriveLab measures the robot's standing roll and pitch 0.5–1.0 s after every spawn; events are off until then. **Set standing reference** (Events tab) makes the current attitude the reference, e.g. when you start on a slope.
 - **Sign convention:** roll > 0 = right side down (TILT RIGHT); pitch > 0 = nose down.
 - **Thresholds:** change them or switch each event type on or off in the Events box. They also exist as `--roll-thr` (default 20), `--pitch-thr` and `--pitch-events` (pitch events are off unless you pass it).
 - **Ending:** a tilt event ends once the robot has been back within 2° inside the threshold for 0.1 s; a self-collision ends after 0.1 s without contact. Each event records its peak deviation and duration.
@@ -84,7 +84,7 @@ When an event fires:
 
 ## Joint monitor
 
-Open **joint monitor ↗** in the top bar, or `http://127.0.0.1:8770/joints`. It's a separate page, so you can put it on a second screen or a phone. It shows every joint at once, each with its own limits drawn on the graph:
+Open **Joint monitor** in the top bar, or `http://127.0.0.1:8770/joints`. It's a separate page, so you can put it on a second screen or a phone. It shows every joint at once, each with its own limits drawn on the graph:
 
 | Section | Panels | Limit lines |
 |---|---|---|
@@ -117,10 +117,10 @@ So the largest offset between any two values in a frame is 0.5 ms. `python tools
 
 ## Clips (short recordings)
 
-Two buttons in the top bar; settings and the list of saved clips are in the **Events · Clips** tab.
+Two buttons in the top bar; settings and the list of saved clips are in the **Capture** tab.
 
-- **📌 Clip (key C):** saves the last **10 s** before the press and the next **5 s** after it. Both numbers are set in the tab and remembered by the browser. A rolling 40 s buffer is always kept, so the "before" part is already there. The button counts down while the "after" part is simulated. Writing the files happens in the background, so the simulation doesn't pause.
-- **● REC (key V):** records from start until you press it again (■ STOP REC), streaming to disk.
+- **Save clip (key C):** saves the last **10 s** before the press and the next **5 s** after it. Both numbers are set in the tab and remembered by the browser. A rolling 40 s buffer is always kept, so the "before" part is already there. The button counts down while the "after" part is simulated. Writing the files happens in the background, so the simulation doesn't pause.
+- **Record (key V):** records from start until you press it again (the button then reads Stop), streaming to disk.
 - **Label and note:** the text boxes in the tab go with the next clip or recording, e.g. "brake 7 m/s, PR17 latest".
 - **Reset, world or payload change, or stopping DriveLab** saves anything pending with what exists. A clip cut short is marked `truncated`.
 - **Paused time isn't recorded.**
@@ -134,6 +134,62 @@ Each clip is a folder `logs/<session>/clips/clipNNN_<label>_t<start>/`:
 | `clip.json` | label, note, span, world, payload, policy; a summary (max and mean speed, roll and pitch range, closest self-gap, % of time each wheel was off the ground, % of time each joint's torque request was clipped); every event and every joint-limit episode that overlaps the span |
 
 `substeps.csv.gz` is large: up to about 5 MB per 15 s clip and about 20 MB per minute of REC.
+
+## Wheel contact
+
+How long each wheel is on the ground, and in which direction from its axle it touches.
+
+- **Live:** the **Contacts** tab shows each wheel's share of the time window spent in contact, whether it is on the ground now, and its current contact angles. The wheel boxes in the Overview tab show the same shares.
+- **Contact map (key T):** saves the last **10 s** (length set in the Capture tab, 1-30 s) to `logs/<session>/contact/contactNNN_t<time>/`: `contact.png` and `contact.json`.
+- **100 m dash:** every dash also writes `dash_contact.png`, puts the contact data of every step in `dash.json` (`steps[].contacts.wheel_contact`) and adds `wheel_contact_pct` to its summary.
+- **telemetry.csv** (and so every clip and recording) has `contact_<wheel>_{fore,side,fore_grav,side_grav}_deg` and `contact_<wheel>_{x,y,z}_cm`, empty while the wheel is airborne.
+
+Definitions:
+
+| Item | Meaning |
+|---|---|
+| in contact | the wheel's collision cylinder touches something that is not the robot; sampled at 50 Hz |
+| contact point | mean of the wheel's contact points, weighted by normal force |
+| angle | of the vector from the axle (cylinder centre) to the contact point, from straight down. fore > 0: in front of the axle; side > 0: to the left |
+| body frame | down is the body's -z (used in the images); changes with body pitch, roll, wheel lean and terrain |
+| gravity frame (`_grav`) | down is world -z, yaw removed; terrain slope and wheel lean only |
+
+**Reading `contact.png`:** a bar chart of contact time per wheel and block, then one block for the whole window (or run) and one per 1 m/s band of forward speed. Each wheel has a **direction density map** (looking down on the contact patch: up = in front of the axle, left = left; dashed lines = the rim edges, about 17 deg) and a **histogram** of the fore/aft angle. On flat ground the body-frame angles mostly show body pitch, roll and wheel lean; the `_grav` fore angle is close to 0 there.
+
+## 100 m dash
+
+**100 m dash** in the top bar (key **M**) runs a scripted straight sprint and stop with the world, payload and policy that are loaded now. The ramp rate is set in the **Capture** tab (default 2 m/s², remembered by the browser).
+
+1. **Settle:** command 0 until the robot has been at rest (|v| < 0.05 m/s) for 1 s, at most 15 s. Then the start position and heading are taken. Distance means distance along that heading.
+2. **Accelerate:** the forward command ramps from 0 to the current **forward vx command limit** at the ramp rate, then holds. vy and yaw rate stay 0. Manual inputs (keys, sticks, gamepad, constant command) are ignored during the dash.
+3. **Brake:** at 100 m the command goes to 0. Recording goes on until the robot has been at rest for 1 s, or 20 s have passed.
+4. **Outcome:** `completed`; `aborted` (the button again, Esc, reset or world/payload change, or 100 m not reached in 120 s); or `fell` (tilt ≥ 70°).
+
+A small status pill (phase, distance, speed) shows in the top bar. During the run only states are recorded. The images and the video are rendered afterwards in a background thread from a copy of the model, so the simulation doesn't slow down.
+
+Each dash is a folder `logs/<session>/dash/dashNNN_<YYYYMMDD_HHMMSS>/`:
+
+| File | Content |
+|---|---|
+| `dash.json` | every 50 Hz step: phase, commands, base position/quaternion/velocity/rpy/angular velocity, CoM, payload CoM, q/dq/τ/τ wanted/dq at clip for all 16 joints, actions, contacts, world positions of the traced points, full qpos; the events and joint-limit episodes during the dash; a `summary` (time to 100 m, top speed and when, braking distance and time, max \|roll\| and \|pitch\|, which side it tipped to while braking, per-joint max \|τ\| and % of steps saturated with the jointlog rule, outcome, world, payload, policy file name and sha256) |
+| `substeps.csv.gz` | 2 kHz q, dq, τ, τ wanted, same format as the clips |
+| `dash_side.png` | ~10 side-view MuJoCo renders over the whole run (always the start, the 100 m brake point and the final rest), labelled with distance, time and speed. Each panel has the paths of the traced points drawn on it, projected with the render camera itself. Under them: height vs distance for all traced points (vertical exaggeration in the axis label), with the panel positions and the 100 m line marked |
+| `dash_gait.png` | side-view gait plot (see **Gait clips** below) of the whole run, one block per 1 m/s band of forward speed while accelerating and cruising, and braking as its own last block. The plotted points, with speed and phase, are also in `dash.json` → `gait_side_body_cm` |
+| `dash.mp4` | side-view tracking video, 30 fps (needs `imageio` and `imageio-ffmpeg`; skipped with a note in `dash.json` otherwise) |
+
+Traced points: CoM (black), base centre (grey), payload CoM (magenta, if loaded), and per leg the hip (abduction joint, solid), knee (calf joint, dashed) and wheel centre (dotted). Leg colours: FL orange, FR sky blue, RL green, RR vermilion (colour-blind safe).
+
+The **Capture** tab lists each finished dash with its numbers and a thumbnail of `dash_side.png` (click for full size), plus links to the gait plot, JSON and video.
+
+## Gait clips
+
+**Gait clip** in the top bar (key **G**) plots the last **5 s** (length set in the Capture tab, 1–30 s) as a side view of every leg in the robot's own frame. The body frame is used, so roll, pitch and yaw are removed and the orientation never changes: x forward, z up, the leg's hip (abduction joint) at 0,0. These are the same points as the Legs tab side views.
+
+- **Grouped by forward speed:** one block per 1 m/s band (a band needs at least 0.2 s of data), because the policy follows the same gait at the same speed. Points from different moments in the same band are pooled.
+- **One panel per leg:** a scatter of the knee (oranges) and the wheel centre (blues). Each dot is one 50 Hz step, and the colour shows how many steps fell in its 0.5 cm cell. A thin grey line joins the dots in time order, so one gait cycle is one loop. A faint line shows the median leg pose.
+- **Last panel:** the wheel-centre loops of all four legs on top of each other (leg colours as in the dash).
+- **The same axes every time** (−45…45 cm forward, −45…5 cm up), so clips taken at different moments or with different policies compare directly.
+- **Files:** written in the background to `logs/<session>/gait/gaitNNN_t<time>/`: `gait.png`, and `gait.json` with the points (cm, body frame) for each leg's knee and wheel, plus time, command and speed, ready for curve fitting.
 
 ## Self-collision clearance
 
@@ -165,7 +221,7 @@ Both are on the main screen, under the clearance graphs. The joints shown per le
 - All four panels use the same scale.
 
 **Standing reference and limits:**
-- The standing position of each thigh, knee and wheel relative to its own hip is averaged 0.5–1.0 s after each spawn. **re-home legs** (under the top view) or the Events **re-home** button takes the current pose instead.
+- The standing position of each thigh, knee and wheel relative to its own hip is averaged 0.5–1.0 s after each spawn. **Set standing reference** (under the top view, or in the Events tab) takes the current pose instead.
 - A dashed circle around each standing position is drawn in both views. Its radius is set in the boxes under the top view: thigh / knee / wheel, defaulting to 3 / 8 / 12 cm, remembered by the browser. In the top view it moves with its hip.
 - A joint outside its circle gets a red ring and its circle turns red. In each view this uses the 2-D distance in that view.
 - The side-view heading lists each leg's 3-D distance from standing (`th` / `kn` / `wh`), red above the limit.
