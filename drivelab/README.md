@@ -1,40 +1,90 @@
 # DriveLab
 
-A live testbench for any DHAV-1W deploy policy (360 in / 16 out, `deploy.yaml` next to the `.pt`).
-It runs on the laptop and is driven from the laptop or from a phone on the same Wi-Fi.
+A live MuJoCo test bench for any DHAV-1W deploy policy (360 in / 16 out, with its `deploy.yaml` next to the `.pt`).
+You drive the robot with keys, sticks or a phone, and DriveLab records and explains what the policy does:
+tilts, self-collisions, joint and motor limits, wheel contact, a scripted 100 m dash.
 
-## How it differs from the Stride dashboard
+It runs on your laptop. You open it in a browser on the laptop or on a phone on the same Wi-Fi.
 
-- **Physics is the organisers' evaluator.** The setup comes from the organisers' `build_context()`, imported from your repo's `scripts/sim2sim_mujoco_dhav1w.py`. That covers the deploy.yaml, the obs clips and scales, the history, the raw-action clip, the DC-motor torque–speed curve, spawn and payload. The per-step loop copies their `_rollout` line for line. Nothing is added: no motor noise and no command filter.
-- **The browser draws everything (three.js).** The laptop sends about 5 KB of state per frame, never images, so its CPU stays on physics. The phone renders at its own frame rate.
-- **Commands are applied as sent.**
-  - The stick and key mapping is linear, with no deadzone, ramp or smoothing.
-  - A command is written into the observation on the next 50 Hz policy step.
-  - Releasing a stick sends 0.
-  - The only safety rule is a deadman: if a non-zero command gets no update for 0.5 s (Wi-Fi drop), it becomes 0.
+**What you can do with it**
 
-## Run
+| I want to... | Use |
+|---|---|
+| drive a policy and see how it behaves | the sticks, keys or gamepad ([Screen](#screen)) |
+| catch tilts and self-collisions | [Events](#events) |
+| see which joints hit a limit, and how hard the motors work | [Joint monitor](#joint-monitor) and [Joint-limit log](#joint-limit-log) |
+| keep a short recording of something that just happened | [Clips](#clips-short-recordings) |
+| measure a standard 100 m sprint and stop | [100 m dash](#100-m-dash) |
+| test on sand, mud, water, ice, a stream, loose objects | [World library](#world-library-w05w18) |
+| test with a load on the robot | [Payloads](#payloads) |
+
+## Quick start
+
+DriveLab lives in the repo it tests against, so with a normal checkout you need no paths.
+
+**1. Install** (Python 3.10+; any environment that already runs the repo's `sim2sim` script works):
 
 ```bash
-conda activate dhav_final
-python ~/detours/drivelab/drivelab.py --policy ~/detours/sub200/submission/final.pt
+pip install -r drivelab/teammate/requirements.txt     # mujoco, numpy, pyyaml, torch
 ```
 
-Then open the URLs it prints:
+**2. Run** from the repo root:
+
+```bash
+python drivelab/drivelab.py                              # drives submission/final.pt
+python drivelab/drivelab.py --policy path/to/final.pt    # any other policy
+```
+
+**3. Open the URL it prints.**
 
 - **Laptop:** http://127.0.0.1:8770
-- **Phone:** `http://<laptop-ip>:8770`. The phone must be on the same Wi-Fi. If the page doesn't load, run `sudo ufw allow 8770/tcp` (only if ufw is active).
+- **Phone:** `http://<laptop-ip>:8770`, on the same Wi-Fi. If the page doesn't load, allow the port: `sudo ufw allow 8770/tcp` (only if ufw is active).
 
-Options:
+The first start downloads three.js once into `~/.cache/drivelab`. Stop with Ctrl+C.
+
+**4. First five minutes**
+
+1. Hold **W** to drive forward (**S** back, **A/D** sideways, **Q/E** turn, **Space** stop, **R** reset).
+2. Watch the status bar at the top. Orange means close to a limit, red means past it. Click an item to open its tab.
+3. Open **Joint monitor** (top bar) to see every joint against its limits.
+4. Press **C** after something interesting to save the last 10 s and the next 5 s as a clip.
+5. Press **M** for the 100 m dash.
+
+Everything is written to `drivelab/logs/<session>/` ([Output](#output)).
+
+**5. Optional: more worlds.** The built-in world is the organisers' flat ground. Generate the 14 extra worlds once, then restart DriveLab and pick them from the dropdown ([World library](#world-library-w05w18)):
+
+```bash
+python drivelab/make_worlds.py          # writes drivelab/worlds/
+```
+
+### Options
 
 | Option | Meaning | Default |
 |---|---|---|
-| `--worlds DIR [DIR ...]` | folders of world `.xml` files | `~/detours/stride_v2/testbench/scenes` |
+| `--policy FILE` | policy to drive | `<repo>/submission/final.pt` |
+| `--repo DIR` | the organisers' repo whose `scripts/sim2sim_mujoco_dhav1w.py` defines the physics | the repo this folder sits in |
+| `--worlds DIR [DIR ...]` | folders of world `.xml` files | `drivelab/worlds` |
 | `--world NAME` | starting world | `flat (organisers)` |
-| `--payload KG` | starting payload | |
+| `--payload KG` | starting payload (more under [Payloads](#payloads)) | none |
 | `--port N` | server port | `8770` |
-| `--mesh-cell M` | mesh simplification for the browser; `0` = full detail | |
-| `--repo DIR` | organisers' repo | `~/detours/final_sub/xterra_final_submission` |
+| `--roll-thr DEG`, `--pitch-thr DEG`, `--pitch-events` | tilt event settings ([Events](#events)) | 20, 18, pitch events off |
+| `--mesh-cell M` | mesh simplification for the browser; `0` = full detail | `0.004` |
+
+### Troubleshooting
+
+| Symptom | Fix |
+|---|---|
+| `invalid value for environment variable MUJOCO_GL` | set `MUJOCO_GL` yourself: `glfw` on macOS (DriveLab now picks it by default), `egl` on a headless Linux machine |
+| `no worlds found` | `--repo` doesn't point at the organisers' repo (it must contain `xterra_loco/`) |
+| phone can't connect | same Wi-Fi as the laptop, and the port is open (see step 3) |
+| event photos missing | no OpenGL context for MuJoCo (see `MUJOCO_GL` above); browser snapshots are still saved |
+
+## How it relates to the organisers' evaluator
+
+- **The physics is the organisers' evaluator.** The setup comes from the organisers' `build_context()` in the repo's `scripts/sim2sim_mujoco_dhav1w.py`: deploy.yaml, obs clips and scales, history, raw-action clip, DC-motor torque-speed curve, spawn and payload. The per-step loop copies their `_rollout` line for line. Nothing is added: no motor noise and no command filter.
+- **The browser draws everything (three.js).** The laptop sends about 5 KB of state per frame, never images, so its CPU stays on physics.
+- **Commands are applied as sent.** The stick and key mapping is linear, with no deadzone, ramp or smoothing. A command is written into the observation on the next 50 Hz policy step, and releasing a stick sends 0. The only safety rule is a deadman: a non-zero command that gets no update for 0.5 s (Wi-Fi drop) becomes 0.
 
 ## Screen
 
@@ -101,7 +151,7 @@ Open **Joint monitor** in the top bar, or `http://127.0.0.1:8770/joints`. It's a
 - Full torque is available only at standstill; at the no-load speed the motor can no longer drive, only brake.
 - The organisers' README says the endpoints are real and the straight line between them is an approximation. The wheel's 45 rad/s no-load speed is a placeholder; its real top speed is 40 rad/s (3.44 m/s rolling).
 
-Every value DriveLab shows or logs for a step comes from the same instant, the end of that 20 ms policy step. Until 16 Nov, joint angles, speeds and attitude came from the start of the step, 20 ms before the torque, so torque–speed points could appear outside the motor envelope. Applied torque is always inside the window, because the motor law clips it. Only the request can exceed it. The window and the torque–speed dots use the joint speed of the substep where the clip happened, not the speed at the end of the policy step. Near the no-load speed the window moves fast, and mixing the two used to make the applied torque look outside its window. `telemetry.csv` now also holds `tau_wanted_*` and `dq_at_clip_*`, and its `tau_min_*` / `tau_max_*` are that same clip-time window.
+Every value DriveLab shows or logs for a step comes from the same instant, the end of that 20 ms policy step (details in the table below). Applied torque is always inside the motor's window, because the motor law clips it. Only the request can exceed it. The window and the torque–speed dots use the joint speed of the substep where the clip happened, not the speed at the end of the policy step, because near the no-load speed the window moves fast. `telemetry.csv` holds `tau_wanted_*` and `dq_at_clip_*`, and its `tau_min_*` / `tau_max_*` are that same clip-time window.
 
 ### When each value is taken
 
@@ -114,7 +164,7 @@ Each 20 ms policy step runs 40 physics substeps of 0.5 ms. Every value DriveLab 
 | attitude (roll/pitch/yaw, tilt), base velocity, position, contacts, 3D view, clearance | MuJoCo's kinematics of the last substep (`t` − 0.5 ms), the same values the organisers' loop reads for the policy's observation |
 | command, PD target, action | held constant for the whole step |
 
-So the largest offset between any two values in a frame is 0.5 ms. `python tools/check_timing.py` checks a session: every (speed, applied torque) point must lie inside the motor envelope.
+So the largest offset between any two values in a frame is 0.5 ms. `python drivelab/tools/check_timing.py` checks a session: every (speed, applied torque) point must lie inside the motor envelope.
 
 ## Clips (short recordings)
 
@@ -233,7 +283,6 @@ Both are on the main screen, under the clearance graphs. The joints shown per le
 - `leg_<leg>_<thigh|knee|wheel>_<x|y|z>_cm`: body frame, relative to that leg's hip.
 - `dev_<leg>_<thigh|knee|wheel>_cm`: 3-D distance from standing, empty until the reference is taken.
 
-In sessions recorded with update 7 (27 Nov), `floor_<leg>_hip_*` was the hip-pitch joint, which is now `floor_<leg>_thigh_*`.
 
 ## Joint-limit log
 
@@ -257,9 +306,9 @@ An episode ends after the condition has been false for 0.1 s, so flicker at a th
 Read the log later:
 
 ```
-python ~/detours/drivelab/jointlog.py ~/detours/drivelab/logs/<session>                 # one session
-python ~/detours/drivelab/jointlog.py ~/detours/drivelab/logs --joint calf               # all sessions, calves only
-python ~/detours/drivelab/jointlog.py ~/detours/drivelab/logs --kind drive_lost --top 30
+python drivelab/jointlog.py drivelab/logs/<session>                   # one session
+python drivelab/jointlog.py drivelab/logs --joint calf                   # all sessions, calves only
+python drivelab/jointlog.py drivelab/logs --kind drive_lost --top 30
 ```
 
 ## Payloads
@@ -294,11 +343,11 @@ Anything above the nominal 10 cm is outside what training saw.
 
 ## World library (w05–w18)
 
-Build them once (rebuild any time; everything is seeded, so the same worlds come out). They're written into your world library next to w01–w04:
+Build them once (rebuild any time; everything is seeded, so the same worlds come out). They're written to `drivelab/worlds/`, which DriveLab reads by default (`--out` and `--worlds` put them elsewhere):
 
 ```bash
-python ~/detours/drivelab/make_worlds.py --check          # all of them, plus a compile check
-python ~/detours/drivelab/make_worlds.py --only w16 w18   # just some
+python drivelab/make_worlds.py --check          # all of them, plus a compile check
+python drivelab/make_worlds.py --only w16 w18   # just some
 ```
 
 | World | What it is |
@@ -338,7 +387,7 @@ MuJoCo can't simulate sand grains, snow, mud or water, so DriveLab adds them as 
 - **Stream current:** speed along the stream scales with local depth (deeper water flows faster, a standard river-flow rule called Manning's law). It's faster near the surface and slower near the bed, following the standard 1/7 power law. It also pulses (±12 % over 7.3 s, ±6 % over 2.1 s). The HUD shows the current at the robot and how hard it's pushing.
 - **Loose objects** (w09, w13, w18) are normal MuJoCo bodies with real masses and frictions. The HUD counts how many have been knocked more than 5 cm, how many are moving, and how far the furthest went.
 
-**Limits:** these are models, not grains or fluid. There's no slip-sinkage, no splash or bow wave, and no ruts left behind. Worlds marked "physics" above only work in DriveLab: in the organisers' or Stride driver the soft ground is only a picture (the robot drops to the hard layer under it) and water does nothing.
+**Limits:** these are models, not grains or fluid. There's no slip-sinkage, no splash or bow wave, and no ruts left behind. Worlds marked "physics" above only work in DriveLab: in the organisers' own driver the soft ground is only a picture (the robot drops to the hard layer under it) and water does nothing.
 
 ## Output
 

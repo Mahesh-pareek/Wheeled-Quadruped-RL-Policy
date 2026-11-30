@@ -30,8 +30,8 @@ drivelab_bundle/
   an existing environment that other work depends on; when unsure, create a new env.
 - The world files include the robot by a relative path (`../../xterra_loco/...`), so they
   **must** sit in `<repo>/testbench/scenes/`, not anywhere else.
-- **Pass the user's own paths as arguments.** DriveLab's defaults (`~/detours/...`) are the
-  author's paths and won't exist on this machine.
+- **Pass the user's own paths as arguments** (`--repo`, `--worlds`, `--policy`), as the steps
+  below do. DriveLab's defaults assume it sits inside the repo, which isn't the case here.
 
 ## Setup steps
 

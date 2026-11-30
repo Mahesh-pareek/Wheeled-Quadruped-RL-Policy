@@ -12,10 +12,10 @@ Rendering happens in the BROWSER (three.js, WebGL): the server streams only stat
 JSON over Server-Sent Events), never images. That keeps the laptop CPU on physics and lets a
 phone on the same Wi-Fi drive and watch at full frame rate.
 
-    conda activate dhav_final
-    python ~/detours/drivelab/drivelab.py --policy ~/detours/sub200/submission/final.pt
+    python drivelab/drivelab.py                                  # drives submission/final.pt
+    python drivelab/drivelab.py --policy path/to/final.pt        # any other policy
 
-then open the printed URLs (laptop: http://127.0.0.1:8770, phone: http://<laptop-ip>:8770).
+Run it from the repo root (or pass --repo). Then open the printed URLs (laptop: http://127.0.0.1:8770, phone: http://<laptop-ip>:8770).
 """
 
 from __future__ import annotations
@@ -41,7 +41,13 @@ from urllib.parse import parse_qs, urlparse
 
 import numpy as np
 
+# The organisers' script picks MUJOCO_GL=egl when there is no DISPLAY, and EGL does not exist on macOS.
+# Choose glfw there before mujoco is imported. An explicit MUJOCO_GL still wins.
+if sys.platform == "darwin":
+    os.environ.setdefault("MUJOCO_GL", "glfw")
+
 HERE = Path(__file__).resolve().parent
+REPO = HERE.parent
 sys.path.insert(0, str(HERE))
 from events import KINDS, EventLog, SelfCollisionDetector, TiltDetector  # noqa: E402
 from jointlog import JointLimitLog, TorqueHold  # noqa: E402
@@ -412,8 +418,6 @@ class Sim:
         R = self.smod._rot_from_quat(d.xquat[self.base_id])
         yaw = math.atan2(R[1, 0], R[0, 0])
         c, s = math.cos(yaw), math.sin(yaw)
-        Rz = np.array([[c, -s, 0.0], [s, c, 0.0], [0.0, 0.0, 1.0]])
-        Rhb = Rz.T @ R                                    # body vector -> heading frame
         o = d.xpos[self.base_id]
 
         def h(p):
@@ -508,7 +512,7 @@ class Sim:
                 "max_speed": round(float(vel.max()), 2)}
 
     def contacts(self):
-        m, d = self.model, self.data
+        d = self.data
         wheel_down = [False] * 4
         illegal = selfc = 0
         wheel_list = list(np.where(self.wheel_geom)[0])
@@ -1239,11 +1243,13 @@ def make_handler(lab: Lab, vendor_local: bool):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--policy", required=True, help="final.pt (deploy.yaml must sit next to it)")
-    ap.add_argument("--repo", default="~/detours/final_sub/xterra_final_submission",
-                    help="organisers' repo whose scripts/sim2sim_mujoco_dhav1w.py defines the physics")
-    ap.add_argument("--worlds", nargs="*", default=["~/detours/stride_v2/testbench/scenes"],
-                    help="folders with world .xml files (your testbench library)")
+    ap.add_argument("--repo", default=str(REPO),
+                    help="organisers' repo whose scripts/sim2sim_mujoco_dhav1w.py defines the physics "
+                         "(default: the repo this folder sits in)")
+    ap.add_argument("--policy", default=None,
+                    help="final.pt, with deploy.yaml next to it (default: <repo>/submission/final.pt)")
+    ap.add_argument("--worlds", nargs="*", default=[str(HERE / "worlds")],
+                    help="folders with world .xml files, built by make_worlds.py (default: drivelab/worlds)")
     ap.add_argument("--world", default="flat (organisers)")
     ap.add_argument("--payload", type=float, default=0.0, help="payload mass [kg] (with no --payload-type: rigid)")
     ap.add_argument("--payload-type", default=None, choices=list(plmod.TYPES), help="see payload.py")
@@ -1261,6 +1267,7 @@ def main():
     ap.add_argument("--mesh-cell", type=float, default=0.004,
                     help="mesh simplification grid for the browser [m]; 0 = full detail")
     a = ap.parse_args()
+    a.policy = a.policy or str(Path(a.repo).expanduser() / "submission" / "final.pt")
 
     vendor_local = fetch_vendor()
     lab = Lab(a)

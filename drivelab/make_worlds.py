@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """DriveLab world library generator (w05..w18). Everything is seeded and reproducible.
 
-    python ~/detours/drivelab/make_worlds.py --check            # build all, compile-check with mujoco
-    python ~/detours/drivelab/make_worlds.py --only w16 w18     # just some (prefix match)
-    python ~/detours/drivelab/make_worlds.py --list
+    python drivelab/make_worlds.py --check            # build all, compile-check with mujoco
+    python drivelab/make_worlds.py --only w16 w18     # just some (prefix match)
+    python drivelab/make_worlds.py --list
 
-Writes into ~/detours/stride_v2/testbench/scenes/ (next to w01..w04), so DriveLab lists them.
+Writes into drivelab/worlds/ (DriveLab's default worlds folder), so DriveLab lists them.
 Robot spawns at the origin facing +x in every world.
 
   w05_beach            dry / wet / soft sand with dunes                      [media: sand]
@@ -45,6 +45,8 @@ from pathlib import Path
 from xml.sax.saxutils import quoteattr
 
 import numpy as np
+
+HERE = Path(__file__).resolve().parent
 
 RES = 0.05     # default heightfield grid [m]
 
@@ -158,7 +160,7 @@ def merged_tiles(mat, x0, y0, cell, materials, z_top=0.0, thick=0.1, prefix="til
 def beach(seed, robot, meshes):
     rng = np.random.default_rng(seed)
     ph = rng.uniform(0, 2 * math.pi, 6)
-    X0, X1, HY = 2.0, 62.0, 4.0
+    X0, HY = 2.0, 4.0
     zones = [(2.0, 22.0, "dry_sand", "dry loose sand", "0.86 0.76 0.55 1"),
              (22.0, 37.0, "wet_sand", "wet packed sand", "0.58 0.50 0.37 1"),
              (37.0, 62.0, "soft_sand", "soft deep sand", "0.93 0.84 0.64 1")]
@@ -794,8 +796,9 @@ WORLDS = [("w05_beach", beach), ("w06_puddles", puddles), ("w07_banked_uturn", b
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--out", default="~/detours/stride_v2/testbench/scenes")
-    ap.add_argument("--robot-xml", default="~/detours/stride_v2/xterra_loco/mjlab/assets/dhav1w/xmls/dhav1w.xml")
+    ap.add_argument("--out", default=str(HERE / "worlds"), help="where to write the world .xml files")
+    ap.add_argument("--robot-xml", default=str(HERE.parent / "xterra_loco/mjlab/assets/dhav1w/xmls/dhav1w.xml"),
+                    help="robot model the worlds include (default: the one in this repo)")
     ap.add_argument("--only", nargs="*", help="world name prefixes, e.g. w16 w18")
     ap.add_argument("--seed", type=int, default=5)
     ap.add_argument("--list", action="store_true")

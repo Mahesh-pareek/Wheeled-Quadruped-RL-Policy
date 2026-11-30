@@ -4,18 +4,17 @@
 For each session's telemetry.csv, every (speed, applied torque) pair is tested against the DC-motor
 envelope, the region the motor can deliver. The pair is tested twice:
   dq_*          the joint speed in the "dq" column
-  dq_at_clip_*  the speed the torque was actually clipped at (logged since the 16 Nov updates)
+  dq_at_clip_*  the speed the torque was actually clipped at (logged by current DriveLab)
 The applied torque is clipped at dq_at_clip, so that pairing is always inside, with 0 violations. If
-dq_* is from another moment, as in sessions before update 5 where it came from the START of the 20 ms
+dq_* is from another moment, as in old sessions where it came from the START of the 20 ms
 step, the dq_* pairing falls outside the envelope and |dq - dq_at_clip| is large.
 
-    python ~/detours/drivelab/tools/check_timing.py                 # newest 6 sessions
-    python ~/detours/drivelab/tools/check_timing.py <session dir> ...
+    python drivelab/tools/check_timing.py                 # newest 6 sessions
+    python drivelab/tools/check_timing.py <session dir> ...
 """
 import csv
 import glob
 import os
-import statistics
 import sys
 
 SAT = {"hip": (40.0, 19.0315), "thigh": (40.0, 19.0315), "calf": (80.0, 9.5157), "wheel": (14.0, 45.0)}
@@ -48,7 +47,7 @@ def check(path):
     name = os.path.basename(os.path.dirname(path))
     print(f"\n{name}  ({len(rows)} steps, {len(moving)} while driving)")
     if not has_clip:
-        return print("  (no dq_at_clip_* columns: recorded before the 16 Nov updates)")
+        return print("  (no dq_at_clip_* columns: recorded by an older DriveLab)")
     if not moving:
         return print("  (robot never drove faster than 0.3 m/s: nothing to compare)")
     calves = [j for j in joints if "calf" in j]
@@ -63,12 +62,12 @@ def check(path):
           f"  worst {max(ex_dq):6.1f} N·m beyond the edge")
     print(f"  points outside envelope, speed = dq_at_clip_* : {n_out_cl:6d} ({100 * n_out_cl / len(ex_cl):.2f} %)"
           f"  worst {max(ex_cl):6.1f} N·m")
-    verdict = ("dq_* is from a DIFFERENT moment than the torque (start of the 20 ms step: recorded before update 5)"
-               if p50 > 0.3 else "dq_* and the torque are from the same moment (within 0.5 ms: update 5 or later)")
+    verdict = ("dq_* is from a DIFFERENT moment than the torque (start of the 20 ms step: an older DriveLab)"
+               if p50 > 0.3 else "dq_* and the torque are from the same moment (within 0.5 ms)")
     print(f"  -> {verdict}")
 
 
-paths = sys.argv[1:] or sorted(glob.glob(os.path.expanduser("~/detours/drivelab/logs/*/telemetry.csv")),
+paths = sys.argv[1:] or sorted(glob.glob(os.path.join(os.path.dirname(__file__), "..", "logs", "*", "telemetry.csv")),
                                key=os.path.getmtime)[-6:]
 for p in paths:
     p = os.path.expanduser(p)
