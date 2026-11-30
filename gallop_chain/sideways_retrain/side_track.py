@@ -22,6 +22,13 @@ with sidetracking"). No-op unless XTY_W or XTY_ENVS is set, so the original reci
                  keep the stage's stock weight (factor stock / XTY_W). Every sideways lineage learned to roll on its wheels at
                  low commands from it17_a on (vy = 0 exactly earns the full raised reward); the original chain does not.
 
+  XTY_W_ROLL=<w>, XTY_W_ROLLTRK=<w>, XTY_ROLL_VX=<v>  (28 Nov 19:00, user: no stepping at 2 m/s, roll up to ~3 m/s) in the
+                 roll band (forward command |vx| <= v, fading out by v + 0.5): roll_air = any wheel off the ground (air time
+                 / 40 ms, mean of 4), roll_track = |vx - cmd| (A4 rolled but stalled at 1.62 under a 2 m/s command).
+  XTY_ROLL_VY_FREE=<v>  (28 Nov 17:10) roll_air x (1 - |vy cmd| / v): v1 rolled but lost sideways tracking (2+0.3 -> vy 0.02).
+  XTY_W_HIPBAND=<w>, XTY_HIPBAND_DEG=<deg>  (28 Nov) hip_band = sum over the 4 hip side joints of
+                 clamp((|q - q_default| - band) / 10 deg, 0, 2)^2: free inside +-band, quadratic outside (same as gate.py).
+
 The command edit wraps the runtime term that the env's twist cfg builds (instance-level, after its own resample and
 ACS), so it works whatever command class a stage uses.
 """
@@ -36,6 +43,12 @@ W_HIP = os.environ.get("XTY_W_HIP")
 VSCALE = os.environ.get("XTY_VSCALE")
 HIP_CLIP = os.environ.get("XTY_HIP_CLIP_DEG")
 STOCK_STRAIGHT = os.environ.get("XTY_STOCK_STRAIGHT", "0") == "1"
+W_HIPBAND = float(os.environ.get("XTY_W_HIPBAND", "0"))
+HIPBAND_DEG = float(os.environ.get("XTY_HIPBAND_DEG", "20"))
+W_ROLL = float(os.environ.get("XTY_W_ROLL", "0"))         # 28 Nov 19:00 (user: "i dont want stepping on 2 m/s", roll up to ~3)
+W_ROLLTRK = float(os.environ.get("XTY_W_ROLLTRK", "0"))
+ROLL_VX = float(os.environ.get("XTY_ROLL_VX", "3.0"))
+ROLL_VY_FREE = float(os.environ.get("XTY_ROLL_VY_FREE", "0"))   # 28 Nov 17:10: roll_air fades out with |vy cmd| (0 = off)
 
 
 def vy_scale(cmd_vx, v0: float, v1: float, smin: float):
@@ -95,6 +108,39 @@ def _wrap_term(term, vy_max):
     return term
 
 
+def hip_band(env, band_deg: float = 20.0):
+    ids = getattr(env, "_xty_hips", None)
+    if ids is None:
+        j, _ = env.scene["robot"].find_joints((".*_hip_joint",))
+        ids = env._xty_hips = torch.as_tensor(j, device=env.device)
+    d = env.scene["robot"].data
+    dev = torch.rad2deg((d.joint_pos[:, ids] - d.default_joint_pos[:, ids]).abs())
+    return torch.square(((dev - band_deg) / 10.0).clamp(min=0.0, max=2.0)).sum(dim=1)
+
+
+def _roll_gate(env, v1: float):
+    """1 for forward commands |vx| <= v1, linear down to 0 at v1 + 0.5 (the roll band)."""
+    vx = env.command_manager.get_command("twist")[:, 0].abs()
+    return ((v1 + 0.5 - vx) / 0.5).clamp(min=0.0, max=1.0)
+
+
+def roll_air(env, v1: float = 3.0, sensor_name: str = "wheels_ground_contact"):
+    """In the roll band: mean over the 4 wheels of clamp(air time / 40 ms, 0, 1), no grace (any lifted wheel costs)."""
+    air = env.scene[sensor_name].data.current_air_time
+    g = _roll_gate(env, v1)
+    if ROLL_VY_FREE > 0:   # the wheels can't move the robot sideways: a sideways command may lift wheels (step) freely
+        vy = env.command_manager.get_command("twist")[:, 1].abs()
+        g = g * (1.0 - (vy / ROLL_VY_FREE).clamp(max=1.0))
+    return g * (air / 0.04).clamp(min=0.0, max=1.0).mean(dim=1)
+
+
+def roll_track(env, v1: float = 3.0):
+    """In the roll band: |forward speed - forward command| (body frame), clamped to 2 m/s."""
+    vx = env.scene["robot"].data.root_link_lin_vel_b[:, 0]
+    cmd = env.command_manager.get_command("twist")[:, 0]
+    return _roll_gate(env, v1) * (vx - cmd).abs().clamp(max=2.0)
+
+
 def hip_clip(cfg):
     import math
     r = math.radians(float(HIP_CLIP))
@@ -133,6 +179,18 @@ def apply(cfg, play: bool = False):
                 raise TypeError(f"XTY_VSCALE: {name} is a class term, not supported")
             t.func = _scaled(t.func, v0, v1, smin)
         print(f"[side_track] sideways weight x1 up to |vx| {v0}, down to x{smin} at {v1}", flush=True)
+    if W_HIPBAND:
+        from mjlab.managers import RewardTermCfg
+        cfg.rewards["xty_hip_band"] = RewardTermCfg(func=hip_band, weight=W_HIPBAND, params={"band_deg": HIPBAND_DEG})
+        print(f"[side_track] hip_band weight {W_HIPBAND}, free band +-{HIPBAND_DEG} deg", flush=True)
+    if W_ROLL or W_ROLLTRK:
+        from mjlab.managers import RewardTermCfg
+        if W_ROLL:
+            cfg.rewards["xty_roll_air"] = RewardTermCfg(func=roll_air, weight=W_ROLL, params={"v1": ROLL_VX})
+        if W_ROLLTRK:
+            cfg.rewards["xty_roll_track"] = RewardTermCfg(func=roll_track, weight=W_ROLLTRK, params={"v1": ROLL_VX})
+        print(f"[side_track] roll band |vx| <= {ROLL_VX} (ramp to {ROLL_VX + 0.5}): wheel-air weight {W_ROLL}, "
+              f"forward-tracking weight {W_ROLLTRK}", flush=True)
     if W_HIP is not None:
         if "joint_deviation_hip" not in cfg.rewards:
             raise KeyError("XTY_W_HIP: this env has no joint_deviation_hip term")

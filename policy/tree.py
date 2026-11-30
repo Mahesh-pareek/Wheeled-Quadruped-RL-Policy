@@ -1,17 +1,18 @@
 """The decision tree of final.pt, assembled from the networks in nets/ and the blocks in blocks.py.
 
 final.pt
-└─ SpeedBands: gallop for 2.5-6.5 m/s (hand-back 2.2 / 6.0), outer elsewhere and for reverse / pose
+└─ Unstick: hole escape (wheels stalled 2 s, body still -> back up 0.8 s, charge with nets/slow_shove.pt) ... off: {"unstick_on": false}
+ └─ SpeedBands: gallop for 2.5-6.5 m/s (hand-back 2.2 / 6.0), outer elsewhere and for reverse / pose
    ├─ gallop ................................................ nets/gallop.pt (sideways-tracking gallop)
-   └─ outer = BrakeRamp > InputClip > SlowOrStride (slow below 2.5, Stride above 3.0, reverse < -0.5, pose)
+   └─ outer = BrakeRamp (6 m/s^2, no span limit) > InputClip > SlowOrStride (slow below 2.5, Stride above 3.0, reverse < -0.5, pose)
       ├─ SlowNet
-      │  ├─ calm .............................................. nets/slow_calm.pt  (sideways-tracking slow net)
+      │  ├─ calm .............................................. nets/slow_calm.pt  (rolling slow net, hips tucked less)
       │  └─ shove, only while the gyro reports a shove ......... nets/slow_shove.pt (hh400)
       └─ StrideRetry > StrideV3
          ├─ base = PoseControl
          │  ├─ nominal (below terrain_low, reverse) ............ nets/gallop.pt (stride_nominal_net)
          │  └─ pose (crouch / pitch / roll commands) ........... nets/stride_pose.pt
-         ├─ robust (terrain_low .. terrain_high and up) ........ nets/stride_robust.pt
+         ├─ robust (terrain_low .. terrain_high and up) ........ nets/stride_robust.pt (robust recipe from the gallop)
          ├─ sprint (blended in from 7 to 7.5 m/s; gate off) .... nets/stride_sprint.pt (gallop sprint, calf free)
          ├─ recovery (off: recovery_confidence_threshold -1) ... nets/stride_recovery.pt
          ├─ sprint confidence (min of these; unused, gate off) . nets/stride_sprint_conf_*.pt
@@ -31,7 +32,7 @@ import torch
 import yaml
 
 from blocks import (BrakeRamp, Clamp, InputClip, PoseControl, SlowNet, SlowOrStride, SpeedBands, StrideRetry,
-                    StrideV3, input_clip_ranges)
+                    StrideV3, Unstick, input_clip_ranges)
 
 SETTINGS = {
     "slow_net": {"on_lo": 1.4, "on_hi": 2.2, "roll_k": 0.7, "hold_s": 1.0, "in_s": 0.1, "out_s": 0.4},
@@ -45,9 +46,11 @@ SETTINGS = {
     "stride_grip": [0, 1, 2],            # which grip classifiers are used (their minimum)
     "stride_retry": {"warmup": 75, "retry_s": 1.5},
     "slow_or_stride": {"sw_lo": 2.5, "sw_hi": 3.0, "fade_s": 0.2, "wheel_gain": 2.0, "decay": 3.0, "rev_min": -0.5},
-    "brake_ramp": {"decel": 3.0, "span": 2.4, "gate": 2.5},
+    "brake_ramp": {"decel": 6.0, "span": 99.0, "gate": 2.5},   # version 3: decel 3.0, span 2.4 (one-step drop to cmd + 2.4)
     "speed_bands": {"lo_up": 2.5, "lo_dn": 2.2, "hi_up": 6.5, "hi_dn": 6.0, "decel": 3.0, "fade_s": 0.2},
     "stride_nominal_net": "gallop",      # the net in Stride's nominal slot ("stride_nominal" = Stride v2's control actor)
+    "unstick_on": True,                  # False: no hole escape (version 3)
+    "unstick": {"stuck_s": 2.0, "calm_w": 0.5},
     "clamp_on": False,                   # True: wrap the tree in Clamp
     "clamp": {"cap": 1.0, "wheel_cap": 0.9},
 }
@@ -75,6 +78,8 @@ def build(nets: Path, deploy: Dict, consts: Dict, over: Dict = None) -> torch.nn
     vx = deploy["twist_command"]["lin_vel_x"]
     outer = BrakeRamp(InputClip(router, **input_clip_ranges(deploy)), float(vx[0]), float(vx[1]), **s["brake_ramp"])
     bands = SpeedBands(outer, L("gallop"), **s["speed_bands"])
+    if s["unstick_on"]:
+        bands = Unstick(bands, L("slow_shove"), **s["unstick"])
     if not s["clamp_on"]:
         return bands.eval()
     return Clamp(bands, consts, **s["clamp"]).eval()
