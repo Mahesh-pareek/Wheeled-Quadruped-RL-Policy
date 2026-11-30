@@ -7,3 +7,4 @@ To get only this branch: `git clone --branch iteration_report --single-branch --
 | Report | Policy |
 |---|---|
 | [pr44_e168844_01dec](pr44_e168844_01dec/README.md) | PR #44, commit `e168844`, tested 1 December 2026 |
+| [pr28_ce57ef0_01dec](pr28_ce57ef0_01dec/README.md) | PR #28, commit `ce57ef0`, tested 1 December 2026 (same 5,820 cases as PR #44) |
