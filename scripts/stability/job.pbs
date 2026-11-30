@@ -1,0 +1,19 @@
+#!/bin/bash
+#PBS -S /bin/bash
+#PBS -l select=1:ncpus=16:ngpus=1
+# One arm on one net: S14 -> S15 -> S16 in order on one GPU. qsub -v: STAB_BUNDLE, XT_BUNDLE, ARM, NET, MODE (run|smoke).
+# Queue, walltime, -P, -N, -o come from launch.sh. Submitting it again continues where it stopped (finished stages are
+# skipped, an interrupted stage resumes its own run).
+set -uo pipefail
+module load Apptainer/1.4.5 2>/dev/null || true
+echo "[job] $(hostname) $(date -Is) arm=$ARM net=$NET mode=${MODE:-run}"
+nvidia-smi --query-gpu=name,memory.total --format=csv,noheader
+W="$STAB_BUNDLE/scripts/stability/container.sh"
+rc=0
+for STG in S14 S15 S16; do
+  t0=$(date +%s)
+  "$W" bash scripts/stability/stage.sh "$ARM" "$NET" "$STG" "${MODE:-run}" cuda:0 || { rc=$?; echo "[job] $STG failed ($rc)"; break; }
+  echo "[job] $STG took $(( $(date +%s) - t0 )) s"
+done
+echo "[job] $(date -Is) exit $rc"
+exit $rc
