@@ -1,0 +1,7 @@
+{
+ "stride": {
+  "threshold": 0.0,
+  "recovery_confidence_threshold": 0.0,
+  "sprint_rise": 0.02
+ }
+}

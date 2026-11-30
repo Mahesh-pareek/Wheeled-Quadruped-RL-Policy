@@ -62,6 +62,7 @@ Each cell is safe cases out of 21 and score: mean achieved speed in m/s, with un
 | #35 | 21 · **6.07** | 19 · 4.33 | 21 · 5.87 | 15 · 3.61 | 76/84 | 3.61 | **13.43 s** |
 | #28 | 18 · 4.42 | 16 · 3.09 | 19 · 4.51 | 18 · 3.49 | 71/84 | 3.09 | 17.71 s |
 | #37 | 17 · 3.91 | 15 · 3.25 | 20 · 4.50 | 17 · 3.65 | 69/84 | 3.25 | 19.62 s |
+| H2p1r3 (added 30 Nov, `candidates/H2p1r3/`) | 21 · 5.39 | 21 · 5.04 | 21 · 5.68 | 21 · 5.08 | **84/84** | **5.04** | 16.61 s |
 
 - Every unsafe case is a leg-on-leg collision. The one fall in this report (tilt over 70°) is in the delay sweep below.
 - **#35** is safe on realistic sensing. Under hard sensing it collides on marble (three dashes and the full stop), wet patches, the grip drop and the curb, with tilt up to 48°.
@@ -70,6 +71,18 @@ Each cell is safe cases out of 21 and score: mean achieved speed in m/s, with un
 - Every candidate drifts 8–31 m sideways over the flat dash, so drift is not used for ranking here.
 
 The per-case data is in `results/g2/<tag>__<preset>_M1_s<seed>/summary.csv`, and `results/g2/readout.txt` has all runs.
+
+## Rendering the unsafe cases
+
+The per-step time series were not kept, so a video comes from re-running the case. `tools/render_unsafe.py` reads every `summary.csv`, cuts `real.json` down to that run's unsafe cases (44 across all runs; H2p1r3 and the #28 stability alternative have none), re-runs them through `g2.sh` with `--video`, and checks each re-run gives G2's verdict again (safety, fall time, failure reasons and peak tilt).
+
+```bash
+export P=<workspace>/pull_requests BT=<PR #32 arena/version-1 checkout> PY=<venv>/bin/python
+python3 tools/render_unsafe.py --list              # every unsafe case, per run
+python3 tools/render_unsafe.py pr35__hard pr36     # re-run and render: a run-name substring per filter
+```
+
+Videos land in `renders/<run>/cases/<case>/media/rollout.mp4` (ignored by git). Case seeds are `sha256(base_seed:scenario_id:trial)`, so the cut-down suite keeps G2's seeds. Checked on the Mac: #36's real seed-7 curb case re-ran with seed 272167837, the same self-collision and the same 8.80° tilt, in 8 s. A line reading `DIFFERS from G2` means the machine does not reproduce G2 bit for bit (the cluster container does not). On macOS the renderer needs a logged-in desktop Terminal.
 
 ## Why #35 fails under hard sensing: loop latency
 
@@ -104,7 +117,7 @@ This sweep is one seed on six marble and wet cases: it shows the trend, not a fu
 ```bash
 export P=<workspace>/pull_requests          # PR-NN/source/tree, extracted from each pinned snapshot
 export BT=<PR #32 arena/version-1 checkout> PY=<venv>/bin/python
-tools/g2.sh real 42 pr35 pr37 pr36 pr28 pr28alt   # also: hard 42, real 7, hard 7
+tools/g2.sh real 42 pr35 pr37 pr36 pr28 pr28alt h2p1r3   # also: hard 42, real 7, hard 7
 tools/ablate.sh 7 && tools/delay_sweep.sh 7
 python3 tools/readout.py results/g2
 $PY -s tools/g0_timing.py results/g0/run.json pr35=$P/PR-35/source/tree/submission/final.pt ...
