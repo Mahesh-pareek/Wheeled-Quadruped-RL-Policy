@@ -50,6 +50,7 @@ step only updates its heading filter; `policy/eqcheck.py` checks that a rebuilt 
 | `gallop_chain/` | how the gallop was trained: `stages/01_…` to `17_…` (04-17 with sideways tracking, whose code is in `sideways_retrain/`), one folder per stage with its checkpoint, `params/`, `STAGE.md` and, where the code differed, `code.patch`; `legs_only_trainer/` (the legs-only trainer of stages 01-03, wheels held still) |
 | `outer_policy_training/` | how the outer policy (slow net + Stride v3) was trained and chosen; treat it as its own repo root for the commands in its documents (see below) |
 | `iterations/` | training code of the gallop chain, one folder per experiment ([`iterations/README.md`](iterations/README.md)) |
+| `realism_backtest/` | the back-tester with the robot's real sensing and motors (Mahony filter, delays, hardware noise, measured leg curve), the 21-case safety suite and the 13-case yaw and lateral suite, a run script and the results per policy ([`README.md`](realism_backtest/README.md)) |
 | `scripts/` | starter scripts (training, evaluation, `sim2sim_mujoco_dhav1w.py`, `export_final.py`), `chain/chain_stage.sh` (the driver of every chain stage), `restore_copies.sh` |
 | `xterra_loco/` | the starter code: robot model (`mjlab/assets/dhav1w/`), runner, task configs, rewards, terrains |
 | `COPIES.tsv` | files stored once: each removed copy, its sha256 and the file it equals |
