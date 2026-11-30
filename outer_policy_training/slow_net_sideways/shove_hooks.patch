@@ -1,0 +1,100 @@
+diff --git a/iterations/hard_conditions.py b/iterations/hard_conditions.py
+--- a/iterations/hard_conditions.py
++++ b/iterations/hard_conditions.py
+@@ -22,6 +22,10 @@
+   XTH_LOWGRIP_RANGE default 0.05:0.30
+   XTH_W_SIDECOLL    contact penalty weight for FL|RL and FR|RR wheel contact             e.g. -5
+   XTH_W_SIDECLEAR   weight of side_wheel_clearance (same-side wheel centres < 0.22 m)    e.g. -1
++  XTH_SHOVE         force shoves like the arena's: every XTH_SHOVE_EVERY s (default 2:4) a horizontal force of
++                    XTH_SHOVE N (min:max magnitude, random heading, 2/3 of them sideways +-30 deg) held for
++                    XTH_SHOVE_DUR s (default 0.1:0.2) at a point 0.15 m up and +-0.15 m fore/aft of the trunk
++                    origin (the gallop chain's force-shove event, for the slow net)           e.g. 150:350
+   XTH_HEAVY         share of the payload envs that get a HEAVY CORNER payload at each payload redraw
+                     instead of the stock draw: XTH_HEAVY_KG (5..10 kg in 5 bins) at a random corner
+                     +-XTH_HEAVY_XY (5..7 cm) in x and y, XTH_HEAVY_Z (10..24 cm) up, with the trunk COM
+@@ -48,6 +52,9 @@
+ LOWGRIP_RANGE = tuple(float(x) for x in E("XTH_LOWGRIP_RANGE", "0.05:0.30").split(":"))
+ W_SIDECOLL = float(E("XTH_W_SIDECOLL", "0"))
+ W_SIDECLEAR = float(E("XTH_W_SIDECLEAR", "0"))
++SHOVE = tuple(float(x) for x in E("XTH_SHOVE", "0:0").split(":"))
++SHOVE_DUR = tuple(float(x) for x in E("XTH_SHOVE_DUR", "0.1:0.2").split(":"))
++SHOVE_EVERY = tuple(float(x) for x in E("XTH_SHOVE_EVERY", "2:4").split(":"))
+ HEAVY = float(E("XTH_HEAVY", "0"))
+ HEAVY_KG = tuple(float(x) for x in E("XTH_HEAVY_KG", "5:6.25:7.5:8.75:10").split(":"))
+ HEAVY_XY = tuple(float(x) for x in E("XTH_HEAVY_XY", "0.05:0.07").split(":"))
+@@ -115,8 +122,65 @@
+                            t3_range=(f * heavy_z[0], f * heavy_z[1]), **extra)
+ 
+ 
++class shove_impulse:
++    """Step event: per-env force shoves on the trunk (XTH_SHOVE). Writes the wrench with
++    write_external_wrench_to_sim and clears it when the shove ends; torque = offset x force (world frame)."""
++
++    def __init__(self, cfg, env):
++        from mjlab.managers import SceneEntityCfg
++        ac = SceneEntityCfg("robot", body_names=("base",))
++        ac.resolve(env.scene)
++        self.asset, self.body_ids = env.scene["robot"], ac.body_ids
++        n, d = env.num_envs, env.device
++        self.dt, self.n, self.dev = env.step_dt, n, d
++        self.left = torch.zeros(n, device=d)
++        self.wait = torch.empty(n, device=d).uniform_(*SHOVE_EVERY)
++        self.on = torch.zeros(n, dtype=torch.bool, device=d)
++
++    def reset(self, env_ids=None):
++        if env_ids is None:
++            env_ids = torch.arange(self.n, device=self.dev)
++        ids = env_ids[self.on[env_ids]]
++        if len(ids):
++            z = torch.zeros(len(ids), len(self.body_ids), 3, device=self.dev)
++            self.asset.write_external_wrench_to_sim(z, z, env_ids=ids, body_ids=self.body_ids)
++        self.on[env_ids] = False
++        self.left[env_ids] = 0.0
++        self.wait[env_ids] = torch.empty(len(env_ids), device=self.dev).uniform_(*SHOVE_EVERY)
++
++    def __call__(self, env, env_ids, **kw):
++        d = self.dev
++        self.left[self.on] -= self.dt
++        done = self.on & (self.left <= 0)
++        if done.any():
++            ids = done.nonzero(as_tuple=False).squeeze(-1)
++            z = torch.zeros(len(ids), len(self.body_ids), 3, device=d)
++            self.asset.write_external_wrench_to_sim(z, z, env_ids=ids, body_ids=self.body_ids)
++            self.on[ids] = False
++            self.wait[ids] = torch.empty(len(ids), device=d).uniform_(*SHOVE_EVERY)
++        self.wait[~self.on] -= self.dt
++        go = (~self.on) & (self.wait <= 0)
++        if not go.any():
++            return
++        ids = go.nonzero(as_tuple=False).squeeze(-1); k = len(ids)
++        from mjlab.utils.lab_api.math import quat_apply, yaw_quat
++        q = yaw_quat(self.asset.data.root_link_quat_w[ids])
++        side = torch.rand(k, device=d) < 2.0 / 3.0
++        ang = torch.where(side, torch.sign(torch.rand(k, device=d) - 0.5) * 1.5708, torch.zeros(k, device=d))
++        ang = ang + torch.where(side, (torch.rand(k, device=d) - 0.5) * 1.0472, torch.rand(k, device=d) * 6.2832)
++        mag = torch.empty(k, device=d).uniform_(*SHOVE)
++        f_b = torch.stack([mag * torch.cos(ang), mag * torch.sin(ang), torch.zeros(k, device=d)], -1)
++        off_b = torch.stack([torch.sign(torch.rand(k, device=d) - 0.5) * 0.15, torch.zeros(k, device=d),
++                             torch.full((k,), 0.15, device=d)], -1)
++        f_w, off_w = quat_apply(q, f_b), quat_apply(self.asset.data.root_link_quat_w[ids], off_b)
++        tq = torch.cross(off_w, f_w, dim=-1)
++        self.asset.write_external_wrench_to_sim(f_w[:, None, :], tq[:, None, :], env_ids=ids, body_ids=self.body_ids)
++        self.left[ids] = torch.empty(k, device=d).uniform_(*SHOVE_DUR)
++        self.on[ids] = True
++
++
+ def active() -> bool:
+-    return any((STAIRS, DROP, MOTOR_MIN, LOWGRIP, W_SIDECOLL, W_SIDECLEAR, HEAVY))
++    return any((STAIRS, DROP, MOTOR_MIN, LOWGRIP, W_SIDECOLL, W_SIDECLEAR, HEAVY, SHOVE[1]))
+ 
+ 
+ def apply(cfg, play: bool = False):
+@@ -175,6 +239,8 @@
+     if MOTOR_MIN:
+         cfg.events["motor_strength"] = EventTermCfg(
+             func=r22.motor_strength, mode="reset", params={"scale_range": (MOTOR_MIN, 1.0)})
++    if SHOVE[1] > 0:  # force shoves (XTH_SHOVE)
++        cfg.events["shove_impulse"] = EventTermCfg(func=shove_impulse, mode="step", params={})
+     if LOWGRIP:
+         cfg.events["low_grip"] = EventTermCfg(
+             func=low_grip, mode="reset", params={"share": LOWGRIP, "low_range": LOWGRIP_RANGE})

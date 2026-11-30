@@ -2,7 +2,7 @@
 
 Stride v3's sprint recipe (fast profile, 2.5 ms physics, decimation 8, speed cap 9.5, 1024 envs, teacher anchor 0.02) started from the sideways gallop instead of Stride's own control actor. Half the worlds use the measured leg-actuator curve.
 
-- **Parent:** a gain-12 export of `submission/final_weights.pt` (sideways gallop stage 13) (`python scripts/stride_control/export.py --gain 12 --tau-i 4 --symmetry 0`, the warm-start procedure Stride v3 used for its own actors)
+- **Parent:** a gain-12 export of `gallop_chain/stages/13_pushes_1p6_exported_gallop/model_2400.pt` (sideways gallop stage 13) (`python scripts/stride_control/export.py --gain 12 --tau-i 4 --symmetry 0`, the warm-start procedure Stride v3 used for its own actors)
 - **Code:** `outer_policy_training/stride_v3/` + `outer_policy_training/gallop_sprint/code.patch` (apply from the repo root with `git apply --directory=outer_policy_training/stride_v3 outer_policy_training/gallop_sprint/code.patch`; it adds the measured-motor mix, gate terms, self-clearance, shove/gallop modules, the calf switch and `gate_stage.sh`)
 - **Driver:** `bash gate_stage.sh warm 600 1024 cuda:0` with the knobs below, picked `model_599`
 - **Run folder:** `2026-11-28_19-17-56_AT_sprint_skp16_s1_warm`
