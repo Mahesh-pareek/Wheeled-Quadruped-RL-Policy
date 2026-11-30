@@ -10,14 +10,16 @@ reset() resets the block and its children.
     SlowNet      calm net, plus a shove net that drives only while the gyro reports a shove
     StrideV3     Stride v3's arbitration over its own nets (pose control + robust/sprint/recovery experts)
     StrideRetry  Stride v3 with a 75-step warm-up and a 1.5 s sprint retry
-    SlowOrStride slow net below 2.0 m/s, Stride above 2.5 m/s; Stride always for reverse < -0.5 and pose commands
+    SlowOrStride slow net at or below 3.05 m/s, Stride from 3.5 m/s (tree.py settings); Stride always for reverse < -0.5 and pose commands
     InputClip    clips every input to the deploy ranges
     BrakeRamp    a brake that starts above 2.5 m/s lowers the forward command at <= decel m/s^2 (6 in this build)
-    SpeedBands   gallop between 1.5 and 6.5 m/s, the rest (the "outer" policy) elsewhere
+    SpeedBands   gallop between 3.05 and 6.5 m/s (tree.py settings), the rest (the "outer" policy) elsewhere
+    HeadHold     heading and sideways hold with no leak, added to the turn command from 0.5 to 7.25 m/s
     Unstick      hole escape: when the wheels stall under a forward command with the body still, back up, then
                  charge with the shove net until the wheels turn freely
     TiltFix      replaces the projected-gravity frames with a learned tilt estimate (nets/tilt_est.pt, a small GRU that
                  corrects the IMU filter's tilt from the observation history), blended in over a forward-command band
+    RiseRamp     a rising forward command climbs at 2.5 m/s^2 to 3 m/s and holds 0.5 s before going on
     GyroCal      standstill gyro-bias calibration: averages the gyro while the robot stands still and subtracts it
     Clamp        moves each leg's PD target so its torque fits the measured actuator curve; feeds the inner
                  policy its own raw past actions

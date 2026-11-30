@@ -52,7 +52,8 @@ charges with the new shove net).
 - **Internal state:** heading filters in every actor, the tilt estimator's GRU state, the gyro bias, the heading hold's
   integrals, the ramp and the switching blocks' timers, so `final.pt` must be called once per control step. `reset()`
   resets all of it except the gyro bias, which carries over between episodes like a calibration.
-- **Size:** 3,298,070 parameters, 10.7 MB (v4: 3.32 M, 13.5 MB).
+- **Size:** 2,583,542 parameters stored, 10.7 MB (v4: 3.32 M, 13.5 MB). The gallop and the shove net each fill two
+  slots and share their weights; counted once per slot, the tree has 3,298,070.
 
 **Why `deploy.yaml` differs from the gallop run's.** `final.pt` is a tree of 11 networks behind one contract, the
 stock deploy observation, as in v3 and v4; `policy/build.py` copies `submission/deploy.yaml` unchanged. v4 was in the

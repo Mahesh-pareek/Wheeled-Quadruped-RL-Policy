@@ -67,7 +67,7 @@ def main():
     out = Path(a.out); out.mkdir(parents=True, exist_ok=True)
     m.save(str(out / "final_debug.pt")); strip(out / "final_debug.pt", out / "final.pt"); (out / "final_debug.pt").unlink()
     shutil.copy(ROOT / "submission/deploy.yaml", out / "deploy.yaml")
-    n = sum(p.numel() for p in m.parameters())
+    n = sum({p.data_ptr(): p.numel() for p in m.parameters()}.values())   # shared weights (tree.L) counted once
     print(f"built {out / 'final.pt'}: {n:,} parameters, variant {a.variant}")
     if a.check:
         print(f"max action difference vs {a.check} over 3,072 stateful steps: "
