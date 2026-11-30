@@ -9,6 +9,8 @@ final.pt
     └─ Unstick: hole escape (wheels stalled 2 s, body still -> back up 0.8 s, charge with nets/slow_shove.pt) ... off: {"unstick_on": false}
      └─ HeadHold: no-leak heading + lateral hold on the turn command up to 7.25 m/s, released after a shove ... off: {"head_hold_on": false}
       └─ SpeedBands: gallop for 3.05-6.5 m/s (hand-back 2.8 / 6.0), outer elsewhere and for reverse / pose; turn in place on the gallop
+         steep uphill (ground slope from body pitch + wheel positions): body held parallel to the ramp below 3.5 m/s,
+         gallop from 12 deg with a forward command of at least 2 m/s ... off: {"speed_bands": {"slope_on_deg": 99, "level_lo_deg": 99}}
        ├─ gallop ................................................ nets/gallop.pt (gallop chain stage 17)
        └─ outer = BrakeRamp (6 m/s^2, no span limit) > InputClip > SlowOrStride (slow below 3.05, Stride above 3.5, reverse < -0.5, pose)
           ├─ SlowNet
@@ -57,7 +59,11 @@ SETTINGS = {
     "slow_or_stride": {"sw_lo": 3.05, "sw_hi": 3.5, "fade_s": 0.2, "wheel_gain": 2.0, "decay": 3.0, "rev_min": -0.5},
     "brake_ramp": {"decel": 6.0, "span": 99.0, "gate": 2.5},   # version 3: decel 3.0, span 2.4 (one-step drop to cmd + 2.4)
     "speed_bands": {"lo_up": 3.05, "lo_dn": 2.8, "hi_up": 6.5, "hi_dn": 6.0, "decel": 2.0, "fade_s": 0.2,
-                    "turn_wz": 0.3, "turn_vx": 0.5, "turn_ki": 1.5, "turn_max": 1.5, "turn_hold_s": 0.3},   # turn in place on the gallop
+                    "turn_wz": 0.3, "turn_vx": 0.5, "turn_ki": 1.5, "turn_max": 1.5, "turn_hold_s": 0.3,   # turn in place on the gallop
+                    # steep climbs: ground slope from body pitch + wheel positions; uphill above 6-10 deg at band speeds below
+                    # 3.5 m/s the nets see gravity tilted by the slope (body parallel to the ramp); above 12 deg for 0.5 s the
+                    # gallop drives with a forward command of at least 2 m/s. slope_on_deg / level_lo_deg 99: off (as before)
+                    "slope_on_deg": 12.0, "level_lo_deg": 6.0, "level_hi_deg": 10.0, "slope_cmd_min": 2.0, "level_vmax": 3.5},
     "stride_nominal_net": "gallop",      # the net in Stride's nominal slot (Stride v2's control actor is not shipped)
     "unstick_on": True,                  # False: no hole escape (version 3)
     "unstick": {"stuck_s": 2.0, "calm_w": 0.5},

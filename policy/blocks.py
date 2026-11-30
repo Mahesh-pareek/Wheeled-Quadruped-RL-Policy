@@ -13,7 +13,8 @@ reset() resets the block and its children.
     SlowOrStride slow net at or below 3.05 m/s, Stride from 3.5 m/s (tree.py settings); Stride always for reverse < -0.5 and pose commands
     InputClip    clips every input to the deploy ranges
     BrakeRamp    a brake that starts above 2.5 m/s lowers the forward command at <= decel m/s^2 (6 in this build)
-    SpeedBands   gallop between 3.05 and 6.5 m/s (tree.py settings), the rest (the "outer" policy) elsewhere
+    SpeedBands   gallop between 3.05 and 6.5 m/s (tree.py settings), the rest (the "outer" policy) elsewhere; on a steep
+                 uphill the gallop drives at low speed too, and below 3.5 m/s the body is held parallel to the ramp
     HeadHold     heading and sideways hold with no leak, added to the turn command from 0.5 to 7.25 m/s
     Unstick      hole escape: when the wheels stall under a forward command with the body still, back up, then
                  charge with the shove net until the wheels turn freely
@@ -662,9 +663,36 @@ class SpeedBands(nn.Module):
 
     def __init__(self, outer, mid, lo_up: float = 1.5, lo_dn: float = 1.2, hi_up: float = 6.5, hi_dn: float = 6.0,
                  decel: float = 3.0, fade_s: float = 0.2, turn_wz: float = 99.0, turn_vx: float = 1.0,
-                 turn_ki: float = 0.0, turn_max: float = 1.0, turn_hold_s: float = 0.0):
+                 turn_ki: float = 0.0, turn_max: float = 1.0, turn_hold_s: float = 0.0,
+                 slope_on_deg: float = 99.0, slope_off_deg: float = 8.0, slope_on_s: float = 0.5, slope_off_s: float = 1.0,
+                 slope_vmin: float = 0.3, slope_tau_s: float = 0.5, level_lo_deg: float = 99.0, level_hi_deg: float = 99.5,
+                 slope_cmd_min: float = 0.0, level_vmax: float = 99.0):
         super().__init__()
         assert lo_dn < lo_up < hi_dn < hi_up
+        # Ground slope phi (nose-up > 0) = body pitch (newest gravity frame) + the ground's pitch in the body frame, from the
+        # four wheel centres (sagittal leg kinematics on the newest joint angles: thigh 0.25 m, calf-to-wheel 0.2209 m, hips at
+        # x = +-0.2235 m), low-passed over slope_tau_s. The nets learned on flat ground to keep gravity straight down, so on a
+        # slope they hold the body level with the world and the nose drops toward the plane.
+        # level (uphill only): the gravity frames both children see are rotated by phi about the body y axis (weight ramping
+        #   from level_lo_deg to level_hi_deg of phi), so the nets hold the body parallel to the ground. 99: off. Downhill
+        #   (1 Dec ramp tests) levelling made the nets stop braking against gravity: falls at 3 m/s on 20 and 25 deg.
+        # steep climb: phi above slope_on_deg for slope_on_s under a forward command >= slope_vmin -> the gallop drives below
+        #   lo_up too; released after slope_off_s below slope_off_deg (or at a command below slope_vmin, reverse or a pose
+        #   command). slope_on_deg 99: off.
+        self.lv_lo, self.lv_hi = math.radians(level_lo_deg), math.radians(level_hi_deg)
+        self.sl_cmin = slope_cmd_min   # steep climb: the gallop's forward command is raised to at least this
+        # levelling only at band speeds below level_vmax (faded out over 0.5 m/s): with the real attitude filter the gravity
+        # leans nose-up while the gallop accelerates, and on flat ground the estimate then passed level_lo_deg (gate, 4-7 m/s)
+        self.lv_vmax = level_vmax
+        self.need_phi = slope_on_deg < 90.0 or level_lo_deg < 90.0
+        self.sl_on = math.sin(math.radians(slope_on_deg)) if slope_on_deg < 90.0 else 2.0
+        self.sl_off = math.sin(math.radians(slope_off_deg))
+        self.sl_non, self.sl_noff = int(round(slope_on_s / DT)), int(round(slope_off_s / DT))
+        self.sl_vmin, self.sl_a = slope_vmin, DT / max(slope_tau_s, DT)
+        for b in ("slope", "scnt", "spf"):
+            self.register_buffer(b, torch.zeros(1))
+        self.register_buffer("q0", torch.tensor([0.0, 0.65, -1.44, 0.0] * 2 + [0.0, 0.87, -1.37528, 0.0] * 2))
+        self.register_buffer("hx", torch.tensor([0.2235, 0.2235, -0.2235, -0.2235]))
         # turn in place: |yaw cmd| >= turn_wz at |vx cmd| < turn_vx -> gallop, whose yaw command is raised by an integral of the
         # gyro's yaw-rate error (gain turn_ki, command capped at +-turn_max); released below turn_wz/2 or at |vx| >= turn_vx + 0.5
         self.turn_wz, self.turn_vx, self.turn_ki, self.turn_max = turn_wz, turn_vx, turn_ki, turn_max
@@ -685,7 +713,9 @@ class SpeedBands(nn.Module):
         first = backfilled(obs) or float(self.started.item()) == 0.0
         wzc = float(obs[0, self.cmd + 2].item())
         mid_obs = obs
+        tmod = False
         if float(self.turn.item()) > 0.0 and self.turn_ki > 0.0 and not first:
+            tmod = True
             self.ti.add_(0.02 * (wzc - float(obs[0, 35].item()) / 0.25))   # DT, newest gyro z (ANG + 2), ANG_SCALE
             self.ti.clamp_(-self.turn_max / self.turn_ki, self.turn_max / self.turn_ki)
             mid_obs = obs.clone()
@@ -699,6 +729,29 @@ class SpeedBands(nn.Module):
         wz = abs(float(obs[0, self.cmd + 2].item()))
         if first:
             self.turn.fill_(0.0); self.tcnt.fill_(0.0)
+        phi = 0.0
+        if self.need_phi:
+            q = self.q0 + obs[0, 134:150]
+            t1 = q[1:16:4]; t12 = q[1:16:4] + q[2:16:4]
+            xw = self.hx - 0.25 * torch.sin(t1) - 0.22088 * torch.sin(t12)
+            zw = -0.25 * torch.cos(t1) - 0.22088 * torch.cos(t12)
+            rel = math.atan2(float((zw[0] + zw[1] - zw[2] - zw[3]).item()) * 0.5, float((xw[0] + xw[1] - xw[2] - xw[3]).item()) * 0.5)
+            body = math.asin(max(-1.0, min(1.0, -float(obs[0, 51].item()))))   # newest gravity x = -sin(nose-up pitch)
+            raw = body + rel
+            self.spf.fill_(raw if first else float(self.spf.item()) + self.sl_a * (raw - float(self.spf.item())))
+            phi = float(self.spf.item())
+        if self.sl_on <= 1.0:
+            pf = math.sin(phi)
+            if first or pose_on or c < self.sl_vmin:
+                self.slope.fill_(0.0); self.scnt.fill_(0.0)
+            elif float(self.slope.item()) == 0.0:
+                self.scnt.fill_(float(self.scnt.item()) + 1.0 if pf > self.sl_on else 0.0)
+                if float(self.scnt.item()) >= float(self.sl_non):
+                    self.slope.fill_(1.0); self.scnt.fill_(0.0)
+            else:
+                self.scnt.fill_(float(self.scnt.item()) + 1.0 if pf < self.sl_off else 0.0)
+                if float(self.scnt.item()) >= float(self.sl_noff):
+                    self.slope.fill_(0.0); self.scnt.fill_(0.0)
         if wz >= self.turn_wz and abs(c) < self.turn_vx:
             self.tcnt.add_(1.0)
             if float(self.tcnt.item()) > float(self.turn_hold):
@@ -710,6 +763,8 @@ class SpeedBands(nn.Module):
         if pose_on or s >= self.hi_up:
             self.sel.fill_(0.0)
         elif float(self.turn.item()) > 0.0 and s < self.lo_up:
+            self.sel.fill_(1.0)
+        elif float(self.slope.item()) > 0.0 and s < self.lo_up:
             self.sel.fill_(1.0)
         elif c < 0.0:
             self.sel.fill_(0.0)
@@ -723,6 +778,23 @@ class SpeedBands(nn.Module):
             self.w.copy_(self.sel)
         else:
             self.w.copy_((self.w + (self.sel - self.w).clamp(-self.fade, self.fade)).clamp(0.0, 1.0))
+        if self.lv_lo < 1.5 and phi > self.lv_lo and s < self.lv_vmax + 0.5:   # uphill only: downhill the nets' level posture brakes better
+            k = min(1.0, (phi - self.lv_lo) / max(self.lv_hi - self.lv_lo, 1e-6))
+            kv = min(1.0, max(0.0, (self.lv_vmax + 0.5 - s) / 0.5))
+            f = phi * k * k * (3.0 - 2.0 * k) * kv
+            cf, sf = math.cos(f), math.sin(f)
+            obs = obs.clone()
+            gx, gz = obs[0, 36:54:3].clone(), obs[0, 38:54:3].clone()   # frames x,y,z interleaved, oldest first
+            obs[0, 36:54:3] = gx * cf - gz * sf
+            obs[0, 38:54:3] = gz * cf + gx * sf
+            if tmod:
+                mid_obs = mid_obs.clone()
+                mid_obs[0, 36:54] = obs[0, 36:54]
+            else:
+                mid_obs = obs
+        if self.sl_cmin > 0.0 and float(self.slope.item()) > 0.0 and c < self.sl_cmin:
+            mid_obs = mid_obs.clone()
+            mid_obs[0, 0:18:3] = mid_obs[0, 0:18:3].clamp(min=self.sl_cmin)
         wv = float(self.w.item())
         self.outer.need.fill_(1.0 if wv < 1.0 else 0.0)   # the outer tree always runs; it only ticks nets whose output is unused
         a_o = self.outer(obs)
@@ -734,7 +806,7 @@ class SpeedBands(nn.Module):
 
     @torch.jit.export
     def reset(self):
-        self.started.fill_(0.0)
+        self.started.fill_(0.0); self.slope.fill_(0.0); self.scnt.fill_(0.0)
         self.outer.reset(); self.mid.reset()
 
 

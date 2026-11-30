@@ -32,6 +32,17 @@ slow nets. Changes relative to v4:
 9. **Faster, same outputs.** A network whose output is unused this step only updates its heading filter, and a network
    used twice shares its weights. One step takes 1.55 ms instead of 2.2 ms (idle laptop, one thread), and `final.pt` is
    10.7 MB instead of 13.5 MB (Stride's unused control actor and sprint-confidence classifiers are left out); the outputs equal those of running every net (`policy/eqcheck.py`, max action difference 0).
+10. **Steep climbs** (`SpeedBands`). The networks learned on flat ground to keep gravity straight down in the body frame,
+    so on a ramp they held the body closer to level with the world than to the ramp: on 20° at 1-3 m/s the body ran 7-10°
+    nose-down relative to the plane, and below 3 m/s the rolling slow net slid back down a 25° ramp. `SpeedBands` now estimates the ground slope
+    as the body pitch plus the ground's pitch under the body, taken from the four wheel centres (leg kinematics on the
+    joint angles), smoothed over 0.5 s.
+    - **Uphill above 6-10°**, at band speeds below 3.5 m/s, both children see the gravity tilted by that slope, so they
+      hold the body parallel to the ramp. Downhill this is off: there the nets' level posture brakes better (with it,
+      the robot fell at 3 m/s on 20° and 25° downhill). Above 3.5 m/s it is off because the attitude filter leans
+      nose-up while the gallop accelerates, and the estimate then passed 6° on flat ground.
+    - **Above 12° uphill for 0.5 s**, the gallop drives below 3.05 m/s as well, with a forward command of at least
+      2 m/s. It hands back after 1 s below 8°.
 
 Unchanged from v4: the weights of Stride's pose, robust, sprint, recovery and classifier networks (robust and sprint
 re-exported with their trained heading filter, item 7), the brake ramp (6 m/s²) and the hole escape's logic (it now
@@ -41,6 +52,7 @@ charges with the new shove net).
 |---|---|
 | below 3.05 m/s | **outer**: the slow nets (calm, and the shove net during shoves), rolling on the wheels |
 | 3.05 to 6.5 m/s | **gallop** |
+| below 3.05 m/s on an uphill steeper than 12° | **gallop**, forward command at least 2 m/s |
 | above 6.5 m/s | **outer**: the gallop up to 7 (in Stride's nominal slot), blended through the robust net into the sprint net from 7 to 7.5, the sprint net above; the tilt estimate blends in over the same 7 to 7.5 |
 
 `policy/README.md` has the full tree.
@@ -77,7 +89,7 @@ wrapper computes the heading feature from the stock observation, so the exported
 
 ## Evaluation
 
-**Arena:** 28 suites at seeds 42 and 43, 4,640 runs per policy, the back-tester's default physics (MuJoCo RK4 at its
+**Arena** (measured without the steep-climb block, item 10; the re-run with it is in progress): 28 suites at seeds 42 and 43, 4,640 runs per policy, the back-tester's default physics (MuJoCo RK4 at its
 standard 5 ms step), true tilt, no sensor noise. Unsafe run = a fall (tilt over 70°) or any two parts touching.
 Flat dash = best 2 s on the flat and the top-speed dash suites. v4 was re-run with the same tool.
 
@@ -104,7 +116,7 @@ height:
 | 1 | 1.26 m/s, -1.33 m, 5.4°, 1.0°, 0.212 m | 1.25 m/s, -0.60 m, 3.0°, 1.8°, 0.200 m |
 | 2 | 2.05, +0.82, 2.8, 1.4, 0.236 | 2.13, -0.85, 2.6, 0.8, 0.234 |
 | 3 | 2.74, -0.18, 2.5, 1.2, 0.236 | 2.88, -0.33, 1.3, 0.7, 0.236 |
-| 4 | 4.12, +3.13, 7.1, 4.9, 0.124 | 4.30, -0.18, 1.3, 5.4, 0.126 |
+| 4 | 4.12, +3.13, 7.1, 4.9, 0.124 | 4.31, -0.60, 1.4, 5.2, 0.122 |
 | 5 | 5.36, +3.90, 5.0, 5.5, 0.158 | 5.56, +3.15, 7.0, 5.9, 0.148 |
 | 6 | 5.93, -2.78, 2.4, 6.5, 0.157 | 6.59, -1.31, 2.5, 7.7, 0.160 |
 | 7 | 6.51, -3.83, 4.0, 9.2, 0.153 | 7.50, -4.53, 5.4, 9.3, 0.154 |
@@ -113,7 +125,9 @@ height:
 
 Starts and brakes on the same setup (largest nose-down pitch / lowest knee height; none falls or self-collides): start
 to 8.5 m/s 7.8° / 0.126 m, start to 4 m/s 7.6° / 0.131 m, brake from 8.5 10.6° / 0.108 m, from 6 6.8° / 0.155 m,
-from 3 0.1° / 0.181 m. The 14 cm pothole at commands 1 and 2: out after 4.9 s and 5.1 s. v4 was not run on this gate.
+from 3 0.1° / 0.181 m. The 14 cm pothole at commands 1 and 2: out after 5.1 s and 5.1 s. v4 was not run on this gate. Without the steep-climb
+block (item 10) every gate number is the same except two: cmd 4 at friction 0.5 (4.30 m/s, -0.18 m, 1.3°, 5.4°, 0.126 m) and the
+pothole at cmd 1 (4.9 s).
 
 **Heading at speed** (the robust and sprint nets' heading filter as trained; perfect sensors, the back-tester's
 default physics, final heading error on the 8.5 m/s dash):
@@ -123,7 +137,7 @@ default physics, final heading error on the 8.5 m/s dash):
 | simulator | -9.8° | +2.6° |
 | measured curve | -26.4° | +2.4° |
 
-**Realistic suite** of the final-eval/version-1 branch (21 cases: flat dashes with 0 and 5 kg, grass, marble, wet
+**Realistic suite** (measured without the steep-climb block, item 10) of the final-eval/version-1 branch (21 cases: flat dashes with 0 and 5 kg, grass, marble, wet
 patches, grip drop, roots, ±5° slopes, cross slope; the organisers' physics, the measured leg-actuator curve, Mahony
 attitude kp 0.5, the hardware sensor-noise file, 5 ms action delays):
 
@@ -132,7 +146,7 @@ attitude kp 0.5, the hardware sensor-noise file, 5 ms action delays):
 | **v5** | 19 / 21 | 14.74 s | 8.74 m/s | 7.43 m/s |
 | v4 | 18 / 21 | 19.25 s | 7.89 m/s | 6.67 m/s |
 
-**Drift over 100 m from a standing start** (the realistic suite's cases and sensing, each starting with the robot
+**Drift over 100 m from a standing start** (measured without the steep-climb block; the realistic suite's cases and sensing, each starting with the robot
 standing still before the command; flat 8.5 dash, sideways offset and heading at the finish line, seeds 42 / 43):
 
 | policy | 100 m | sideways offset | heading | safe cases |
@@ -140,7 +154,23 @@ standing still before the command; flat 8.5 dash, sideways offset and heading at
 | **v5** | 16.05 / 16.30 s | -1.0 / -6.9 m | +4.9° / -2.7° | 21 / 21, 21 / 21 |
 | v4 | 21.17 / 21.47 s | -7.9 / -9.7 m | -11.4° / -12.1° | 20 / 21, 21 / 21 |
 
+**Steep ramps** (plane ramps with friction 0.8, 15 s from standing on the ramp, the back-tester's default physics,
+measured leg-actuator curve, seed 7; height gained / lowest body height above the plane). Before = without item 10.
+
+| ramp, command | before | v5 |
+|---|---|---|
+| 15° uphill, 1 / 2 / 3 / 5 m/s | 3.5 / 6.8 / 8.9 / 10.3 m | 7.7 / 7.8 / 9.4 / 10.3 m |
+| 20° uphill, 1 / 2 / 3 / 5 m/s | 3.0 / 6.4 / 7.6 / 10.7 m | 9.4 / 9.4 / 10.7 / 11.2 m |
+| 25° uphill, 1 / 2 / 3 / 5 m/s | slid back 5.3 / 5.1 / 3.8 m; 9.4 m | 10.0 / 10.2 / 9.9 / 10.2 m |
+| body pitch relative to the plane, 20° uphill at 1 / 2 / 3 m/s (mean of the last 8 s) | 7.3 / 8.2 / 9.9° nose-down | 5.8 / 6.1 / 3.5° nose-down |
+| lowest body height above the plane, 20° uphill at 1 / 2 / 3 m/s | 0.375 / 0.327 / 0.361 m | 0.400 / 0.401 / 0.331 m |
+| 15 / 20 / 25° downhill, 1-3 m/s | no falls | the same (identical runs) |
+
+No run fell or touched itself. On a steep uphill a 1 m/s command climbs at about 2 m/s (the gallop's minimum command).
+
 ## Known limitations
+- **Steep ramps:** tested only on plane ramps starting on the ramp, at friction 0.8; not driving onto a ramp from flat
+  ground, on low grip, or above 5 m/s. Downhill keeps the earlier behaviour (one run at 25° and 2 m/s rolled 51° without falling).
 - **Drift at 8-9 m/s.** Under realistic sensor noise the gyro's z-bias random walk is not observable at speed; the gate
   shows -6.5 m (cmd 8, friction 1.0) and +5.1 m (cmd 9, friction 0.5) at 100 m. The heading hold is off above
   7.25 m/s, where Stride's nets hold heading themselves.
@@ -163,5 +193,5 @@ standing still before the command; flat 8.5 dash, sideways offset and heading at
 - **Sim only.** Nothing here has run on the real robot.
 
 ## Checksums (sha256)
-- `final.pt`: `12937fb811ece2bd43271739a2e0fd223d5512d3f99213d9bc179ca0708f9dae`. `python -I policy/build.py <out> --check submission/final.pt` rebuilds it from `policy/nets/` with max action difference 0 over 3,072 stateful steps.
+- `final.pt`: `6fef366133fb1e2774281662205874d891262d15ba00fda935117e2475443662`. `python -I policy/build.py <out> --check submission/final.pt` rebuilds it from `policy/nets/` with max action difference 0 over 3,072 stateful steps.
 - `final_weights.pt`: `1070071e46c63f32ad1e22ffa9ffe1f9bf6f30057c349ac72193b83221713d17`, the gallop's raw checkpoint (`gallop_chain/stages/17_tracking_knee_floor_exported_gallop`, `model_600`). `agent.yaml` is that stage's own.
