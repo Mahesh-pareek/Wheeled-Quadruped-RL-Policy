@@ -1,6 +1,6 @@
 seed: 42
 num_steps_per_env: 24
-max_iterations: 2401
+max_iterations: 2400
 obs_groups:
   actor: !!python/tuple
   - actor
@@ -8,7 +8,7 @@ obs_groups:
   - critic
 save_interval: 100
 experiment_name: mjlab/dhav1w/it17_fastcap
-run_name: skp16_it17_a
+run_name: st_IDH_gallop_S16_it17_a
 logger: tensorboard
 wandb_project: mjlab
 wandb_tags: !!python/tuple []

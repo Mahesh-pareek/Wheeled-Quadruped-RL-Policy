@@ -1,3 +1,39 @@
+# IDH gallop on Speed bands v3 (PR #37)
+
+**This submission is PR #37's package with one net changed: `policy/nets/gallop.pt` is the gallop fine-tuned with the
+Intrinsic Dynamics Head (IDH).** The other 13 nets, the router, `deploy.yaml` (command range vx -1.0 to 8.5 m/s,
+vy +-0.5, yaw +-1.0) and the parameter count (2,958,726) are #37's, unchanged.
+
+## What changed
+
+- **Start:** #37's gallop, stage 13 (`gallop_chain/stages/13_pushes_1p6_exported_gallop`).
+- **IDH (training only):** a 128 -> 16 head on the actor's last hidden layer predicts each joint's normalised motor
+  torque; auxiliary loss 0.1 for the first 10 iterations, then 3e-3; dynamics penalty fixed at 2 % of mean |reward|.
+  The head is stored under the checkpoint key `idh` and is not exported. Code: `iterations/stability/idh.py`.
+- **Curriculum** (`scripts/stability/arms.sh`, arm `IDH`, net `gallop`; 4096 envs, the gallop's own stage-13 settings):
+  - S14, 1200 iterations: the gallop's own environment with IDH on.
+  - S15, 2400 iterations: + terrain mix (slopes to 20 deg, waves, Perlin ground, stairs to 12 cm, 3-10 cm obstacles,
+    ledges to 0.5 m) and one of nine ground materials on 60 % of resets.
+  - S16, stopped at iteration 1400 of 2400: + 2.0 m/s pushes, 35 % low-grip resets, motors down to 0.8.
+- `submission/final_weights.pt` is S16 `model_1400.pt`; `submission/agent.yaml` is that run's.
+- Exported as #37 exported its gallop: `make_submission.py --sym 0 --vx 8.5`, then `policy/hip_clamp.py ... 25`.
+
+## Results (DriveLab 100 m dashes at 7 m/s, 6 worlds x 0 and 10 kg, one seed each)
+
+| | #37 shipped | IDH (this) | Same training without IDH |
+|---|---|---|---|
+| Finished | 10/12 | **12/12** | 12/12 |
+| Grass with holes, 0 kg / 10 kg | flips at 47 m / flips at 47 m | **24.0 s / 28.8 s** | 25.9 s / 28.9 s |
+| Mean 100 m time | 26.8 s | **25.2 s** | 26.6 s |
+| Mean worst tilt | 40.4 deg | **14.8 deg** | 17.9 deg |
+| Self-collisions | 2 | **0** | 0 |
+
+Most of the gain over #37 comes from the extra terrain training; IDH adds a smaller further reduction in tilt and time.
+At 8 m/s #37's router hands control to the sprint net, so those runs are identical to #37. Not yet run: PR #41's G2
+suite on this exact file, more seeds.
+
+---
+
 # Model card: speed bands v3 (`final.pt`)
 
 Speed bands v2 with three networks replaced by sideways-tracking versions, the slow band widened, and the torque clamp removed.
