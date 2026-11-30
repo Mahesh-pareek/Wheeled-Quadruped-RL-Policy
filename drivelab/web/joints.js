@@ -19,6 +19,29 @@ function grid(id, types, kind) {
   }
   g.innerHTML = h;
 }
+// time-at-maximum-torque bars: built once, then only widths and numbers change (so tooltips stay put)
+const HOLDC = { peak: "#3d8fe0", curve: "#e76624" };
+$("gh").innerHTML = '<div></div>' + LEGS.map((l) => `<div class="collab">${l}</div>`).join("") + TYPES.map((ty) =>
+  `<div class="rowlab">${ty}</div>` + LEGS.map((l) => `<div class="hc" id="hold_${l}_${ty}"><div class="hd"><span class="t">${l} ${ty}</span><span class="v">-</span></div><div class="bar"><i style="background:${HOLDC.peak}"></i><i style="background:${HOLDC.curve}"></i></div><div class="m"></div></div>`).join("")).join("");
+
+function holdDraw(h) {
+  if (!h) return;
+  $("holdT").textContent = h.s.toFixed(1);
+  LEGS.forEach((leg, li) => TYPES.forEach((ty, k) => {
+    const i = 4 * li + k, el = $(`hold_${leg}_${ty}`), p = h.peak[i], c = h.curve[i];
+    el.querySelector(".v").textContent = `${(p + c).toFixed(1)} %`;
+    el.querySelectorAll(".bar i").forEach((bar, n) => {
+      const v = n ? c : p;
+      bar.style.display = v > 0 ? "" : "none";
+      bar.style.width = `max(2px, ${v}%)`;
+    });
+    el.querySelector(".m").textContent = `peak ${p.toFixed(1)} · speed limit ${c.toFixed(1)}`;
+    el.title = `${leg} ${ty}, peak torque ${L[i].effort.toFixed(0)} N·m, over ${h.s.toFixed(1)} s\n`
+      + `at peak torque: ${p.toFixed(2)} % (${(h.s * p / 100).toFixed(2)} s)\n`
+      + `at the speed limit, below peak: ${c.toFixed(2)} % (${(h.s * c / 100).toFixed(2)} s)`;
+  }));
+}
+
 grid("gq", ["hip", "thigh", "calf"], "q");
 grid("gw", TYPES, "w");
 grid("gt", TYPES, "tau");
@@ -112,6 +135,7 @@ function tick(v, s) { return Math.abs(v) < 1e-9 ? "0" : v.toFixed(Math.max(0, -M
 // ------------------------------------------------------------------ the three grids
 function drawAll() {
   if (!L || !last) return;
+  holdDraw(last.thold);
   LEGS.forEach((leg, li) => TYPES.forEach((ty, k) => {
     const i = 4 * li + k, J = L[i];
     // --- positions

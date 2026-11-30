@@ -38,6 +38,31 @@ SAT_FRAC = 0.01       # clipped by more than this fraction of peak torque = satu
 STOP_MARGIN = 0.02    # rad, same as the joint monitor
 
 
+class TorqueHold:
+    """Share of the current run for which each actuator holds the most torque it can give, counted on
+    every physics substep (torque flips too fast for the 50 Hz policy steps to catch it):
+      peak   applied torque at the peak (effort) limit, within 1 % of peak
+      curve  below peak, but the request was clipped by the motor's speed-dependent window
+    The two never overlap. A new run (reset, world or payload change) starts a new counter."""
+
+    def __init__(self, effort, sub_dt: float):
+        self.effort = np.asarray(effort, float)
+        self.sub_dt = float(sub_dt)
+        self.n = 0
+        self.peak = np.zeros(len(self.effort), np.int64)
+        self.curve = np.zeros(len(self.effort), np.int64)
+
+    def add(self, tau, tau_wanted):
+        peak = np.abs(tau) >= (1.0 - SAT_FRAC) * self.effort
+        self.curve += ~peak & (np.abs(tau_wanted - tau) > SAT_FRAC * self.effort)
+        self.peak += peak
+        self.n += 1
+
+    def state(self) -> dict:
+        pct = lambda c: [round(float(x), 2) for x in 100.0 * c / max(self.n, 1)]  # noqa: E731
+        return {"s": round(self.n * self.sub_dt, 2), "peak": pct(self.peak), "curve": pct(self.curve)}
+
+
 class JointLimitLog:
     def __init__(self, sim, session: Path, meta: dict, limits: list[dict]):
         self.sim, self.session, self.meta = sim, Path(session), dict(meta)

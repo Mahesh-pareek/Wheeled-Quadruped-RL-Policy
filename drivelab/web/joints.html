@@ -38,8 +38,17 @@ h2 .k{font-weight:400;color:var(--dim);font-size:13px}
 .ts .p{height:280px}
 .ts .p .v{text-align:left;white-space:normal;padding:0 6px;font-size:12px;line-height:1.4}
 .ts .p .m{white-space:normal}
+.hc{background:#0f141b;border:1px solid var(--line);border-radius:6px;padding:4px 8px 5px}
+.hc .hd{display:flex;justify-content:space-between;align-items:baseline;gap:6px}
+.hc .t{font-size:13px;font-weight:600;white-space:nowrap}
+.hc .v{font-family:var(--mono);font-size:14px;font-weight:600;white-space:nowrap}
+.hc .bar{display:flex;gap:2px;height:14px;margin:3px 0;background:repeating-linear-gradient(90deg,transparent 0 calc(25% - 1px),#2a3542 calc(25% - 1px) 25%),#171e27}
+.hc .bar i{flex:none;height:100%}
+.hc .bar i:last-child{border-radius:0 4px 4px 0}
+.hc .m{font-family:var(--mono);font-size:12px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:5px}
 .note{font-size:13px;color:var(--dim);margin-top:4px;max-width:1100px}
-@media (max-width:900px){.grid{grid-template-columns:22px repeat(4,minmax(0,1fr))}.p{height:120px}.ts{grid-template-columns:repeat(2,minmax(0,1fr))}.ts .p{height:180px}}
+@media (max-width:900px){.hc{padding:3px 4px}.hc .hd{flex-wrap:wrap;gap:0}.hc .m{white-space:normal}.grid{grid-template-columns:22px repeat(4,minmax(0,1fr))}.p{height:120px}.ts{grid-template-columns:repeat(2,minmax(0,1fr))}.ts .p{height:180px}}
 </style>
 </head>
 <body>
@@ -53,6 +62,14 @@ h2 .k{font-weight:400;color:var(--dim);font-size:13px}
   <a href="/" class="stat" style="color:var(--accent);margin-left:auto">Back to DriveLab</a>
 </header>
 <main>
+  <h2>Time each actuator holds its maximum torque <span class="k">% of the current run · <span id="holdT">0.0</span> s simulated since the last reset, world or payload change</span></h2>
+  <div class="legend">
+    <span><span class="sw" style="background:#3d8fe0"></span>at peak torque (applied within 1 % of the effort limit)</span>
+    <span><span class="sw" style="background:#e76624"></span>at the motor's speed limit, below peak (request clipped by the DC-motor curve)</span>
+    <span>big number = both together · full bar = the whole run · lines at 25, 50 and 75 % · counted every physics substep</span>
+  </div>
+  <div class="grid" id="gh"></div>
+
   <h2>Joint positions q <span class="k">[rad] · 12 leg joints (wheels are continuous)</span></h2>
   <div class="legend">
     <span><i style="border-color:#4cc2ff"></i>q measured</span>

@@ -44,7 +44,7 @@ import numpy as np
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 from events import KINDS, EventLog, SelfCollisionDetector, TiltDetector  # noqa: E402
-from jointlog import JointLimitLog  # noqa: E402
+from jointlog import JointLimitLog, TorqueHold  # noqa: E402
 from clips import ClipRecorder  # noqa: E402
 from dash import Dash  # noqa: E402
 import gait  # noqa: E402
@@ -563,6 +563,7 @@ class Lab:
         self.evlog = None
         self.det_sc = self.det_tilt = None
         self.jlog = None
+        self.thold = None                  # share of the run each actuator holds its maximum torque
         self.clips = None
         self.clip_sub_on = True
         self.ev_pause = False
@@ -636,6 +637,7 @@ class Lab:
         self.jlog = JointLimitLog(self.sim, self.session,
                                   {"world": self.world_key, "payload": dict(self.payload_cfg), "policy": self.policy},
                                   self.joint_limits())
+        self.thold = TorqueHold(self.sim.c.actuator.effort, self.sim.model.opt.timestep)
         self.clips = ClipRecorder(self.session, LOG_COLS, J,
                                   {"world": self.world_key, "payload": dict(self.payload_cfg), "policy": self.policy},
                                   sub_dt=self.sim.model.opt.timestep)
@@ -798,6 +800,7 @@ class Lab:
     def _substep(self):
         self.det_sc.check()
         self.det_tilt.check()
+        self.thold.add(self.sim.tau_sub, self.sim.tau_des)
         if self.dash is not None:
             self.dash.on_sub()
         if self.clips is not None and self.clips.sub_on:
@@ -990,6 +993,7 @@ class Lab:
             "deadman": self.deadman, "from": self.cmd_from,
             "geo": np.round(geo, 4).ravel().tolist(),
             "ev": self._ev_state(),
+            "thold": self.thold.state(),
             "media": sim.media.state() if sim.media is not None else None,
             "obj": sim.objects(),
             "pl": sim.payload_rt.state() if sim.payload_rt is not None else None,
