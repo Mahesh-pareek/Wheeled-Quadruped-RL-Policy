@@ -1,8 +1,6 @@
 # policy: everything that makes `submission/final.pt`
 
-**Optional Stride stability v1.** [Stride stability v1](stride_stability_v1/README.md) is available for separate evaluation. Its files do not replace `submission/final.pt`; the tree below describes the default.
-
-`final.pt` is 15 trained networks (`nets/`) joined by switching rules that hold no trained weights (`blocks.py`). `tree.py` shows the whole tree in one place and holds every number it uses (`SETTINGS`). Each network is stored once, in `nets/` and inside `final.pt`; where the tree uses a network twice (the gallop also fills Stride's nominal slot, the shove net also drives the hole escape) the second copy shares the first one's weights.
+`final.pt` is 11 trained networks (`nets/`) joined by switching rules that hold no trained weights (`blocks.py`). `tree.py` shows the whole tree in one place and holds every number it uses (`SETTINGS`). Each network is stored once, in `nets/` and inside `final.pt`; where the tree uses a network twice (the gallop also fills Stride's nominal slot, the shove net also drives the hole escape) the second copy shares the first one's weights.
 
 ```
 final.pt
@@ -25,8 +23,7 @@ final.pt
              │  └─ pose (crouch / pitch / roll commands) ........... nets/stride_pose.pt
              ├─ robust (terrain_low .. terrain_high and up) ........ nets/stride_robust.pt (robust recipe from the gallop)
              ├─ sprint (blended in from 7 to 7.5 m/s; gate off) .... nets/stride_sprint.pt (gallop sprint, calf free)
-             ├─ recovery (off: recovery_confidence_threshold -1) ... nets/stride_recovery.pt
-             ├─ sprint confidence (unused while both thresholds < 0; not run) nets/stride_sprint_conf_*.pt
+             ├─ recovery (above 7 m/s while the sprint guard trips) . nets/stride_recovery.pt
              └─ grip (min of these; low grip caps robust's speed) .. nets/stride_grip_*.pt
 ```
 
@@ -85,8 +82,8 @@ sees its own last raw actions, not the clamped ones. `--variant '{"clamp_on": fa
 **Lazy ticks.** Most networks carry a heading filter, so a net whose output is unused this step cannot just be skipped:
 its filter would go stale. `blocks.lazy` wraps each one so that, when its parent marks it unused, only the filter update
 runs (copied from the net's own TorchScript wrapper). The gallop outside its band, the slow nets, the nominal and pose
-nets, recovery and the escape net tick this way; the sprint-confidence classifiers are not run while both thresholds are
-below 0. Outputs are identical to running every net (max action difference 0); one step takes about 1.55 ms instead of
+nets, recovery and the escape net tick this way. Stride v3's sprint-confidence classifiers are not part of the tree: they are
+only read when a sprint-confidence threshold is 0 or more, and both are -1. Outputs are identical to running every net (max action difference 0); one step takes about 1.55 ms instead of
 2.2 ms on one laptop thread. A wrapper `blocks.lazy` does not recognise falls back to `LazyAny`, which runs the whole net (always exact). **If a
 network is replaced or retrained with a different heading filter, its tick copy can go stale without any error:** build
 the tree once as it is and once with `blocks.lazy` returning `LazyAny(net)` for every net, and run
@@ -106,18 +103,16 @@ It writes `/tmp/out/final.pt` and `deploy.yaml` and prints the largest action di
 | `gallop.pt` | 357k | transverse gallop on the legs with driven wheels, sideways tracking; gallop chain stage 17 (`submission/final_weights.pt`): heading feature on the Euler yaw rate, trained on the Mahony filter's tilt, two-sided speed tracking to 9 m/s, knee floor; hips held to ±25° | `gallop_chain/stages/` (stages 01-17) |
 | `slow_calm.pt` | 357k | the sideways slow net taught to roll on its wheels, with a posture guard (knees, pitch, body height) and a hip tuck-in penalty, its rolling band raised to 4 m/s so it rolls at a 3 m/s command; hips held to ±25° | `outer_policy_training/slow_net_sideways/` (stages 08-10) |
 | `slow_shove.pt` | 357k | `slow_calm.pt`'s checkpoint trained 600 more iterations under 100-300 N force shoves on the trunk; drives during shoves and in the hole escape | `outer_policy_training/slow_net_sideways/` (stage 11) |
-| `stride_nominal.pt` | 357k | Stride v2's control actor; not used by default (`stride_nominal_net` puts the gallop in its slot) | `outer_policy_training/stride_v3/` |
 | `stride_pose.pt` | 357k | Stride's pose expert | same |
 | `stride_robust.pt` | 357k | Stride v3's robust recipe started from the sideways gallop; hips held to ±25°; heading filter as trained (20 s, Euler yaw rate) | `outer_policy_training/gallop_robust/` |
 | `stride_sprint.pt` | 357k | Stride v3's sprint recipe from the sideways gallop, calf free; hips held to ±25°; speed bands v3's net, heading filter as trained (20 s, Euler yaw rate) | `outer_policy_training/gallop_sprint/` |
-| `stride_recovery.pt` | 357k | Stride's recovery expert (switched off in this build) | `outer_policy_training/stride_v3/` |
-| `stride_sprint_conf_{0,1,2}.pt` | 17k each | sprint-confidence classifiers | same |
+| `stride_recovery.pt` | 357k | Stride's recovery expert: blended in above 7 m/s while the sprint guard (tilt, gyro or attitude-filter innovation) trips; its confidence trigger is off | `outer_policy_training/stride_v3/` |
 | `stride_grip_{0,1,2}.pt` | 17k each | grip classifiers | same |
 | `tilt_est.pt` | 32k | tilt estimator: 64-unit GRU + correction head on the IMU filter's gravity (round 3) | `outer_policy_training/tilt_estimator/` |
 
 The five actors keep a heading filter and have `reset()`, and so does the tilt estimator (its GRU state); the classifiers are stateless. `nets/SHA256SUMS` lists the checksums.
 
-**Where the Stride files come from.** Stride v3 was released as one TorchScript mixture. `split_stride.py split` cuts it into the 11 files above, and `blocks.StrideV3` re-implements its arbitration with the options it was released with. Joined back, they give the release's actions exactly (4,800 stateful steps, max difference 0); `split_stride.py join` writes that joined file. This build replaces `stride_robust.pt` and `stride_sprint.pt` (the latter since speed bands v3), so the join of today's `nets/` is not the release.
+**Where the Stride files come from.** Stride v3 was released as one TorchScript mixture of 11 networks; `blocks.StrideV3` re-implements its arbitration with the options it was released with (joined back, the 11 networks gave the release's actions exactly, 4,800 stateful steps, max difference 0). This tree keeps the five it runs: pose, recovery and the three grip classifiers, as released, plus robust and sprint, which were retrained (`gallop_robust/`, `gallop_sprint/`). The control actor (the gallop takes its slot) and the three sprint-confidence classifiers (never read with both thresholds at -1) are not shipped.
 
 **Exports.** Each actor file is an export of a training checkpoint:
 ```bash
@@ -139,9 +134,8 @@ Each writes `submissions/final/<name>/policy.pt` (the Stride exports write `<dir
 | `blocks.py` | the switching blocks; each wraps networks and keeps its own state |
 | `tree.py` | the tree above and `SETTINGS` |
 | `build.py` | builds and checks `final.pt` |
-| `split_stride.py` | splits / joins Stride v3 |
 | `hip_clamp.py` | wraps an exported policy so the four hip side-joint targets stay within ±<deg> of the default |
 | `clamp_consts.json` | gains, scales and motor law the clamp needs; `clamp_consts.py` regenerates it identically from the simulator |
 | `euler_gallop.py` | the gallop export's last step: heading feature on the Euler yaw rate |
 | `eqcheck.py` | steps two policies on the same varied observations; largest action difference and latency |
-| `training/` | checkpoints and settings of the previous shove net (hh400) (`slow_shove_01_retrained_current_robot`, `slow_shove_02_final`); no longer in `final.pt` |
+| `training/` | checkpoints and settings of the previous shove net (hh400) (`slow_shove_01_retrained_current_robot`, `slow_shove_02_final`); no longer in `final.pt`, kept because the tilt estimator's training data was collected with speed bands v4, which used it (`outer_policy_training/tilt_estimator/data_policies.sh`) |

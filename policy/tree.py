@@ -20,8 +20,8 @@ final.pt
              │  └─ pose (crouch / pitch / roll commands) ........... nets/stride_pose.pt
              ├─ robust (terrain_low .. terrain_high and up) ........ nets/stride_robust.pt (robust recipe from the gallop)
              ├─ sprint (blended in from 7 to 7.5 m/s; gate off) .... nets/stride_sprint.pt (gallop sprint, calf free)
-             ├─ recovery (off: recovery_confidence_threshold -1) ... nets/stride_recovery.pt
-             ├─ sprint confidence (unused while both thresholds < 0; not run) nets/stride_sprint_conf_*.pt
+             ├─ recovery (above 7 m/s while the sprint guard trips) nets/stride_recovery.pt
+             ├─ (sprint confidence: Stride v3's gate classifiers; only read when a threshold is >= 0, not shipped)
              └─ grip (min of these; low grip caps robust's speed) .. nets/stride_grip_*.pt
 
 Lazy ticks: a net whose output is not used this step (the gallop outside its band, the slow nets, the nominal and pose
@@ -48,16 +48,17 @@ SETTINGS = {
     "stride": {"threshold": -1.0, "warmup_s": 1.5, "terrain_low": 7.0, "terrain_high": 7.5, "low_grip_cap": 5.5,
                "sprint_rise": 0.05, "sprint_guard_tilt": 0.4, "sprint_guard_rate": 10.5,
                "sprint_guard_innovation": 0.095, "recovery_forward_cap": 3.0, "recovery_min_speed": 7.0,
-               "recovery_confidence_threshold": -1.0,   # -1: sprint gate and recovery off
+               "recovery_confidence_threshold": -1.0,   # -1: no confidence gate (recovery still blends in when the sprint guard trips)
                "sprint_from": 99.0},                    # 99: off (Stride blends nominal -> robust -> sprint from 7 to 7.5)
-    "stride_sprint_conf": [0, 1, 2],     # which sprint-confidence classifiers are used (their minimum)
+    "stride_sprint_conf": [],            # sprint-confidence classifiers (their minimum); only read when "threshold" or
+                                         # "recovery_confidence_threshold" is >= 0, so none are loaded or shipped
     "stride_grip": [0, 1, 2],            # which grip classifiers are used (their minimum)
     "stride_retry": {"warmup": 75, "retry_s": 1.5},
     "slow_or_stride": {"sw_lo": 3.05, "sw_hi": 3.5, "fade_s": 0.2, "wheel_gain": 2.0, "decay": 3.0, "rev_min": -0.5},
     "brake_ramp": {"decel": 6.0, "span": 99.0, "gate": 2.5},   # version 3: decel 3.0, span 2.4 (one-step drop to cmd + 2.4)
     "speed_bands": {"lo_up": 3.05, "lo_dn": 2.8, "hi_up": 6.5, "hi_dn": 6.0, "decel": 2.0, "fade_s": 0.2,
                     "turn_wz": 0.3, "turn_vx": 0.5, "turn_ki": 1.5, "turn_max": 1.5, "turn_hold_s": 0.3},   # turn in place on the gallop
-    "stride_nominal_net": "gallop",      # the net in Stride's nominal slot ("stride_nominal" = Stride v2's control actor)
+    "stride_nominal_net": "gallop",      # the net in Stride's nominal slot (Stride v2's control actor is not shipped)
     "unstick_on": True,                  # False: no hole escape (version 3)
     "unstick": {"stuck_s": 2.0, "calm_w": 0.5},
     "tilt_fix_on": True,                 # False: the policy sees the IMU filter's tilt directly (version 4)
@@ -103,6 +104,8 @@ def build(nets: Path, deploy: Dict, consts: Dict, over: Dict = None) -> torch.nn
             first[name] = m
         return m
 
+    if (s["stride"]["threshold"] >= 0 or s["stride"]["recovery_confidence_threshold"] >= 0) and not s["stride_sprint_conf"]:
+        raise ValueError("a sprint-confidence threshold >= 0 needs the sprint-confidence classifiers (\"stride_sprint_conf\")")
     slow = SlowNet(lazy(L("slow_calm")), lazy(L("slow_shove")), **s["slow_net"])
     base = PoseControl(lazy(L(s["stride_nominal_net"])), lazy(L("stride_pose")), **s["pose_control"])
     stride = StrideV3(base, L("stride_robust"), L("stride_sprint"), lazy(L("stride_recovery")),

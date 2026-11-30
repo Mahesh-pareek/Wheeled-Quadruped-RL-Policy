@@ -10,10 +10,6 @@ methodology — is yours.
 
 Read `xTerra Robotics.pdf` in this repo for the full problem statement.
 
-**Policy versions:** the default remains `submission/final.pt`. An optional
-[Stride stability v1](policy/stride_stability_v1/README.md) has separate
-model files, measured comparisons and known limitations; it is not selected automatically.
-
 ---
 
 ## 1. Submission contract — read this first

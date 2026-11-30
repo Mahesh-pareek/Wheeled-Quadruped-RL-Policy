@@ -55,10 +55,12 @@ bash round1_suites.sh
 bash run_parts.sh DATA.tsv data 8
 ```
 
-The data was generated with version 4's robust and sprint nets (heading filter on the body-z gyro, time constant 4 s),
-no gyro calibration, and the estimator at every speed. `data_policies.sh` re-exports those two nets with version 4's
-settings and builds `v4_nofix`, `v4_attitude_sprint`, `v4_e0` and `v4_e1` from this branch's `policy/`; each was checked
-against the policy that generated the data, with max action difference 0 (`build.py`'s 3,072-step sweep).
+The data was generated with version 4: its gallop (gallop chain stage 13), slow nets (`slow_net_sideways` stage 09 and
+`policy/training/slow_shove_02_final`, hh400), robust and sprint nets (heading filter on the body-z gyro, time constant 4 s)
+and tree settings (no gyro calibration, rise ramp, heading hold or torque clamp), with the estimator at every speed.
+`data_policies.sh` re-exports those nets from their checkpoints and builds `v4_nofix`, `v4_attitude_sprint`, `v4_e0` and
+`v4_e1` from this branch's `policy/` with version 4's settings; each matches the same policy built with version 4's
+`policy/` and networks, max action difference 0 (`policy/eqcheck.py`, 2,650 steps).
 
 ## Training
 `train.py`: loss 1 - cos(estimate, true gravity), on 300-step windows (6 s), batch 64, Adam 2e-3 with a cosine decay.

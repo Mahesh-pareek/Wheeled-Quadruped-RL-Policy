@@ -7,7 +7,6 @@ Where everything is, what it is for, and which folder to open for a given questi
 | I want to… | Open |
 |---|---|
 | use the policy | `submission/final.pt` (TorchScript) with `submission/deploy.yaml`; what it is and cannot do: `submission/MODEL_CARD.md` |
-| compare the optional stability version with the default | [Stride stability v1](policy/stride_stability_v1/README.md); select its model explicitly, the default is unchanged |
 | see how the policy is put together | `policy/README.md` (the tree of networks and switches), `policy/tree.py` (every number in `SETTINGS`) |
 | rebuild `final.pt` and check it | `python -I policy/build.py /tmp/out --check submission/final.pt` (prints the largest action difference, 0) |
 | know where a network was trained | the table in `policy/README.md`, then the training folder it names (below) |
@@ -35,7 +34,7 @@ final.pt
                         │     trained in outer_policy_training/slow_net_sideways/ (stages 01-10)
                         ├─ slow net, shove (drives only while the gyro reports a shove) policy/nets/slow_shove.pt
                         │     trained in outer_policy_training/slow_net_sideways/ (stage 11)
-                        └─ Stride v3 (11 networks) ............................... policy/nets/stride_*.pt
+                        └─ Stride v3 (7 networks) ................................ policy/nets/stride_*.pt
                               trained with outer_policy_training/stride_v3/; the sprint net in outer_policy_training/gallop_sprint/,
                               the robust net in outer_policy_training/gallop_robust/
 ```
@@ -47,7 +46,7 @@ step only updates its heading filter; `policy/eqcheck.py` checks that a rebuilt 
 | path | what it is |
 |---|---|
 | `submission/` | what is evaluated: `final.pt`, `final_weights.pt` (the gallop's raw checkpoint), `deploy.yaml`, `agent.yaml`, `MODEL_CARD.md` |
-| `policy/` | the policy's source: `nets/` (each network once), `blocks.py` (switching), `tree.py` (layout and settings), `build.py` (rebuild and check), `clamp_consts.py` / `.json` (the measured actuator curve), `split_stride.py` (Stride v3 into its 11 networks and back), `euler_gallop.py` (the gallop export's heading step), `eqcheck.py` (same-actions check and latency), `training/` (the previous shove net, hh400, no longer in `final.pt`) |
+| `policy/` | the policy's source: `nets/` (each network once), `blocks.py` (switching), `tree.py` (layout and settings), `build.py` (rebuild and check), `clamp_consts.py` / `.json` (the measured actuator curve), `euler_gallop.py` (the gallop export's heading step), `eqcheck.py` (same-actions check and latency), `training/` (the previous shove net, hh400, no longer in `final.pt`; kept because the tilt estimator's data was collected with speed bands v4, which used it) |
 | `gallop_chain/` | how the gallop was trained: `stages/01_…` to `17_…` (04-17 with sideways tracking, whose code is in `sideways_retrain/`), one folder per stage with its checkpoint, `params/`, `STAGE.md` and, where the code differed, `code.patch`; `legs_only_trainer/` (the legs-only trainer of stages 01-03, wheels held still) |
 | `outer_policy_training/` | how the outer policy (slow net + Stride v3) was trained and chosen; treat it as its own repo root for the commands in its documents (see below) |
 | `iterations/` | training code of the gallop chain, one folder per experiment ([`iterations/README.md`](iterations/README.md)) |
@@ -67,7 +66,6 @@ Its own copy of the code the outer policy trained with, because it and the gallo
 | `gallop_sprint/` | the sprint net in `final.pt`: Stride v3's sprint recipe from the sideways gallop, two stages and `code.patch` ([`README.md`](outer_policy_training/gallop_sprint/README.md)) |
 | `gallop_robust/` | the robust net in `final.pt`: Stride v3's robust recipe from the sideways gallop, one stage and `code.patch` ([`README.md`](outer_policy_training/gallop_robust/README.md)) |
 | `tilt_estimator/` | the tilt estimator in `final.pt`: data suites, data policies, training and the shipped checkpoint ([`README.md`](outer_policy_training/tilt_estimator/README.md)) |
-| `router_build/` | how the slow net and Stride v3 were first joined into one file (`build/`, `inputs/`); `policy/blocks.py` now does the same with identical actions |
 | `stride_v3/` | Stride v3's training and export code as an overlay on the starter code, with `lineage/` (the stages behind the robust actor and the grip classifiers) and `submission/` (its model card, pose and robust settings) |
 | `arena/` | the arena levels and scorer used to choose between candidates |
 | `backtester/` | the evaluation package the arena runs |
@@ -159,7 +157,7 @@ Folders are named for what they hold. Older documents, logs and saved configs us
 | **Other** | |
 | F2 router | the outer policy: slow net + Stride v3, trained in `outer_policy_training/` |
 | outer_router | `outer_policy_training/` |
-| router_v2 | `outer_policy_training/router_build/` |
+| router_v2 | the F2 router's build folder; not kept (`policy/blocks.py` does the switching) |
 | stride_v3_training | `outer_policy_training/stride_v3/` |
 | legs_only (repo root) | `gallop_chain/legs_only_trainer/` |
 | 03_wheels_chain_end, 05_stronger_pushes, shove_net, shove_net_parent_new_robot_xml, 02_gallop_gap, 03_yaw_terms, 08_speed_cap_7_lateral_term | names used for one day before the current ones; same folders as above |

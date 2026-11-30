@@ -31,7 +31,7 @@ slow nets. Changes relative to v4:
    one plateau, so only large excursions are cut; the inner policy sees its own unclamped actions.
 9. **Faster, same outputs.** A network whose output is unused this step only updates its heading filter, and a network
    used twice shares its weights. One step takes 1.55 ms instead of 2.2 ms (idle laptop, one thread), and `final.pt` is
-   10.9 MB instead of 13.5 MB; the outputs equal those of running every net (`policy/eqcheck.py`, max action difference 0).
+   10.7 MB instead of 13.5 MB (Stride's unused control actor and sprint-confidence classifiers are left out); the outputs equal those of running every net (`policy/eqcheck.py`, max action difference 0).
 
 Unchanged from v4: the weights of Stride's pose, robust, sprint, recovery and classifier networks (robust and sprint
 re-exported with their trained heading filter, item 7), the brake ramp (6 m/s²) and the hole escape's logic (it now
@@ -52,9 +52,9 @@ charges with the new shove net).
 - **Internal state:** heading filters in every actor, the tilt estimator's GRU state, the gyro bias, the heading hold's
   integrals, the ramp and the switching blocks' timers, so `final.pt` must be called once per control step. `reset()`
   resets all of it except the gyro bias, which carries over between episodes like a calibration.
-- **Size:** 3,348,377 parameters, 10.9 MB (v4: 3.32 M, 13.5 MB).
+- **Size:** 3,298,070 parameters, 10.7 MB (v4: 3.32 M, 13.5 MB).
 
-**Why `deploy.yaml` differs from the gallop run's.** `final.pt` is a tree of 15 networks behind one contract, the
+**Why `deploy.yaml` differs from the gallop run's.** `final.pt` is a tree of 11 networks behind one contract, the
 stock deploy observation, as in v3 and v4; `policy/build.py` copies `submission/deploy.yaml` unchanged. v4 was in the
 same position: its `deploy.yaml` also differed from its gallop run's (stage 13). The gallop run's own `deploy.yaml`
 (`gallop_chain/stages/17_tracking_knee_floor_exported_gallop/params/deploy.yaml`, stored once as stage 16's)
@@ -162,5 +162,5 @@ standing still before the command; flat 8.5 dash, sideways offset and heading at
 - **Sim only.** Nothing here has run on the real robot.
 
 ## Checksums (sha256)
-- `final.pt`: `81635f56f69eee14b2de6dbcd17774f8597d8263c446baf9c81e75fc72f2a359`. `python -I policy/build.py <out> --check submission/final.pt` rebuilds it from `policy/nets/` with max action difference 0 over 3,072 stateful steps.
+- `final.pt`: `12937fb811ece2bd43271739a2e0fd223d5512d3f99213d9bc179ca0708f9dae`. `python -I policy/build.py <out> --check submission/final.pt` rebuilds it from `policy/nets/` with max action difference 0 over 3,072 stateful steps.
 - `final_weights.pt`: `1070071e46c63f32ad1e22ffa9ffe1f9bf6f30057c349ac72193b83221713d17`, the gallop's raw checkpoint (`gallop_chain/stages/17_tracking_knee_floor_exported_gallop`, `model_600`). `agent.yaml` is that stage's own.
