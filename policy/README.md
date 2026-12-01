@@ -21,9 +21,7 @@ final.pt
           │  ├─ calm .............................................. nets/slow_calm.pt  (rolling slow net to 4 m/s)
           │  └─ shove, only while the gyro reports a shove ......... nets/slow_shove.pt (the same, trained under force shoves)
           └─ StrideRetry > StrideV3
-             ├─ base = PoseControl
-             │  ├─ nominal (below terrain_low, reverse) ............ nets/gallop.pt (stride_nominal_net; weights shared)
-             │  └─ pose (crouch / pitch / roll commands) ........... nets/stride_pose.pt
+             ├─ base = nominal (below terrain_low, reverse, pose) .. nets/gallop.pt (stride_nominal_net; weights shared)
              ├─ robust (terrain_low .. terrain_high and up) ........ nets/stride_robust.pt (robust recipe from the gallop)
              ├─ sprint (blended in from 7 to 7.5 m/s; gate off) .... nets/stride_sprint.pt (gallop sprint, calf free)
              ├─ recovery (above 7 m/s while the sprint guard trips) . nets/stride_recovery.pt
@@ -84,7 +82,7 @@ sees its own last raw actions, not the clamped ones. `--variant '{"clamp_on": fa
 
 **Lazy ticks.** Most networks carry a heading filter, so a net whose output is unused this step cannot just be skipped:
 its filter would go stale. `blocks.lazy` wraps each one so that, when its parent marks it unused, only the filter update
-runs (copied from the net's own TorchScript wrapper). The gallop outside its band, the slow nets, the nominal and pose
+runs (copied from the net's own TorchScript wrapper). The gallop outside its band, the slow nets, the nominal
 nets, recovery and the escape net tick this way. Stride v3's sprint-confidence classifiers are not part of the tree: they are
 only read when a sprint-confidence threshold is 0 or more, and both are -1. The scalar logic around the nets (heading filters,
 Stride's guards, `GyroCal`, `backfilled`, `SpeedBands`) reads the observation and its state once per step into plain numbers
@@ -108,7 +106,6 @@ It writes `/tmp/out/final.pt` and `deploy.yaml` and prints the largest action di
 | `gallop.pt` | 357k | transverse gallop on the legs with driven wheels, sideways tracking; gallop chain stage 17 (`submission/final_weights.pt`): heading feature on the Euler yaw rate, trained on the Mahony filter's tilt, two-sided speed tracking to 9 m/s, knee floor; hips held to ±25° | `gallop_chain/stages/` (stages 01-17) |
 | `slow_calm.pt` | 357k | the sideways slow net taught to roll on its wheels, with a posture guard (knees, pitch, body height) and a hip tuck-in penalty, its rolling band raised to 4 m/s so it rolls at a 3 m/s command; hips held to ±25° | `outer_policy_training/slow_net_sideways/` (stages 08-10) |
 | `slow_shove.pt` | 357k | `slow_calm.pt`'s checkpoint trained 600 more iterations under 100-300 N force shoves on the trunk; drives during shoves and in the hole escape | `outer_policy_training/slow_net_sideways/` (stage 11) |
-| `stride_pose.pt` | 357k | Stride's pose expert | same |
 | `stride_robust.pt` | 357k | Stride v3's robust recipe started from the sideways gallop; hips held to ±25°; heading filter as trained (20 s, Euler yaw rate) | `outer_policy_training/gallop_robust/` |
 | `stride_sprint.pt` | 357k | Stride v3's sprint recipe from the sideways gallop, calf free; hips held to ±25°; speed bands v3's net, heading filter as trained (20 s, Euler yaw rate) | `outer_policy_training/gallop_sprint/` |
 | `stride_recovery.pt` | 357k | Stride's recovery expert: blended in above 7 m/s while the sprint guard (tilt, gyro or attitude-filter innovation) trips; its confidence trigger is off | `outer_policy_training/stride_v3/` |

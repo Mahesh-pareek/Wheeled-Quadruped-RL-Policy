@@ -59,9 +59,12 @@ slow nets. Changes relative to v4:
       after one it starts only while the wheels roll forward: stuck nose-up against a step the wheels stand still,
       while a robot slowing on a ramp is never near a riser.
 
-Unchanged from v4: the weights of Stride's pose, robust, sprint, recovery and classifier networks (robust and sprint
+Unchanged from v4: the weights of Stride's robust, sprint, recovery and classifier networks (robust and sprint
 re-exported with their trained heading filter, item 7), the brake ramp (6 m/s²) and the hole escape's logic (it now
 charges with the new shove net).
+
+Removed: Stride's pose net (crouch / pitch / roll commands). It only ran on a non-zero pose command, which no test
+sends; without one the tree's actions are unchanged (max difference 0). Stride's nominal slot now calls the gallop directly.
 
 | commanded speed | policy that drives |
 |---|---|
@@ -76,12 +79,12 @@ charges with the new shove net).
 ## Interface
 - **Input:** the stock 360-value deploy observation (`deploy.yaml`), 50 Hz. `deploy.yaml` is byte-identical to v4's.
 - **Output:** 16 actions (12 leg joints, 4 wheels).
-- **Commands:** vx -1..8.5 m/s, vy ±0.5 m/s, wz ±1 rad/s, plus the pose commands. Larger commands are clipped to these ranges.
+- **Commands:** vx -1..8.5 m/s, vy ±0.5 m/s, wz ±1 rad/s, the pose commands are read but there is no pose net (see above). Larger commands are clipped to these ranges.
 - **Internal state:** heading filters in every actor, the tilt estimator's GRU state, the gyro bias, the heading hold's
   integrals, the ramp and the switching blocks' timers, so `final.pt` must be called once per control step. `reset()`
   resets all of it except the gyro bias, which carries over between episodes like a calibration.
-- **Size:** 2,583,542 parameters stored, 10.7 MB (v4: 3.32 M, 13.5 MB). The gallop and the shove net each fill two
-  slots and share their weights; counted once per slot, the tree has 3,298,070.
+- **Size:** 2,226,278 parameters stored, 9.2 MB (v4: 3.32 M, 13.5 MB). The gallop and the shove net each fill two
+  slots and share their weights; counted once per slot, the tree has 2,940,806.
 
 **Why `deploy.yaml` differs from the gallop run's.** `final.pt` is a tree of 11 networks behind one contract, the
 stock deploy observation, as in v3 and v4; `policy/build.py` copies `submission/deploy.yaml` unchanged. v4 was in the
@@ -224,5 +227,5 @@ block, without the stairs guard: 32 falls). Neither climbs the stairs: both stop
 - **Sim only.** Nothing here has run on the real robot.
 
 ## Checksums (sha256)
-- `final.pt`: `022c613c574425569f0b098267387d9b17143616bda3aedcd328b1747e17a71d`. `python -I policy/build.py <out> --check submission/final.pt` rebuilds it from `policy/nets/` with max action difference 0 over 3,072 stateful steps.
+- `final.pt`: `f892f13ad48d48399b090372d8e39df289d31ba97b4efbeb7f089bf93919d3d6`. `python -I policy/build.py <out> --check submission/final.pt` rebuilds it from `policy/nets/` with max action difference 0 over 3,072 stateful steps.
 - `final_weights.pt`: `1070071e46c63f32ad1e22ffa9ffe1f9bf6f30057c349ac72193b83221713d17`, the gallop's raw checkpoint (`gallop_chain/stages/17_tracking_knee_floor_exported_gallop`, `model_600`). `agent.yaml` is that stage's own.
