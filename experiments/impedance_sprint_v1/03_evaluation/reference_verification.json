@@ -1,0 +1,5 @@
+{
+  "passed": true,
+  "stateful_inputs": 1024,
+  "original_vs_sanitized_baseline_max_error": 0.0
+}

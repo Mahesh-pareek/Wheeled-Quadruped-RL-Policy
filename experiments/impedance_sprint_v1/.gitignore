@@ -1,0 +1,4 @@
+__pycache__/
+*.pyc
+02_training/search_results/
+03_evaluation/validation_results/

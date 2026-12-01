@@ -1,0 +1,10 @@
+{
+  "passed": true,
+  "stateful_inputs": 1024,
+  "original_vs_sanitized_vs_rebuilt_max_error": 0.0,
+  "raw_checkpoint_matches_architecture": true,
+  "original_sha256": "c5a614afad5ad6153722879e7fe10ff64f278abea6e639f2998a2e5999e34dad",
+  "sanitized_sha256": "1b8274822baa4e93237e55e4345a71949bd9480fdf3bf63035fed4f82b4d7655",
+  "weights_sha256": "d4e05798ac52fc01476f3d36661a4fae16bd4be541fdffffdf71ece80f16e261",
+  "default_submission_changed": false
+}

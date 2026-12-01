@@ -1,0 +1,7 @@
+{
+  "passed": true,
+  "duration_s": 0.20000000000000015,
+  "driver_scene_sensor_and_policy_load": true,
+  "full_physics_steps": 400,
+  "failed": false
+}
