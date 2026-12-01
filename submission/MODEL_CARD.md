@@ -29,9 +29,15 @@ slow nets. Changes relative to v4:
    the attitude filter (`tilt_kp` 0.5) and tracks the yaw bias from wheel odometry below 3.05 m/s.
 8. **Torque backstop** (`Clamp`; v4 had none): each leg PD target is held inside the measured actuator curve widened by
    one plateau, so only large excursions are cut; the inner policy sees its own unclamped actions.
-9. **Faster, same outputs.** A network whose output is unused this step only updates its heading filter, and a network
-   used twice shares its weights. One step takes 1.55 ms instead of 2.2 ms (idle laptop, one thread), and `final.pt` is
-   10.7 MB instead of 13.5 MB (Stride's unused control actor and sprint-confidence classifiers are left out); the outputs equal those of running every net (`policy/eqcheck.py`, max action difference 0).
+9. **Faster.** A network whose output is unused this step only updates its heading filter, and a network used twice
+   shares its weights. The scalar bookkeeping around the networks (heading filters, Stride's guards, gyro calibration,
+   the episode-start test and the band and steep-climb logic) reads each step's observation and state once into plain
+   numbers instead of running thousands of one-element tensor operations: about 1,700 operations per step instead of
+   3,800. One step takes about 0.85 ms instead of 1.45 ms (idle laptop, one thread, the default `torch.no_grad()`;
+   0.71 against 1.17 ms with `torch.inference_mode()`), all inside `final.pt`, so the robot's runner needs no change.
+   The scalar logic runs in double precision where the tensors were single, so actions differ from running every net
+   in single precision by at most 1.35e-3 (3,072 stateful steps). `final.pt` is 10.7 MB instead of 13.5 MB (Stride's
+   unused control actor and sprint-confidence classifiers are left out).
 10. **Steep climbs** (`SpeedBands`). The networks learned on flat ground to keep gravity straight down in the body frame,
     so on a ramp they held the body closer to level with the world than to the ramp: on 20° at 1-3 m/s the body ran 7-10°
     nose-down relative to the plane, and below 3 m/s the rolling slow net slid back down a 25° ramp. `SpeedBands` now estimates the ground slope
@@ -48,7 +54,6 @@ slow nets. Changes relative to v4:
       rolling up a smooth ramp moves it at most 1.3 cm. For 2 s after a riser the climb does not start, and for 10 s
       after one it starts only while the wheels roll forward: stuck nose-up against a step the wheels stand still,
       while a robot slowing on a ramp is never near a riser.
-    - Cost: about 0.06 ms per step (1.45 against 1.39 ms on the same laptop, one thread).
 
 Unchanged from v4: the weights of Stride's pose, robust, sprint, recovery and classifier networks (robust and sprint
 re-exported with their trained heading filter, item 7), the brake ramp (6 m/s²) and the hole escape's logic (it now
@@ -94,6 +99,17 @@ wrapper computes the heading feature from the stock observation, so the exported
 `agent.yaml` is stage 17's own.
 
 ## Evaluation
+
+The tables below were measured before the speed-up of item 9 (actions differ by at most 1.35e-3). Rechecked with this
+`final.pt`:
+
+- **Arena:** unsafe runs 647 on simulator motors (falls 340, self-collisions 307; before 650) and 661 on the measured
+  curve (313, 350; before 651); progress 0.644 / 0.659 and dash speeds unchanged.
+- **Gate** (measured curve): no falls or self-collisions. Second-half speeds stay within 0.05 m/s of the table, except
+  cmd 7 at friction 1.0 (6.76 against 6.51), cmd 8 at friction 1.0 (8.37 against 8.24), cmd 8 at friction 0.5 (7.87 against
+  8.43) and cmd 9 at friction 0.5 (8.56 against 7.71). Sideways offsets at 100 m stay within 5.1 m at every command (before:
+  6.5 m at cmd 8). Brakes nose-down at most 10.0°, lowest knee 0.094 m, the 14 cm pothole escaped at cmds 1 and 2.
+- **Steep ramps:** every case within 0.03 m/s of the table.
 
 **Arena** (identical with and without the steep-climb block, item 10, in every count below): 28 suites at seeds 42 and 43, 4,640 runs per policy, the back-tester's default physics (MuJoCo RK4 at its
 standard 5 ms step), true tilt, no sensor noise. Unsafe run = a fall (tilt over 70°) or any two parts touching.
@@ -199,9 +215,9 @@ block, without the stairs guard: 32 falls). Neither climbs the stairs: both stop
 - **The hole escape** gets out of the 14 cm pothole (gate above). v4's did not get out of the 20 and 24 cm ones; v5 was
   not tested on them.
 - **Replacing a network** needs `policy/eqcheck.py` rerun, because the lazy ticks copy each network's heading filter
-  (`policy/README.md`, "Lazy ticks").
+  (`policy/README.md`, "Lazy ticks"). The difference it prints should stay at the precision level (about 1e-3).
 - **Sim only.** Nothing here has run on the real robot.
 
 ## Checksums (sha256)
-- `final.pt`: `9d142754d98e656c3080c718cfa318387ab2f1aec3f429e9a92a7bf8f090fb9c`. `python -I policy/build.py <out> --check submission/final.pt` rebuilds it from `policy/nets/` with max action difference 0 over 3,072 stateful steps.
+- `final.pt`: `5601eb4fb21a3607126fcb35657afc00fbe1b4de50e20d5b917111b4c233b870`. `python -I policy/build.py <out> --check submission/final.pt` rebuilds it from `policy/nets/` with max action difference 0 over 3,072 stateful steps.
 - `final_weights.pt`: `1070071e46c63f32ad1e22ffa9ffe1f9bf6f30057c349ac72193b83221713d17`, the gallop's raw checkpoint (`gallop_chain/stages/17_tracking_knee_floor_exported_gallop`, `model_600`). `agent.yaml` is that stage's own.

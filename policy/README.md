@@ -85,12 +85,14 @@ sees its own last raw actions, not the clamped ones. `--variant '{"clamp_on": fa
 its filter would go stale. `blocks.lazy` wraps each one so that, when its parent marks it unused, only the filter update
 runs (copied from the net's own TorchScript wrapper). The gallop outside its band, the slow nets, the nominal and pose
 nets, recovery and the escape net tick this way. Stride v3's sprint-confidence classifiers are not part of the tree: they are
-only read when a sprint-confidence threshold is 0 or more, and both are -1. Outputs are identical to running every net (max action difference 0); one step takes about 1.55 ms instead of
-2.2 ms on one laptop thread. A wrapper `blocks.lazy` does not recognise falls back to `LazyAny`, which runs the whole net (always exact). **If a
+only read when a sprint-confidence threshold is 0 or more, and both are -1. The scalar logic around the nets (heading filters,
+Stride's guards, `GyroCal`, `backfilled`, `SpeedBands`) reads the observation and its state once per step into plain numbers
+instead of one-element tensors (about 1,700 operations per step instead of 3,800). It runs in double precision, so actions
+differ from running every net by at most about 1e-3; one step takes about 0.85 ms on one laptop thread (`torch.no_grad()`). A wrapper `blocks.lazy` does not recognise falls back to `LazyAny`, which runs the whole net (always exact). **If a
 network is replaced or retrained with a different heading filter, its tick copy can go stale without any error:** build
 the tree once as it is and once with `blocks.lazy` returning `LazyAny(net)` for every net, and run
 `python policy/eqcheck.py <exact final.pt> <lazy final.pt>` (varied commands 0-9 m/s, brake, turn in place, sideways,
-reverse, pose, gyro and tilt spikes; prints the largest action difference, which must be 0, and the latency).
+reverse, pose, gyro and tilt spikes; prints the largest action difference, which must stay near 1e-3, and the latency).
 
 ## Rebuild
 From the repo root, in the project venv:
