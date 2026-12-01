@@ -3,7 +3,7 @@
 Stage 09 with the forward cap and the rolling band raised from 3 to 4 m/s and the rolling-tracking weight from -3 to -5,
 so that the rolling net, not the gallop, drives a 3 m/s command. Run on its own, cmd 3 gives 2.88 m/s and cmd 4 gives
 3.18 m/s, rolling with the legs still and the hips leaning about 10° (stage 09: 2.52 m/s at cmd 3). Earlier checkpoints
-of the run were no better: model_200 reached 3.04 m/s at cmd 3 but stepped. Exported as `policy/nets/slow_calm.pt`.
+of the run were no better: model_200 reached 3.04 m/s at cmd 3 but stepped. Exported as the previous `policy/nets/slow_calm.pt` (stage 12 trains it on with low action noise).
 
 - **Parent:** 09_hip_tuck_exported_slow_calm/model_400.pt (as `logs/warm/tuck400.pt`)
 - **Code:** as stage 09 (`rolling_hooks.patch`, `side_track.py`, `posture_guard.py`)
@@ -14,7 +14,7 @@ of the run were no better: model_200 reached 3.04 m/s at cmd 3 but stepped. Expo
 - **Export:** from the repo root, `python iterations/it10_heading/make_submission.py model_600.pt params rolling_slow --add_gI 12 --vx 7.0`,
   then `python policy/hip_clamp.py submissions/final/rolling_slow <out dir> 25` and
   `python iterations/it10_heading/strip_debug.py <out dir>/policy.pt policy/nets/slow_calm.pt`; the result equals
-  `policy/nets/slow_calm.pt` (checked: max action difference 0).
+  the previous `policy/nets/slow_calm.pt` (checked: max action difference 0).
 - **Sideways, rolling and posture knobs** (environment):
 
 ```

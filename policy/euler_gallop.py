@@ -6,7 +6,7 @@ network and the same hip clamp, with the heading integrator fed
     (1 - blend) * body-z rate + blend * (sin(roll) w_y + cos(roll) w_z) / cos(pitch),
 roll and pitch from the newest projected gravity in the observation (Stride's euler_yaw_rate uses the same formula). The gallop
 rocks in pitch and roll together, which turns the robot while the body-z rate averages near zero, so a body-z integral never
-sees that turn. blend 0 gives the input's actions exactly; blend 1 is what stages 14-17 trained with. clip_i defaults to the
+sees that turn. blend 0 gives the input's actions exactly; blend 1 is what stages 14-18 trained with. clip_i defaults to the
 training clip, 1.5 rad.
 """
 import os, shutil, sys

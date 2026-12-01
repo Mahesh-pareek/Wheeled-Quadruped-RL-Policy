@@ -1,14 +1,14 @@
 # Gallop chain: how the gallop inside `submission/final.pt` was trained
 
 The gallop drives `submission/final.pt` from 3.05 to 6.5 m/s (`policy/README.md` has how it is combined with the other
-networks). Seventeen stages, each warm-started from the one before. Stages 01-03 learn the gallop on the legs alone;
+networks). Eighteen stages, each warm-started from the one before. Stages 01-03 learn the gallop on the legs alone;
 stages 04-13 add the wheels and the rest of the training, with sideways tracking (`sideways_retrain/`); stages 14-17
-fix its heading feature, train it on the robot's attitude filter and tighten its speed tracking. Stage 17's checkpoint
-is `submission/final_weights.pt`, exported as `policy/nets/gallop.pt`. Speed bands v3 and v4 shipped stage 13.
+fix its heading feature, train it on the robot's attitude filter and tighten its speed tracking; stage 18 holds its
+training action noise below 0.3. Stage 18's checkpoint is `submission/final_weights.pt`, exported as `policy/nets/gallop.pt`. Speed bands v3 and v4 shipped stage 13.
 
-Every stage folder in `stages/` holds the checkpoint it handed on (stage 17's is stored as `submission/final_weights.pt`), the
+Every stage folder in `stages/` holds the checkpoint it handed on (stage 18's is stored as `submission/final_weights.pt`), the
 run's own `params/` (agent, env and deploy yaml), a `STAGE.md` with the exact settings, and, where the code differed
-from this repository's, a `code.patch`. Sixteen stage files that equal another file of the repo (mostly `params/deploy.yaml`,
+from this repository's, a `code.patch`. Seventeen stage files that equal another file of the repo (mostly `params/deploy.yaml`,
 which changes only when the observation or action setup does) are stored once and listed in the repo root's
 `COPIES.tsv`; `bash scripts/restore_copies.sh gallop_chain/` puts them back.
 
@@ -29,7 +29,8 @@ which changes only when the observation or action setup does) are stored once an
 14_euler_yaw_rate_heading          [GE_a]          heading feature on the Euler yaw rate instead of body-z
 15_speed_terms                     [SP_b]          progress / forward-tracking weights up, forward cap 7.5
 16_mahony_tilt                     [SM_a]          projected gravity from a Mahony filter (kp 0.5) with gyro bias
-17_tracking_knee_floor_exported_gallop [ST_a]      two-sided tracking to 9 m/s, heading-drift penalty, knee floor -> submission/final_weights.pt
+17_tracking_knee_floor_exported_gallop [ST_a]      two-sided tracking to 9 m/s, heading-drift penalty, knee floor
+18_low_action_std_exported_gallop  [V6_g]          action std capped at 0.28, fixed learning rate 1e-6 -> submission/final_weights.pt
 ```
 
 Stages 04-13 were first trained without sideways tracking, as speed bands v2's gallop chain (which went on to a
@@ -39,8 +40,8 @@ each `STAGE.md` ends with that run's name, run folder, checkpoint sha256 and how
 ## Code
 - **Stages 01-03** ran the legs-only trainer in `legs_only_trainer/` (a locked-wheel task, `xTerra-Mjlab-Velocity-LegsOnly-Dhav1w-Phase0`). `legs_only_trainer/` is the code of stage 03; `stages/01_*/code.patch` and `stages/02_*/code.patch` turn it into the code of those stages.
 - **Stages 04-13** ran `scripts/chain/chain_stage.sh` with the modules in `iterations/`. This repository has the code of stages 10-12. `stages/0[4-9]_*/code.patch` turn it into the code of each earlier stage, and `stages/13_*/code.patch` into the code of stage 13 (it only adds knobs that are off unless set).
-- **Stages 14-17** ran the same driver. `stages/14_*/code.patch` applies to this repository's code on its own; `stages/15_*/code.patch` contains stage 14's changes and replaces it; `stages/16_*/code.patch` and `stages/17_*/code.patch` apply on top of 15 in that order (15, then 16, then 17). All new knobs are off unless set, so a later tree runs an earlier stage unchanged. Comments in the repo copies are shortened.
-- **Sideways tracking**, stages 04-17: on top of the stage's code, `sideways_retrain/side_track.py` copied into `iterations/` and `sideways_retrain/side_track.patch` applied (`side_track_04.patch` for stage 04), with the `XTY_*` knobs from the stage's `STAGE.md` in the environment (`sideways_retrain/README.md`).
+- **Stages 14-18** ran the same driver. `stages/14_*/code.patch` applies to this repository's code on its own; `stages/15_*/code.patch` contains stage 14's changes and replaces it; `stages/16_*/code.patch` and `stages/17_*/code.patch` apply on top of 15 in that order (15, then 16, then 17, then 18). All new knobs are off unless set, so a later tree runs an earlier stage unchanged. Comments in the repo copies are shortened.
+- **Sideways tracking**, stages 04-18: on top of the stage's code, `sideways_retrain/side_track.py` copied into `iterations/` and `sideways_retrain/side_track.patch` applied (`side_track_04.patch` for stage 04), with the `XTY_*` knobs from the stage's `STAGE.md` in the environment (`sideways_retrain/README.md`).
 - Apply a patch from the repo root with `git apply <patch>`, and undo it with `git apply -R` (in reverse order) before applying another; remove `iterations/side_track.py` afterwards.
 
 ## Rebuilding a chain stage
@@ -68,6 +69,7 @@ each `STAGE.md`. The printed settings line also matches, apart from the anchor c
 ## Packaging
 `iterations/it10_heading/make_submission.py <model.pt> <params dir> <name> --sym 0 --vx 8.5` builds the gallop's
 TorchScript policy (the heading-feature wrapper around the actor) and its deploy contract.
-`stages/17_tracking_knee_floor_exported_gallop/STAGE.md` has the export from `submission/final_weights.pt` (with stage 13's
-params, then `policy/hip_clamp.py` and `policy/euler_gallop.py`), which reproduces `policy/nets/gallop.pt` exactly.
+`stages/18_low_action_std_exported_gallop/STAGE.md` has the export from `submission/final_weights.pt` (with stage 13's
+params, then `policy/hip_clamp.py` and `policy/euler_gallop.py`), which reproduces `policy/nets/gallop.pt` exactly;
+`stages/17_tracking_knee_floor_exported_gallop/STAGE.md` has the same export of stage 17 (the previous `gallop.pt`).
 `stages/13_pushes_1p6_exported_gallop/STAGE.md` has speed bands v3-v4's export of stage 13.

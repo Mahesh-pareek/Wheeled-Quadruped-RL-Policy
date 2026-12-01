@@ -1,7 +1,7 @@
 # slow_net_sideways: how the slow net in `submission/final.pt` was trained
 
 `policy/nets/slow_calm.pt` drives below 3 m/s and `policy/nets/slow_shove.pt` takes over during shoves. Speed bands v5
-uses stage 10 as the calm net and stage 11 as the shove net; v4 used stage 09 and v3 stage 07
+uses stage 12 as the calm net and stage 13 as the shove net (stages 10 and 11 trained on with low action noise); v4 used stage 09 and v3 stage 07
 (both calm only). It is the lineage of `outer_policy_training/slow_net/` re-run with
 sideways tracking, each stage warm-started from the one before. Folders are numbered in training order; the run name
 is in brackets.
@@ -17,8 +17,10 @@ is in brackets.
 | `07_pushes_1p6_exported_slow_calm/` | spikepush600 | `slow_net/05` with sideways tracking; speed bands v3's `policy/nets/slow_calm.pt` |
 | `08_wheel_rolling_up_to_3/` | roll_v1 | 07 taught to roll on its wheels up to 3 m/s (no wheel off the ground, track the forward command), with the posture guard (knees, pitch, body height); 800 iterations |
 | `09_hip_tuck_exported_slow_calm/` | tuckB_v1 | 08 plus a hip tuck-in penalty; 400 iterations; exported with the ±25° hip clamp as speed bands v4's `policy/nets/slow_calm.pt` |
-| `10_rolling_up_to_4_exported_slow_calm/` | r4b_v1 | 09 with the forward cap and rolling band raised to 4 m/s and rolling tracking -5, so it rolls at a 3 m/s command (2.88 m/s); 600 iterations; exported as `policy/nets/slow_calm.pt` |
-| `11_force_shoves_exported_slow_shove/` | ssA_v1 | 10 with 100-300 N force shoves on the trunk; 600 iterations; exported as `policy/nets/slow_shove.pt` |
+| `10_rolling_up_to_4_exported_slow_calm/` | r4b_v1 | 09 with the forward cap and rolling band raised to 4 m/s and rolling tracking -5, so it rolls at a 3 m/s command (2.88 m/s); 600 iterations |
+| `11_force_shoves_exported_slow_shove/` | ssA_v1 | 10 with 100-300 N force shoves on the trunk; 600 iterations |
+| `12_low_action_std_exported_slow_calm/` | lsC_v1 | 10 with the training action std capped at 0.28, entropy 0.0005, fixed learning rate 1e-6; 200 iterations; exported as `policy/nets/slow_calm.pt` |
+| `13_low_action_std_exported_slow_shove/` | lsS_v1 | 11 with the same low-noise settings; 200 iterations; exported as `policy/nets/slow_shove.pt` |
 
 Why stage 04 has no sideways or hip knobs: it was a control run, to see whether the knobs caused the earlier runs to
 roll on their wheels at 2-3 m/s commands instead of stepping. Stage 05 continues from it with the sideways knobs back
@@ -36,7 +38,7 @@ The knobs (`XTY_*`, table in `gallop_chain/sideways_retrain/README.md`) are in e
 in the repo is the newest version; the earlier stages ran versions without the knobs they did not set, so their code
 paths are the same.
 
-**Stages 08-11** ran the tree of `slow_net/05_*` with two files added to `iterations/` and two hooks:
+**Stages 08-13** ran the tree of `slow_net/05_*` with two files added to `iterations/` and two hooks:
 - `iterations/side_track.py` = `gallop_chain/sideways_retrain/side_track.py` (this version adds the roll-band terms
   `XTY_W_ROLL`, `XTY_W_ROLLTRK`, `XTY_ROLL_VX`, `XTY_ROLL_VY_FREE` and `XTY_W_HIPBAND`; all are off unless set, so the
   earlier stages' code paths are unchanged);
@@ -57,6 +59,9 @@ bash stage_rolling.sh roll4 4096 cuda:0
 # stage 11: the force-shove event, then 10's model_600.pt as logs/warm/r4b600.pt
 git apply "$OLDPWD/slow_net_sideways/shove_hooks.patch"
 bash stage_rolling.sh shoves 4096 cuda:0
+# stages 12-13: gallop_chain/stages/18_*/code.patch applied (the XT_LR knob), parents made with its make_warm.py
+# (see each STAGE.md) as logs/warm/r4b600_lr6.pt and logs/warm/ssA600_lr6.pt
+bash stage_rolling.sh lowstd_calm 4096 cuda:0 && bash stage_rolling.sh lowstd_shove 4096 cuda:0
 ```
 
 `shove_hooks.patch` adds the `XTH_SHOVE` force-shove event (knobs `XTH_SHOVE`, `XTH_SHOVE_DUR`, `XTH_SHOVE_EVERY`) to

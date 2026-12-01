@@ -15,7 +15,7 @@ final.pt
          steep uphill (ground slope from body pitch + wheel positions): gallop from 12 deg with a forward command of at least
          4 m/s, body held parallel to the ramp while it climbs; above 5 m/s the gallop keeps driving there, command capped at 5
          (slope_cmd_max); not started on stairs ... off: {"speed_bands": {"slope_on_deg": 99}}
-       ├─ gallop ................................................ nets/gallop.pt (gallop chain stage 17)
+       ├─ gallop ................................................ nets/gallop.pt (gallop chain stage 18)
        └─ outer = BrakeRamp (6 m/s^2, no span limit) > InputClip > SlowOrStride (slow below 3.05, Stride above 3.5, reverse < -0.5, pose)
           ├─ SlowNet
           │  ├─ calm .............................................. nets/slow_calm.pt  (rolling slow net to 4 m/s)
@@ -103,9 +103,9 @@ It writes `/tmp/out/final.pt` and `deploy.yaml` and prints the largest action di
 ## The networks
 | file | parameters | what it is | trained in |
 |---|---|---|---|
-| `gallop.pt` | 357k | transverse gallop on the legs with driven wheels, sideways tracking; gallop chain stage 17 (`submission/final_weights.pt`): heading feature on the Euler yaw rate, trained on the Mahony filter's tilt, two-sided speed tracking to 9 m/s, knee floor; hips held to ±25° | `gallop_chain/stages/` (stages 01-17) |
-| `slow_calm.pt` | 357k | the sideways slow net taught to roll on its wheels, with a posture guard (knees, pitch, body height) and a hip tuck-in penalty, its rolling band raised to 4 m/s so it rolls at a 3 m/s command; hips held to ±25° | `outer_policy_training/slow_net_sideways/` (stages 08-10) |
-| `slow_shove.pt` | 357k | `slow_calm.pt`'s checkpoint trained 600 more iterations under 100-300 N force shoves on the trunk; drives during shoves and in the hole escape | `outer_policy_training/slow_net_sideways/` (stage 11) |
+| `gallop.pt` | 357k | transverse gallop on the legs with driven wheels, sideways tracking; gallop chain stage 18 (`submission/final_weights.pt`): heading feature on the Euler yaw rate, trained on the Mahony filter's tilt, two-sided speed tracking to 9 m/s, knee floor, then 200 iterations with the training action std at 0.28; hips held to ±25° | `gallop_chain/stages/` (stages 01-18) |
+| `slow_calm.pt` | 357k | the sideways slow net taught to roll on its wheels, with a posture guard (knees, pitch, body height) and a hip tuck-in penalty, its rolling band raised to 4 m/s so it rolls at a 3 m/s command, then 200 iterations with the training action std at 0.28; hips held to ±25° | `outer_policy_training/slow_net_sideways/` (stages 08-10, 12) |
+| `slow_shove.pt` | 357k | the calm net's stage-10 checkpoint trained 600 more iterations under 100-300 N force shoves on the trunk, then 200 with the training action std at 0.28; drives during shoves and in the hole escape | `outer_policy_training/slow_net_sideways/` (stages 11, 13) |
 | `stride_robust.pt` | 357k | Stride v3's robust recipe started from the sideways gallop; hips held to ±25°; heading filter as trained (20 s, Euler yaw rate) | `outer_policy_training/gallop_robust/` |
 | `stride_sprint.pt` | 357k | Stride v3's sprint recipe from the sideways gallop, calf free; hips held to ±25°; speed bands v3's net, heading filter as trained (20 s, Euler yaw rate) | `outer_policy_training/gallop_sprint/` |
 | `stride_recovery.pt` | 357k | Stride's recovery expert: blended in above 7 m/s while the sprint guard (tilt, gyro or attitude-filter innovation) trips; its confidence trigger is off | `outer_policy_training/stride_v3/` |
@@ -114,15 +114,15 @@ It writes `/tmp/out/final.pt` and `deploy.yaml` and prints the largest action di
 
 The five actors keep a heading filter and have `reset()`, and so does the tilt estimator (its GRU state); the classifiers are stateless. `nets/SHA256SUMS` lists the checksums.
 
-**Where the Stride files come from.** Stride v3 was released as one TorchScript mixture of 11 networks; `blocks.StrideV3` re-implements its arbitration with the options it was released with (joined back, the 11 networks gave the release's actions exactly, 4,800 stateful steps, max difference 0). This tree keeps the five it runs: pose, recovery and the three grip classifiers, as released, plus robust and sprint, which were retrained (`gallop_robust/`, `gallop_sprint/`). The control actor (the gallop takes its slot) and the three sprint-confidence classifiers (never read with both thresholds at -1) are not shipped.
+**Where the Stride files come from.** Stride v3 was released as one TorchScript mixture of 11 networks; `blocks.StrideV3` re-implements its arbitration with the options it was released with (joined back, the 11 networks gave the release's actions exactly, 4,800 stateful steps, max difference 0). This tree keeps the four it runs: recovery and the three grip classifiers, as released, plus robust and sprint, which were retrained (`gallop_robust/`, `gallop_sprint/`). The control actor (the gallop takes its slot) and the three sprint-confidence classifiers (never read with both thresholds at -1) are not shipped.
 
 **Exports.** Each actor file is an export of a training checkpoint:
 ```bash
-# gallop: gallop_chain/stages/17_tracking_knee_floor_exported_gallop/STAGE.md, "Export" (stage 13's params, then hip_clamp, euler_gallop.py, strip_debug)
+# gallop: gallop_chain/stages/18_low_action_std_exported_gallop/STAGE.md, "Export" (stage 13's params, then hip_clamp, euler_gallop.py, strip_debug)
 python iterations/it10_heading/make_submission.py submission/final_weights.pt gallop_chain/stages/13_pushes_1p6_exported_gallop/params gallop --sym 0 --vx 8.5
 D=outer_policy_training/slow_net_sideways
-python iterations/it10_heading/make_submission.py $D/10_rolling_up_to_4_exported_slow_calm/model_600.pt $D/10_rolling_up_to_4_exported_slow_calm/params slow --add_gI 12 --vx 7.0
-python iterations/it10_heading/make_submission.py $D/11_force_shoves_exported_slow_shove/model_600.pt $D/11_force_shoves_exported_slow_shove/params shove --add_gI 12 --vx 7.0
+python iterations/it10_heading/make_submission.py $D/12_low_action_std_exported_slow_calm/model_200.pt $D/12_low_action_std_exported_slow_calm/params slow --add_gI 12 --vx 7.0
+python iterations/it10_heading/make_submission.py $D/13_low_action_std_exported_slow_shove/model_200.pt $D/13_low_action_std_exported_slow_shove/params shove --add_gI 12 --vx 7.0
 # stride_robust: outer_policy_training/gallop_robust/01_robust_from_sideways_gallop_exported_stride_robust/STAGE.md, "Export"
 # stride_sprint: outer_policy_training/gallop_sprint/02_sprint_longer_calf_free_exported_stride_sprint/STAGE.md, "Export"
 ```

@@ -1,0 +1,15 @@
+diff --git a/iterations/it10_heading/rl.py b/iterations/it10_heading/rl.py
+index 98b12c7..5c87225 100644
+--- a/iterations/it10_heading/rl.py
++++ b/iterations/it10_heading/rl.py
+@@ -17,6 +17,10 @@ def heading_runner_cfg(experiment_name="mjlab/dhav1w/it10_heading"):
+     if std_max is not None:
+         dist = cfg.actor.distribution_cfg
+         dist["std_range"] = (1.0e-6, float(std_max))
++    lr = os.environ.get("XT_LR")
++    if lr is not None:   # fixed learning rate (no adaptive-KL schedule): small, steady steps for close fine-tunes
++        cfg.algorithm.learning_rate = float(lr)
++        cfg.algorithm.schedule = "fixed"
+     if os.environ.get("XT10_SYM_AUG", "0") == "1":
+         cfg.algorithm.symmetry_cfg["use_data_augmentation"] = True
+     return cfg

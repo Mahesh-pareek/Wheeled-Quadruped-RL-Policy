@@ -81,10 +81,11 @@ Its own copy of the code the outer policy trained with, because it and the gallo
 → 05_hard_conditions_motor_limits → 06_sprint_tilt_calf_limits → 07_stiff_knee → 08_speed_cap_7_sideways_tracking
 → 09_calf_limits_and_anchor_removed → 10_physics_2p5ms → 11_physics_2p5ms_continued → 12_commands_up_to_8p5
 → 13_pushes_1p6_exported_gallop (speed bands v3-v4's gallop) → 14_euler_yaw_rate_heading → 15_speed_terms
-→ 16_mahony_tilt → 17_tracking_knee_floor_exported_gallop  (= submission/final_weights.pt, exported as policy/nets/gallop.pt)
+→ 16_mahony_tilt → 17_tracking_knee_floor_exported_gallop → 18_low_action_std_exported_gallop
+  (= submission/final_weights.pt, exported as policy/nets/gallop.pt)
 ```
 
-Stages 04-17 ran with sideways tracking (`gallop_chain/sideways_retrain/`).
+Stages 04-18 ran with sideways tracking (`gallop_chain/sideways_retrain/`).
 
 **Slow net, original lineage** (`outer_policy_training/slow_net/`, code and recipes; `slow_net_sideways/` re-ran it for `final.pt`):
 ```
@@ -97,8 +98,9 @@ Stages 04-17 ran with sideways tracking (`gallop_chain/sideways_retrain/`).
 01_legs_only_mixed_terrain_joint_limits → 02_legs_only_no_veering → 03_wheels_freed_heading_hard_conditions
 → 04_sprint_tilt_calf_limits_stock_rewards → 05_fast_cap_and_cheetah_stages → 06_spike_thigh_clearance
 → 07_pushes_1p6_exported_slow_calm (speed bands v3's slow net) → 08_wheel_rolling_up_to_3
-→ 09_hip_tuck_exported_slow_calm (speed bands v4's slow net) → 10_rolling_up_to_4_exported_slow_calm (policy/nets/slow_calm.pt)
-→ 11_force_shoves_exported_slow_shove (policy/nets/slow_shove.pt)
+→ 09_hip_tuck_exported_slow_calm (speed bands v4's slow net) → 10_rolling_up_to_4_exported_slow_calm
+   ├→ 11_force_shoves_exported_slow_shove → 13_low_action_std_exported_slow_shove (policy/nets/slow_shove.pt)
+   └→ 12_low_action_std_exported_slow_calm (policy/nets/slow_calm.pt)
 ```
 
 **Sprint net in `final.pt`** (`outer_policy_training/gallop_sprint/`): gallop stage 13 → `01_sprint_from_sideways_gallop`
@@ -109,7 +111,7 @@ Stages 04-17 ran with sideways tracking (`gallop_chain/sideways_retrain/`).
 
 **Previous shove net** (`policy/training/`, speed bands v4's, no longer in `final.pt`): the slow-net lineage retrained
 on the current robot model (`slow_shove_01_retrained_current_robot/`), then `slow_shove_02_final/`. The shove net in
-`final.pt` is `slow_net_sideways/11_force_shoves_exported_slow_shove/`.
+`final.pt` is `slow_net_sideways/13_low_action_std_exported_slow_shove/` (stage 11 trained on with low action noise).
 
 **Stride v3** (`outer_policy_training/stride_v3/`): the Stride networks `final.pt` still uses. Speed bands v3's robust
 actor started from the earlier it21 checkpoint, then prior control and terrain stages (`lineage/`); the grip
@@ -149,10 +151,13 @@ Folders are named for what they hold. Older documents, logs and saved configs us
 | SP_b | `gallop_chain/stages/15_speed_terms/` |
 | SM_a | `gallop_chain/stages/16_mahony_tilt/` |
 | ST_a | `gallop_chain/stages/17_tracking_knee_floor_exported_gallop/` |
+| V6_g | `gallop_chain/stages/18_low_action_std_exported_gallop/` |
 | sg2_sfw … sg2_skp16 (sg2 = sideways gallop) | `gallop_chain/stages/04_…` to `13_…` (each `STAGE.md` names its run) |
 | sideways v5lim, v6w5, it11_b, it16_c, it21b, spike600, spikepush600, roll_v1, tuckB_v1 | `outer_policy_training/slow_net_sideways/01_…` to `09_…` |
 | r4b, r4b_v1 | `outer_policy_training/slow_net_sideways/10_rolling_up_to_4_exported_slow_calm/` |
 | ssA, ssA_v1 | `outer_policy_training/slow_net_sideways/11_force_shoves_exported_slow_shove/` |
+| lsC_v1 | `outer_policy_training/slow_net_sideways/12_low_action_std_exported_slow_calm/` |
+| lsS_v1 | `outer_policy_training/slow_net_sideways/13_low_action_std_exported_slow_shove/` |
 | AT_sprint_skp16_s1, AT_sprint2_skp16_s2 | `outer_policy_training/gallop_sprint/01_…`, `02_…` |
 | RB_gal | `outer_policy_training/gallop_robust/01_…` |
 | **Other** | |

@@ -3,7 +3,7 @@
 Stage 10 trained further with force shoves on the trunk, like the arena's: every 2-4 s a horizontal force of 100-300 N
 (random heading, two thirds of them sideways ±30°) held for 0.1-0.2 s. With the slow band raised to 3 m/s, the arena
 showed 160-230 more self-collisions (thigh contacts) under 250-300 N shoves while cruising at 1.5-3 m/s, because the
-earlier shove net (`policy/training/slow_shove_02_final/`) steps instead of rolling there. Exported as `policy/nets/slow_shove.pt`, which the tree runs while the gyro reports a
+earlier shove net (`policy/training/slow_shove_02_final/`) steps instead of rolling there. Exported as the previous `policy/nets/slow_shove.pt` (stage 13 trains it on with low action noise), which the tree runs while the gyro reports a
 shove and in the hole escape (Unstick). In the arena, using it as the shove net brought the unsafe count back down
 (simulator motors 718 -> 513-532 across the three tree settings tried, hardware-strength motors 695 -> 478-506).
 
@@ -15,7 +15,7 @@ shove and in the hole escape (Unstick). In the arena, using it as the shove net 
 - **Checkpoint:** `model_600.pt`, sha256 `5efc994184a22a2941bf18f31996910787782292cdee94c1f8dd4390374ddfd7`
 - **Params:** `params/` (the run's own agent/env yaml; `deploy.yaml` equals stage 10's and is stored once, `bash scripts/restore_copies.sh` puts it back)
 - **Export:** as stage 10 with `model_600.pt params` of this folder, written to `policy/nets/slow_shove.pt`; the result equals the
-  shipped net (checked: max action difference 0).
+  previous shove net (checked: max action difference 0).
 - **Exact knobs** (as printed by the driver stage, last value wins):
 
 ```
