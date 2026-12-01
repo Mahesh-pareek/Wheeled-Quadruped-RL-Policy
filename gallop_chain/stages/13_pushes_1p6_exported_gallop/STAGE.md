@@ -3,7 +3,7 @@
 Stronger random pushes: velocity kicks up to 1.6 m/s instead of 1.1 m/s (`XT_PUSH_XY=1.6`), nothing else changed. Trained with sideways tracking (the `XTY_*` knobs below, `gallop_chain/sideways_retrain/README.md`).
 
 - **Parent:** 12_commands_up_to_8p5/model_2400.pt
-- **Code:** chain commit `281ae5d` = this branch's code + `code.patch` (apply with `git apply gallop_chain/stages/13_pushes_1p6_exported_gallop/code.patch` from the repo root, reverse it afterwards). The patch only adds knobs that are off unless set (`XTI_*` IMU knobs), so with this stage's settings the trained task matches stages 10-12 except for the push strength. Then `gallop_chain/sideways_retrain/side_track.py` copied into `iterations/` and `gallop_chain/sideways_retrain/side_track.patch` applied (a two-line hook at the start of `hard_conditions.apply`).
+- **Code:** this repository's code + `code.patch` (apply with `git apply gallop_chain/stages/13_pushes_1p6_exported_gallop/code.patch` from the repo root, reverse it afterwards). The patch only adds knobs that are off unless set (`XTI_*` IMU knobs), so with this stage's settings the trained task matches stages 10-12 except for the push strength. Then `gallop_chain/sideways_retrain/side_track.py` copied into `iterations/` and `gallop_chain/sideways_retrain/side_track.patch` applied (a two-line hook at the start of `hard_conditions.apply`).
 - **Driver stage:** `it17_a`, 2401 iterations, picked `model_2400`
 - **Run folder:** `2026-11-28_15-21-18_skp16_it17_a`
 - **Checkpoint:** `model_2400.pt` (speed bands v3-v4's `submission/final_weights.pt`; v5's is stage 17's `model_600.pt`), sha256 `fd636ec7d34f73bce0a758d7f0bb3c7c55eda0e297a450181aaa0f1c8d264602`

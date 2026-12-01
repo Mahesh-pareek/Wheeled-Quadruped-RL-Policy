@@ -3,7 +3,7 @@
 it17 fast-cap stage: lat_vel -1, heading -4, cap 5.5 to 7. 4.5-4.9 m/s, sideways ~0. Trained with sideways tracking (the `XTY_*` knobs below, `gallop_chain/sideways_retrain/README.md`).
 
 - **Parent:** 07_stiff_knee/model_799.pt
-- **Code:** chain commit `9816a5b` = this branch's code + `code.patch` (apply with `git apply gallop_chain/stages/08_speed_cap_7_sideways_tracking/code.patch` from the repo root, reverse it afterwards). Then `gallop_chain/sideways_retrain/side_track.py` copied into `iterations/` and `gallop_chain/sideways_retrain/side_track.patch` applied (a two-line hook at the start of `hard_conditions.apply`).
+- **Code:** this repository's code + `code.patch` (apply with `git apply gallop_chain/stages/08_speed_cap_7_sideways_tracking/code.patch` from the repo root, reverse it afterwards). Then `gallop_chain/sideways_retrain/side_track.py` copied into `iterations/` and `gallop_chain/sideways_retrain/side_track.patch` applied (a two-line hook at the start of `hard_conditions.apply`).
 - **Driver stage:** `it17_a`, 2401 iterations, picked `model_2400`
 - **Run folder:** `2026-11-28_06-12-58_stiffknee17_it17_a`
 - **Checkpoint:** `model_2400.pt`, sha256 `45106491187fa2014f64d4bf3cb950610827c4b0acb0e6d4da6b2e0e12529e47`

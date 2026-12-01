@@ -6,7 +6,7 @@ from 7.0 to 7.5 m/s (`LEGS_X_CEIL=7.5`). Commands 5-7 then give 6.00/6.98/6.96 m
 the heading within 8° except at cmd 3.
 
 - **Parent:** 14_euler_yaw_rate_heading/model_1200.pt
-- **Code:** chain commit `e7073e8` = this branch's code + `code.patch` (stage 14's changes plus `iterations/reward_weights.py`, the `XTW_<term>=<weight>` overrides applied after every term hook). Apply from the repo root with `git apply gallop_chain/stages/15_speed_terms/code.patch` instead of stage 14's patch.
+- **Code:** this repository's code + `code.patch` (stage 14's changes plus `iterations/reward_weights.py`, the `XTW_<term>=<weight>` overrides applied after every term hook). Apply from the repo root with `git apply gallop_chain/stages/15_speed_terms/code.patch` instead of stage 14's patch.
 - **Driver stage:** `it17_a`, 601 iterations, picked `model_600`
 - **Run folder:** `2026-11-30_04-49-05_SP_b_it17_a`
 - **Checkpoint:** `model_600.pt`, sha256 `e765839274afb93685235804f1fcb6acc51b936aa9dc5a92fde7df10e884e32f`

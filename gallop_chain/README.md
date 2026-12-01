@@ -4,12 +4,11 @@ The gallop drives `submission/final.pt` from 3.05 to 6.5 m/s (`policy/README.md`
 networks). Seventeen stages, each warm-started from the one before. Stages 01-03 learn the gallop on the legs alone;
 stages 04-13 add the wheels and the rest of the training, with sideways tracking (`sideways_retrain/`); stages 14-17
 fix its heading feature, train it on the robot's attitude filter and tighten its speed tracking. Stage 17's checkpoint
-is `submission/final_weights.pt`, exported as `policy/nets/gallop.pt`. Speed bands v3 and v4 (branches
-`speed-bands/version-3`, `speed-bands/version-4`) shipped stage 13.
+is `submission/final_weights.pt`, exported as `policy/nets/gallop.pt`. Speed bands v3 and v4 shipped stage 13.
 
 Every stage folder in `stages/` holds the checkpoint it handed on (stage 17's is stored as `submission/final_weights.pt`), the
 run's own `params/` (agent, env and deploy yaml), a `STAGE.md` with the exact settings, and, where the code differed
-from this branch, a `code.patch`. Sixteen stage files that equal another file of the repo (mostly `params/deploy.yaml`,
+from this repository's, a `code.patch`. Sixteen stage files that equal another file of the repo (mostly `params/deploy.yaml`,
 which changes only when the observation or action setup does) are stored once and listed in the repo root's
 `COPIES.tsv`; `bash scripts/restore_copies.sh gallop_chain/` puts them back.
 
@@ -39,8 +38,8 @@ each `STAGE.md` ends with that run's name, run folder, checkpoint sha256 and how
 
 ## Code
 - **Stages 01-03** ran the legs-only trainer in `legs_only_trainer/` (a locked-wheel task, `xTerra-Mjlab-Velocity-LegsOnly-Dhav1w-Phase0`). `legs_only_trainer/` is the code of stage 03; `stages/01_*/code.patch` and `stages/02_*/code.patch` turn it into the code of those stages.
-- **Stages 04-13** ran `scripts/chain/chain_stage.sh` with the modules in `iterations/`. This branch has the code of stages 10-12. `stages/0[4-9]_*/code.patch` turn it into the code of each earlier stage, and `stages/13_*/code.patch` into the code of stage 13 (it only adds knobs that are off unless set).
-- **Stages 14-17** ran the same driver. `stages/14_*/code.patch` applies to this branch's code on its own; `stages/15_*/code.patch` contains stage 14's changes and replaces it; `stages/16_*/code.patch` and `stages/17_*/code.patch` apply on top of 15 in that order (15, then 16, then 17). All new knobs are off unless set, so a later tree runs an earlier stage unchanged. Each `STAGE.md` names the chain commit its patch reproduces (comments in the repo copies are shortened).
+- **Stages 04-13** ran `scripts/chain/chain_stage.sh` with the modules in `iterations/`. This repository has the code of stages 10-12. `stages/0[4-9]_*/code.patch` turn it into the code of each earlier stage, and `stages/13_*/code.patch` into the code of stage 13 (it only adds knobs that are off unless set).
+- **Stages 14-17** ran the same driver. `stages/14_*/code.patch` applies to this repository's code on its own; `stages/15_*/code.patch` contains stage 14's changes and replaces it; `stages/16_*/code.patch` and `stages/17_*/code.patch` apply on top of 15 in that order (15, then 16, then 17). All new knobs are off unless set, so a later tree runs an earlier stage unchanged. Comments in the repo copies are shortened.
 - **Sideways tracking**, stages 04-17: on top of the stage's code, `sideways_retrain/side_track.py` copied into `iterations/` and `sideways_retrain/side_track.patch` applied (`side_track_04.patch` for stage 04), with the `XTY_*` knobs from the stage's `STAGE.md` in the environment (`sideways_retrain/README.md`).
 - Apply a patch from the repo root with `git apply <patch>`, and undo it with `git apply -R` (in reverse order) before applying another; remove `iterations/side_track.py` afterwards.
 
@@ -60,7 +59,7 @@ bash scripts/chain/chain_stage.sh it17_a gallop_chain/stages/12_commands_up_to_8
 The driver prints its full settings line (`[stage] knobs:`); each `STAGE.md` has the line the run printed, so a
 rebuild can be compared with it directly. The `XTY_*` knobs are not part of that line; each `STAGE.md` lists them.
 
-**Config checks:** a 2-iteration CPU run from this branch's code, without the `XTY_*` knobs, writes an `env.yaml`,
+**Config checks:** a 2-iteration CPU run from this repository's code, without the `XTY_*` knobs, writes an `env.yaml`,
 `agent.yaml` and `deploy.yaml` identical to the first (non-sideways) run's `params/` of stage 12, apart from the number
 of envs and the iteration count; the sideways run's `env.yaml` differs from that only in the sideways terms listed in
 each `STAGE.md`. The printed settings line also matches, apart from the anchor checkpoint path, which is unused at

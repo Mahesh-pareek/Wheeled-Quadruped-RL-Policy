@@ -3,7 +3,7 @@
 Sprint stage (it16) with a 20 deg tilt penalty and stronger calf limits (calf_speed -2, motor_sat -0.3, motor_excess -2). Speed cap starts at 5.0. Stalled at cmd >= 6.5. Trained with sideways tracking (the `XTY_*` knobs below, `gallop_chain/sideways_retrain/README.md`).
 
 - **Parent:** 05_hard_conditions_motor_limits/model_600.pt
-- **Code:** chain commit `c742481` = this branch's code + `code.patch` (apply with `git apply gallop_chain/stages/06_sprint_tilt_calf_limits/code.patch` from the repo root, reverse it afterwards). Then `gallop_chain/sideways_retrain/side_track.py` copied into `iterations/` and `gallop_chain/sideways_retrain/side_track.patch` applied (a two-line hook at the start of `hard_conditions.apply`).
+- **Code:** this repository's code + `code.patch` (apply with `git apply gallop_chain/stages/06_sprint_tilt_calf_limits/code.patch` from the repo root, reverse it afterwards). Then `gallop_chain/sideways_retrain/side_track.py` copied into `iterations/` and `gallop_chain/sideways_retrain/side_track.patch` applied (a two-line hook at the start of `hard_conditions.apply`).
 - **Driver stage:** `it16_c`, 1501 iterations, picked `model_1500`
 - **Run folder:** `2026-11-28_04-19-58_gallopchain_it16_c`
 - **Checkpoint:** `model_1500.pt`, sha256 `3a454506d78718258168c0eb606ac29bff8247d7fe33a70f6743a3a74a7834b6`

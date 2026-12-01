@@ -3,7 +3,7 @@
 Stiff-knee fine-tune in the it16 env, 800 iterations: knee_band -1 outside +-0.25 rad of the default calf angle, swing_share +2. Removed the stall; calf range -30 %. Trained with sideways tracking (the `XTY_*` knobs below, `gallop_chain/sideways_retrain/README.md`).
 
 - **Parent:** 06_sprint_tilt_calf_limits/model_1500.pt
-- **Code:** chain commit `52a1e00` = this branch's code + `code.patch` (apply with `git apply gallop_chain/stages/07_stiff_knee/code.patch` from the repo root, reverse it afterwards). Then `gallop_chain/sideways_retrain/side_track.py` copied into `iterations/` and `gallop_chain/sideways_retrain/side_track.patch` applied (a two-line hook at the start of `hard_conditions.apply`).
+- **Code:** this repository's code + `code.patch` (apply with `git apply gallop_chain/stages/07_stiff_knee/code.patch` from the repo root, reverse it afterwards). Then `gallop_chain/sideways_retrain/side_track.py` copied into `iterations/` and `gallop_chain/sideways_retrain/side_track.patch` applied (a two-line hook at the start of `hard_conditions.apply`).
 - **Driver stage:** `it16_c`, 800 iterations, picked `model_799`
 - **Run folder:** `2026-11-28_05-34-18_stiffknee_it16_c`
 - **Checkpoint:** `model_799.pt`, sha256 `ac628d7198289e424b86f66cf563192272e2dbf5148e59c8d78a57bbb990e56b`

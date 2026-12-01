@@ -350,7 +350,7 @@ multiplies the terrain's value.
 
 **Real soft ground (terramechanics).** `soft:<soil>[:seed]` scenes (`build_soft_scene`;
 committed: `scene_soft_{dry_sand,wet_sand,soft_sand,mud,mud_firm,gravel_loose}_s1.xml`) are a
-hard start pad followed by a 40 m soil strip. `scripts/_media.py`, ported from DriveLab (PR #19),
+hard start pad followed by a 40 m soil strip. `scripts/_media.py`, ported from DriveLab,
 computes for each wheel:
 
 - Bekker-Wong pressure-sinkage;

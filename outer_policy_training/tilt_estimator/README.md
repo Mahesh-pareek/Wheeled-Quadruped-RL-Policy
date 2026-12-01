@@ -16,7 +16,7 @@ shoves) the round-3 estimator at every speed added 95 unsafe runs on the simulat
 curve; from 7 m/s it adds 18 and 10 (4,640 runs on each).
 
 ## Data
-The back-tester on the `arena/version-1` branch at the organisers' physics (0.5 ms RK4), with:
+A back-tester at the organisers' physics (0.5 ms RK4), with:
 - the bench leg-actuator curve;
 - the hardware sensor-noise file;
 - the realistic suite's randomisation (motor strength 0.85-1, friction 0.35-1.25, payload 0-5 kg, joint/gyro noise).
@@ -49,7 +49,7 @@ Each episode keeps the 60-value frame the policy saw plus the true orientation (
 1,267 episodes in all (1,175,659 policy steps). The data itself is not stored here; these commands regenerate it.
 
 ```
-# from this folder, BT = a checkout of arena/version-1
+# from this folder, BT = a back-tester checkout with the organisers' physics
 bash data_policies.sh            # the four data-generating policies (version 4 networks), into data_policies/
 bash round1_suites.sh
 bash run_parts.sh DATA.tsv data 8
@@ -59,7 +59,7 @@ The data was generated with version 4: its gallop (gallop chain stage 13), slow 
 `policy/training/slow_shove_02_final`, hh400), robust and sprint nets (heading filter on the body-z gyro, time constant 4 s)
 and tree settings (no gyro calibration, rise ramp, heading hold or torque clamp), with the estimator at every speed.
 `data_policies.sh` re-exports those nets from their checkpoints and builds `v4_nofix`, `v4_attitude_sprint`, `v4_e0` and
-`v4_e1` from this branch's `policy/` with version 4's settings; each matches the same policy built with version 4's
+`v4_e1` from this repository's `policy/` with version 4's settings; each matches the same policy built with version 4's
 `policy/` and networks, max action difference 0 (`policy/eqcheck.py`, 2,650 steps).
 
 ## Training

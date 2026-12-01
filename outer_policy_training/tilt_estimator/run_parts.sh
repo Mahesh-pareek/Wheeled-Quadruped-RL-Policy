@@ -5,7 +5,7 @@
 # run_suite.sh. Output: <out root>/<tag>/parts/<i>/cases/*/streams/ep.npz. Everything after round 1's first five
 # suites was made this way.
 set -u
-B=$1 OUT=$2 PAR=${3:-8}; H=$(cd "$(dirname "$0")" && pwd); export BT=${BT:?set BT to an arena/version-1 checkout} H
+B=$1 OUT=$2 PAR=${3:-8}; H=$(cd "$(dirname "$0")" && pwd); export BT=${BT:?set BT to a back-tester checkout} H
 T=$(mktemp)
 python - "$B" "$OUT" > "$T" <<'P'
 import json, os, sys

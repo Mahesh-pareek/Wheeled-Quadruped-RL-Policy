@@ -1,6 +1,6 @@
 """Deformable media: soft sand / gravel / mud / snow (terramechanics) and water (buoyancy + drag).
 
-Ported unchanged in its physics from DriveLab (PR #19, drivelab/media.py). Changes for the
+Ported unchanged in its physics from DriveLab (drivelab/media.py). Changes for the
 sim-to-sim driver and backtester:
   * ``wrench()`` returns the (nbody, 6) force array instead of writing xfrc_applied, so the
     driver can add pushes on top of it (DriveLab's apply() is kept for compatibility);

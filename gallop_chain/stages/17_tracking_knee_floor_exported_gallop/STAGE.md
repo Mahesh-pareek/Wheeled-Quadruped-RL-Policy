@@ -9,7 +9,7 @@ accumulated heading (`GATE_W_HEADDRIFT=-3.0`: the squared leaky integral of the 
 (`XTW_directional_progress` and `LEGS_X_CEIL=7.5` are not set; see the knob line). Exported as `policy/nets/gallop.pt`.
 
 - **Parent:** 16_mahony_tilt/model_600.pt
-- **Code:** chain commit `ea3f864` = stage 16's code + `code.patch` (`iterations/gate.py` for `GATE_W_HEADDRIFT`, `iterations/posture_guard.py` for the knee floor, both off unless set, and their hooks in `hard_conditions.apply`). Apply the patches of stages 15 and 16 first.
+- **Code:** stage 16's code + `code.patch` (`iterations/gate.py` for `GATE_W_HEADDRIFT`, `iterations/posture_guard.py` for the knee floor, both off unless set, and their hooks in `hard_conditions.apply`). Apply the patches of stages 15 and 16 first.
 - **Driver stage:** `it17_a`, 601 iterations, picked `model_600`
 - **Run folder:** `2026-11-30_16-24-47_ST_a_it17_a`
 - **Checkpoint:** `model_600.pt`, stored once as `submission/final_weights.pt` (`bash scripts/restore_copies.sh gallop_chain/` puts it back here), sha256 `1070071e46c63f32ad1e22ffa9ffe1f9bf6f30057c349ac72193b83221713d17`

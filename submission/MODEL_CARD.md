@@ -1,6 +1,6 @@
 # Model card: speed bands v5 (`final.pt`)
 
-Speed bands v4 (branch `speed-bands/version-4`) made ready for the robot's real sensors, with a new gallop and new
+Speed bands v4 made ready for the robot's real sensors, with a new gallop and new
 slow nets. Changes relative to v4:
 
 1. **New gallop** (`policy/nets/gallop.pt`): gallop chain stages 14-17 (`gallop_chain/stages/`), trained on from v4's
@@ -22,7 +22,7 @@ slow nets. Changes relative to v4:
 6. **Heading hold** (`HeadHold`): a heading and sideways hold with no leak, added to the turn command from 0.5 to
    7.25 m/s while driving straight, aimed at the gallop's measured sideslip. It lets go after a shove, a large roll or
    an unexpected yaw rate; without that release its corrections doubled the arena's self-collisions under shoves.
-7. **Real-sensor fixes** (from the earlier v5 commit this branch starts from): the robust and sprint nets exported with the
+7. **Real-sensor fixes** (from an earlier v5 build): the robust and sprint nets exported with the
    heading filter they were trained with (20 s, Euler yaw rate; v4 used the exporter's 4 s body-z defaults); a tilt
    estimator (`nets/tilt_est.pt`, `TiltFix`) in place of the attitude filter's tilt from 7 to 7.5 m/s, where the
    sprint net drives; a gyro-bias calibration while standing (`GyroCal`), which also undoes the tilt the bias causes in
@@ -164,7 +164,7 @@ default physics, final heading error on the 8.5 m/s dash):
 | simulator | -9.8° | +2.6° |
 | measured curve | -26.4° | +2.4° |
 
-**Realistic suite** (identical with and without the steep-climb block, item 10, case by case) of the final-eval/version-1 branch (21 cases: flat dashes with 0 and 5 kg, grass, marble, wet
+**Realistic suite** (identical with and without the steep-climb block, item 10, case by case) (21 cases: flat dashes with 0 and 5 kg, grass, marble, wet
 patches, grip drop, roots, ±5° slopes, cross slope; the organisers' physics, the measured leg-actuator curve, Mahony
 attitude kp 0.5, the hardware sensor-noise file, 5 ms action delays):
 

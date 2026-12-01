@@ -1,7 +1,7 @@
 # slow_net_sideways: how the slow net in `submission/final.pt` was trained
 
 `policy/nets/slow_calm.pt` drives below 3 m/s and `policy/nets/slow_shove.pt` takes over during shoves. Speed bands v5
-(branch `speed-bands/version-5`) uses stage 10 as the calm net and stage 11 as the shove net; v4 used stage 09 and v3 stage 07
+uses stage 10 as the calm net and stage 11 as the shove net; v4 used stage 09 and v3 stage 07
 (both calm only). It is the lineage of `outer_policy_training/slow_net/` re-run with
 sideways tracking, each stage warm-started from the one before. Folders are numbered in training order; the run name
 is in brackets.

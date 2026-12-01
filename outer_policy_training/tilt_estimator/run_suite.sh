@@ -1,10 +1,10 @@
 #!/bin/bash
 # run_suite.sh <suite json> <policy dir> <out dir> <seed> <sensing real|truth|hard|dtruth|dtruthb|dreal> [workers 4]
 # One back-tester run over the whole suite with one seed (round 1, the five imu_train_101_0[0-4] suites).
-# BT = a checkout of the arena/version-1 branch (its back-tester has the organisers' physics, the bench leg curve,
+# BT = a back-tester checkout (one with the organisers' physics, the bench leg curve,
 # the Mahony filter and the hardware noise file). Keeps only streams/ep.npz per case (compact.py).
 set -u
-s=$1 d=$2 out=$3 seed=$4 sens=$5 w=${6:-4}; H=$(cd "$(dirname "$0")" && pwd); BT=${BT:?set BT to an arena/version-1 checkout}
+s=$1 d=$2 out=$3 seed=$4 sens=$5 w=${6:-4}; H=$(cd "$(dirname "$0")" && pwd); BT=${BT:?set BT to a back-tester checkout}
 PH="--physics organisers --leg-curve bench"; N="--sensor-noise-json backtester/examples/sensors_hardware.json"
 case $sens in
   truth) S="--attitude-estimator truth"; D="--action-delay-s 0.005 --wheel-action-delay-s 0.005";;

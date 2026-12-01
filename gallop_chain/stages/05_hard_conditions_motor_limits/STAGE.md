@@ -3,7 +3,7 @@
 Hard conditions start here (weak motors 0.85, low grip 0.25, side-collision terms, heavy corner payloads, 1.5 cm self-clearance). Motor-limit penalties: torque beyond 0.95 x DC curve, 0.1 rad hard-stop barrier, joint speed shoulder. Trained with sideways tracking (the `XTY_*` knobs below, `gallop_chain/sideways_retrain/README.md`).
 
 - **Parent:** 04_wheels_freed_heading_features/model_500.pt
-- **Code:** chain commit `7ed46f8` = this branch's code + `code.patch` (apply with `git apply gallop_chain/stages/05_hard_conditions_motor_limits/code.patch` from the repo root, reverse it afterwards). Then `gallop_chain/sideways_retrain/side_track.py` copied into `iterations/` and `gallop_chain/sideways_retrain/side_track.patch` applied (a two-line hook at the start of `hard_conditions.apply`).
+- **Code:** this repository's code + `code.patch` (apply with `git apply gallop_chain/stages/05_hard_conditions_motor_limits/code.patch` from the repo root, reverse it afterwards). Then `gallop_chain/sideways_retrain/side_track.py` copied into `iterations/` and `gallop_chain/sideways_retrain/side_track.patch` applied (a two-line hook at the start of `hard_conditions.apply`).
 - **Driver stage:** `it11_b`, 601 iterations, picked `model_600`
 - **Run folder:** `2026-11-28_03-49-49_gallopchain_it11_b`
 - **Checkpoint:** `model_600.pt`, sha256 `eaa4b5503b7a83ce639385856e69458d5a66591563195bdc34ca9853d64427a1`

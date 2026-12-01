@@ -725,7 +725,7 @@ def _build_torch_policy(
             raise ValueError(
                 f"{policy_path} is a legacy HIM/IsaacLab checkpoint "
                 "('model_state_dict' with estimator.* keys). The HIM stack was "
-                "removed from this branch, so it can no longer be rebuilt — "
+                "removed from this repository, so it can no longer be rebuilt — "
                 "retrain with the stock actor-critic runner."
             )
         scripted = torch.jit.load(policy_path, map_location="cpu")

@@ -3,7 +3,7 @@
 Commands up to 8.5 m/s in training (`XT10_X_MAX=8.5`, start 8.5). Parent of stage 13. Trained with sideways tracking (the `XTY_*` knobs below, `gallop_chain/sideways_retrain/README.md`).
 
 - **Parent:** 11_physics_2p5ms_continued/model_2400.pt
-- **Code:** chain commit `a56a4f0` = this branch's code (as committed). Then `gallop_chain/sideways_retrain/side_track.py` copied into `iterations/` and `gallop_chain/sideways_retrain/side_track.patch` applied (a two-line hook at the start of `hard_conditions.apply`).
+- **Code:** this repository's code (as committed). Then `gallop_chain/sideways_retrain/side_track.py` copied into `iterations/` and `gallop_chain/sideways_retrain/side_track.patch` applied (a two-line hook at the start of `hard_conditions.apply`).
 - **Driver stage:** `it17_a`, 2401 iterations, picked `model_2400`
 - **Run folder:** `2026-11-28_13-04-26_skcap85_it17_a`
 - **Checkpoint:** `model_2400.pt`, sha256 `f9125ee99a7fa95ab6a472507870f2e7d6e60895e15ecf1b596d2d5f2ca2b828`

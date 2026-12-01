@@ -3,7 +3,7 @@
 Continuation of 10 for 2401 iterations, same settings. Drift over 40 s at cmd 7: 5.4 deg (was 11). Trained with sideways tracking (the `XTY_*` knobs below, `gallop_chain/sideways_retrain/README.md`).
 
 - **Parent:** 10_physics_2p5ms/model_1200.pt
-- **Code:** chain commit `a56a4f0` = this branch's code (as committed). Then `gallop_chain/sideways_retrain/side_track.py` copied into `iterations/` and `gallop_chain/sideways_retrain/side_track.patch` applied (a two-line hook at the start of `hard_conditions.apply`).
+- **Code:** this repository's code (as committed). Then `gallop_chain/sideways_retrain/side_track.py` copied into `iterations/` and `gallop_chain/sideways_retrain/side_track.patch` applied (a two-line hook at the start of `hard_conditions.apply`).
 - **Driver stage:** `it17_a`, 2401 iterations, picked `model_2400`
 - **Run folder:** `2026-11-28_10-54-24_skdt25b_it17_a`
 - **Checkpoint:** `model_2400.pt`, sha256 `331deea152529f8d535d73799d9e415c6f956030713ca9a7914fd4c6bfce0d14`
