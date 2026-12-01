@@ -8,7 +8,7 @@ obs_groups:
   - critic
 save_interval: 100
 experiment_name: mjlab/dhav1w/it17_fastcap
-run_name: ST_a_it17_a
+run_name: IDHV5_17_it17_a
 logger: tensorboard
 wandb_project: mjlab
 wandb_tags: !!python/tuple []

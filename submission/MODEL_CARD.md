@@ -1,3 +1,34 @@
+# Model card: speed bands v5 with the IDH gallop (`final.pt`)
+
+**This package is speed bands v5 with one network changed.** `policy/nets/gallop.pt` is v5's gallop chain stages 14–17
+re-run with the Intrinsic Dynamics Head (IDH). The rest is v5's, unchanged:
+
+- the other 10 networks;
+- the tree;
+- `deploy.yaml`;
+- the parameter count, 3,306,609.
+
+`submission/final_weights.pt` is the IDH stage-17 checkpoint (`model_600`). v5's own stage-17 checkpoint is back in
+`gallop_chain/stages/17_tracking_knee_floor_exported_gallop/`.
+
+- **What IDH adds (training only).**
+  - A 128 → 16 head on the actor's last hidden layer predicts each joint's normalised motor torque.
+  - An auxiliary loss trains that head into the trunk.
+  - A small penalty on torque the policy cannot predict, set at 2 % of the mean |reward|.
+  - The head is not exported, so the gallop has v5's exact inputs, outputs and tensors.
+- **How it was trained.** Each of stages 14–17 used its own knob line, iteration count (1201 / 601 / 601 / 601) and
+  pick, from stage 13's `model_2400`. With IDH off, the code reproduces each stage's `env.yaml` and `agent.yaml`
+  exactly. Details: `gallop_chain/idh_stages/README.md`.
+- **Results against v5** (same machine, tools and seeds; `gallop_chain/idh_stages/RESULTS.md`):
+  - **Realism back-test, 310 runs:** 276 safe against 274, and 85 runs with roll over 17° against 97.
+  - **G2:** 82/84 safe against 81/84, mean score 5.10 against 5.08. The worst run is lower (4.65 against 4.91).
+  - **DriveLab dashes on smooth ground:** about 1° less peak tilt and 0.5 s faster per 100 m.
+  - **Grass with holes:** no better. Both policies finish 3 of 7 dashes, failing different ones.
+
+The sections below are v5's model card and describe everything else in the package.
+
+---
+
 # Model card: speed bands v5 (`final.pt`)
 
 Speed bands v4 made ready for the robot's real sensors, with a new gallop and new
