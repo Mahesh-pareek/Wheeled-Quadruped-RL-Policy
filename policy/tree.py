@@ -114,7 +114,7 @@ def build(nets: Path, deploy: Dict, consts: Dict, over: Dict = None) -> torch.nn
         raise ValueError("a sprint-confidence threshold >= 0 needs the sprint-confidence classifiers (\"stride_sprint_conf\")")
     slow = SlowNet(lazy(L("slow_calm")), lazy(L("slow_shove")), **s["slow_net"])
     base = PoseControl(lazy(L(s["stride_nominal_net"])), lazy(L("stride_pose")), **s["pose_control"])
-    stride = StrideV3(base, L("stride_robust"), L("stride_sprint"), lazy(L("stride_recovery")),
+    stride = StrideV3(base, lazy(L("stride_robust")), lazy(L("stride_sprint")), lazy(L("stride_recovery")),
                       [L(f"stride_sprint_conf_{i}") for i in s["stride_sprint_conf"]],
                       [L(f"stride_grip_{i}") for i in s["stride_grip"]], **s["stride"])
     router = SlowOrStride(slow, StrideRetry(stride, **s["stride_retry"]), **s["slow_or_stride"])
