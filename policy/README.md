@@ -13,7 +13,8 @@ final.pt
      └─ HeadHold: no-leak heading + lateral hold on the turn command up to 7.25 m/s, released after a shove ... off: {"head_hold_on": false}
       └─ SpeedBands: gallop for 3.05-6.5 m/s (hand-back 2.8 / 6.0), outer elsewhere and for reverse / pose; turn in place on the gallop
          steep uphill (ground slope from body pitch + wheel positions): gallop from 12 deg with a forward command of at least
-         4 m/s, body held parallel to the ramp while it climbs; not started on stairs ... off: {"speed_bands": {"slope_on_deg": 99}}
+         4 m/s, body held parallel to the ramp while it climbs; above 5 m/s the gallop keeps driving there, command capped at 5
+         (slope_cmd_max); not started on stairs ... off: {"speed_bands": {"slope_on_deg": 99}}
        ├─ gallop ................................................ nets/gallop.pt (gallop chain stage 17)
        └─ outer = BrakeRamp (6 m/s^2, no span limit) > InputClip > SlowOrStride (slow below 3.05, Stride above 3.5, reverse < -0.5, pose)
           ├─ SlowNet

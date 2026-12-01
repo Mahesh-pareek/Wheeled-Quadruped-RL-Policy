@@ -65,7 +65,10 @@ SETTINGS = {
                     # gravity tilted by the slope above 6-10 deg (body parallel to the ramp). Stairs guard: no climb start within
                     # 2 s of a 4 cm riser, and within 10 s of one only while the wheels roll forward. slope_on_deg 99: off
                     "slope_on_deg": 12.0, "level_lo_deg": 6.0, "level_hi_deg": 10.0, "slope_cmd_min": 4.0, "level_vmax": 3.5,
-                    "level_in_slope": True, "riser_cm": 4.0, "riser_hold_s": 2.0, "riser_mem_s": 10.0, "slope_wheel_min": 0.2},
+                    "level_in_slope": True, "riser_cm": 4.0, "riser_hold_s": 2.0, "riser_mem_s": 10.0, "slope_wheel_min": 0.2,
+                    # while the steep climb is on, forward commands above 5 m/s stay on the gallop capped at 5 (the
+                    # sprint nets above 6.5 were never trained on ramps: 0.6 m/s up 20 deg at 8.5); 99: off
+                    "slope_cmd_max": 5.0},
     "stride_nominal_net": "gallop",      # the net in Stride's nominal slot (Stride v2's control actor is not shipped)
     "unstick_on": True,                  # False: no hole escape (version 3)
     "unstick": {"stuck_s": 2.0, "calm_w": 0.5},

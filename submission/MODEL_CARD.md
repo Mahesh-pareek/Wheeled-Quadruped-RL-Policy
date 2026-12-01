@@ -45,6 +45,10 @@ slow nets. Changes relative to v4:
     joint angles), smoothed over 0.5 s.
     - **Above 12° uphill for 0.5 s**, the gallop drives below 3.05 m/s as well, with a forward command of at least
       4 m/s, so it steps up the ramp instead of rolling. It hands back after 1 s below 8°.
+    - **Above 5 m/s on such a ramp**, the gallop keeps driving with its forward command capped at 5 m/s, instead of
+      the sprint nets taking over above 6.5. Those nets were never trained on ramps: at 8.5 m/s they made 0.58 m/s up
+      20°, where the gallop makes 1.94 (15°: 2.29 -> 2.43 m/s; 10° is below the 12° switch and unchanged; 12 s from
+      standstill, measured motors). The full command returns when the climb ends.
     - **While it climbs**, both children see the gravity tilted by the slope above 6-10°, so they hold the body parallel
       to the ramp. Only then: on flat ground the attitude filter leans nose-up while the gallop accelerates, and
       downhill the nets' level posture brakes better.
@@ -64,6 +68,7 @@ charges with the new shove net).
 | below 3.05 m/s | **outer**: the slow nets (calm, and the shove net during shoves), rolling on the wheels |
 | 3.05 to 6.5 m/s | **gallop** |
 | below 3.05 m/s on an uphill steeper than 12° (not on stairs) | **gallop**, forward command at least 4 m/s |
+| above 5 m/s on an uphill steeper than 12° (not on stairs) | **gallop**, forward command capped at 5 m/s |
 | above 6.5 m/s | **outer**: the gallop up to 7 (in Stride's nominal slot), blended through the robust net into the sprint net from 7 to 7.5, the sprint net above; the tilt estimate blends in over the same 7 to 7.5 |
 
 `policy/README.md` has the full tree.
@@ -111,7 +116,7 @@ The tables below were measured before the speed-up of item 9 (actions differ by 
   6.5 m at cmd 8). Brakes nose-down at most 10.0°, lowest knee 0.094 m, the 14 cm pothole escaped at cmds 1 and 2.
 - **Steep ramps:** every case within 0.03 m/s of the table.
 
-**Arena** (identical with and without the steep-climb block, item 10, in every count below): 28 suites at seeds 42 and 43, 4,640 runs per policy, the back-tester's default physics (MuJoCo RK4 at its
+**Arena** (identical with and without the steep-climb block, item 10, in every count below; the 5 m/s climb cap in item 10 came after these runs and was not re-run here): 28 suites at seeds 42 and 43, 4,640 runs per policy, the back-tester's default physics (MuJoCo RK4 at its
 standard 5 ms step), true tilt, no sensor noise. Unsafe run = a fall (tilt over 70°) or any two parts touching.
 Flat dash = best 2 s on the flat and the top-speed dash suites. v4 was re-run with the same tool.
 
@@ -219,5 +224,5 @@ block, without the stairs guard: 32 falls). Neither climbs the stairs: both stop
 - **Sim only.** Nothing here has run on the real robot.
 
 ## Checksums (sha256)
-- `final.pt`: `5601eb4fb21a3607126fcb35657afc00fbe1b4de50e20d5b917111b4c233b870`. `python -I policy/build.py <out> --check submission/final.pt` rebuilds it from `policy/nets/` with max action difference 0 over 3,072 stateful steps.
+- `final.pt`: `022c613c574425569f0b098267387d9b17143616bda3aedcd328b1747e17a71d`. `python -I policy/build.py <out> --check submission/final.pt` rebuilds it from `policy/nets/` with max action difference 0 over 3,072 stateful steps.
 - `final_weights.pt`: `1070071e46c63f32ad1e22ffa9ffe1f9bf6f30057c349ac72193b83221713d17`, the gallop's raw checkpoint (`gallop_chain/stages/17_tracking_knee_floor_exported_gallop`, `model_600`). `agent.yaml` is that stage's own.

@@ -779,7 +779,8 @@ class SpeedBands(nn.Module):
                  slope_on_deg: float = 99.0, slope_off_deg: float = 8.0, slope_on_s: float = 0.5, slope_off_s: float = 1.0,
                  slope_vmin: float = 0.3, slope_tau_s: float = 0.5, level_lo_deg: float = 99.0, level_hi_deg: float = 99.5,
                  slope_cmd_min: float = 0.0, level_vmax: float = 99.0, riser_cm: float = 99.0, riser_hold_s: float = 2.0,
-                 riser_mem_s: float = 0.0, slope_wheel_min: float = 0.0, level_in_slope: bool = False):
+                 riser_mem_s: float = 0.0, slope_wheel_min: float = 0.0, level_in_slope: bool = False,
+                 slope_cmd_max: float = 99.0):
         super().__init__()
         assert lo_dn < lo_up < hi_dn < hi_up
         # Ground slope phi (nose-up > 0) = body pitch (newest gravity frame) + the ground's pitch in the body frame, from the
@@ -793,6 +794,9 @@ class SpeedBands(nn.Module):
         #   lo_up too; released after slope_off_s below slope_off_deg (or at a command below slope_vmin, reverse or a pose
         #   command). slope_on_deg 99: off.
         self.lv_lo, self.lv_hi = math.radians(level_lo_deg), math.radians(level_hi_deg)
+        # slope_cmd_max: while the steep climb is on, a forward command above this is handed to the gallop capped at it
+        # (the outer sprint nets above hi_up were never trained on ramps); 99 = off
+        self.sl_cmax = float(slope_cmd_max)
         self.sl_cmin = slope_cmd_min   # steep climb: the gallop's forward command is raised to at least this
         # levelling only at band speeds below level_vmax (faded out over 0.5 m/s): with the real attitude filter the gravity
         # leans nose-up while the gallop accelerates, and on flat ground the estimate then passed level_lo_deg (gate, 4-7 m/s)
@@ -933,6 +937,9 @@ class SpeedBands(nn.Module):
                     scnt = 0.0
             self.slope.fill_(slope)
             self.scnt.fill_(scnt)
+        capm = self.sl_cmax < 90.0 and slope > 0.0 and s > self.sl_cmax and not pose_on
+        if capm:
+            s = self.sl_cmax                              # local only: self.s keeps the commanded decel state
         if wz >= self.turn_wz and abs(c) < self.turn_vx:
             self.tcnt.add_(1.0)
             if float(self.tcnt.item()) > float(self.turn_hold):
@@ -974,6 +981,9 @@ class SpeedBands(nn.Module):
                 mid_obs[0, 36:54] = obs[0, 36:54]
             else:
                 mid_obs = obs
+        if capm:
+            mid_obs = mid_obs.clone()
+            mid_obs[0, 0:18:3] = mid_obs[0, 0:18:3].clamp(max=self.sl_cmax)
         if self.sl_cmin > 0.0 and slope > 0.0 and c < self.sl_cmin:
             mid_obs = mid_obs.clone()
             mid_obs[0, 0:18:3] = mid_obs[0, 0:18:3].clamp(min=self.sl_cmin)
