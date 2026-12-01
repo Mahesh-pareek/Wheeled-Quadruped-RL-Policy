@@ -666,7 +666,8 @@ class SpeedBands(nn.Module):
                  turn_ki: float = 0.0, turn_max: float = 1.0, turn_hold_s: float = 0.0,
                  slope_on_deg: float = 99.0, slope_off_deg: float = 8.0, slope_on_s: float = 0.5, slope_off_s: float = 1.0,
                  slope_vmin: float = 0.3, slope_tau_s: float = 0.5, level_lo_deg: float = 99.0, level_hi_deg: float = 99.5,
-                 slope_cmd_min: float = 0.0, level_vmax: float = 99.0):
+                 slope_cmd_min: float = 0.0, level_vmax: float = 99.0, riser_cm: float = 99.0, riser_hold_s: float = 2.0,
+                 riser_mem_s: float = 0.0, slope_wheel_min: float = 0.0, level_in_slope: bool = False):
         super().__init__()
         assert lo_dn < lo_up < hi_dn < hi_up
         # Ground slope phi (nose-up > 0) = body pitch (newest gravity frame) + the ground's pitch in the body frame, from the
@@ -684,6 +685,24 @@ class SpeedBands(nn.Module):
         # levelling only at band speeds below level_vmax (faded out over 0.5 m/s): with the real attitude filter the gravity
         # leans nose-up while the gallop accelerates, and on flat ground the estimate then passed level_lo_deg (gate, 4-7 m/s)
         self.lv_vmax = level_vmax
+        # stairs guard (riser_cm, 99 = off): a riser event is any leg's wheel height in the body frame (leg kinematics, mean of
+        #   the 4 legs removed) changing by more than riser_cm over 0.1 s (oldest vs newest joint frame). Rolling up a smooth
+        #   ramp gives none (realistic 15-20 deg ramps: at most 1.3 cm), 10 cm stairs give one per riser. For riser_hold_s after
+        #   an event the steep climb may not start; once it is on it stays on (its gallop's own steps would read as risers).
+        self.riser = riser_cm / 100.0
+        self.riser_on = riser_cm < 90.0
+        self.riser_n = int(round(riser_hold_s / DT))
+        # rolling guard (slope_wheel_min > 0): within riser_mem_s of the last riser event the steep climb starts only while
+        #   the wheels turn forward (mean wheel joint velocity observation over the 6-frame history >= slope_wheel_min, about
+        #   0.9 per m/s). Stuck nose-up against a step the wheels stand still, so the riser hold running out cannot start a
+        #   gallop into the step; on a smooth ramp (no riser events) a stalled climb may still start it.
+        self.sl_wmin = slope_wheel_min
+        self.riser_mem = int(round(riser_mem_s / DT))
+        # level_in_slope: the body is held parallel to the ramp only while the steep climb is on, so the attitude filter's
+        #   short nose-up lean when the gallop accelerates on flat ground never levels (flat ground as without the block)
+        self.lv_slope = bool(level_in_slope)
+        for b in ("shold", "rmem"):
+            self.register_buffer(b, torch.zeros(1))
         self.need_phi = slope_on_deg < 90.0 or level_lo_deg < 90.0
         self.sl_on = math.sin(math.radians(slope_on_deg)) if slope_on_deg < 90.0 else 2.0
         self.sl_off = math.sin(math.radians(slope_off_deg))
@@ -740,12 +759,26 @@ class SpeedBands(nn.Module):
             raw = body + rel
             self.spf.fill_(raw if first else float(self.spf.item()) + self.sl_a * (raw - float(self.spf.item())))
             phi = float(self.spf.item())
+            if self.riser_on:
+                q5 = self.q0 + obs[0, 54:70]                      # oldest joint frame, 0.1 s before the newest
+                z5 = -0.25 * torch.cos(q5[1:16:4]) - 0.22088 * torch.cos(q5[1:16:4] + q5[2:16:4])
+                dz = (zw - zw.mean()) - (z5 - z5.mean())
+                if first:
+                    self.shold.fill_(0.0); self.rmem.fill_(0.0)
+                elif float(dz.abs().max().item()) > self.riser:
+                    self.shold.fill_(float(self.riser_n)); self.rmem.fill_(float(self.riser_mem))
+                else:
+                    self.shold.fill_(max(0.0, float(self.shold.item()) - 1.0))
+                    self.rmem.fill_(max(0.0, float(self.rmem.item()) - 1.0))
+        smooth = (not self.riser_on) or float(self.shold.item()) == 0.0
         if self.sl_on <= 1.0:
             pf = math.sin(phi)
             if first or pose_on or c < self.sl_vmin:
                 self.slope.fill_(0.0); self.scnt.fill_(0.0)
             elif float(self.slope.item()) == 0.0:
-                self.scnt.fill_(float(self.scnt.item()) + 1.0 if pf > self.sl_on else 0.0)
+                rolling = self.sl_wmin <= 0.0 or (self.riser_mem > 0 and float(self.rmem.item()) == 0.0) \
+                    or float(obs[0, 153:246:4].mean().item()) >= self.sl_wmin
+                self.scnt.fill_(float(self.scnt.item()) + 1.0 if (pf > self.sl_on and smooth and rolling) else 0.0)
                 if float(self.scnt.item()) >= float(self.sl_non):
                     self.slope.fill_(1.0); self.scnt.fill_(0.0)
             else:
@@ -778,7 +811,8 @@ class SpeedBands(nn.Module):
             self.w.copy_(self.sel)
         else:
             self.w.copy_((self.w + (self.sel - self.w).clamp(-self.fade, self.fade)).clamp(0.0, 1.0))
-        if self.lv_lo < 1.5 and phi > self.lv_lo and s < self.lv_vmax + 0.5:   # uphill only: downhill the nets' level posture brakes better
+        lv_ok = (not self.lv_slope) or float(self.slope.item()) > 0.0
+        if self.lv_lo < 1.5 and phi > self.lv_lo and s < self.lv_vmax + 0.5 and lv_ok:   # uphill only: downhill the nets' level posture brakes better
             k = min(1.0, (phi - self.lv_lo) / max(self.lv_hi - self.lv_lo, 1e-6))
             kv = min(1.0, max(0.0, (self.lv_vmax + 0.5 - s) / 0.5))
             f = phi * k * k * (3.0 - 2.0 * k) * kv
@@ -806,7 +840,7 @@ class SpeedBands(nn.Module):
 
     @torch.jit.export
     def reset(self):
-        self.started.fill_(0.0); self.slope.fill_(0.0); self.scnt.fill_(0.0)
+        self.started.fill_(0.0); self.slope.fill_(0.0); self.scnt.fill_(0.0); self.shold.fill_(0.0); self.rmem.fill_(0.0)
         self.outer.reset(); self.mid.reset()
 
 
