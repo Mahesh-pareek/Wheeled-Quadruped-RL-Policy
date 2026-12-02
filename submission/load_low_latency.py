@@ -1,4 +1,4 @@
-"""Load final.pt with the settings that make it fast on a Raspberry Pi 4.
+"""Minimal runner for final.pt with the settings that make it ~4x faster on a Raspberry Pi 4.
 
     from load_low_latency import load
     policy = load()                      # warmed up, ready for the control loop
@@ -11,15 +11,27 @@ import torch
 
 
 def load(path=None, warmup=3):
-    torch.backends.mkldnn.enabled = False   # oneDNN on tiny matmuls is ~4x slower on the Pi (35 -> 8.6 ms)
+    # 1. Turn oneDNN (mkldnn) off. PyTorch uses it to run matrix multiplies on the CPU. Our policy
+    #    runs ~1,700 very small multiplies per step; oneDNN's per-call overhead dominates on the Pi,
+    #    so the PyTorch default kernels are faster here. This is a global PyTorch setting for this
+    #    process only. It changes no weights and no model file.
+    torch.backends.mkldnn.enabled = False
+
+    # 2. One CPU thread: the matrices are too small to gain from splitting them across cores.
     torch.set_num_threads(1)
+
     m = torch.jit.load(str(path or Path(__file__).with_name("final.pt")), map_location="cpu").eval()
-    with torch.inference_mode():            # lighter than no_grad (-17%)
-        for _ in range(warmup):             # the first calls are slow (TorchScript profiling): do them before driving
+
+    # 3. Warm up: the first calls are slow (TorchScript optimizes on the first runs). Do them now,
+    #    before the robot moves, then reset() so the warm-up leaves no filter state behind.
+    with torch.inference_mode():
+        for _ in range(warmup):
             m(torch.zeros(1, 360))
-    m.reset()                               # warm-up must not leave filter state behind
+    m.reset()
     return m
 
+
+# 4. In the control loop call the policy inside torch.inference_mode() (lighter than no_grad).
 
 if __name__ == "__main__":
     import time
