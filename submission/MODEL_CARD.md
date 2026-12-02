@@ -69,12 +69,12 @@ slow nets. Changes relative to v4:
     a mean std of 0.29 and 0.21 (their checkpoints' `std_param`); the recovery net and the classifiers are Stride's
     released files. `final.pt` holds the mean networks only, so it adds no noise at deployment.
 
-Unchanged from v4: the weights of Stride's robust, sprint, recovery and classifier networks (robust and sprint
+Unchanged from v4: the weights of Stride's pose, robust, sprint, recovery and classifier networks (robust and sprint
 re-exported with their trained heading filter, item 7), the brake ramp (6 m/s²) and the hole escape's logic (it now
 charges with the new shove net).
 
-Removed: Stride's pose net (crouch / pitch / roll commands). It only ran on a non-zero pose command, which no test
-sends; without one the tree's actions are unchanged (max difference 0). Stride's nominal slot now calls the gallop directly.
+Stride's pose net (crouch / pitch / roll commands) runs on any non-zero pose command, at every speed including
+standstill. Without a pose command the tree's actions equal those of the same tree without the pose net (max difference 0).
 
 | commanded speed | policy that drives |
 |---|---|
@@ -89,12 +89,12 @@ sends; without one the tree's actions are unchanged (max difference 0). Stride's
 ## Interface
 - **Input:** the stock 360-value deploy observation (`deploy.yaml`), 50 Hz. `deploy.yaml` is byte-identical to v4's.
 - **Output:** 16 actions (12 leg joints, 4 wheels).
-- **Commands:** vx -1..8.5 m/s, vy ±0.5 m/s, wz ±1 rad/s, the pose commands are read but there is no pose net (see above). Larger commands are clipped to these ranges.
+- **Commands:** vx -1..8.5 m/s, vy ±0.5 m/s, wz ±1 rad/s, height -0.12..0.03 m, pitch ±0.15 rad, roll ±0.12 rad. Larger commands are clipped to these ranges.
 - **Internal state:** heading filters in every actor, the tilt estimator's GRU state, the gyro bias, the heading hold's
   integrals, the ramp and the switching blocks' timers, so `final.pt` must be called once per control step. `reset()`
   resets all of it except the gyro bias, which carries over between episodes like a calibration.
-- **Size:** 2,226,278 parameters stored, 9.2 MB (v4: 3.32 M, 13.5 MB). The gallop and the shove net each fill two
-  slots and share their weights; counted once per slot, the tree has 2,940,806.
+- **Size:** 2,583,542 parameters stored, 10.7 MB (v4: 3.32 M, 13.5 MB). The gallop and the shove net each fill two
+  slots and share their weights; counted once per slot, the tree has 3,298,070.
 
 **Why `deploy.yaml` differs from the gallop run's.** `final.pt` is a tree of 11 networks behind one contract, the
 stock deploy observation, as in v3 and v4; `policy/build.py` copies `submission/deploy.yaml` unchanged. v4 was in the
@@ -250,6 +250,6 @@ Downhill is unchanged: the block acts only uphill.
 - **Sim only.** Nothing here has run on the real robot.
 
 ## Checksums (sha256)
-- `final.pt`: `df1d41ada4e138f741e42794eae609d18476599274da4ebc0856b9059a93167c`. `python -I policy/build.py <out> --check submission/final.pt` rebuilds it from `policy/nets/` with max action difference 0 over 3,072 stateful steps.
+- `final.pt`: `b1883f9532e454b2b7e7b46de529b273bf678ce96a75921812cddeadcef2d12f`. `python -I policy/build.py <out> --check submission/final.pt` rebuilds it from `policy/nets/` with max action difference 0 over 3,072 stateful steps.
 - `final_weights.pt`: `2a7b842f8271cc34696ccf9c6130e7b507989ded98be202dbef3a810731d7caf`, the gallop's raw checkpoint (`gallop_chain/stages/18_low_action_std_exported_gallop`, `model_200`). `agent.yaml` is that stage's own.
 - Latency: run `final.pt` with oneDNN off, 1 thread and `inference_mode` (`submission/load_low_latency.py`). On a Raspberry Pi 4 that took p50 from about 35 ms to 8.6 ms in the profiling in `latency_tester/REPORT.md`. These settings live in the runner; they cannot be stored inside the TorchScript file.

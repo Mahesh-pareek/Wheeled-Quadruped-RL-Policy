@@ -376,9 +376,43 @@ class SlowNet(nn.Module):
         self.calm.reset(); self.shove.reset()
 
 
+class PoseControl(nn.Module):
+    """Stride's pose control: nominal, blended toward the pose expert as a pose is requested (crouch only for height)."""
+
+    def __init__(self, nominal, pose, scales: List[float], crouch_only: bool = True):
+        super().__init__()
+        self.nominal, self.pose = nominal, pose
+        self.crouch_only = bool(crouch_only)
+        self.register_buffer("pose_scales", torch.tensor(scales))
+        self.register_buffer("need", torch.ones(1))
+
+    def forward(self, observation: torch.Tensor) -> torch.Tensor:
+        requested_pose = observation[:, 357:360].abs()
+        if self.crouch_only:
+            requested_pose[:, 0] = (-observation[:, 357]).clamp(min=0.0)
+        amount = torch.amax(requested_pose / self.pose_scales, dim=1, keepdim=True).clamp(0.0, 1.0)
+        weight = amount.square() * (3.0 - 2.0 * amount)
+        need = float(self.need.item()) >= 0.5
+        wmax = float(weight.max().item())
+        wmin = float(weight.min().item())
+        if need and wmin < 1.0:
+            nominal_action = self.nominal(observation)
+        else:
+            self.nominal.tick(observation); nominal_action = torch.zeros(1, 16)
+        if need and wmax > 0.0:
+            pose_action = self.pose(observation)
+        else:
+            self.pose.tick(observation); pose_action = torch.zeros(1, 16)
+        return (1.0 - weight) * nominal_action + weight * pose_action
+
+    @torch.jit.export
+    def reset(self):
+        self.nominal.reset(); self.pose.reset()
+
+
 class StrideV3(nn.Module):
     """Stride v3's arbitration (its own TractionPolicy, with the options it was released with, unused ones removed).
-      base   = the nominal net (the gallop), forward command capped at 7 (3 while guarded above 7 m/s, 5.5 while noisy)
+      base   = PoseControl(nominal, pose), forward command capped at 7 (3 while guarded above 7 m/s, 5.5 while noisy)
       fast   = robust, blended into sprint from 7 to 7.5 m/s once sprint confidence (min of the sprint classifiers,
                filtered) has stayed > threshold for 25 ticks with the tilt / gyro / gravity-innovation guard quiet
       result = base, blended into fast between terrain_low and terrain_high (no pose command), then recovery above
@@ -506,10 +540,8 @@ class StrideV3(nn.Module):
             self.sprint.tick(obs)
             sprint = zero_action
         fast = (1. - ff) * robust + ff * sprint
-        if need and w < 1.0:
-            base = self.baseline(base_obs)
-        else:
-            self.baseline.tick(base_obs); base = zero_action
+        self.baseline.need.fill_(1.0 if need and w < 1.0 else 0.0)
+        base = self.baseline(base_obs)
         result = (1. - w) * base + w * fast
         recovery_selected = guarded or rec_hold > 0.
         recovery_weight = 1. if (recovery_selected and v > self.recovery_min_speed) else 0.
