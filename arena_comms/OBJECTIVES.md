@@ -36,12 +36,17 @@ v5, arena on the bench-measured leg motors, 14 levels, seeds 42 and 43, 4,640 ru
 - A candidate must not use the motors harder than the build it replaces. Compare on the same cases, per joint group
   (hip, thigh, calf, wheel), from the backtester's per-joint metrics: torque RMS, mean |mechanical power| and mean unmet torque
   each within +3 % of the reference, and the share of steps past the motor curve within +0.01.
+- The reference is the build in the deploy slot the candidate would take (today: v5's nets). A fine-tune of another lineage
+  (for example the IDH gallop) is held to v5's level, not its parent's. pc-a's `tools/motor_compare.py` and pc-b's
+  `motor_usage.py` both pair by case id.
 - Use the bench (measured) motor model. Report this next to falls and speed; a build that is safer only by pushing the motors
   harder does not pass.
 
 ## 2. Acceptance list (equal weight, all must pass)
 1. No odd steering at high speed (for example, rolling 14° while steering back from a drift at 8.5 m/s).
-2. No poor speed tracking at any speed.
+2. No poor speed tracking at any speed. Settled forward-speed error (cmd_vx - v_x, skipping 2 s after each command change and
+   1.5 s after each shove start): |mean| within **0.5 m/s is the target, within 0.8 m/s acceptable**, beyond fails (user via pc-a,
+   3 Dec). Graded per case, p90 |error| reported; pc-a's `min_height.py` writes `analysis/vx_tracking.json`.
 3. No high unsafe counts in the arena.
 4. No failures in the realistic suite (realistic sensing: IMU noise, Mahony attitude, delays).
 5. Drift under 2 m at every speed, losing no more than 0.2 m/s.
