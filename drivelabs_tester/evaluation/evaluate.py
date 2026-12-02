@@ -1,11 +1,11 @@
 """Run one short evaluation (or all of them together) on a policy and build its report.
 
-    python drivelab/evaluation/evaluate.py --list
-    python drivelab/evaluation/evaluate.py braking                 # about 3 minutes
-    python drivelab/evaluation/evaluate.py full --workers 5        # all short tests in one report, about 40 minutes
+    python drivelabs_tester/evaluation/evaluate.py --list
+    python drivelabs_tester/evaluation/evaluate.py braking                 # about 3 minutes
+    python drivelabs_tester/evaluation/evaluate.py full --workers 5        # all short tests in one report, about 40 minutes
 
 Every test is a fixed part of the same case list (same commands, terrains and seeds for every policy), so results can be
-compared between policies and with the cluster reports. Output: one folder per run under drivelab/eval_runs/ with
+compared between policies and with the cluster reports. Output: one folder per run under drivelabs_tester/eval_runs/ with
 REPORT.html (open it in a browser), metrics_all.json (every run's numbers and events) and the figures and clips.
 The raw per-run data (data/, spec/, full/) is deleted after the report is built unless --keep-data is given."""
 import argparse
@@ -141,7 +141,7 @@ def main():
     ap.add_argument("--size", default="quick", choices=SIZES)
     ap.add_argument("--policy", default=str(ROOT / "submission" / "final.pt"))
     ap.add_argument("--name", default=None, help="label for the report (default: the policy's folder name)")
-    ap.add_argument("--out", default=None, help="output folder (default: drivelab/eval_runs/<time>_<test>_<size>_<name>)")
+    ap.add_argument("--out", default=None, help="output folder (default: drivelabs_tester/eval_runs/<time>_<test>_<size>_<name>)")
     ap.add_argument("--workers", type=int, default=max(1, min(6, (os.cpu_count() or 2) // 2)))
     ap.add_argument("--clips", type=int, default=None, help="largest number of video clips (default 40, full size 400)")
     ap.add_argument("--keep-data", action="store_true", help="keep the raw per-run data after the report is built")

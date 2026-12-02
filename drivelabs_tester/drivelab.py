@@ -14,8 +14,8 @@ Rendering happens in the BROWSER (three.js, WebGL): the server streams only stat
 JSON over Server-Sent Events), never images. That keeps the laptop CPU on physics and lets a
 phone on the same Wi-Fi drive and watch at full frame rate.
 
-    python drivelab/drivelab.py                                  # drives submission/final.pt
-    python drivelab/drivelab.py --policy path/to/final.pt        # any other policy
+    python drivelabs_tester/drivelab.py                                  # drives submission/final.pt
+    python drivelabs_tester/drivelab.py --policy path/to/final.pt        # any other policy
 
 Run it from the repo root (or pass --repo). Then open the printed URLs (laptop: http://127.0.0.1:8770, phone: http://<laptop-ip>:8770).
 """
@@ -1268,7 +1268,7 @@ def main():
     ap.add_argument("--policy", default=None,
                     help="final.pt, with deploy.yaml next to it (default: <repo>/submission/final.pt)")
     ap.add_argument("--worlds", nargs="*", default=[str(HERE / "worlds")],
-                    help="folders with world .xml files, built by make_worlds.py (default: drivelab/worlds)")
+                    help="folders with world .xml files, built by make_worlds.py (default: drivelabs_tester/worlds)")
     ap.add_argument("--world", default="flat (organisers)")
     ap.add_argument("--payload", type=float, default=0.0, help="payload mass [kg] (with no --payload-type: rigid)")
     ap.add_argument("--payload-type", default=None, choices=list(plmod.TYPES), help="see payload.py")

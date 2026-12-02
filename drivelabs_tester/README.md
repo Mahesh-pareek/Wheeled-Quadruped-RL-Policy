@@ -36,14 +36,14 @@ DriveLab lives in the repo it tests against, so with a normal checkout you need 
 **1. Install** (Python 3.10+). Any environment that already runs the repo's `sim2sim` script works:
 
 ```bash
-pip install -r drivelab/teammate/requirements.txt     # mujoco, numpy, pyyaml, torch
+pip install -r drivelabs_tester/teammate/requirements.txt     # mujoco, numpy, pyyaml, torch
 ```
 
 **2. Run** from the repo root:
 
 ```bash
-python drivelab/drivelab.py                              # drives submission/final.pt
-python drivelab/drivelab.py --policy path/to/final.pt    # any other policy
+python drivelabs_tester/drivelab.py                              # drives submission/final.pt
+python drivelabs_tester/drivelab.py --policy path/to/final.pt    # any other policy
 ```
 
 **3. Open the URL it prints.**
@@ -61,12 +61,12 @@ The first start downloads three.js once into `~/.cache/drivelab`, so it needs in
 4. Press **C** after something interesting to save the last 10 s and the next 5 s as a clip.
 5. Press **M** for the 100 m dash.
 
-Everything is written to `drivelab/logs/<session>/` ([Output](#output)).
+Everything is written to `drivelabs_tester/logs/<session>/` ([Output](#output)).
 
 **5. Optional: more worlds.** The built-in world is the organisers' flat ground. Generate the 16 extra worlds once, then restart DriveLab and pick them from the dropdown ([World library](#world-library-w05w20)):
 
 ```bash
-python drivelab/make_worlds.py          # writes drivelab/worlds/
+python drivelabs_tester/make_worlds.py          # writes drivelabs_tester/worlds/
 ```
 
 ### Options
@@ -75,7 +75,7 @@ python drivelab/make_worlds.py          # writes drivelab/worlds/
 |---|---|---|
 | `--policy FILE` | policy to drive | `<repo>/submission/final.pt` |
 | `--repo DIR` | the organisers' repo whose `scripts/sim2sim_mujoco_dhav1w.py` defines the physics | the repo this folder sits in |
-| `--worlds DIR [DIR ...]` | folders of world `.xml` files | `drivelab/worlds` |
+| `--worlds DIR [DIR ...]` | folders of world `.xml` files | `drivelabs_tester/worlds` |
 | `--world NAME` | starting world | `flat (organisers)` |
 | `--motor bench\|sim` | leg torque limit: `bench` = 21 Nov bench curve, `sim` = the evaluator's law ([Motor model](#motor-model)) | `bench` |
 | `--payload KG` | starting payload mass; rigid unless `--payload-type` is given | none |
@@ -195,7 +195,7 @@ So the largest offset between any two values in a frame is 0.5 ms.
 
 - Applied torque is always inside the motor's window, because the motor law clips it; only the request (`tau_wanted`) can exceed it.
 - The window and the torque–speed dots use the joint speed of the substep where the clip happened (`dq_at_clip`), not the speed at the end of the step, because near the no-load speed the window moves fast. In `telemetry.csv`, `tau_min_*` / `tau_max_*` are that same clip-time window.
-- `python drivelab/tools/check_timing.py` checks a session: every (speed, applied torque) point must lie inside the motor envelope.
+- `python drivelabs_tester/tools/check_timing.py` checks a session: every (speed, applied torque) point must lie inside the motor envelope.
 
 ## Joint-limit log
 
@@ -219,9 +219,9 @@ An episode ends after the condition has been false for 0.1 s, so flicker at a th
 Read the log later:
 
 ```
-python drivelab/jointlog.py drivelab/logs/<session>                   # one session
-python drivelab/jointlog.py drivelab/logs --joint calf                   # all sessions, calves only
-python drivelab/jointlog.py drivelab/logs --kind drive_lost --top 30
+python drivelabs_tester/jointlog.py drivelabs_tester/logs/<session>                   # one session
+python drivelabs_tester/jointlog.py drivelabs_tester/logs --joint calf                   # all sessions, calves only
+python drivelabs_tester/jointlog.py drivelabs_tester/logs --kind drive_lost --top 30
 ```
 
 ## Clips (short recordings)
@@ -373,11 +373,11 @@ Anything above the nominal 10 cm is outside what training saw.
 
 ## World library (w05–w20)
 
-Sixteen extra worlds. Build them once (rebuild any time; everything is seeded, so the same worlds come out). They're written to `drivelab/worlds/`, which DriveLab reads by default (`--out` and `--worlds` put them elsewhere):
+Sixteen extra worlds. Build them once (rebuild any time; everything is seeded, so the same worlds come out). They're written to `drivelabs_tester/worlds/`, which DriveLab reads by default (`--out` and `--worlds` put them elsewhere):
 
 ```bash
-python drivelab/make_worlds.py --check          # all of them, plus a compile check
-python drivelab/make_worlds.py --only w16 w18   # just some
+python drivelabs_tester/make_worlds.py --check          # all of them, plus a compile check
+python drivelabs_tester/make_worlds.py --only w16 w18   # just some
 ```
 
 | World | What it is |
@@ -442,21 +442,21 @@ One evaluation runs at a time; more wait in a queue.
 The same suite runs from the terminal:
 
 ```bash
-python drivelab/evaluation/evaluate.py --list
-python drivelab/evaluation/evaluate.py braking                 # about 3 minutes
-python drivelab/evaluation/evaluate.py full --workers 5
+python drivelabs_tester/evaluation/evaluate.py --list
+python drivelabs_tester/evaluation/evaluate.py braking                 # about 3 minutes
+python drivelabs_tester/evaluation/evaluate.py full --workers 5
 ```
 
-Each run is a folder in `drivelab/eval_runs/` with `REPORT.html` (open it in a browser), `metrics_all.json` and the
+Each run is a folder in `drivelabs_tester/eval_runs/` with `REPORT.html` (open it in a browser), `metrics_all.json` and the
 figures and clips. The raw per-run data is deleted after the report is built unless you pass `--keep-data`;
 `--resume <folder>` continues an interrupted run.
 
 ## Output
 
-Everything goes under `drivelab/logs/` (and `drivelab/eval_runs/` for evaluations); both are git-ignored.
+Everything goes under `drivelabs_tester/logs/` (and `drivelabs_tester/eval_runs/` for evaluations); both are git-ignored.
 
 ```
-drivelab/logs/<time>_<world>/          one folder per session (each start, reset or world switch)
+drivelabs_tester/logs/<time>_<world>/          one folder per session (each start, reset or world switch)
   telemetry.csv                        50 Hz: command, pose, position, velocities, rates, rpy, tilt, fall, contacts,
                                        and q / dq / tau / target / torque window / action for all 16 joints
   events.csv, events/evNNN_*/          tilt and self-collision events (Events)
