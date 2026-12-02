@@ -1,0 +1,1 @@
+{"pr": 49, "commit": "0014aff", "bands": [{"below": -0.05, "name": "reverse (gallop per card)"}, {"below": 3.05, "name": "slow"}, {"upto": 6.5, "name": "gallop"}, {"name": "sprint (outer)"}]}
