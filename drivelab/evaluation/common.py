@@ -31,7 +31,7 @@ RES = ITER / os.environ.get("RESDIR", "results")
 DT = 0.02
 LIM = dict(low=0.30, tip=70.0, roll=17.0, pitch=17.0)
 CLEAR_S = 0.10                       # quiet time that closes an event
-PROTOCOL = "v2 (v1 defaults; erraticness cutoff by the 1/e^2 amplitude rule; extra blocks El and H)"
+PROTOCOL = "v3 (v2 cases unchanged; added blocks I potholes, J terrain changes, K runways, L step waves, M features on ramps)"
 _CFG_FILE = Path(os.environ.get("POLICY_JSON") or ITER / "policy.json")             # {"pr": 44, "commit": "e168844", "bands": [...]}
 CFG = json.loads(_CFG_FILE.read_text()) if _CFG_FILE.is_file() else {"pr": "local", "commit": "-", "bands": []}
 LABEL = CFG.get("label") or f"PR #{CFG['pr']}"
@@ -46,9 +46,28 @@ TERRAINS = {"flat": dict(xml="scene_flat.xml", slope=0, heading=0),
 for _s in (15, 25):
     for _h in HEADINGS:
         TERRAINS[f"r{_s}_h{_h:03d}"] = dict(xml=f"scene_ramp{_s}.xml", slope=_s, heading=_h)
+V1_TERRAINS = list(TERRAINS)                      # protocol v1/v2 terrains (every report has these)
+import terrains_v3 as T3                           # noqa: E402  protocol v3 worlds, generated from code
+for _n, _t in T3.SPECS.items():
+    TERRAINS[_n] = dict(xml=f"scene_v3_{_n}.xml", slope=_t["slope"], heading=_t["heading"], v3=True)
 
 
 def scene_path(name):
+    if name.startswith("scene_v3_"):              # generated world, written next to the robot model once
+        dst = XMLS / name
+        if not dst.exists():
+            src = HERE / "worlds" / "scene_flat.xml"
+            src = src if src.exists() else XMLS / "scene_flat.xml"
+            head = src.read_text()
+            head = head[:head.index("</asset>")]
+            tmp = dst.with_suffix(f".{os.getpid()}.tmp")
+            tmp.write_text(T3.scene_xml(name[len("scene_v3_"):-4], head))
+            os.replace(tmp, dst)
+        return dst
+    return _scene_path_v1(name)
+
+
+def _scene_path_v1(name):
     """the test scene file: next to the robot model (cluster: copied there by deploy.sh; DriveLab: written there from
     evaluation/worlds as scene_evaltest_*.xml, a name git ignores, because the scenes include the robot model by a relative path)"""
     src = HERE / "worlds" / name

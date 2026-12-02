@@ -4,7 +4,7 @@ import zlib
 
 import numpy as np
 
-from common import HEADINGS, TERRAINS
+from common import HEADINGS, V1_TERRAINS as TERRAINS   # v1/v2 blocks use the v1 terrains only (ids stay the same)
 
 HOLD, BRAKE = 6.0, 4.0
 RAMPS = [t for t in TERRAINS if t.startswith("r")]
@@ -103,6 +103,30 @@ def make():
             for v0 in (6, 7, 8, 8.5):
                 for v1 in (0, -1):
                     add("El", t, (v0, 0, 0), rep, name=f"long run-up brake {v0:g} to {v1:g}", after=[float(v1), 0.0, 0.0], hold=14.0)
+    # ---- protocol v3 (added 2 Dec 2026, after every v2 case so the old ids stay the same) ----
+    import terrains_v3 as T3
+    W = T3.SPECS
+    straight4 = [(1, 0, 0), (3, 0, 0), (5, 0, 0), (8.5, 0, 0)]
+    for t in [n for n in W if W[n]["kind"] == "potholes"]:                      # I: holes and bumps up to 10 cm
+        for cm in straight4 + [(3, 0, 0.5), (3, 0, -0.5)]:
+            add("I", t, cm)
+        add("I", t, (5, 0, 0), name="brake 5 to 0")
+    for t in [n for n in W if W[n]["kind"] == "transition"]:                    # J: terrain changes within one world
+        for vx in (1.5, 3, 5, 8.5):                                              # long enough to cross 20 m and 60 m and settle
+            add("J", t, (vx, 0, 0), name=f"cross vx {vx:g}", hold=float(min(max(110.0 / vx, 12.0), 40.0)), brake=3.0)
+    for t in [n for n in W if W[n]["kind"] == "runway"]:                        # K: concave / convex runways, straight only
+        for cm in straight4:
+            add("K", t, cm)
+        add("K", t, (5, 0, 0), name="brake 5 to 0")
+        add("K", t, (5, 0, 0), name="brake 5 to -1", after=[-1.0, 0.0, 0.0])
+    for t in [n for n in W if W[n]["kind"] == "steps"]:                         # L: continuous step up / step down
+        for vx in (1, 3, 5):
+            add("L", t, (vx, 0, 0))
+        if W[t]["var"] or (abs(W[t]["period"] - 1.5) < 1e-9 and abs(W[t]["duty"] - 0.5) < 1e-9):
+            add("L", t, (8.5, 0, 0))
+    for t in [n for n in W if W[n]["kind"].startswith("ramp_")]:                # M: features on 15 and 25 degree ramps
+        for vx in (1, 3, 5):
+            add("M", t, (vx, 0, 0))
     for i, c in enumerate(out):
         c["id"] = i
         c["seed"] = zlib.crc32(f"{c['block']}|{c['terrain']}|{c['name']}|{c['payload']}|{c['latency']}|{c['rep']}".encode())

@@ -20,11 +20,13 @@ REP = RES / "report"
 FIG = REP / "fig"
 EV = (("E1", "Low body (< 0.30 m)", "fall"), ("E2", "Tipped over (>= 70 deg)", "fall"), ("E3", "Self-collision", "severe"),
       ("E4", "Roll > 17 deg", "warning"), ("E5", "Pitch > 17 deg", "warning"))
-TER = list(common.TERRAINS)
+TER = list(common.V1_TERRAINS)          # v1/v2 terrains; the v3 worlds have their own section
 BLOCKS = dict(A1="all command combinations, flat", A2="reduced combinations, grass and gravel", A3="ramp combinations",
               B="payloads", C="motor command delay", Cs="sensor delay", D="pushes", E="braking", F="30 s random driving",
               G="100 m dash", H="filtered tilt (extra)",
-              El="braking after a 14 s run-up (extra)")
+              El="braking after a 14 s run-up (extra)",
+              I="potholes and bumps up to 10 cm (v3)", J="terrain changes within one world (v3)", K="concave and convex runways (v3)",
+              L="continuous step up / step down (v3)", M="holes, bumps and steps on 15 and 25 degree ramps (v3)")
 PAGES = (("index.html", "Summary"), ("events.html", "Events"), ("stability.html", "Stability"),
          ("erratic_vibration.html", "Erraticness, vibration, jerk"), ("gait.html", "Gait"), ("path.html", "Path and energy"),
          ("drivelab.html", "DriveLab pictures"), ("clips.html", "Clips"))

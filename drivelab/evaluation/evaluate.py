@@ -78,6 +78,16 @@ TESTS = {
              {"quick": lambda c: c["block"] == "H" and c["terrain"] == "flat",
               "standard": lambda c: c["block"] == "H" and c["terrain"] in ("flat", "grass"),
               "full": lambda c: c["block"] == "H"}),
+    "terrain": ("Terrain features and changes",
+                "Holes and bumps, a change of surface within one world (grass, low friction), concave and convex runways, step waves "
+                "and holes on a 15° ramp (protocol v3), with the terrain-change analysis.",
+                {"quick": lambda c: (c["block"] == "I" and c["terrain"] in ("pot_down6_dense", "pot_up6_sparse") and c["cmd"] == [3.0, 0.0, 0.0])
+                          or (c["block"] == "J" and c["terrain"] in ("tr_flat_grass", "tr_flat_ice") and c["cmd"][0] in (3.0, 5.0))
+                          or (c["block"] == "K" and c["terrain"] in ("rw_concave10", "rw_convex10") and c["cmd"] == [3.0, 0.0, 0.0] and c["after"][0] == 0)
+                          or (c["block"] == "L" and c["terrain"] in ("sq_h6_p15_d50", "sq_h6_var") and c["cmd"][0] == 3.0)
+                          or (c["block"] == "M" and c["terrain"] == "rp15_holes_h000" and c["cmd"][0] == 3.0),
+                 "standard": lambda c: c["block"] in ("I", "J", "K", "L", "M") and c["cmd"][0] in (3.0, 5.0),
+                 "full": lambda c: c["block"] in ("I", "J", "K", "L", "M")}),
     "full": ("Run all short tests (bigger run)",
              "Every short test above, one after another, in one report.",
              {"quick": lambda c: any(TESTS[k][2]["quick"](c) for k in TESTS if k != "full"),

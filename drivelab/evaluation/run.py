@@ -58,6 +58,11 @@ def simulate(case):
     assert abs(dts * dec - DT) < 1e-9, (dts, dec)
     Rg = ground_rot(terr["slope"])
     nrm = Rg[:, 2]
+    # protocol v3 worlds have holes, steps and channels: body height is measured down to the local ground (a ray onto
+    # the terrain geoms, group 4) instead of to the plane through the origin
+    local = bool(terr.get("v3"))
+    ray_grp = np.array([0, 0, 0, 0, 1, 0], np.uint8)
+    ray_dir, ray_gid = -nrm.astype(float), np.zeros(1, np.int32)
     jn = list(sim.smod.POLICY_JOINT_NAMES)
     nj = sim.nj
     rng = np.random.default_rng(case["seed"])
@@ -194,7 +199,11 @@ def simulate(case):
         r1 = n0 * R[1] + n2 * R[7]
         r2 = n0 * R[2] + n2 * R[8]
         p = d.xpos[bid]
-        S["height"][g] = n0 * p[0] + n1 * p[1] + n2 * p[2]
+        if local:
+            dist = mujoco.mj_ray(m, d, p, ray_dir, ray_grp, 1, -1, ray_gid)
+            S["height"][g] = dist if dist >= 0 else n0 * p[0] + n1 * p[1] + n2 * p[2]
+        else:
+            S["height"][g] = n0 * p[0] + n1 * p[1] + n2 * p[2]
         S["tilt"][g] = math.degrees(math.acos(max(-1.0, min(1.0, float(R[8])))))
         S["roll"][g] = math.degrees(math.atan2(r1, r2))
         S["pitch"][g] = math.degrees(math.asin(max(-1.0, min(1.0, float(-r0)))))

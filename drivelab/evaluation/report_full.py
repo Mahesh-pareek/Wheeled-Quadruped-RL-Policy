@@ -21,7 +21,7 @@ QUICK = "--quick" in sys.argv
 OUT = RES / ("report_full_quick" if QUICK else "report_full")
 FIG, REG = OUT / "fig", OUT / "reg"
 R.REP, R.FIG = OUT, FIG
-TER = list(common.TERRAINS)
+TER = list(common.V1_TERRAINS)          # v1/v2 terrains; the v3 worlds have their own section
 LEVEL = ["flat", "grass", "gravel"]
 R15, R25 = [t for t in TER if t.startswith("r15")], [t for t in TER if t.startswith("r25")]
 CLASSES = (("flat, grass, gravel", LEVEL), ("15° ramp, 8 headings", R15), ("25° ramp, 8 headings", R25))
@@ -31,6 +31,7 @@ LEGCOL = ("#E69F00", "#56B4E9", "#009E73", "#D55E00")
 COMMON = {(float(a), float(b), float(c)) for a, b, c in
           [(vx, 0, wz) for vx in (-1, 0, 1, 3, 5, 8.5) for wz in (-1, 0, 1)] + [(vx, vy, 0) for vx in (0, 3) for vy in (-0.5, 0.5)]}
 TLAB = {t: (t if t in LEVEL else f"{t[1:3]}° ramp, heading {int(t[-3:])}°") for t in TER}
+TLAB.update({t: t for t in common.TERRAINS if t not in TLAB})          # v3 worlds keep their names
 mean = R.mean
 table, esc = R.table, R.esc
 
@@ -1282,11 +1283,13 @@ def build(ms, S, clips, foot, errors):
                 D.add("<h3>Torque against speed, all joints</h3>", h)
             else:
                 D.more(f"Torque against speed: {gname}", h)
+        if not hm:                                   # no command, braking or dash runs in this (partial) run
+            return
         rows = []
         for r_, p in enumerate(("hip", "thigh", "calf", "wheel")):
             for L, leg in enumerate(LEGS):
                 j = 4 * L + r_
-                n = sum(S[m["id"]]["nstep"] for m in hm)
+                n = sum(S[m["id"]]["nstep"] for m in hm) or 1
                 rows.append([f"{leg} {p}", EFF[j], mean([float(S[m["id"]]["trms"][j]) for m in hm]), mean([float(S[m["id"]]["t99"][j]) for m in hm]), 100 * sum(int(S[m["id"]]["clip"][j]) for m in hm) / n,
                              100 * sum(int(S[m["id"]]["atmax"][j]) for m in hm) / n, max(float(S[m["id"]]["wmax"][j]) for m in hm)])
         D.add("<h3>Per joint</h3>", table(["joint", "peak limit N·m", "RMS torque (mean of runs)", "asked, 99th pct (mean of runs)", "request clipped %", "time at ≥ 97 % of peak %", "largest speed rad/s"], rows))
@@ -1342,7 +1345,11 @@ def build(ms, S, clips, foot, errors):
               "<li>The live DriveLab browser view could not be captured in automatic runs; its pictures are redrawn from the saved data.</li>"
               "<li>Plots of plain position or torque against time are left out, as requested. All data is kept: data/*.json.gz (50 Hz, every run), spec/*.npz (spectral energy), full/*.npz (2000 Hz, first 100 runs that tipped), metrics_all.json, index.json.</li></ul>")
 
-    for fn in (summary, events, braking, braking_all, clearance, reach, poc, wobble_nose_hip, erratic, vibration, jerk, gait_chapter, path, disturbances, pushes, torque, drivelab, method):
+    def terrain_v3():
+        import report_v3
+        report_v3.section(D, ms, RES, save, mpl, table, R.heat, esc)
+
+    for fn in (summary, events, braking, braking_all, clearance, reach, poc, wobble_nose_hip, erratic, vibration, jerk, gait_chapter, path, disturbances, pushes, torque, drivelab, method, terrain_v3):
         t0 = time.time()
         sec(fn)
         print("section", fn.__name__, f"{time.time() - t0:.0f} s", flush=True)

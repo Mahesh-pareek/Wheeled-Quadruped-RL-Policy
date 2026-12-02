@@ -408,10 +408,24 @@ MuJoCo can't simulate sand grains, snow, mud or water, so DriveLab adds them as 
 
 ## Full test case list (cluster only)
 
-`drivelab/evaluation/protocol_cases.csv` lists every test case behind the PR test reports on the `iteration_report` branch
-(PR #46): all **5,820** of them, the same list for every policy so the reports compare. One row per case: id, test block,
-terrain (slope and robot heading), command (vx, vy, wz), hold and brake times, repeat and seed, payload (type, mass,
-position), motor and sensor delay, sensor noise, filtered tilt, push (force, phase, time, place, direction) and dash length.
+`drivelab/evaluation/protocol_cases.csv` lists every test case of the PR test protocol, the same list for every policy so the
+reports compare: **6,062** cases. Ids 0 to 5819 are the 5,820 cases behind the reports on the `iteration_report` branch
+(PR #46, protocol v2); ids 5820 to 6061 are the 242 cases added in protocol v3 for upcoming reports:
+
+| Block | Cases | What |
+|---|---|---|
+| I | 84 | holes and bumps up to 3, 6 and 10 cm, sparse and dense, with varied size and depth |
+| J | 24 | terrain changes within one world (flat, grass, low friction, rough ground, holes, a 10° climb), crossed at 1.5 to 8.5 m/s |
+| K | 36 | concave and convex runways (5°, 10° and 15° cross slope), straight commands and brakes only |
+| L | 65 | continuous step up / step down: 3, 6 and 10 cm steps, 0.6 and 1.5 m periods, 25, 50 and 75 % duty, and two randomly varied waves |
+| M | 33 | holes, bumps and steps on 15° and 25° ramps, headed up, across and down the slope |
+
+One row per case: id, protocol, test block, terrain (kind, description, slope, robot heading, feature height, density, step
+period and duty, cross slope, surface changes), command (vx, vy, wz), hold and brake times, repeat and seed, payload (type,
+mass, position), motor and sensor delay, sensor noise, filtered tilt, push (force, phase, time, place, direction) and dash
+length. The v3 worlds are generated from code with fixed seeds (`drivelab/evaluation/terrains_v3.py`); reports that include
+them get a section on terrain features and on what happens at each change of terrain (settling time and distance, speed
+dip, pitch and roll change, sideways drift and wheel paths before, during and after).
 
 The complete set was only ever run on the GPU cluster (about 30 minutes per policy); it is **not**
 included in DriveLab or the back-tester as a complete run. DriveLab's Evaluation page runs short, fixed subsets of these
