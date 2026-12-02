@@ -42,9 +42,9 @@ ENVELOPE = {
     "terrain_hmax_m": 0.10,        # obstacle / step / bump height (user: "around 10 cm")
     "payload_kg_max": 10.0,
     "payload_com_xy_max_m": 0.08,
-    "impulse_force_n_max": 450.0,  # at 0.1 s: 45 N*s, ~2 m/s of sideways velocity change for 23 kg
+    "impulse_force_n_max": 300.0,  # user directive (3 Dec): shoves capped at 300 N, training and testing
     "impulse_duration_s_max": 0.2,
-    "push_force_n_max": 300.0,     # sustained pushes
+    "push_force_n_max": 300.0,     # sustained pushes (same 300 N cap)
     "friction_scale_min": 0.30,
     "actuator_scale_min": 0.80,
     "cmd_vx_max": 9.0,
@@ -103,6 +103,29 @@ def check(suite, env):
     return bad
 
 
+STEP = 0.01
+
+
+def ramp_impulse(im):
+    """Expand {"ramp_s": r} into back-to-back 0.01 s sub-impulses (the backtester has no ramp field).
+    Trapezoid: rise and fall of min(r, duration/2) each, peak force_n in between; duration, start, direction,
+    frame and point unchanged. Each step uses the trapezoid's value at the step midpoint, so the peak and the
+    jerk drop as r grows (and so does the total impulse, N*s). r = 0 or missing: unchanged step."""
+    r = float(im.get("ramp_s", 0) or 0)
+    base = {k: v for k, v in im.items() if k != "ramp_s"}
+    if r <= 0:
+        return [base]
+    t0, d, F = float(im["start_s"]), float(im["duration_s"]), float(im["force_n"])
+    edge = min(r, d / 2)
+    n = max(1, int(round(d / STEP)))
+    out = []
+    for i in range(n):
+        tm = (i + 0.5) * d / n
+        f = F * min(1.0, tm / edge, (d - tm) / edge)
+        out.append(dict(base, start_s=round(t0 + i * d / n, 6), duration_s=round(d / n, 6), force_n=round(f, 3)))
+    return out
+
+
 def build(spec_path, out_path):
     spec = json.load(open(spec_path))
     env = dict(ENVELOPE, **spec.get("envelope", {}))
@@ -130,6 +153,8 @@ def build(spec_path, out_path):
             if hmax is not None:
                 s["_terrain_hmax_m"] = hmax
             s.setdefault("coverage_bounds_m", [-19.0, 19.0, -19.0, 19.0])
+        if "impulses" in s:
+            s["impulses"] = [x for im in s["impulses"] for x in ramp_impulse(im)]
         out["scenarios"].append(s)
     bad = check(out, env)
     if bad:
