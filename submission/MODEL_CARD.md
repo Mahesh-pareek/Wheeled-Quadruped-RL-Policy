@@ -72,6 +72,19 @@ Commands 1-3 are unchanged. No run falls or self-collides; the brake from 8.5 m/
 seed 12.3°), it gets out of the 14 cm pothole at both commands. Settled speed error (command minus speed, from 2 s after the
 start) is the same as v5's or closer to zero at every command up to 7.
 
+Over five seeds (mean speed; brake: mean / largest nose-down):
+
+| case | v5 + 2, 3 | v6 |
+|---|---|---|
+| cmd 7, friction 1.0 | 6.65 m/s | 6.66 m/s |
+| cmd 8, friction 1.0 | 8.39 m/s | 8.43 m/s |
+| cmd 9, friction 1.0 | 8.44 m/s | 8.44 m/s |
+| cmd 6, friction 0.5 | 6.61 m/s | 6.50 m/s |
+| cmd 8, friction 0.4 | 7.79 m/s (7.10-8.79) | 7.13 m/s (6.09-8.51) |
+| cmd 9, friction 0.2 | 6.13 m/s | 6.13 m/s |
+| brake from 8.5 | 10.5° / 17.3° | 8.7° / 10.2° |
+| brake from 6 | 9.2° / 14.0° | 9.4° / 12.5° |
+
 **Motor usage** (the same gate runs, per joint group: torque RMS, mean absolute mechanical power, unmet torque, share of
 steps past the motor curve): at or below v5 in every group; thigh power 49.3 -> 47.8 W, calf 37.6 -> 37.1 W.
 
@@ -81,7 +94,8 @@ unchanged elsewhere). `final.pt` stores 2,583,542 parameters, 10.7 MB.
 ## Known limitations of v6
 - The stress and 300 N results above are partial (the remaining levels and the 0.08 s ramp were still running).
 - The 6-7 m/s band, where the networks hand over, gains less than 5-6 m/s (57 falls against v5's 88; v5 + 2, 3: 44).
-- Command 8 at friction 1.0 ran 8.11 m/s on the one gate seed (v5 8.48); five-seed figures are still to come.
+- At friction 0.4 a command of 8 m/s averages 7.13 m/s over five seeds (v5 + 2, 3: 7.79). The run accelerates through
+  the recovery network's band on low grip; at friction 1.0 the five-seed speeds equal v5's.
 - Everything listed for v5 below still applies.
 
 ---
