@@ -22,7 +22,7 @@ events E1 low body < 0.30 m, E4 roll > 17°, E5 pitch > 17°):
 | tilt > 17° (roll or pitch) | 1,465 | 1,326 | 376 | 237 |
 | posture OK (no tip, no E1/E4/E5) | 4,258 | 4,474 | 220 | 436 |
 
-- **Most of the low-body gain is on the 15° ramp with payloads** (block B, r15_h000: about 106 → 44
+- **Most of the low-body gain is on the 15° ramp with payloads** (block B, r15_h000: 111 → 46
   runs < 0.30 m). That's where the steep-climb logic acts ("body held parallel to the ramp"), so it is
   probably not the IDH gallop. 15° ramps at cmd ≥ 5: tips 79 → 59, the same caveat.
 - **Flat payloads:** P8 tips 5 → 0 and P12 low body 3 → 1. These are more likely the net.
