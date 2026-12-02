@@ -1,7 +1,8 @@
 # DriveLab bundle: setup guide for Claude Code
 
 This folder is **DriveLab**, a live browser testbench for DHAV-1W (xTerra DHAV-Hy) deploy
-policies. It drives a policy in MuJoCo using the organisers' own evaluator, and can be
+policies. It drives a policy in MuJoCo using the organisers' own evaluator (leg torque limits:
+the 21 Nov bench curve by default, `--motor sim` for the evaluator's law; see `motor.py`), and can be
 controlled from a laptop or from a phone over Wi-Fi. It has 18 test worlds, an event recorder
 (self-collision and tilt), and a joint monitor showing every joint's limits.
 

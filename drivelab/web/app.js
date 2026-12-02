@@ -6,7 +6,7 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 
 const $ = (id) => document.getElementById(id);
 const isPhone = matchMedia("(max-width: 900px)").matches;
-const TAU_LIM = [40, 40, 80, 14];               // hip, thigh, calf, wheel peak torque [N·m]
+const TAU_LIM = [40, 40, 80, 14];               // hip, thigh, calf, wheel peak torque [N·m]; replaced from /info at boot
 const R2D = 180 / Math.PI;
 
 // button text with its keyboard shortcut; the DOM is only touched when the text changes
@@ -465,17 +465,14 @@ const C = { cmd: "#ffb347", act: "#4cc2ff", a: "#4cc2ff", b: "#f472b6", c: "#a3e
 const TAU_TYPES = ["hip", "thigh", "calf", "wheel"], TAU_LEGS = ["FL", "FR", "RL", "RR"];
 const TAU_COL = { hip: "#4cc2ff", thigh: "#a3e635", calf: "#f472b6", wheel: "#ffb347" };
 const TAU_DASH = { FL: [], FR: [6, 3], RL: [2, 3], RR: [8, 3, 2, 3] };
-const TAU_VNL = [19.0315, 19.0315, 9.51575, 45.0];         // no-load speed per type (deploy.yaml)
 const tauShow = new Set([...TAU_TYPES, ...TAU_LEGS]);
 let tauMode = "nm";                                          // nm | peak | avail
 function tauValue(m, i) {
   const k = i % 4, tau = m.tau[i], sat = TAU_LIM[k];
   if (tauMode === "nm") return tau;
   if (tauMode === "peak") return 100 * tau / sat;
-  // % of what the DC motor can give right now at this joint speed (organisers' torque-speed law)
-  // window from the server: exactly the one this torque was clipped to (falls back to the curve)
-  const vnl = TAU_VNL[k], v = Math.max(-2 * vnl, Math.min(2 * vnl, m.dqc ? m.dqc[i] : m.dq[i]));
-  const hi = m.thi ? m.thi[i] : Math.min(sat * (1 - v / vnl), sat), lo = m.tlo ? m.tlo[i] : Math.max(sat * (-1 - v / vnl), -sat);
+  // % of what the motor can give right now: the window from the server, exactly the one this torque was clipped to
+  const hi = m.thi[i], lo = m.tlo[i];
   const r = tau >= 0 ? (hi > 1e-3 ? tau / hi : (tau > 1e-3 ? 1.5 : 0)) : (lo < -1e-3 ? -tau / lo : (tau < -1e-3 ? -1.5 : 0));
   return Math.max(-150, Math.min(150, 100 * r));
 }
@@ -1316,6 +1313,7 @@ tauButtons();
 (async function boot() {
   info = await (await fetch("/info")).json();
   const tw = info.twist;
+  (info.limits || []).slice(0, 4).forEach((J, k) => (TAU_LIM[k] = J.effort));   // peak torque of the motor law in use
   if (tw) { env.vxF = tw.lin_vel_x[1]; env.vxB = -tw.lin_vel_x[0]; env.vy = Math.max(...tw.lin_vel_y.map(Math.abs)); env.wz = Math.max(...tw.ang_vel_z.map(Math.abs)); }
   // default full-scale 10 on every axis (outside the trained envelope is allowed by default; untick to clamp to it)
   maxes.vxF.value = DEFAULT_FS; maxes.vxB.value = DEFAULT_FS; maxes.vy.value = DEFAULT_FS; maxes.wz.value = DEFAULT_FS;

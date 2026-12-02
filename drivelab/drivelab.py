@@ -3,10 +3,12 @@
 
 The physics/policy loop reuses the ORGANISERS' evaluator setup verbatim
 (`build_context` from scripts/sim2sim_mujoco_dhav1w.py of the submission repo: deploy.yaml
-parsing, joint order, obs clips/scales, history layout, raw-action clip, DC-motor torque-speed
-curve, spawn, payload) and re-implements only its per-step loop, line for line, so what you
-drive is what the scorer runs. No motor noise, no command filtering: the command you send is
-written into the observation on the next 50 Hz policy step exactly as sent.
+parsing, joint order, obs clips/scales, history layout, raw-action clip, motor clip, spawn,
+payload) and re-implements only its per-step loop, line for line. One difference by default:
+the 12 leg joints are limited by the 21 Nov bench torque-speed curve (motor.py) instead of the
+evaluator's linear law; run with --motor sim to drive exactly what the scorer runs.
+No motor noise, no command filtering: the command you send is written into the observation on
+the next 50 Hz policy step exactly as sent.
 
 Rendering happens in the BROWSER (three.js, WebGL): the server streams only state (~50 Hz
 JSON over Server-Sent Events), never images. That keeps the laptop CPU on physics and lets a
@@ -50,6 +52,7 @@ from dash import Dash  # noqa: E402
 import gait  # noqa: E402
 from media import Media  # noqa: E402
 import contact
+import motor as motorlim  # noqa: E402
 import payload as plmod  # noqa: E402
 
 WEB = HERE / "web"
@@ -134,7 +137,7 @@ def decimate_mesh(v: np.ndarray, f: np.ndarray, cell: float) -> tuple[np.ndarray
 class Sim:
     """One episode on one world. Built by the organisers' build_context(); stepped by step()."""
 
-    def __init__(self, smod, policy: str, world: str, payload, spawn_surface_z: float):
+    def __init__(self, smod, policy: str, world: str, payload, spawn_surface_z: float, motor: str = motorlim.DEFAULT):
         import mujoco
 
         self.smod = smod
@@ -179,6 +182,8 @@ class Sim:
         self.base_id = c.base_id
         self.base_dof = int(c.base_dof_adr)
         self.wheel_cols = list(smod.WHEEL_COLUMN_IDX)
+        self.motor = motor
+        self.joint_law = motorlim.apply(c.actuator, smod.POLICY_JOINT_NAMES, motor)
         self.tau_app = np.zeros(self.nj)
         self.tau_des = np.zeros(self.nj)    # last substep's PD request, before the motor clip
         self.dq_clip = np.zeros(self.nj)    # joint speed the last clip was computed with
@@ -269,7 +274,7 @@ class Sim:
     # ---------------------------------------------------------------- one 50 Hz policy step
     def step(self, cmd_vel: np.ndarray, cmd_pose: np.ndarray, kick: np.ndarray | None, on_substep=None):
         """Exactly the organisers' _rollout(): obs -> policy -> targets, then `decimation`
-        physics substeps of PD + DC-motor clip. Only additions: optional base velocity kick."""
+        physics substeps of PD + motor clip (the limit set by motor.py). Only additions: optional base velocity kick."""
         import mujoco
         import torch
 
@@ -611,7 +616,7 @@ class Lab:
                  f"y {100 * pc['y']:+.1f} z {100 * pc['z']:+.1f} cm)" if pc["type"] != "none" else "none)"))
         buf = io.StringIO()
         with contextlib.redirect_stdout(buf):
-            self.sim = Sim(self.smod, self.policy, path, self.payload_cfg, 0.0)
+            self.sim = Sim(self.smod, self.policy, path, self.payload_cfg, 0.0, motor=self.a.motor)
         for line in buf.getvalue().splitlines():
             if line.startswith(("[WARN]", "[ERROR]", "[drivelab]")):
                 print(line)
@@ -627,7 +632,7 @@ class Lab:
             self.jlog.close()
         self.evlog = EventLog(self.sim, self.session / "events",
                               {"world": self.world_key, "payload_kg": self.payload, "payload": dict(self.payload_cfg),
-                               "policy": self.policy},
+                               "policy": self.policy, "motor": self.a.motor},
                               on_onset=self._on_event)
         self.det_sc = SelfCollisionDetector(self.evlog)
         self.det_sc.enabled = self.ev_cfg["selfcol_on"]
@@ -635,11 +640,13 @@ class Lab:
         self.det_tilt = TiltDetector(self.evlog, cfg["roll_thr"], cfg["pitch_thr"], cfg["roll_on"], cfg["pitch_on"])
         self.limits_cache = None
         self.jlog = JointLimitLog(self.sim, self.session,
-                                  {"world": self.world_key, "payload": dict(self.payload_cfg), "policy": self.policy},
+                                  {"world": self.world_key, "payload": dict(self.payload_cfg), "policy": self.policy,
+                                   "motor": self.a.motor},
                                   self.joint_limits())
         self.thold = TorqueHold(self.sim.c.actuator.effort, self.sim.model.opt.timestep)
         self.clips = ClipRecorder(self.session, LOG_COLS, J,
-                                  {"world": self.world_key, "payload": dict(self.payload_cfg), "policy": self.policy},
+                                  {"world": self.world_key, "payload": dict(self.payload_cfg), "policy": self.policy,
+                                   "motor": self.a.motor},
                                   sub_dt=self.sim.model.opt.timestep)
         self.clips.sub_on = self.clip_sub_on
         self.clips.meta_hooks = {"evlog": self.evlog, "jlog": self.jlog}
@@ -688,7 +695,8 @@ class Lab:
         pl_txt = "no payload" if pc["type"] == "none" else f"payload {pc['type']} {pc['mass']:.1f} kg"
         sp = [math.hypot(*v) for v in V]
         meta = {"id": n, "name": name, "session": self.session.name, "world": self.world_key, "payload": dict(pc),
-                "policy_file": Path(self.policy).name, "t_start": T[0], "t_end": T[-1], "length_s": length_s,
+                "policy_file": Path(self.policy).name, "motor": self.a.motor,
+                "t_start": T[0], "t_end": T[-1], "length_s": length_s,
                 "speed_mean_mps": round(sum(sp) / len(sp), 3), "speed_max_mps": round(max(sp), 3),
                 "cmd_vx_range": [min(c[0] for c in CMD), max(c[0] for c in CMD)]}
         entry = {"id": n, "name": name, "session": self.session.name, "t_end": round(T[-1], 2), "length_s": length_s,
@@ -755,7 +763,8 @@ class Lab:
         summary = contact.summarise(down, ang, groups)
         pct = {l: summary[0]["wheels"][l]["contact_pct"] for l in LEGS}
         meta = {"id": n, "name": name, "session": self.session.name, "world": self.world_key, "payload": dict(pc),
-                "policy_file": Path(self.policy).name, "t_start": float(T[0]), "t_end": float(T[-1]),
+                "policy_file": Path(self.policy).name, "motor": self.a.motor,
+                "t_start": float(T[0]), "t_end": float(T[-1]),
                 "length_s": length_s, "contact_pct": pct}
         entry = {"id": n, "name": name, "session": self.session.name, "t_end": round(float(T[-1]), 2),
                  "length_s": length_s, "contact_pct": pct, "status": "writing", "png": False, "folder": str(out)}
@@ -840,6 +849,8 @@ class Lab:
                 "q_soft_src": f"training soft limit = hard range x {soft_f:g} (dhav1w_constants)",
                 "v_nl": fin(float(act.v_nl[i])), "v_corner": fin(float(act.v_corner[i])),
                 "effort": float(act.effort[i]), "sat": fin(float(act.sat[i])),
+                "law": sim.joint_law[i],
+                "curve": motorlim.curve(full) if sim.joint_law[i] == "bench" else None,
                 "v_rated": wheel_max if i % 4 == 3 else None,
                 "v_soft": [fin(tlo), fin(thi)] if kind == "velocity" and (math.isfinite(tlo) or math.isfinite(thi)) else None,
                 "v_soft_src": "deploy.yaml wheel velocity-target clip" if kind == "velocity" else None,
@@ -1120,6 +1131,7 @@ def make_handler(lab: Lab, vendor_local: bool):
                                    "scene": lab.scene_ver, "deadman_s": DEADMAN_S, "joints": J,
                                    "pose_now": [float(x) for x in lab.pose],
                                    "log": str(lab.session), "limits": lab.joint_limits(),
+                                   "motor": lab.a.motor, "motor_text": motorlim.TEXT[lab.a.motor],
                                    "soft_factor": (lab.limits_cache or {}).get("soft_factor"),
                                    "kinds": KINDS, "ev_cfg": lab.ev_cfg,
                                    "payload_cfg": lab.payload_cfg, "payload_types": plmod.TYPES,
@@ -1253,6 +1265,8 @@ def main():
     ap.add_argument("--payload-fill", type=float, default=0.5, help="water: fill fraction 0.1..0.9")
     ap.add_argument("--payload-cans", type=int, default=1, help="water: number of cans 1..3")
     ap.add_argument("--payload-chaos", type=float, default=0.3, help="water/sandbag: irregular forcing 0..1")
+    ap.add_argument("--motor", default=motorlim.DEFAULT, choices=motorlim.LAWS,
+                    help="leg torque limit: bench = 21 Nov bench curve (default), sim = the evaluator's law; see motor.py")
     ap.add_argument("--port", type=int, default=8770)
     ap.add_argument("--roll-thr", type=float, default=20.0, help="TILT LEFT/RIGHT event: |roll - standing roll| [deg]")
     ap.add_argument("--pitch-thr", type=float, default=18.0, help="PITCH event: |pitch - standing pitch| [deg]")
@@ -1272,6 +1286,7 @@ def main():
     for ip in lan_ips():
         print(f"  phone  : http://{ip}:{a.port}   (same Wi-Fi)")
     print(f"  policy : {lab.policy}")
+    print(f"  motors : {motorlim.TEXT[a.motor]}  (--motor {a.motor})")
     print(f"  worlds : {', '.join(lab.worlds)}")
     print(f"  logs   : {LOGS}/<session>/telemetry.csv (50 Hz) + events/ (one folder per event)")
     print(f"  joints : http://127.0.0.1:{a.port}/joints  (joint monitor: q, omega, torque with limits)")

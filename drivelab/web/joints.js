@@ -197,21 +197,29 @@ function drawAll() {
 
 // ------------------------------------------------------------------ torque-speed diagrams
 function envelope(J) {
-  const vc = J.v_corner || 2 * J.v_nl, pts = [], n = 60;
-  const hiF = (w) => { const v = Math.max(-vc, Math.min(vc, w)); return Math.min(J.sat * (1 - v / J.v_nl), J.effort); };
-  const loF = (w) => { const v = Math.max(-vc, Math.min(vc, w)); return Math.max(J.sat * (-1 - v / J.v_nl), -J.effort); };
-  const wmax = vc * 1.1;
+  const vc = J.v_corner || 2 * J.v_nl, pts = [], n = J.curve ? 240 : 60;
+  let hiF = (w) => { const v = Math.max(-vc, Math.min(vc, w)); return Math.min(J.sat * (1 - v / J.v_nl), J.effort); };
+  let loF = (w) => { const v = Math.max(-vc, Math.min(vc, w)); return Math.max(J.sat * (-1 - v / J.v_nl), -J.effort); };
+  let wmax = vc * 1.1;
+  if (J.curve) {            // bench law (motor.py): curve on the driving side, flat on the braking side
+    const c = J.curve, brake = c.plateau * c.reduction;
+    const drive = (w) => { const s = Math.abs(w) * c.reduction; return s >= c.no_load ? 0
+      : Math.max(0, Math.min(c.plateau, c.c0 - c.c1 * s - c.c2 * s * s)) * c.reduction; };
+    hiF = (w) => (w >= 0 ? drive(w) : brake);
+    loF = (w) => (w >= 0 ? -brake : -drive(w));
+    wmax = J.v_nl * 1.15;
+  }
   for (let s = 0; s <= n; s++) { const w = -wmax + (2 * wmax * s) / n; pts.push([w, hiF(w)]); }
   for (let s = n; s >= 0; s--) { const w = -wmax + (2 * wmax * s) / n; pts.push([w, loF(w)]); }
-  return { pts, wmax };
+  return { pts, wmax, hiF };
 }
 function tsPanel(ty, k) {
   const el = $(`ts_${ty}`), cv = el.querySelector("canvas");
   const J = L[k];
-  if (!J.v_nl || !J.sat) { el.querySelector(".v").textContent = "No DC-motor curve"; return; }
+  if (!J.v_nl || !J.sat) { el.querySelector(".v").textContent = "No motor curve"; return; }
   const [W, H, dpr] = size(cv), g = cv.getContext("2d");
   g.clearRect(0, 0, W, H);
-  const { pts, wmax } = envelope(J);
+  const { pts, wmax, hiF } = envelope(J);
   const tmax = J.effort * 1.15;
   const padL = 42 * dpr, padR = 6 * dpr, padT = 20 * dpr, padB = 19 * dpr;
   const X = (w) => padL + ((w + wmax) / (2 * wmax)) * (W - padL - padR);
@@ -220,7 +228,13 @@ function tsPanel(ty, k) {
   for (const t of [-J.effort, 0, J.effort]) { g.beginPath(); g.moveTo(padL, Y(t)); g.lineTo(W - padR, Y(t)); g.stroke(); g.fillText(t.toFixed(0), 2 * dpr, Y(t) + 3 * dpr); }
   for (const w of [-J.v_nl, 0, J.v_nl]) { g.beginPath(); g.moveTo(X(w), padT); g.lineTo(X(w), H - padB); g.stroke(); g.fillText(w.toFixed(0), X(w) - 8 * dpr, H - 3 * dpr); }
   g.beginPath(); pts.forEach(([w, t], i) => (i ? g.lineTo(X(w), Y(t)) : g.moveTo(X(w), Y(t)))); g.closePath();
-  g.fillStyle = "rgba(76,194,255,0.13)"; g.fill(); g.strokeStyle = "#4cc2ff"; g.lineWidth = 1.3 * dpr; g.stroke();
+  g.fillStyle = "rgba(76,194,255,0.13)"; g.fill(); g.strokeStyle = "#4cc2ff"; g.lineWidth = 1.3 * dpr;
+  if (J.curve) {            // dotted = assumed; solid = the measured part (driving, positive speed, up to no-load)
+    g.setLineDash([2 * dpr, 3 * dpr]); g.stroke(); g.setLineDash([]);
+    g.lineWidth = 2.2 * dpr; g.beginPath();
+    for (let s = 0; s <= 120; s++) { const w = (J.v_nl * s) / 120; s ? g.lineTo(X(w), Y(hiF(w))) : g.moveTo(X(w), Y(hiF(w))); }
+    g.stroke();
+  } else g.stroke();
   if (J.v_rated) { g.strokeStyle = COL.rated; g.setLineDash([3 * dpr, 3 * dpr]); for (const w of [-J.v_rated, J.v_rated]) { g.beginPath(); g.moveTo(X(w), padT); g.lineTo(X(w), H - padB); g.stroke(); } g.setLineDash([]); }
   g.fillStyle = "#8b98a8"; g.fillText("ω [rad/s]", W - 66 * dpr, padT - 5 * dpr); g.fillText("τ [N·m]", padL + 3 * dpr, padT - 4 * dpr);
   // trails (last 2 s) + current points
@@ -240,7 +254,9 @@ function tsPanel(ty, k) {
     }
   });
   el.querySelector(".v").innerHTML = vals.join(" ");
-  el.querySelector(".m").innerHTML = `stall ${J.sat.toFixed(0)} N·m · no-load ${J.v_nl.toFixed(2)} rad/s · corner ${J.v_corner.toFixed(1)}`;
+  el.querySelector(".m").innerHTML = J.curve
+    ? `bench curve · ${J.effort.toFixed(2)} N·m up to ${J.v_corner.toFixed(2)} rad/s · zero from ${J.v_nl.toFixed(2)}`
+    : `simulator law · stall ${J.sat.toFixed(0)} N·m · no-load ${J.v_nl.toFixed(2)} rad/s · corner ${J.v_corner.toFixed(1)}`;
 }
 
 // ------------------------------------------------------------------ data
@@ -276,6 +292,7 @@ function loop(now) { requestAnimationFrame(loop); if (now - lastDraw > 66) { las
 (async () => {
   info = await (await fetch("/info")).json();
   L = info.limits;
+  $("law").textContent = "Motors: " + info.motor_text;
   connect();
   requestAnimationFrame(loop);
 })();

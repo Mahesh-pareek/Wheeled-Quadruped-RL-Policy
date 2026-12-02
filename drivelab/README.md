@@ -5,7 +5,7 @@ It runs on the laptop and is driven from the laptop or from a phone on the same 
 
 ## How it differs from the Stride dashboard
 
-- **Physics is the organisers' evaluator.** The setup comes from the organisers' `build_context()`, imported from your repo's `scripts/sim2sim_mujoco_dhav1w.py`. That covers the deploy.yaml, the obs clips and scales, the history, the raw-action clip, the DC-motor torque–speed curve, spawn and payload. The per-step loop copies their `_rollout` line for line. Nothing is added: no motor noise and no command filter.
+- **Physics is the organisers' evaluator, with one change by default.** The setup comes from the organisers' `build_context()`, imported from your repo's `scripts/sim2sim_mujoco_dhav1w.py`. That covers the deploy.yaml, the obs clips and scales, the history, the raw-action clip, spawn and payload. The per-step loop copies their `_rollout` line for line, with no motor noise and no command filter. **The change:** the 12 leg joints are limited by the 21 Nov bench torque–speed curve instead of the evaluator's linear law. Run with `--motor sim` to get exactly what the scorer runs. See [the motor model](#motor-model).
 - **The browser draws everything (three.js).** The laptop sends about 5 KB of state per frame, never images, so its CPU stays on physics. The phone renders at its own frame rate.
 - **Commands are applied as sent.**
   - The stick and key mapping is linear, with no deadzone, ramp or smoothing.
@@ -88,17 +88,30 @@ Open **Joint monitor** in the top bar, or `http://127.0.0.1:8770/joints`. It's a
 
 | Section | Panels | Limit lines |
 |---|---|---|
-| **Time at maximum torque** (top of the page) | all 16, one bar each | the share of the current run (since the last reset, world or payload change; paused time not counted) that the actuator holds the most torque it can give, counted on every 0.5 ms physics substep. Blue: applied torque within 1 % of peak (hip/thigh 40, calf 80, wheel 14 N·m). Orange: below peak, but the request was clipped by more than 1 % of peak because of the motor's speed-dependent window; this includes moments when no torque is left in the requested direction. The big number is both together; the full bar is the whole run |
+| **Time at maximum torque** (top of the page) | all 16, one bar each | the share of the current run (since the last reset, world or payload change; paused time not counted) that the actuator holds the most torque it can give, counted on every 0.5 ms physics substep. Blue: applied torque within 1 % of peak (hip/thigh 38.71, calf 77.42, wheel 14 N·m; with `--motor sim` 40, 80, 14). Orange: below peak, but the request was clipped by more than 1 % of peak because of the motor's speed-dependent window; this includes moments when no torque is left in the requested direction. The big number is both together; the full bar is the whole run |
 | **Positions q** | 12 leg joints (wheels are continuous) | measured q, PD target, standing pose, **physical hard stops** (MJCF joint range, red), **software soft limits** (training limit = hard range × 0.9 from `dhav1w_constants.py`, amber dashed). Shows the distance to the hard stop; the panel turns red within 0.02 rad of it |
-| **Velocities ω** | all 16 | measured ω (plus the target for wheels), **physical**: motor no-load speed (red, where drive torque reaches 0), corner speed (red dotted, only braking beyond), wheel max free speed 40 rad/s (pink, `WHEEL_MAX_SPEED`); **software**: deploy.yaml wheel target clip ±45 (amber dashed) |
+| **Velocities ω** | all 16 | measured ω (plus the target for wheels), **physical**: motor no-load speed (red, where drive torque reaches 0), corner speed (red dotted; bench curve: driving torque starts to fall, simulator law: only braking beyond), wheel max free speed 40 rad/s (pink, `WHEEL_MAX_SPEED`); **software**: deploy.yaml wheel target clip ±45 (amber dashed) |
 | **Torques τ** | all 16 | **applied τ** (solid, what the motor gave) and **wanted τ** (red dashed, what the PD controller asked for), inside a shaded band showing the **torque window the motor had when that torque was clipped**, plus the peak-torque lines. Red dots mark saturation: wanted was clipped by more than 1 % of peak. The header shows applied / wanted; "asked" is wanted ÷ the torque available in that direction, so above 100 % means more than the motor has, and ∞ means none was left that way (beyond the no-load speed) |
 | **Torque–speed diagrams** | one per motor type | the full motor envelope with the four legs' current operating points and their last 2 s trails |
 
 **y-scale:** "fit limits" (default) keeps the limits in view; "fit data" zooms to the traces and shows arrows for off-screen limits.
 
-**The motor model** is exactly the organisers' (`scripts/_actuator.py`, from `dc_actuator.py`, values from deploy.yaml):
+### Motor model
+
+**Leg joints, default (`--motor bench`, `motor.py`):** the 21 Nov bench fit to a torque-sensor sweep of the leg actuator, joint side.
+
+| | hip, thigh | calf (2:1 linkage) |
+|---|---|---|
+| driving torque limit | `min(38.71, 53.34 − 0.9759ω − 0.04997ω²)` | twice the torque at half the speed |
+| flat up to (corner speed) | 9.94 rad/s | 4.97 rad/s |
+| no driving torque from | 24.3 rad/s | 12.15 rad/s |
+| braking limit (**assumed**, not measured) | 38.71 N·m at every speed | 77.42 N·m at every speed |
+
+Driving at negative speed is the mirror image (also assumed). Compared with the simulator law, the bench curve gives a little less torque at standstill and much more at speed. The wheels are not covered by the fit.
+
+**Wheels always, and every joint with `--motor sim`:** exactly the organisers' law (`scripts/_actuator.py`, from `dc_actuator.py`, values from deploy.yaml):
 - `τmax(ω) = min(τsat·(1 − ω/ωnl), τeffort)` and `τmin(ω) = max(τsat·(−1 − ω/ωnl), −τeffort)`, with ω clamped to ±ωcorner = ±ωnl·(1 + τeffort/τsat).
-- Full torque is available only at standstill; at the no-load speed the motor can no longer drive, only brake.
+- Under this law, full torque is available only at standstill; at the no-load speed the motor can no longer drive, only brake.
 - The organisers' README says the endpoints are real and the straight line between them is an approximation. The wheel's 45 rad/s no-load speed is a placeholder; its real top speed is 40 rad/s (3.44 m/s rolling).
 
 Every value DriveLab shows or logs for a step comes from the same instant, the end of that 20 ms policy step. Until 16 Nov, joint angles, speeds and attitude came from the start of the step, 20 ms before the torque, so torque–speed points could appear outside the motor envelope. Applied torque is always inside the window, because the motor law clips it. Only the request can exceed it. The window and the torque–speed dots use the joint speed of the substep where the clip happened, not the speed at the end of the policy step. Near the no-load speed the window moves fast, and mixing the two used to make the applied torque look outside its window. `telemetry.csv` now also holds `tau_wanted_*` and `dq_at_clip_*`, and its `tau_min_*` / `tau_max_*` are that same clip-time window.
@@ -245,9 +258,9 @@ Two files go in the session folder:
 
 | kind | condition (same thresholds as the joint page's red / orange borders) |
 |---|---|
-| `torque_saturated` | the PD controller asked for more than the DC-motor window allows at the current speed, so the applied torque was clipped by more than 1 % of peak torque |
+| `torque_saturated` | the PD controller asked for more than the motor window allows at the current speed, so the applied torque was clipped by more than 1 % of peak torque |
 | `drive_lost` | \|ω\| ≥ no-load speed: no drive torque left in the direction of motion |
-| `past_corner` | \|ω\| ≥ corner speed (2 × no-load): the motor can only brake |
+| `past_corner` | \|ω\| ≥ corner speed. Bench curve: 9.94 rad/s (calf 4.97), where driving torque starts to fall. Simulator law: 2 × no-load, the motor can only brake |
 | `near_hard_stop` | leg joint within 0.02 rad of its MJCF range end |
 | `outside_soft_limit` | leg joint outside the training soft limit |
 | `wheel_over_max` | wheel above its real top speed of 40 rad/s |
@@ -292,7 +305,7 @@ Anything above the nominal 10 cm is outside what training saw.
 
 **On screen:** the HUD shows the payload, its live COM in the base frame, the moving parts' displacement and the slam count, and a "payload motion" graph appears. The payload's settings are saved in event reports and `telemetry.csv`.
 
-## World library (w05–w18)
+## World library (w05–w20)
 
 Build them once (rebuild any time; everything is seeded, so the same worlds come out). They're written into your world library next to w01–w04:
 
@@ -317,6 +330,8 @@ python ~/detours/drivelab/make_worlds.py --only w16 w18   # just some
 | w16_stream_crossing | 8 m stream, 10–20 cm deep, slippery cobble bed, **current** about 1 m/s pushing sideways (water + flow physics) |
 | w17_surface_gauntlet | asphalt → wet tile → sand → grass → ice → … every 5 m, two laps |
 | w18_knockables | ~70 loose objects, all ≤ 10 cm tall, with real masses; slalom, a brick gate and a sandbag gate (1 m gaps) |
+| w19_ramp_15deg | the whole ground is one endless 15° ramp (27 % grade), μ 0.8. The robot spawns level facing uphill and settles onto it |
+| w20_ramp_25deg | the same at 25° (47 % grade) |
 
 ### Soft-ground and water physics
 

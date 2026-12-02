@@ -11,9 +11,10 @@ Read it later (or any time while DriveLab runs):
 
 Limit kinds (same thresholds as the joint monitor's red / orange borders):
   torque_saturated    the PD controller asked for more torque than the motor can give at its current
-                      speed (DC-motor window), so the applied torque was clipped by > 1 % of peak torque
+                      speed (the motor window), so the applied torque was clipped by > 1 % of peak torque
   drive_lost          |speed| >= motor no-load speed: no driving torque left in the direction of motion
-  past_corner         |speed| >= corner speed (2 x no-load): the motor can only brake
+  past_corner         |speed| >= corner speed. Bench curve (legs, default): where driving torque starts to
+                      fall, 9.94 rad/s (calf 4.97). Simulator law: 2 x no-load, the motor can only brake
   near_hard_stop      leg joint within 0.02 rad of its physical (MJCF) range end
   outside_soft_limit  leg joint outside the training soft limit (hard range x soft factor)
   wheel_over_max      wheel faster than its real top speed (40 rad/s)
@@ -163,7 +164,7 @@ class JointLimitLog:
         rec["badness"] = round(float(ep["worst"]), 4)       # larger = worse, for sorting
         rec["worst"] = -rec["badness"] if ep["worst_name"] == "closest_margin_rad" else rec["badness"]
         rec.update({"world": self.meta.get("world"), "payload": self.meta.get("payload"),
-                    "policy": self.meta.get("policy")})
+                    "policy": self.meta.get("policy"), "motor": self.meta.get("motor")})
         with open(self.path, "a") as f:
             f.write(json.dumps(rec, separators=(",", ":")) + "\n")
         s = self.stats[(rec["joint"], rec["kind"])]
@@ -187,6 +188,7 @@ class JointLimitLog:
                                                           for k, v in s.items() if k != "_bad"},
                          "pct_of_time": round(100 * s["total_s"] / max(self.t_drive, 1e-9), 2)})
         out = {"world": self.meta.get("world"), "payload": self.meta.get("payload"), "policy": self.meta.get("policy"),
+               "motor": self.meta.get("motor"),
                "sim_time_s": round(self.t_drive, 2), "episodes_logged": sum(r["count"] for r in rows),
                "still_open": [f"{self.L[i]['name']}:{k}" for (i, k) in self.open],
                "thresholds": {"gap_s": GAP_S, "saturation_frac_of_peak": SAT_FRAC, "hard_stop_margin_rad": STOP_MARGIN},

@@ -59,13 +59,14 @@ h2 .k{font-weight:400;color:var(--dim);font-size:13px}
   <span class="stat">Time window <select id="win"><option>5</option><option selected>10</option><option>20</option><option>30</option></select> s</span>
   <span class="stat">Vertical scale <button id="scLim" class="on">Fit limits</button> <button id="scData">Fit data</button></span>
   <span class="stat" id="evs"></span>
+  <span class="stat" id="law"></span>
   <a href="/" class="stat" style="color:var(--accent);margin-left:auto">Back to DriveLab</a>
 </header>
 <main>
   <h2>Time each actuator holds its maximum torque <span class="k">% of the current run · <span id="holdT">0.0</span> s simulated since the last reset, world or payload change</span></h2>
   <div class="legend">
     <span><span class="sw" style="background:#3d8fe0"></span>at peak torque (applied within 1 % of the effort limit)</span>
-    <span><span class="sw" style="background:#e76624"></span>at the motor's speed limit, below peak (request clipped by the DC-motor curve)</span>
+    <span><span class="sw" style="background:#e76624"></span>at the motor's speed limit, below peak (request clipped by the motor's speed-dependent limit)</span>
     <span>big number = both together · full bar = the whole run · lines at 25, 50 and 75 % · counted every physics substep</span>
   </div>
   <div class="grid" id="gh"></div>
@@ -85,7 +86,7 @@ h2 .k{font-weight:400;color:var(--dim);font-size:13px}
     <span><i style="border-color:#a3e635"></i>ω measured</span>
     <span><i style="border-color:#dfe6ee;border-top-style:dashed"></i>ω target (wheels)</span>
     <span><i style="border-color:#ff5c6c"></i>physical: motor no-load speed (drive torque = 0)</span>
-    <span><i style="border-color:#ff5c6c;border-top-style:dotted"></i>physical: corner speed (only braking beyond)</span>
+    <span><i style="border-color:#ff5c6c;border-top-style:dotted"></i>physical: corner speed (legs, bench curve: driving torque starts to fall · simulator law: only braking beyond)</span>
     <span><i style="border-color:#f472b6"></i>physical: wheel max free speed</span>
     <span><i style="border-color:#ffb347;border-top-style:dashed"></i>software: deploy.yaml target clip</span>
   </div>
@@ -95,7 +96,7 @@ h2 .k{font-weight:400;color:var(--dim);font-size:13px}
   <div class="legend">
     <span><i style="border-color:#ffb347"></i>τ applied (what the motor gave)</span>
     <span><i style="border-color:#f87171;border-top-style:dashed"></i>τ wanted (what the PD controller asked for)</span>
-    <span><span style="display:inline-block;width:22px;height:8px;background:#4cc2ff33;border:1px solid #4cc2ff88;vertical-align:middle;margin-right:4px"></span>available window at the current ω (DC-motor curve)</span>
+    <span><span style="display:inline-block;width:22px;height:8px;background:#4cc2ff33;border:1px solid #4cc2ff88;vertical-align:middle;margin-right:4px"></span>available window at the current ω (motor limit in use)</span>
     <span><i style="border-color:#ff5c6c"></i>peak torque (effort limit)</span>
     <span style="color:var(--bad)">red dots = saturated (wanted was clipped by &gt; 1 % of peak)</span>
     <span>header: applied / wanted · "asked" = wanted ÷ what the motor can give that way (&gt; 100 % = asked for more than it has)</span>
@@ -104,11 +105,14 @@ h2 .k{font-weight:400;color:var(--dim);font-size:13px}
 
   <h2>Torque–speed operating points <span class="k">one panel per motor type · last 2 s</span></h2>
   <div class="legend">
-    <span><span style="display:inline-block;width:22px;height:8px;background:#4cc2ff22;border:1px solid #4cc2ff;vertical-align:middle;margin-right:4px"></span>what the motor can deliver</span>
+    <span><span style="display:inline-block;width:22px;height:8px;background:#4cc2ff22;border:1px solid #4cc2ff;vertical-align:middle;margin-right:4px"></span>what the motor can deliver (bench curve: solid = measured, dotted = assumed)</span>
     <span><i style="border-color:#4cc2ff;border-top-width:8px;width:8px"></i>FL</span><span><i style="border-color:#f472b6;border-top-width:8px;width:8px"></i>FR</span><span><i style="border-color:#a3e635;border-top-width:8px;width:8px"></i>RL</span><span><i style="border-color:#facc15;border-top-width:8px;width:8px"></i>RR</span>
   </div>
   <div class="ts" id="gts"></div>
-  <p class="note">Motor model (organisers' <code>_actuator.py</code> / <code>dc_actuator.py</code>, values from deploy.yaml):
+  <p class="note"><b>Leg joints, default (<code>--motor bench</code>, 21 Nov bench curve):</b> driving
+    τ<sub>max</sub>(ω) = min(38.71, 53.34 − 0.9759ω − 0.04997ω²), zero from 24.3 rad/s; calf: twice the torque at half the speed.
+    Braking flat at 38.71 N·m (calf 77.42) and the mirror image for negative speeds are assumptions.</p>
+  <p class="note"><b>Wheels always, and all joints with <code>--motor sim</code>:</b> the organisers' law (<code>_actuator.py</code> / <code>dc_actuator.py</code>, values from deploy.yaml):
     τ<sub>max</sub>(ω) = min(τ<sub>sat</sub>·(1 − ω/ω<sub>nl</sub>), τ<sub>effort</sub>),
     τ<sub>min</sub>(ω) = max(τ<sub>sat</sub>·(−1 − ω/ω<sub>nl</sub>), −τ<sub>effort</sub>), with ω clamped to ±ω<sub>corner</sub> = ±ω<sub>nl</sub>(1 + τ<sub>effort</sub>/τ<sub>sat</sub>).
     Full torque only at standstill; at ω<sub>nl</sub> it can no longer drive, only brake. Organisers' README: "the endpoints are real; the curve between

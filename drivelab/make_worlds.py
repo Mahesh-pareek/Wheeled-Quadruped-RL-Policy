@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""DriveLab world library generator (w05..w18). Everything is seeded and reproducible.
+"""DriveLab world library generator (w05..w20). Everything is seeded and reproducible.
 
     python ~/detours/drivelab/make_worlds.py --check            # build all, compile-check with mujoco
     python ~/detours/drivelab/make_worlds.py --only w16 w18     # just some (prefix match)
@@ -30,6 +30,8 @@ Robot spawns at the origin facing +x in every world.
                                                                              [media: sand]
   w18_knockables       ~70 loose objects, all <= 10 cm tall, real masses: cones, boxes, crates, bricks,
                        planks, bottles, balls, paint cans, foam, sandbags; slalom + two 1 m gates
+  w19_ramp_15deg       the whole ground is one endless 15 deg ramp, uphill = +x
+  w20_ramp_25deg       the same at 25 deg
 
 [media: ...] worlds need DriveLab: in the organisers' / Stride driver the soft ground is only a
 picture (the robot drops to the hard layer under it) and water does nothing.
@@ -784,12 +786,34 @@ def knockables(seed, robot, meshes):
     return xml, f"{i} loose objects (all <= 10 cm tall): " + ", ".join(f"{v} {k}" for k, v in sorted(counts.items()))
 
 
+def constant_ramp(deg, name, robot, meshes):
+    """One infinite plane tilted `deg` degrees, uphill toward +x (the spawn heading)."""
+    th = math.radians(deg)
+    # The robot spawns level (organisers' spawn: wheel axles at z 0.096, radius 0.086, front axles at
+    # x 0.229), so the plane is lowered until the uphill wheels clear it by 2 mm; it then settles onto it.
+    z0 = 0.096 - (0.229 * math.sin(th) + 0.086 + 0.002) / math.cos(th)
+    xml = header(name, robot, meshes, 0, 8, "") + footer(
+        '    <light pos="0 0 6" dir="0 0 -1" directional="true"/>\n'
+        f'    <geom name="ramp" type="plane" pos="0 0 {z0:.4f}" quat="{quat_zy(0.0, -th)}" size="0 0 0.05" '
+        f'material="pad_mat" {contact(0.8)}/>\n')
+    return xml, (f"endless {deg} deg ramp ({100 * math.tan(th):.0f} % grade), uphill +x, mu 0.8, "
+                 f"plane at z {z0:+.3f} under the spawn point")
+
+
+def ramp_15deg(seed, robot, meshes):
+    return constant_ramp(15, "w19_ramp_15deg", robot, meshes)
+
+
+def ramp_25deg(seed, robot, meshes):
+    return constant_ramp(25, "w20_ramp_25deg", robot, meshes)
+
 
 WORLDS = [("w05_beach", beach), ("w06_puddles", puddles), ("w07_banked_uturn", banked_uturn),
           ("w08_cobblestone", cobblestone), ("w09_forest_trail", forest_trail), ("w10_gravel_road", gravel_road),
           ("w11_grass_holes", grass_holes), ("w12_mud_farm_track", mud_farm_track), ("w13_warehouse", warehouse),
           ("w14_black_ice", black_ice), ("w15_snow", snow), ("w16_stream_crossing", stream_crossing),
-          ("w17_surface_gauntlet", surface_gauntlet), ("w18_knockables", knockables)]
+          ("w17_surface_gauntlet", surface_gauntlet), ("w18_knockables", knockables),
+          ("w19_ramp_15deg", ramp_15deg), ("w20_ramp_25deg", ramp_25deg)]
 
 
 def main():

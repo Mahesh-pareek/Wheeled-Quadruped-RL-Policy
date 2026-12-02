@@ -450,6 +450,6 @@ td:first-child,th:first-child{{text-align:left}} th{{color:#8b98a8;font-weight:5
 <tr><th>position</th><td>x {s['base_pos_m'][0]:+.2f}</td><td>y {s['base_pos_m'][1]:+.2f}</td><td>m</td></tr>
 <tr><th>wheels on ground</th><td colspan=3>{wc} · illegal contacts {s['illegal_contacts']} · self contacts {s['self_contacts']}</td></tr>{media_row(s.get('medium'))}</table></div></div>
 {detail_card(ev)}
-<div class=card><div class=dim>joints at onset (torque window = what the DC motor could give at that joint speed)</div><table>
+<div class=card><div class=dim>joints at onset (torque window = what the motor could give at that joint speed)</div><table>
 <tr><th>joint</th><th>q [rad]</th><th>q target</th><th>dq [rad/s]</th><th>τ applied [N·m]</th><th>τ window [N·m]</th><th>policy action</th></tr>{joints}</table></div>
 </body></html>"""

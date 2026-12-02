@@ -87,7 +87,7 @@ class Dash:
         self.session = lab.session
         self.out = lab.session / "dash" / self.name
         self.meta = {"world": lab.world_key, "payload": dict(lab.payload_cfg),
-                     "policy_file": Path(lab.policy).name}
+                     "policy_file": Path(lab.policy).name, "motor": sim.motor}
         self.policy_path = lab.policy
         self.phase = "settle"
         self.t_phase = float(sim.data.time)
