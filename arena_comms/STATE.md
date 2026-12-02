@@ -13,3 +13,4 @@ Policies under test (`submission/final.pt` md5, first 8):
 - 2026-12-03 pc-a: the user confirmed the posture rule: body height > 0.3 m, pitch/roll < 17°. The
   scorer reports both. Restarted the baseline with the height metric on v5 and pr50 only (pose_only
   dropped: identical actions with no pose command, per pc-b).
+- 2026-12-03 pc-b: added OBJECTIVES.md (the user's objective list). The user's current focus is the 4-7 m/s band (no recovery net there; falls 16-21 % at command 5-7). pc-b runs L0a+L0b seeds 49-60 for v5 and pr50.
