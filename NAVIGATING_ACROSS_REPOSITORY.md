@@ -12,6 +12,7 @@ Where everything is, what it is for, and which folder to open for a given questi
 | know where a network was trained | the table in `policy/README.md`, then the training folder it names (below) |
 | retrain a stage | its folder's `README.md` or `STAGE.md`: parent checkpoint, exact settings, code patch, command |
 | look up an experiment name (`it10_heading`, `it17_a`, `v6w5`, …) | [Names](#names) below |
+| test a policy live in the browser, or run the evaluation suite on it | `drivelabs_tester/README.md` (DriveLab: `python drivelabs_tester/drivelab.py`, then open http://127.0.0.1:8770) |
 | find a file that seems missing | `COPIES.tsv` (byte-identical copies are stored once; `bash scripts/restore_copies.sh [folder]` puts them back) |
 
 ## What `final.pt` is made of
@@ -51,6 +52,7 @@ step only updates its heading filter; `policy/eqcheck.py` checks that a rebuilt 
 | `outer_policy_training/` | how the outer policy (slow net + Stride v3) was trained and chosen; treat it as its own repo root for the commands in its documents (see below) |
 | `iterations/` | training code of the gallop chain, one folder per experiment ([`iterations/README.md`](iterations/README.md)) |
 | `realism_backtest/` | the back-tester with the robot's real sensing and motors (Mahony filter, delays, hardware noise, measured leg curve), the 21-case safety suite and the 13-case yaw and lateral suite, a run script and the results per policy ([`README.md`](realism_backtest/README.md)) |
+| `drivelabs_tester/` | DriveLab, a live MuJoCo test bench on the organisers' evaluator: drive a policy from a laptop or phone, record tilt and self-collision events, joint and motor limits, clips and 100 m dashes, 16 extra worlds, and an Evaluation page with fixed short tests ([`README.md`](drivelabs_tester/README.md)) |
 | `scripts/` | starter scripts (training, evaluation, `sim2sim_mujoco_dhav1w.py`, `export_final.py`), `chain/chain_stage.sh` (the driver of every chain stage), `restore_copies.sh` |
 | `xterra_loco/` | the starter code: robot model (`mjlab/assets/dhav1w/`), runner, task configs, rewards, terrains |
 | `COPIES.tsv` | files stored once: each removed copy, its sha256 and the file it equals |
