@@ -6,7 +6,7 @@ pyyaml>=6.0
 # torch: any 2.x works; the CPU wheel is enough for DriveLab:
 #   pip install torch --index-url https://download.pytorch.org/whl/cpu
 torch>=2.4
-# Evaluation page and drivelab/evaluation/ (reports, figures, clips) also need:
+# Evaluation page and drivelabs_tester/evaluation/ (reports, figures, clips) also need:
 matplotlib>=3.8
 scipy>=1.11
 pillow>=10.0

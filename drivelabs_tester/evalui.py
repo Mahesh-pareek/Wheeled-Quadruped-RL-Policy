@@ -1,6 +1,6 @@
 """The Evaluation page (/eval): run the evaluation suite (evaluation/evaluate.py) on a policy from the browser.
 
-One evaluation runs at a time; more wait in a queue. Each run writes its own folder in drivelab/eval_runs/ with
+One evaluation runs at a time; more wait in a queue. Each run writes its own folder in drivelabs_tester/eval_runs/ with
 REPORT.html, status.json and run.log; the page lists them and serves their files under /evalout/<run>/."""
 from __future__ import annotations
 

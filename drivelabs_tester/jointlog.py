@@ -5,9 +5,9 @@ Written automatically by DriveLab into each session folder (logs/<session>/):
   joint_events.jsonl    one JSON object per episode (appended when it ends)
   joint_summary.json    per joint and limit kind: count, total time, % of driving time, worst value
 Read it later (or any time while DriveLab runs):
-  python drivelab/jointlog.py drivelab/logs/<session>   # one session
-  python drivelab/jointlog.py drivelab/logs             # every session, combined
-  python drivelab/jointlog.py drivelab/logs/<session> --joint calf --kind torque_saturated --top 30
+  python drivelabs_tester/jointlog.py drivelabs_tester/logs/<session>   # one session
+  python drivelabs_tester/jointlog.py drivelabs_tester/logs             # every session, combined
+  python drivelabs_tester/jointlog.py drivelabs_tester/logs/<session> --joint calf --kind torque_saturated --top 30
 
 Limit kinds (same thresholds as the joint monitor's red / orange borders):
   torque_saturated    the PD controller asked for more torque than the motor can give at its current

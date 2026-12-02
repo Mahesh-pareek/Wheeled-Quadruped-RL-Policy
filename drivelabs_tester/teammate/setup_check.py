@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """DriveLab setup check: run it after installing; every line prints PASS / FAIL / WARN / INFO.
 
-    python drivelab/teammate/setup_check.py --repo /path/to/xterra_final_submission \
+    python drivelabs_tester/teammate/setup_check.py --repo /path/to/xterra_final_submission \
         [--worlds /path/to/scenes] [--policy /path/to/final.pt]
 
 Read-only: it writes nothing; it only loads files and simulates in memory.
@@ -58,7 +58,7 @@ def main():
             m = importlib.import_module(mod)
             say("PASS", f"{mod} {getattr(m, '__version__', '?')}  ({want})")
         except Exception as e:  # noqa: BLE001
-            say("FAIL", f"{mod} missing: {e}  -> pip install -r drivelab/teammate/requirements.txt")
+            say("FAIL", f"{mod} missing: {e}  -> pip install -r drivelabs_tester/teammate/requirements.txt")
     if fails:
         sys.exit("fix the packages first")
 
@@ -133,7 +133,7 @@ def main():
             except Exception as e:  # noqa: BLE001
                 say("FAIL", f"policy run: {type(e).__name__}: {str(e)[:200]}")
     print(f"\n{'ALL GOOD' if not fails else f'{fails} FAIL'}"
-          + ("" if fails else "  -> start: python drivelab/drivelab.py --policy <final.pt> --repo <repo> --worlds <scenes>"))
+          + ("" if fails else "  -> start: python drivelabs_tester/drivelab.py --policy <final.pt> --repo <repo> --worlds <scenes>"))
     sys.exit(1 if fails else 0)
 
 

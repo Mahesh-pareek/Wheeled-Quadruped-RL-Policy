@@ -1,6 +1,6 @@
 """Shared set-up for the policy test protocol (v1). Everything is resolved relative to the root folder:
-on the cluster <iter>/scripts/protocol_test/common.py, in DriveLab <repo>/drivelab/evaluation/common.py; the root holds
-drivelab/, scripts/ (organisers' evaluator) and the robot model. Environment overrides (all optional):
+on the cluster <iter>/scripts/protocol_test/common.py, in DriveLab <repo>/drivelabs_tester/evaluation/common.py; the root holds
+drivelabs_tester/, scripts/ (organisers' evaluator) and the robot model. Environment overrides (all optional):
 EVAL_ROOT root folder, POLICY_FILE the policy .pt, POLICY_JSON the settings file, RESDIR the results folder
 (relative to the root, or absolute), EVAL_IDS a JSON list of case ids to run."""
 import contextlib
@@ -20,7 +20,7 @@ import figaxes  # noqa: F401  (axis check on every saved figure)
 
 HERE = Path(__file__).resolve().parent
 ITER = Path(os.environ["EVAL_ROOT"]) if os.environ.get("EVAL_ROOT") else HERE.parents[1]
-DRIVELAB = Path(os.environ["DRIVELAB_DIR"]) if os.environ.get("DRIVELAB_DIR") else ITER / "drivelab"
+DRIVELAB = Path(os.environ["DRIVELAB_DIR"]) if os.environ.get("DRIVELAB_DIR") else ITER / "drivelabs_tester"
 sys.path.insert(0, str(DRIVELAB))
 sys.path.insert(0, str(ITER / "scripts"))
 sys.path.insert(0, str(ITER))

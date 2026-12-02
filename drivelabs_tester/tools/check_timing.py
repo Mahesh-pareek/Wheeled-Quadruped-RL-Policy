@@ -10,8 +10,8 @@ The applied torque is clipped at dq_at_clip, so that pairing is always inside, w
 dq_* is from another moment, as in old sessions where it came from the START of the 20 ms
 step, the dq_* pairing falls outside the envelope and |dq - dq_at_clip| is large.
 
-    python drivelab/tools/check_timing.py                 # newest 6 sessions
-    python drivelab/tools/check_timing.py <session dir> ...
+    python drivelabs_tester/tools/check_timing.py                 # newest 6 sessions
+    python drivelabs_tester/tools/check_timing.py <session dir> ...
 """
 import csv
 import glob
