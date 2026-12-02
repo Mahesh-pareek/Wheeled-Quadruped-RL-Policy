@@ -32,6 +32,13 @@ v5, arena on the bench-measured leg motors, 14 levels, seeds 42 and 43, 4,640 ru
   0.01 s sub-impulses, since the backtester has no ramp field). Report the three separately.
 - Adversary levels add jerk variants instead of larger forces.
 
+## 1c. Motor usage stays at today's level (user, 3 Dec)
+- A candidate must not use the motors harder than the build it replaces. Compare on the same cases, per joint group
+  (hip, thigh, calf, wheel), from the backtester's per-joint metrics: torque RMS, mean |mechanical power| and mean unmet torque
+  each within +3 % of the reference, and the share of steps past the motor curve within +0.01.
+- Use the bench (measured) motor model. Report this next to falls and speed; a build that is safer only by pushing the motors
+  harder does not pass.
+
 ## 2. Acceptance list (equal weight, all must pass)
 1. No odd steering at high speed (for example, rolling 14° while steering back from a drift at 8.5 m/s).
 2. No poor speed tracking at any speed.
