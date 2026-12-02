@@ -1,7 +1,7 @@
 # PR#44 policy latency: profiling report
 
 Target: Raspberry Pi 4 (Cortex-A72, torch 2.15 cpu, 1 thread), 50 Hz control, budget 20 ms.
-Policy: `submission/final_slow_torchscript.pt` (the earlier final.pt); `submission/final.pt` (same network and logic, rebuilt by `policy/build.py`; the measured numbers below come from the earlier op-cut build, whose op cuts PR 44 now already contains).
+Policy: `submission/final.pt`. The measured numbers below come from an earlier op-cut build whose op cuts this policy already contains; the speedup comes from the runner settings, not from a different file.
 
 ## Result on the Pi (measured)
 | setup | p50 | p99 | max |
@@ -35,4 +35,4 @@ Optimized vs original over 3,072 stateful stress steps (0-9 m/s, reverse, sidewa
 max action difference 1.35e-3, median 1e-6, p99 3.6e-4, no drift. (Float64 scalar logic vs float32 tensors; accepted tolerance.)
 
 ## Deploy changes
-`torch.backends.mkldnn.enabled = False`; `torch.inference_mode()`; warm up (first inference) before the loop; use `final_low_latency.pt`.
+`torch.backends.mkldnn.enabled = False`; `torch.inference_mode()`; warm up (first inference) before the loop. `submission/load_low_latency.py` does all three for `submission/final.pt`.
