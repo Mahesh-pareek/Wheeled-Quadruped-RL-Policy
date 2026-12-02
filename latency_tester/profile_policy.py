@@ -23,7 +23,7 @@ xs = xs[:int(os.environ.get('PROF_N', len(xs)))]
 def ru(): r = resource.getrusage(resource.RUSAGE_SELF); return r
 def stats(ts):
     t = torch.tensor(ts); q = lambda p: float(torch.quantile(t, p))
-    return {k: round(v, 4) for k, v in {"mean": float(t.mean()), "p50": q(.5), "p95": q(.95), "p99": q(.99), "p99.9": q(.999), "max": float(t.max())}.items()} | {"over_20ms": int((t > 20).sum()), "n": len(ts)}
+    return {k: round(v, 4) for k, v in {"mean": float(t.mean()), "p50": q(.5), "p90": q(.9), "p95": q(.95), "p99": q(.99), "p99.9": q(.999), "max": float(t.max())}.items()} | {"over_20ms": int((t > 20).sum()), "n": len(ts)}
 
 res = {"policy": pol.name, "threads": threads, "cpus": os.cpu_count()}
 with torch.no_grad():

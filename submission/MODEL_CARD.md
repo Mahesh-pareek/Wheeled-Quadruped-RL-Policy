@@ -252,4 +252,4 @@ Downhill is unchanged: the block acts only uphill.
 ## Checksums (sha256)
 - `final.pt`: `df1d41ada4e138f741e42794eae609d18476599274da4ebc0856b9059a93167c`. `python -I policy/build.py <out> --check submission/final.pt` rebuilds it from `policy/nets/` with max action difference 0 over 3,072 stateful steps.
 - `final_weights.pt`: `2a7b842f8271cc34696ccf9c6130e7b507989ded98be202dbef3a810731d7caf`, the gallop's raw checkpoint (`gallop_chain/stages/18_low_action_std_exported_gallop`, `model_200`). `agent.yaml` is that stage's own.
-- Latency: run `final.pt` with oneDNN off, 1 thread and `inference_mode` (`submission/load_low_latency.py`). On a Raspberry Pi 4 that took p50 from about 35 ms to 8.6 ms in the profiling in `latency/REPORT.md`. These settings live in the runner; they cannot be stored inside the TorchScript file.
+- Latency: run `final.pt` with oneDNN off, 1 thread and `inference_mode` (`submission/load_low_latency.py`). On a Raspberry Pi 4 that took p50 from about 35 ms to 8.6 ms in the profiling in `latency_tester/REPORT.md`. These settings live in the runner; they cannot be stored inside the TorchScript file.

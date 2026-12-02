@@ -13,7 +13,7 @@ Policy: `submission/final.pt`. The measured numbers below come from an earlier o
 | optimized + flush_denormal / pin to one core / executor settings | 33-35 | 35-50 | 38-58 |
 
 (Optimized rows: 500 calls each, from `exp2.py` run on the Pi on 1 Dec 2026; the raw log was not kept.) Not yet measured on the Pi: original with oneDNN off,
-long 3000-call runs, strace/perf counters, per-line op profile (the Pi went to charge; `latency/remote_runner2.sh` runs them).
+long 3000-call runs, strace/perf counters, per-line op profile (the Pi went to charge; `latency_tester/remote_runner2.sh` runs them).
 
 ## Bottlenecks (in order)
 1. **oneDNN (`torch.backends.mkldnn`) on tiny addmm calls on the Pi**: about 4x. Off: 34.9 -> 8.6 ms. Fix: `torch.backends.mkldnn.enabled = False`.

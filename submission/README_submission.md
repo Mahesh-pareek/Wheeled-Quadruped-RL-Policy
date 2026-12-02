@@ -6,4 +6,4 @@
 - `agent.yaml`, `deploy.yaml` – training and deployment parameters.
 - `MODEL_CARD.md` – full description of the policy.
 
-Latency profiling code and report: `latency/`.
+Latency profiling code and report: `latency_tester/`.

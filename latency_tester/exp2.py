@@ -17,7 +17,7 @@ def bench(label, ctx, setup=None):
             m.reset(); ts=[]
             for x in xs[100:100+NIT]:
                 t=time.perf_counter_ns(); m(x); ts.append((time.perf_counter_ns()-t)/1e6)
-        t=torch.tensor(ts); print(f"{label:34s} p50 {t.median():.3f} p99 {torch.quantile(t,.99):.3f} max {t.max():.2f}",flush=True)
+        t=torch.tensor(ts); print(f"{label:34s} p50 {t.median():.3f} p90 {torch.quantile(t,.9):.3f} p99 {torch.quantile(t,.99):.3f} max {t.max():.2f}",flush=True)
     except Exception as e: print(label,'FAILED',str(e)[:90],flush=True)
 bench('no_grad (current bench.py)', torch.no_grad)
 bench('inference_mode', torch.inference_mode)

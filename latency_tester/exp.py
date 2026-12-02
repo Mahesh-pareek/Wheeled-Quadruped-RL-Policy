@@ -18,7 +18,7 @@ def bench(m,label,n=None):
         m.reset(); ts=[]
         for x in xs[:n]:
             t=time.perf_counter_ns(); m(x); ts.append((time.perf_counter_ns()-t)/1e6)
-    t=torch.tensor(ts); print(f"{label:28s} p50 {t.median():.3f} p99 {torch.quantile(t,.99):.3f} max {t.max():.2f}",flush=True)
+    t=torch.tensor(ts); print(f"{label:28s} p50 {t.median():.3f} p90 {torch.quantile(t,.9):.3f} p99 {torch.quantile(t,.99):.3f} max {t.max():.2f}",flush=True)
     return m
 m=torch.jit.load(MODEL).eval()
 print([n for n,_ in m.named_methods()][:20] if hasattr(m,'named_methods') else '', len(list(m.named_buffers())), 'buffers')
