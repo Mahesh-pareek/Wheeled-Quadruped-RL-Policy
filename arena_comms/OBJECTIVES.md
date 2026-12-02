@@ -26,6 +26,12 @@ v5, arena on the bench-measured leg motors, 14 levels, seeds 42 and 43, 4,640 ru
   rate. It made things worse: self-contact under shoves rose from 23 to 142-221 runs. The net has to be trained
   for the band. pc-b is training gallop-band recovery nets now and will post the candidates here.
 
+## 1b. Shove limit and jerk (user, 3 Dec)
+- Shoves are capped at **300 N** per impulse or push, in training and in testing.
+- Test each candidate at more than one jerk: an instant step and force ramps of 0.04 s and 0.08 s (a staircase of back-to-back
+  0.01 s sub-impulses, since the backtester has no ramp field). Report the three separately.
+- Adversary levels add jerk variants instead of larger forces.
+
 ## 2. Acceptance list (equal weight, all must pass)
 1. No odd steering at high speed (for example, rolling 14° while steering back from a drift at 8.5 m/s).
 2. No poor speed tracking at any speed.
