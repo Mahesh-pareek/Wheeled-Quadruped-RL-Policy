@@ -52,6 +52,26 @@ def height_fields(d, keep, limit=0.3):
     return {"min_base_height_m": round(min(h), 3), "low_height_runs": sum(x < limit for x in h), "height_runs": len(h)}
 
 
+BINS = [(-99, 1), (1, 3), (3, 4), (4, 5), (5, 6), (6, 7), (7, 8), (8, 99)]   # pc-b's commanded-speed bins
+
+
+def peak_cmd(r):
+    """Largest |cmd vx| the run was given (cmd_vx column, plus command timeline peaks when recorded)."""
+    v = [abs(float(r[k])) for k in ("cmd_vx", "cmd_vx_max") if r.get(k) not in (None, "")]
+    return max(v) if v else 0.0
+
+
+def by_bin(rows):
+    out = {}
+    for lo, hi in BINS:
+        sel = [r for r in rows if lo <= peak_cmd(r) < hi]
+        if sel:
+            out[f"{max(lo, 0)}-{hi if hi < 99 else 'max'}"] = {
+                "n": len(sel), "fell": sum(r["fell"] == "True" for r in sel),
+                "unsafe": sum(r["safety_pass"] != "True" for r in sel)}
+    return out
+
+
 def score(label, d, vmax=None):
     allrows = [r for r in csv.DictReader(open(os.path.join(d, "summary.csv"))) if r["status"] == "completed"]
     # runs commanded above the policy's own deploy limit are reported apart, never counted (critic r1)
@@ -91,6 +111,7 @@ def score(label, d, vmax=None):
         "sat_worst_joint_mean": mean(fl("saturated_frac_worst_joint")),
         "vmax": vmax, "over_envelope": {"n": len(out), "fell": sum(r["fell"] == "True" for r in out),
                                          "unsafe": sum(r["safety_pass"] != "True" for r in out)},
+        "by_cmd_bin": by_bin(rows),
         "tracking": {"vx_err_rms": mean(fl("vx_err_rms")), "yaw_rmse": mean(fl("yaw_rmse_radps"))},
     }
 

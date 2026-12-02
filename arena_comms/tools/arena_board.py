@@ -42,3 +42,17 @@ for l in labs:
     if tot["n"]:
         p = sum(tot["prog"]) / len(tot["prog"]) if tot["prog"] else None
         print(f"| **{l}** | **TOTAL** | {tot['n']} | **{tot['fell']}** | **{tot['sc']}** | {tot['unsafe']} | | {f(p)} | | | | **{tot['t17']}** | **({tot['low']})** | |")
+
+# Falls / unsafe per commanded-speed bin, summed over the shown suites (pc-b's request; OBJECTIVES.md §1).
+order = ["0-1", "1-3", "3-4", "4-5", "5-6", "6-7", "7-8", "8-max"]
+print("\n| policy | " + " | ".join(f"{b} m/s" for b in order) + " |")
+print("|---|" + "---|" * len(order))
+for l in labs:
+    agg = {b: [0, 0, 0] for b in order}
+    for (lab, s), r in rows.items():
+        if lab == l and sel(s) and "error" not in r:
+            for b, v in r.get("by_cmd_bin", {}).items():
+                if b in agg:
+                    agg[b][0] += v["n"]; agg[b][1] += v["fell"]; agg[b][2] += v["unsafe"]
+    print(f"| {l} | " + " | ".join(f"{a[1]}/{a[2]} of {a[0]}" if a[0] else "-" for a in agg.values()) + " |")
+print("\ncells: falls/unsafe of runs, binned by the run's base cmd_vx")
