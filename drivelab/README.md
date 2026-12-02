@@ -406,6 +406,17 @@ MuJoCo can't simulate sand grains, snow, mud or water, so DriveLab adds them as 
 
 **Limits:** these are models, not grains or fluid. There's no slip-sinkage, no splash or bow wave, and no ruts left behind. Worlds marked "physics" above only work in DriveLab: in the organisers' own driver the soft ground is only a picture (the robot drops to the hard layer under it) and water does nothing.
 
+## Full test case list (cluster only)
+
+`drivelab/evaluation/protocol_cases.csv` lists every test case behind the PR test reports on the `iteration_report` branch
+(PR #46): all **5,820** of them, the same list for every policy so the reports compare. One row per case: id, test block,
+terrain (slope and robot heading), command (vx, vy, wz), hold and brake times, repeat and seed, payload (type, mass,
+position), motor and sensor delay, sensor noise, filtered tilt, push (force, phase, time, place, direction) and dash length.
+
+The complete set was only ever run on the GPU cluster (about 30 minutes per policy); it is **not**
+included in DriveLab or the back-tester as a complete run. DriveLab's Evaluation page runs short, fixed subsets of these
+same cases (the `id` column matches the ids in each evaluation's `selection.json` and `metrics_all.json`).
+
 ## Output
 
 - Every session (each start, reset or world switch) writes `logs/<time>_<world>/telemetry.csv` (now also with each joint's target and torque window): 50 Hz, command, pose, position, body velocity, rates, rpy, tilt, fall, contacts, and q/dq/τ/action for all 16 joints.
