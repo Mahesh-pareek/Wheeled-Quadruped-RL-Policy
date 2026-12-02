@@ -19,7 +19,7 @@ sc = [
  {"id": "grip_drop_at_6", "cmd_vel": [6.0, 0, 0], "duration_s": 10, "friction_scale": 1.0,
   "friction_timeline": [{"time_s": 0.0, "scale": 1.0}, {"time_s": 4.0, "scale": 0.35}], "randomize": dict(SENS, payload_kg=[0, 5], payload_com_z=[0.1, 0.24], actuator_scale=[0.85, 1.0])},
  {"id": "brake_while_pushed_from_7", "cmd_vel": [7.0, 0, 0], "duration_s": 10,
-  "command_timeline": [{"time_s": 5.0, "cmd_vel": [0.0, 0, 0]}], "impulses": [imp(5.1, 300, [0, -1, 0])]},
+  "command_timeline": [{"time_s": 0.0, "cmd_vel": [7.0, 0, 0]}, {"time_s": 5.0, "cmd_vel": [0.0, 0, 0]}], "impulses": [imp(5.1, 300, [0, -1, 0])]},
  {"id": "curb_10cm_at_4", "scene": "scene_adv_curb_10cm.xml", "scene_hmax_m": 0.10, "cmd_vel": [4.0, 0, 0], "duration_s": 10},
  {"id": "rubble_8cm_at_3", "scene": "scene_stride_it30v2_rubble0.08.xml", "scene_hmax_m": 0.08, "cmd_vel": [3.0, 0, 0], "duration_s": 12},
  {"id": "roots_6cm_at_5", "scene": "scene_adv_root_6cm.xml", "scene_hmax_m": 0.06, "cmd_vel": [5.0, 0, 0], "duration_s": 10},
