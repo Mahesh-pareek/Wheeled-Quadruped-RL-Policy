@@ -8,7 +8,7 @@ obs_groups:
   - critic
 save_interval: 100
 experiment_name: mjlab/dhav1w/it17_fastcap
-run_name: V6_g_it17_a
+run_name: V7_g_it17_a
 logger: tensorboard
 wandb_project: mjlab
 wandb_tags: !!python/tuple []
@@ -53,7 +53,7 @@ critic:
 algorithm:
   num_learning_epochs: 5
   num_mini_batches: 8
-  learning_rate: 1.0e-06
+  learning_rate: 1.0e-07
   schedule: fixed
   gamma: 0.99
   lam: 0.95

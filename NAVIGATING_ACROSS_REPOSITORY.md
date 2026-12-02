@@ -151,7 +151,7 @@ Folders are named for what they hold. Older documents, logs and saved configs us
 | SP_b | `gallop_chain/stages/15_speed_terms/` |
 | SM_a | `gallop_chain/stages/16_mahony_tilt/` |
 | ST_a | `gallop_chain/stages/17_tracking_knee_floor_exported_gallop/` |
-| V6_g | `gallop_chain/stages/18_low_action_std_exported_gallop/` |
+| V7_g | `gallop_chain/stages/18_low_action_std_exported_gallop/` |
 | sg2_sfw … sg2_skp16 (sg2 = sideways gallop) | `gallop_chain/stages/04_…` to `13_…` (each `STAGE.md` names its run) |
 | sideways v5lim, v6w5, it11_b, it16_c, it21b, spike600, spikepush600, roll_v1, tuckB_v1 | `outer_policy_training/slow_net_sideways/01_…` to `09_…` |
 | r4b, r4b_v1 | `outer_policy_training/slow_net_sideways/10_rolling_up_to_4_exported_slow_calm/` |

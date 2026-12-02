@@ -30,7 +30,7 @@ which changes only when the observation or action setup does) are stored once an
 15_speed_terms                     [SP_b]          progress / forward-tracking weights up, forward cap 7.5
 16_mahony_tilt                     [SM_a]          projected gravity from a Mahony filter (kp 0.5) with gyro bias
 17_tracking_knee_floor_exported_gallop [ST_a]      two-sided tracking to 9 m/s, heading-drift penalty, knee floor
-18_low_action_std_exported_gallop  [V6_g]          action std capped at 0.28, fixed learning rate 1e-6 -> submission/final_weights.pt
+18_low_action_std_exported_gallop  [V7_g]          action std capped at 0.28, fixed learning rate 1e-7 -> submission/final_weights.pt
 ```
 
 Stages 04-13 were first trained without sideways tracking, as speed bands v2's gallop chain (which went on to a
