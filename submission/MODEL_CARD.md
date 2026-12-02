@@ -1,3 +1,66 @@
+# Model card: speed bands v5 with the IDH gallop and the pose net (`final.pt`)
+
+**This package is speed bands v5 with two changes.**
+
+1. **The gallop** (`policy/nets/gallop.pt`) is v5's gallop chain re-run with the Intrinsic Dynamics Head (IDH): stages
+   14-17 with IDH, then v5's low-action-std stage 18 on top, with IDH still on (training action std 0.28).
+2. **Stride's pose net is back** (`policy/nets/stride_pose.pt`), so crouch / pitch / roll commands are tracked. Without a
+   pose command the actions are identical to the tree without it (max difference 0).
+
+The rest is v5's, unchanged: the other networks, the tree's switching rules and `deploy.yaml`. `final.pt` has 2,583,542
+parameters (the gallop and the shove net each fill two slots and share their weights).
+
+`submission/final_weights.pt` is the IDH stage-18 checkpoint (`model_200`). v5's stage-18 checkpoint is back in
+`gallop_chain/stages/18_low_action_std_exported_gallop/`, and the IDH stage-17 checkpoint in its `idh_stages/` folder.
+
+- **What IDH adds (training only).**
+  - A 128 → 16 head on the actor's last hidden layer predicts each joint's normalised motor torque.
+  - An auxiliary loss trains that head into the trunk.
+  - A small penalty on torque the policy cannot predict, set at 2 % of the mean |reward|.
+  - The head is not exported, so the gallop has v5's exact inputs, outputs and tensors.
+- **How it was trained.** Each of stages 14-17 used its own knob line, iteration count (1201 / 601 / 601 / 601) and
+  pick, from stage 13's `model_2400`. With IDH off, the code reproduces each stage's `env.yaml` and `agent.yaml`
+  exactly. Stage 18: 201 iterations, action std capped at 0.28, adaptive learning rate from 1e-4. Details:
+  `gallop_chain/idh_stages/README.md`.
+
+## Results against v5 (same tree without the pose net, v5's stage-18 gallop)
+
+Same machine, tools and seeds for both. Leg motors on the bench-measured curve.
+
+- **Gate (realistic sensing, one seed; leg motors on the bench curve), achieved speed at a 7 m/s command:** 5.88 m/s at grip 1.0 and 6.56 at grip 0.5,
+  against v5's 6.72 and 7.51. **This gallop is about 0.9 m/s slower at 7 m/s.** It also drifts more sideways at
+  4-5 m/s commands. Braking from 8.5 m/s: peak pitch 11.3° against 12.3°.
+- **Arena (14 stress levels, seeds 42 and 43).** The gate and the arena send no pose command, so these numbers hold for this `final.pt` (identical actions):
+
+| | falls | self-collision cases | unsafe runs | mean progress | flat dash, mean / best 2 s |
+|---|---|---|---|---|---|
+| v5 | 304 | 340 | 680 of 4,640 (14.7 %) | 0.698 | 6.40 / 8.18 m/s |
+| this gallop | 336 | 340 | 673 of 4,640 (14.5 %) | 0.695 | 6.23 / 8.08 m/s |
+
+  Both on the same 4,640 runs, leg motors on the bench curve. Unsafe runs are a tie (7 fewer is within seed noise), with
+  32 more falls and the same self-collision count. On these measurements this gallop is **not better than v5's**: the arena
+  is a tie, and it is about 0.9 m/s slower at a 7 m/s command.
+  `gallop_chain/idh_stages/RESULTS.md` has the stage-17 comparison (before the low-std stage), where IDH was slightly ahead.
+- **Pose commands** (the organisers' zero-velocity pose sweep: height, pitch and roll at the ends and middles of the
+  `deploy.yaml` ranges, 12 cases, realistic sensing), mean absolute tracking error (same physics, bench leg curve, sensor noise and delays for both):
+
+| | height | pitch | roll | lowest base height | largest pitch / roll | safe |
+|---|---|---|---|---|---|---|
+| same tree without the pose net | 2.0 cm | 6.3° | 5.2° | 0.271 m (full crouch, pitched 15°) | 16.1° / 3.0° | 12 of 12 |
+| with the pose net | 1.4 cm | 2.9° | 1.7° | 0.336 m | 6.2° / 6.4° | 12 of 12 |
+
+  Errors are means over each case from 3 s on, against a target height of 0.44049 m plus the height command. Without the
+  pose net the tree does not follow pitch or roll commands, and on a crouch command it tilts the body forward or back instead of lowering it evenly.
+
+## Open points
+
+- **Pose net action std.** The pose net is Stride's released export; its training action std was about 0.77, above the 0.3
+  that the low-std stages target. It was not fine-tuned with a low std.
+
+The sections below are v5's model card and describe everything else in the package.
+
+---
+
 # Model card: speed bands v5 (`final.pt`)
 
 Speed bands v4 made ready for the robot's real sensors, with a new gallop and new
@@ -250,6 +313,6 @@ Downhill is unchanged: the block acts only uphill.
 - **Sim only.** Nothing here has run on the real robot.
 
 ## Checksums (sha256)
-- `final.pt`: `b1883f9532e454b2b7e7b46de529b273bf678ce96a75921812cddeadcef2d12f`. `python -I policy/build.py <out> --check submission/final.pt` rebuilds it from `policy/nets/` with max action difference 0 over 3,072 stateful steps.
-- `final_weights.pt`: `2a7b842f8271cc34696ccf9c6130e7b507989ded98be202dbef3a810731d7caf`, the gallop's raw checkpoint (`gallop_chain/stages/18_low_action_std_exported_gallop`, `model_200`). `agent.yaml` is that stage's own.
+- `final.pt`: `1cd478946407d8e06439dd48acbc7ab92df0afa183eff4fa8f989a76cedaa4de`. `python -I policy/build.py <out> --check submission/final.pt` rebuilds it from `policy/nets/` with max action difference 0 over 3,072 stateful steps.
+- `final_weights.pt`: `7899b50764239f26da2924ccd7fdf1a73869f0fb340960df7d0571b1f70a4d1a`, the gallop's raw checkpoint (`gallop_chain/idh_stages/18_low_action_std_exported_gallop`, `model_200`). `agent.yaml` is that stage's own.
 - Latency: run `final.pt` with oneDNN off, 1 thread and `inference_mode` (`submission/load_low_latency.py`). On a Raspberry Pi 4 that took p50 from about 35 ms to 8.6 ms in the profiling in `latency_tester/REPORT.md`. These settings live in the runner; they cannot be stored inside the TorchScript file.

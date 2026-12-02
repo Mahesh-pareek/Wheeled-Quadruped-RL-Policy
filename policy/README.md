@@ -15,7 +15,7 @@ final.pt
          steep uphill (ground slope from body pitch + wheel positions): gallop from 12 deg with a forward command of at least
          4 m/s, body held parallel to the ramp while it climbs; above 5 m/s the gallop keeps driving there, command capped at 5
          (slope_cmd_max); not started on stairs ... off: {"speed_bands": {"slope_on_deg": 99}}
-       ├─ gallop ................................................ nets/gallop.pt (gallop chain stage 18)
+       ├─ gallop ................................................ nets/gallop.pt (IDH gallop chain stage 18)
        └─ outer = BrakeRamp (6 m/s^2, no span limit) > InputClip > SlowOrStride (slow below 3.05, Stride above 3.5, reverse < -0.5, pose)
           ├─ SlowNet
           │  ├─ calm .............................................. nets/slow_calm.pt  (rolling slow net to 4 m/s)
@@ -105,7 +105,7 @@ It writes `/tmp/out/final.pt` and `deploy.yaml` and prints the largest action di
 ## The networks
 | file | parameters | what it is | trained in |
 |---|---|---|---|
-| `gallop.pt` | 357k | transverse gallop on the legs with driven wheels, sideways tracking; gallop chain stage 18 (`submission/final_weights.pt`): heading feature on the Euler yaw rate, trained on the Mahony filter's tilt, two-sided speed tracking to 9 m/s, knee floor, then 200 iterations with the training action std at 0.28; hips held to ±25° | `gallop_chain/stages/` (stages 01-18) |
+| `gallop.pt` | 357k | transverse gallop on the legs with driven wheels, sideways tracking; IDH gallop chain stage 18 (`submission/final_weights.pt`): stages 14-18 re-run with the Intrinsic Dynamics Head (heading feature on the Euler yaw rate, trained on the Mahony filter's tilt, two-sided speed tracking to 9 m/s, knee floor, then 200 iterations with the training action std at 0.28); hips held to ±25° | `gallop_chain/stages/` (stages 01-13), `gallop_chain/idh_stages/` (14-18) |
 | `slow_calm.pt` | 357k | the sideways slow net taught to roll on its wheels, with a posture guard (knees, pitch, body height) and a hip tuck-in penalty, its rolling band raised to 4 m/s so it rolls at a 3 m/s command, then 200 iterations with the training action std at 0.28; hips held to ±25° | `outer_policy_training/slow_net_sideways/` (stages 08-10, 12) |
 | `slow_shove.pt` | 357k | the calm net's stage-10 checkpoint trained 600 more iterations under 100-300 N force shoves on the trunk, then 200 with the training action std at 0.28; drives during shoves and in the hole escape | `outer_policy_training/slow_net_sideways/` (stages 11, 13) |
 | `stride_pose.pt` | 357k | Stride's pose expert: runs on a non-zero crouch / pitch / roll command, including at standstill | `outer_policy_training/stride_v3/` |
