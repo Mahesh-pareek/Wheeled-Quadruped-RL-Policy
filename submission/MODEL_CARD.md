@@ -250,6 +250,6 @@ Downhill is unchanged: the block acts only uphill.
 - **Sim only.** Nothing here has run on the real robot.
 
 ## Checksums (sha256)
-- `final.pt`: `df1d41ada4e138f741e42794eae609d18476599274da4ebc0856b9059a93167c`. `python -I policy/build.py <out> --check submission/final.pt` rebuilds it from `policy/nets/` with max action difference 0 over 3,072 stateful steps.
+- `final.pt`: `7052a117d1711db0e0374f2fe5dec75d1d80e55cc1c29491a5bbca916d176e4a`. `python -I policy/build.py <out> --check submission/final_torchscript_wo_latency.pt` rebuilds it from `policy/nets/` with max action difference 0 over 3,072 stateful steps.
 - `final_weights.pt`: `2a7b842f8271cc34696ccf9c6130e7b507989ded98be202dbef3a810731d7caf`, the gallop's raw checkpoint (`gallop_chain/stages/18_low_action_std_exported_gallop`, `model_200`). `agent.yaml` is that stage's own.
-- `final_low_latency.pt`: `7052a117d1711db0e0374f2fe5dec75d1d80e55cc1c29491a5bbca916d176e4a`. The same tree rebuilt with `policy/build.py` (same actions as `final.pt`, max difference 0 over 3,072 stateful steps). Load it with `submission/load_low_latency.py` (oneDNN off, 1 thread, `inference_mode`, warm-up), which on a Raspberry Pi 4 took p50 from about 35 ms to 8.6 ms in the profiling in `latency/REPORT.md`. Weights and logic are those of `final.pt`; only the deployment settings differ.
+- `final_torchscript_wo_latency.pt`: `df1d41ada4e138f741e42794eae609d18476599274da4ebc0856b9059a93167c`, the previous `final.pt` (same actions; kept for reference). Run `final.pt` with oneDNN off, 1 thread and `inference_mode` (`submission/load_low_latency.py`): on a Raspberry Pi 4 that took p50 from about 35 ms to 8.6 ms in the profiling in `latency/REPORT.md`; those settings cannot be stored inside the TorchScript file.

@@ -1,4 +1,4 @@
-"""Load final_low_latency.pt with the settings that make it fast on a Raspberry Pi 4.
+"""Load final.pt with the settings that make it fast on a Raspberry Pi 4.
 
     from load_low_latency import load
     policy = load()                      # warmed up, ready for the control loop
@@ -13,7 +13,7 @@ import torch
 def load(path=None, warmup=3):
     torch.backends.mkldnn.enabled = False   # oneDNN on tiny matmuls is ~4x slower on the Pi (35 -> 8.6 ms)
     torch.set_num_threads(1)
-    m = torch.jit.load(str(path or Path(__file__).with_name("final_low_latency.pt")), map_location="cpu").eval()
+    m = torch.jit.load(str(path or Path(__file__).with_name("final.pt")), map_location="cpu").eval()
     with torch.inference_mode():            # lighter than no_grad (-17%)
         for _ in range(warmup):             # the first calls are slow (TorchScript profiling): do them before driving
             m(torch.zeros(1, 360))

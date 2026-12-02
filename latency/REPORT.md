@@ -1,7 +1,7 @@
 # PR#44 policy latency: profiling report
 
 Target: Raspberry Pi 4 (Cortex-A72, torch 2.15 cpu, 1 thread), 50 Hz control, budget 20 ms.
-Policy: original `submission/final.pt`; `submission/final_low_latency.pt` (same network and logic as `final.pt`; the measured numbers below come from the earlier op-cut build, whose op cuts PR 44 now already contains).
+Policy: `submission/final_torchscript_wo_latency.pt` (the earlier final.pt); `submission/final.pt` (same network and logic, rebuilt by `policy/build.py`; the measured numbers below come from the earlier op-cut build, whose op cuts PR 44 now already contains).
 
 ## Result on the Pi (measured)
 | setup | p50 | p99 | max |
