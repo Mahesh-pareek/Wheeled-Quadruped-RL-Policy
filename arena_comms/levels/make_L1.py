@@ -1,16 +1,17 @@
 """L1: the 4-7 m/s gallop band. Shoves <= 300 N (user directive); jerk variant j0 (step), r4 or r8 (0.04 / 0.08 s ramps,
 see arena_suite.ramp_impulse). (OBJECTIVES.md section 1). Cruises with shoves, turns and brakes that start in the
 band, and handovers into it (from slow, < 3.05) and out of it (to sprint, > 6.5), shoved near the handover.
-    python -I make_L1.py <out_spec.json> [j0|r4|r8]      then arena_suite.py build <spec> <suite>"""
+    python -I make_L1.py <out_spec.json> [j0|r4|r8|r4e|r8e]      then arena_suite.py build <spec> <suite>"""
 import json, sys
 NOPAY = {"friction_scale": [0.35, 1.25], "actuator_scale": [0.85, 1.0],
          "sensor_std": {"base_ang_vel": [0, 0.02], "joint_vel_rel": [0, 0.08]},
          "sensor_bias": {"joint_pos_rel": [-0.005, 0.005]}}
 SENS = {k: NOPAY[k] for k in ("sensor_std", "sensor_bias")}
 JERK = sys.argv[2] if len(sys.argv) > 2 else "j0"
-RAMP = {"j0": 0.0, "r4": 0.04, "r8": 0.08}[JERK]
+RAMP = {"j0": 0.0, "r4": 0.04, "r8": 0.08, "r4e": 0.04, "r8e": 0.08}[JERK]
+EQ = JERK.endswith("e")   # equal-impulse control (same N*s as the step, longer push); r4/r8 keep the duration
 imp = lambda t, f, d, pt=None: dict({"start_s": t, "duration_s": 0.1, "force_n": f, "direction": d, "frame": "world"},
-                                     **({"point_base_m": pt} if pt else {}), **({"ramp_s": RAMP} if RAMP else {}))
+                                     **({"point_base_m": pt} if pt else {}), **({"ramp_s": RAMP} if RAMP else {}), **({"equal_impulse": True} if EQ else {}))
 tl = lambda *pts: [{"time_s": t, "cmd_vel": c} for t, c in pts]
 sc = [
  # cruises in the band, shoved once the gait is settled

@@ -110,13 +110,18 @@ def ramp_impulse(im):
     """Expand {"ramp_s": r} into back-to-back 0.01 s sub-impulses (the backtester has no ramp field).
     Trapezoid: rise and fall of min(r, duration/2) each, peak force_n in between; duration, start, direction,
     frame and point unchanged. Each step uses the trapezoid's value at the step midpoint, so the peak and the
-    jerk drop as r grows (and so does the total impulse, N*s). r = 0 or missing: unchanged step."""
+    jerk drop as r grows (and so does the total impulse, N*s). r = 0 or missing: unchanged step.
+    With "equal_impulse": true the trapezoid keeps the step's impulse instead: rise r, hold d - r, fall r,
+    lasting d + r (0.1 s step with r = 0.08: 0.18 s, 30 N*s at 300 N)."""
     r = float(im.get("ramp_s", 0) or 0)
-    base = {k: v for k, v in im.items() if k != "ramp_s"}
+    base = {k: v for k, v in im.items() if k not in ("ramp_s", "equal_impulse")}
     if r <= 0:
         return [base]
     t0, d, F = float(im["start_s"]), float(im["duration_s"]), float(im["force_n"])
     edge = min(r, d / 2)
+    if im.get("equal_impulse"):
+        # equal-impulse control: rise r, hold d - r, fall r (total d + r), so the area equals the F x d step
+        edge, d = r, d + r
     n = max(1, int(round(d / STEP)))
     out = []
     for i in range(n):
@@ -154,7 +159,14 @@ def build(spec_path, out_path):
                 s["_terrain_hmax_m"] = hmax
             s.setdefault("coverage_bounds_m", [-19.0, 19.0, -19.0, 19.0])
         if "impulses" in s:
+            for im in s["impulses"]:
+                dur = float(im["duration_s"]) + (float(im.get("ramp_s", 0) or 0) if im.get("equal_impulse") else 0)
+                if dur > env["impulse_duration_s_max"] + 1e-9:
+                    sys.exit(f"{s.get('id')}: ramped impulse lasts {dur} s > {env['impulse_duration_s_max']}")
             s["impulses"] = [x for im in s["impulses"] for x in ramp_impulse(im)]
+            s.setdefault("notes", "")
+            s["notes"] = (s["notes"] + " " if s["notes"] else "") + "impulse_Ns=" + ",".join(
+                str(round(sum(x["force_n"] * x["duration_s"] for x in s["impulses"]), 2)) for _ in [0])
         out["scenarios"].append(s)
     bad = check(out, env)
     if bad:
