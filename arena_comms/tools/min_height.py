@@ -31,24 +31,43 @@ def ground_fn(model_path, cache={}):
 SETTLE_CMD_S, SETTLE_PUSH_S = 2.0, 1.5   # skip after each command change / shove (user rule: settled vx within +-0.5, +-0.8 ok)
 
 
-def vx_tracking(rows, sc):
+G = 9.81
+
+
+def grip_at(t, sc, rand):
+    """Friction scale in force at time t: the randomised/scenario base, overridden by friction_timeline entries."""
+    mu = float(rand.get("friction_scale", sc.get("friction_scale", 1.0)))
+    for e in sc.get("friction_timeline", []):
+        if t >= float(e["time_s"]):
+            mu = float(e["scale"])
+    return mu
+
+
+def vx_tracking(rows, sc, rand=None):
     """Settled forward-speed error, cmd_vx - v_x (body), on samples >= 2 s after any command change and
     >= 1.5 s after any shove start. Returns mean signed error, |mean|, p90 |error| and the grade."""
     changes = [0.0] + [float(e["time_s"]) for e in sc.get("command_timeline", [])]
     pushes = [float(i["start_s"]) for i in sc.get("impulses", [])] + (
         [float(sc["push_start_s"])] if sc.get("push_start_s") is not None else [])
-    err = []
+    err, feas = [], []
     for r in rows:
         t = float(r["t"])
         if any(0 <= t - c < SETTLE_CMD_S for c in changes) or any(0 <= t - q < SETTLE_PUSH_S for q in pushes):
             continue
-        err.append(float(r["cmd_vx"]) - float(r["v_x"]))
+        cmd, wz = float(r["cmd_vx"]), abs(float(r.get("cmd_wz") or 0))
+        err.append(cmd - float(r["v_x"]))
+        # grip-feasible command: a turn at vx, wz needs vx*wz <= mu*g of lateral grip (mu ~ friction scale, approx.)
+        vmax = grip_at(t, sc, rand or {}) * G / wz if wz > 1e-3 else float("inf")
+        feas.append(min(abs(cmd), vmax) * (1 if cmd >= 0 else -1) - float(r["v_x"]))
     if not err:
         return {"vx_settled_n": 0}
+    grade = lambda a: "target" if a <= 0.5 else "acceptable" if a <= 0.8 else "fail"
     e = np.array(err); m = float(e.mean()); a = abs(m)
+    fe = float(np.mean(feas)); capped = sum(abs(x - y) > 1e-9 for x, y in zip(err, feas))
     return {"vx_settled_n": len(err), "vx_settled_mean_err": round(m, 3), "vx_settled_abs_mean": round(a, 3),
-            "vx_settled_p90_abs": round(float(np.percentile(np.abs(e), 90)), 3),
-            "vx_grade": "target" if a <= 0.5 else "acceptable" if a <= 0.8 else "fail"}
+            "vx_settled_p90_abs": round(float(np.percentile(np.abs(e), 90)), 3), "vx_grade": grade(a),
+            "vx_feasible_mean_err": round(fe, 3), "vx_feasible_grade": grade(abs(fe)),
+            "vx_grip_capped_frac": round(capped / len(err), 3)}
 
 
 def run(out_dir, limit=0.3):
@@ -75,7 +94,8 @@ def run(out_dir, limit=0.3):
         json.dump({"min_base_height_m": None if best[1] is None else round(best[0], 4), "t_at_min_s": best[1],
                    "time_below_limit_s": round(below, 3), "limit_m": limit},
                   open(os.path.join(c, "analysis/min_base_height.json"), "w"))
-        json.dump(vx_tracking(rows, sc["scenario"]), open(os.path.join(c, "analysis/vx_tracking.json"), "w"))
+        json.dump(vx_tracking(rows, sc["scenario"], sc.get("randomization", {}).get("randomized", {})),
+                  open(os.path.join(c, "analysis/vx_tracking.json"), "w"))
         n += 1
     print(f"min_height: {n} cases in {out_dir}")
 
