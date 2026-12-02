@@ -39,6 +39,22 @@ def mean(x):
     return round(sum(x) / len(x), 3) if x else None
 
 
+def vx_fields(d, keep):
+    """User rule: settled vx error within +-0.5 m/s (target), +-0.8 (acceptable), else fail (from min_height.py)."""
+    g = []
+    for f in glob.glob(os.path.join(d, "cases/*/analysis/vx_tracking.json")):
+        if f.split(os.sep)[-3] in keep:
+            v = json.load(open(f))
+            if v.get("vx_settled_n"):
+                g.append(v)
+    if not g:
+        return {"vx_track": None}
+    c = Counter(v["vx_grade"] for v in g)
+    return {"vx_track": {"n": len(g), "target": c["target"], "acceptable": c["acceptable"], "fail": c["fail"],
+                         "abs_mean": round(sum(v["vx_settled_abs_mean"] for v in g) / len(g), 3),
+                         "worst_abs": max(v["vx_settled_abs_mean"] for v in g)}}
+
+
 def height_fields(d, keep, limit=0.3):
     """User rule: base height above the ground below it stays > 0.3 m (from min_height.py; reported, not ranked)."""
     h = []
@@ -108,6 +124,7 @@ def score(label, d, vmax=None):
         "tilt17_runs": sum(max(float(r.get("max_roll_abs_deg") or 0), float(r.get("max_pitch_abs_deg") or 0)) >= 17.0
                            for r in rows),
         **height_fields(d, keep),
+        **vx_fields(d, keep),
         "sat_worst_joint_mean": mean(fl("saturated_frac_worst_joint")),
         "vmax": vmax, "over_envelope": {"n": len(out), "fell": sum(r["fell"] == "True" for r in out),
                                          "unsafe": sum(r["safety_pass"] != "True" for r in out)},

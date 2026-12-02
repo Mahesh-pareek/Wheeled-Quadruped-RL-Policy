@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Per-case minimum base height above the ground directly below the base (user rule: > 0.3 m).
+"""Per-case minimum base height above the ground directly below the base (user rule: > 0.3 m), and settled
+forward-speed tracking error (user rule: within +-0.5 m/s, +-0.8 m/s acceptable) -> analysis/vx_tracking.json.
 
     python -I min_height.py <suite_out_dir> [--limit 0.3]
 
@@ -27,6 +28,29 @@ def ground_fn(model_path, cache={}):
         cache[model_path] = ground
     return cache[model_path]
 
+SETTLE_CMD_S, SETTLE_PUSH_S = 2.0, 1.5   # skip after each command change / shove (user rule: settled vx within +-0.5, +-0.8 ok)
+
+
+def vx_tracking(rows, sc):
+    """Settled forward-speed error, cmd_vx - v_x (body), on samples >= 2 s after any command change and
+    >= 1.5 s after any shove start. Returns mean signed error, |mean|, p90 |error| and the grade."""
+    changes = [0.0] + [float(e["time_s"]) for e in sc.get("command_timeline", [])]
+    pushes = [float(i["start_s"]) for i in sc.get("impulses", [])] + (
+        [float(sc["push_start_s"])] if sc.get("push_start_s") is not None else [])
+    err = []
+    for r in rows:
+        t = float(r["t"])
+        if any(0 <= t - c < SETTLE_CMD_S for c in changes) or any(0 <= t - q < SETTLE_PUSH_S for q in pushes):
+            continue
+        err.append(float(r["cmd_vx"]) - float(r["v_x"]))
+    if not err:
+        return {"vx_settled_n": 0}
+    e = np.array(err); m = float(e.mean()); a = abs(m)
+    return {"vx_settled_n": len(err), "vx_settled_mean_err": round(m, 3), "vx_settled_abs_mean": round(a, 3),
+            "vx_settled_p90_abs": round(float(np.percentile(np.abs(e), 90)), 3),
+            "vx_grade": "target" if a <= 0.5 else "acceptable" if a <= 0.8 else "fail"}
+
+
 def run(out_dir, limit=0.3):
     n = 0
     for c in sorted(glob.glob(os.path.join(out_dir, "cases/*/"))):
@@ -51,6 +75,7 @@ def run(out_dir, limit=0.3):
         json.dump({"min_base_height_m": None if best[1] is None else round(best[0], 4), "t_at_min_s": best[1],
                    "time_below_limit_s": round(below, 3), "limit_m": limit},
                   open(os.path.join(c, "analysis/min_base_height.json"), "w"))
+        json.dump(vx_tracking(rows, sc["scenario"]), open(os.path.join(c, "analysis/vx_tracking.json"), "w"))
         n += 1
     print(f"min_height: {n} cases in {out_dir}")
 

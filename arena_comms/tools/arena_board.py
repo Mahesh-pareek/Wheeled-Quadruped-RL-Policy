@@ -22,10 +22,11 @@ for line in open(os.path.join(ROOT, os.environ.get("ARENA_SCORES", "results/scor
 labs = a.labels.split(",") if a.labels else sorted({k[0] for k in rows})
 sel = lambda s: not a.suites or any(s.startswith(p) for p in a.suites.split(","))
 ov = lambda r: (lambda o: f"{o['n']} ({o['fell']}/{o['unsafe']})" if o and o["n"] else "-")(r.get("over_envelope"))
+vt = lambda r: "-" if not r.get("vx_track") else (lambda v: f"{v['target']}/{v['acceptable']}/{v['fail']} ({v['abs_mean']:.2f})")(r["vx_track"])
 hz = lambda r: "-" if r.get("min_base_height_m") is None else f"{r['min_base_height_m']:.3f} ({r['low_height_runs']})"
 f = lambda x, n=2: "-" if x is None else f"{x:.{n}f}"
-print("| policy | suite | runs | falls | self-coll cases | unsafe | mission | progress | vx mean | best 2 s | max tilt | tilt ≥17° runs | min height (runs <0.3 m) | over-limit runs (fell/unsafe) |")
-print("|---|---|---|---|---|---|---|---|---|---|---|---|---|---|")
+print("| policy | suite | runs | falls | self-coll cases | unsafe | mission | progress | vx mean | best 2 s | max tilt | tilt ≥17° runs | min height (runs <0.3 m) | vx settled ≤0.5/≤0.8/fail (mean abs) | over-limit runs (fell/unsafe) |")
+print("|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|")
 for l in labs:
     tot = {"n": 0, "fell": 0, "sc": 0, "unsafe": 0, "prog": [], "t17": 0, "low": 0}
     for (lab, s), r in sorted(rows.items()):
@@ -35,13 +36,13 @@ for l in labs:
         nsc = r["failure_reasons"].get("self_collision", 0)
         pairs = ", ".join(f"{k} {v}" for k, v in sorted(sc.items(), key=lambda x: -x[1])) or "0"
         print(f"| {l} | {s} | {r['n']} | {r['fell']} | {nsc} ({pairs}) | {r['n'] - r['safe']} | {r['mission']} | "
-              f"{f(r['progress'])} | {f(r['vx_mean'])} | {f(r['vx_peak_2s'])} | {f(r['max_tilt_deg'], 0)} | {r.get('tilt17_runs', '-')} | {hz(r)} | {ov(r)} |")
+              f"{f(r['progress'])} | {f(r['vx_mean'])} | {f(r['vx_peak_2s'])} | {f(r['max_tilt_deg'], 0)} | {r.get('tilt17_runs', '-')} | {hz(r)} | {vt(r)} | {ov(r)} |")
         tot["n"] += r["n"]; tot["fell"] += r["fell"]; tot["sc"] += nsc; tot["unsafe"] += r["n"] - r["safe"]; tot["t17"] += r.get("tilt17_runs") or 0; tot["low"] += r.get("low_height_runs") or 0
         if r["progress"] is not None:
             tot["prog"].append(r["progress"])
     if tot["n"]:
         p = sum(tot["prog"]) / len(tot["prog"]) if tot["prog"] else None
-        print(f"| **{l}** | **TOTAL** | {tot['n']} | **{tot['fell']}** | **{tot['sc']}** | {tot['unsafe']} | | {f(p)} | | | | **{tot['t17']}** | **({tot['low']})** | |")
+        print(f"| **{l}** | **TOTAL** | {tot['n']} | **{tot['fell']}** | **{tot['sc']}** | {tot['unsafe']} | | {f(p)} | | | | **{tot['t17']}** | **({tot['low']})** | | |")
 
 # Falls / unsafe per commanded-speed bin, summed over the shown suites (pc-b's request; OBJECTIVES.md §1).
 order = ["0-1", "1-3", "3-4", "4-5", "5-6", "6-7", "7-8", "8-max"]
