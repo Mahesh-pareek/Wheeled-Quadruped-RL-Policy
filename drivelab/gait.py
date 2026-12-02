@@ -142,9 +142,8 @@ def render(path, T, side, title, subtitle="", groups=()):
             ax.grid(alpha=0.25, lw=0.5)
             ax.tick_params(labelsize=7)
             ax.plot(0, 0, marker="+", color="black", ms=8)
-            ax.set_xlabel("x forward [cm]", fontsize=7.5, labelpad=1)
-            if k == 0:
-                ax.set_ylabel("z up [cm]", fontsize=7.5)
+            ax.set_xlabel("x forward from hip [cm]", fontsize=7.5, labelpad=1)
+            ax.set_ylabel("z up from hip [cm]", fontsize=7.5, labelpad=1)
             if c < 4:
                 hk, hw = hs[c]
                 ax.plot(X[idx, c, 1], broken(idx, Z[idx, c, 1]), color="#999999", lw=0.4, zorder=1)
@@ -171,7 +170,8 @@ def render(path, T, side, title, subtitle="", groups=()):
                    frameon=False, title="all wheel centres", title_fontsize=8)
         cax = fig.add_axes([x0 + 0.1 / W, y + 0.1 * ph / H, pw * 0.8 / W, 0.12 / H])
         cb = fig.colorbar(matplotlib.cm.ScalarMappable(norm=norm, cmap=cmaps["Blues"]), cax=cax, orientation="horizontal")
-        cb.set_label(f"steps per {BIN_CM:g} cm cell (wheel; knee uses the same scale in orange)", fontsize=7)
+        cax._is_cbar = True
+        cb.set_label(f"steps per {BIN_CM:g} cm cell, log colour scale (wheel; knee uses the same scale in orange)", fontsize=7)
         cb.ax.tick_params(labelsize=6.5)
     _save_rgb(fig, path)
 

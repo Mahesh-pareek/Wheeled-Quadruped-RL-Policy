@@ -164,7 +164,7 @@ async function geomObject(gd) {
       geo = new THREE.PlaneGeometry(2 * hx, 2 * hy);
       const tex = checkerTexture();
       tex.repeat.set(hx, hy);                          // 1 m checker cells: speed is readable
-      mat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.95, color: 0xffffff });
+      mat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.95, color: 0xffffff, side: THREE.DoubleSide });   // seen from below too (camera under a ramp)
       break;
     }
     case 1: geo = await fetchHfield(gd.hfield); mat = new THREE.MeshStandardMaterial({ color: new THREE.Color(gd.rgba[0], gd.rgba[1], gd.rgba[2]), roughness: 1, flatShading: false }); break;

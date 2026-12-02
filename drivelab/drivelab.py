@@ -59,6 +59,7 @@ import gait  # noqa: E402
 from media import Media  # noqa: E402
 import contact
 import motor as motorlim  # noqa: E402
+import evalui  # noqa: E402
 import payload as plmod  # noqa: E402
 
 WEB = HERE / "web"
@@ -1108,6 +1109,9 @@ def make_handler(lab: Lab, vendor_local: bool):
         def do_GET(self):
             u = urlparse(self.path)
             path = u.path
+            got = evalui.handle_get(lab.evalmgr, path, parse_qs(u.query), WEB) if lab.evalmgr else None
+            if got is not None:
+                return self._send(got[0], got[1], got[2])
             if path in ("/", "/index.html"):
                 html = (WEB / "index.html").read_text()
                 three = "/vendor/three.module.min.js" if vendor_local else VENDOR_FILES["three.module.min.js"]
@@ -1227,6 +1231,9 @@ def make_handler(lab: Lab, vendor_local: bool):
                     lab.evlog.add_browser_view(ev_id, raw)
                 return self._send(204, b"", "text/plain")
             body = json.loads(raw or b"{}")
+            if self.path.startswith("/evalapi/") and lab.evalmgr is not None:
+                got = evalui.handle_post(lab.evalmgr, self.path, body)
+                return self._json(got) if got is not None else self._send(404, b"", "text/plain")
             if self.path == "/cmd":
                 # values are applied exactly as sent (no ramp, no filter, no clamp beyond the
                 # evaluator's own deploy.yaml term clip inside the observation)
@@ -1285,6 +1292,7 @@ def main():
 
     vendor_local = fetch_vendor()
     lab = Lab(a)
+    lab.evalmgr = evalui.EvalManager(lab.policy, Path(a.repo).expanduser().resolve())
     threading.Thread(target=lab.run, daemon=True).start()
     srv = ThreadingHTTPServer(("0.0.0.0", a.port), make_handler(lab, vendor_local))
     srv.daemon_threads = True
@@ -1297,6 +1305,7 @@ def main():
     print(f"  worlds : {', '.join(lab.worlds)}")
     print(f"  logs   : {LOGS}/<session>/telemetry.csv (50 Hz) + events/ (one folder per event)")
     print(f"  joints : http://127.0.0.1:{a.port}/joints  (joint monitor: q, omega, torque with limits)")
+    print(f"  eval   : http://127.0.0.1:{a.port}/eval    (evaluation: run each test or the full protocol on a policy)")
     print("  gait   : Gait clip button or key G -> <session>/gait/gaitNNN_t<time>/gait.png (last 5 s, side view)")
     print("  contact: Contact map button or key T -> <session>/contact/contactNNN_t<time>/contact.png (last 10 s)")
     print("  dash   : 100 m dash button or key M (Esc aborts) -> <session>/dash/dashNNN_<time>/")

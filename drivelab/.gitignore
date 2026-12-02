@@ -1,3 +1,4 @@
-worlds/
+/worlds/
 logs/
 __pycache__/
+eval_runs/

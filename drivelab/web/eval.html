@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DriveLab Evaluation</title>
+<style>
+:root{
+  --bg:#0d1117; --panel:#151b23; --panel2:#1c2430; --line:#323e4d; --text:#e8eef5; --dim:#a9b5c4;
+  --accent:#4cc2ff; --cmd:#ffb347; --ok:#4ade80; --bad:#ff5c6c; --warn:#facc15;
+  --mono: ui-monospace, "JetBrains Mono", "SFMono-Regular", Menlo, Consolas, monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button,select,input{font:inherit;color:inherit}
+button{background:var(--panel2);border:1px solid var(--line);border-radius:6px;min-height:34px;padding:5px 14px;cursor:pointer}
+button:hover{border-color:var(--accent)}
+button.primary{background:#12354a;border-color:#2b6f95;font-weight:600}
+button.danger{border-color:#8a3a45}
+button:disabled{opacity:.45;cursor:default}
+select,input[type=number],input[type=text]{background:var(--panel2);border:1px solid var(--line);border-radius:6px;min-height:34px;padding:4px 8px}
+input[type=number]{width:70px;font-family:var(--mono)}
+input[type=text]{width:100%;font-family:var(--mono);font-size:13px}
+input[type=checkbox]{width:17px;height:17px;margin:0 8px 0 0;vertical-align:-3px;accent-color:var(--accent)}
+a{color:var(--accent)}
+header{background:var(--panel);border-bottom:1px solid var(--line);padding:10px 18px;display:flex;flex-wrap:wrap;gap:10px 26px;align-items:center}
+header h1{font-size:19px;margin:0}
+header h1 span{color:var(--accent)}
+header .v{font-family:var(--mono);color:var(--dim);font-size:13px}
+main{padding:16px 18px 40px;display:grid;gap:18px;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);max-width:1700px}
+@media (max-width:1100px){main{grid-template-columns:1fr}}
+section{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+section h2{font-size:16px;margin:0 0 10px;display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+section h2 small{font-weight:400;color:var(--dim);font-size:13px}
+.row{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-bottom:10px}
+.row label{color:var(--dim);font-size:13px}
+.tests{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(310px,1fr))}
+.card{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:10px 12px;display:flex;flex-direction:column;gap:6px}
+.card.big{border-color:#2b6f95;grid-column:1/-1}
+.card h3{margin:0;font-size:15px}
+.card p{margin:0;color:var(--dim);font-size:13px}
+.card .sizes{display:flex;gap:6px;flex-wrap:wrap}
+.card .sizes button{min-height:30px;padding:3px 10px;font-size:13px;text-align:left}
+.card .sizes button b{display:block;font-size:13px}
+.card .sizes button span{font:12px var(--mono);color:var(--dim)}
+.note{color:var(--dim);font-size:13px;margin:6px 0 0}
+.warn{color:var(--warn)}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{border-bottom:1px solid var(--line);padding:6px 6px;text-align:left;vertical-align:top}
+th{color:var(--dim);font-weight:600}
+td.num{font-family:var(--mono)}
+.pill{display:inline-block;border-radius:10px;padding:1px 8px;font-size:12px;font-weight:600}
+.pill.running{background:#12354a;color:var(--accent)}.pill.finished{background:#173d27;color:var(--ok)}
+.pill.failed,.pill.interrupted,.pill.stopped{background:#45202a;color:var(--bad)}.pill.queued{background:#3a3415;color:var(--warn)}
+.bar{height:6px;background:var(--panel2);border-radius:3px;overflow:hidden;margin-top:4px;min-width:120px}
+.bar i{display:block;height:100%;background:var(--accent)}
+pre{background:#0a0e13;border:1px solid var(--line);border-radius:6px;padding:8px;font:12px/1.4 var(--mono);max-height:300px;overflow:auto;white-space:pre-wrap;margin:8px 0 0}
+.actions button{min-height:28px;padding:2px 9px;font-size:12px;margin:0 4px 4px 0}
+</style>
+</head>
+<body>
+<header>
+  <h1>Drive<span>Lab</span> · Evaluation</h1>
+  <span>Policy <span class="v" id="hPolicy">-</span></span>
+  <span>Free disk <span class="v" id="hDisk">-</span></span>
+  <span>CPU cores <span class="v" id="hCpu">-</span></span>
+  <a href="/" target="_blank">Driving view</a>
+</header>
+<main>
+  <div>
+    <section>
+      <h2>Run an evaluation <small>short tests: each runs on its own and gives its own report</small></h2>
+      <div class="row">
+        <div style="flex:1 1 360px"><label for="policy">Policy file (deploy.yaml must sit next to it)</label><input type="text" id="policy"></div>
+        <div><label for="name">Name in the report</label><br><input type="text" id="name" placeholder="from the folder" style="width:170px"></div>
+        <div><label for="workers">Workers</label><br><input type="number" id="workers" min="1" max="32" value="5"></div>
+        <div><label><input type="checkbox" id="keep">Keep raw data</label></div>
+      </div>
+      <p class="note">Each test is a short, fixed part of the full test protocol (the same cases and seeds for every policy, so
+        results compare between policies and with the cluster reports); the full protocol itself runs on the cluster. Times are rough
+        laptop estimates. Evaluations run at low CPU priority so driving stays real-time; press <b>Pause</b> while you drive if the laptop
+        still struggles (nothing is lost). Raw data is deleted after the report is built unless you keep it; reports stay in
+        <code>drivelab/eval_runs/</code>.</p>
+      <div class="tests" id="tests"><p class="note">Loading the test list…</p></div>
+    </section>
+  </div>
+  <div>
+    <section>
+      <h2>Running and queued <small id="busy"></small></h2>
+      <div id="queue"></div>
+    </section>
+    <section style="margin-top:18px">
+      <h2>Reports <small>newest first</small></h2>
+      <div id="runs"><p class="note">No evaluations yet.</p></div>
+      <pre id="log" hidden></pre>
+    </section>
+  </div>
+</main>
+<script src="/eval.js"></script>
+</body>
+</html>

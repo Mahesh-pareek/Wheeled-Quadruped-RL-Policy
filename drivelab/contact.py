@@ -164,6 +164,7 @@ def render(path, down, ang, groups, title, subtitle="", edge_deg=17.4):
     ax.tick_params(axis="y", labelsize=7.5)
     ax.grid(axis="y", alpha=0.3, lw=0.5)
     ax.set_ylabel("time in contact [%]", fontsize=8.5)
+    ax.set_xlabel("stretch of the run (block)", fontsize=8)
     ax.legend(ncol=4, fontsize=8, frameon=False, loc="lower right", bbox_to_anchor=(1.0, 1.0))
     ax.set_title("Wheel contact time", fontsize=11, weight="bold", loc="left")
 
@@ -190,8 +191,7 @@ def render(path, down, ang, groups, title, subtitle="", edge_deg=17.4):
             ax.set_aspect("equal")
             ax.tick_params(labelsize=7)
             ax.set_xlabel("left  <  side angle [deg]  >  right", fontsize=7.5, labelpad=1)
-            if L == 0:
-                ax.set_ylabel("back  <  fore/aft angle [deg]  >  front", fontsize=7.5)
+            ax.set_ylabel("back  <  fore/aft angle [deg]  >  front", fontsize=7.5, labelpad=1)
             ax.set_title(f"{leg}  ·  {w['contact_pct']:.0f} % in contact", fontsize=10, weight="bold",
                          color=gait.LEG_COLORS[leg], pad=4)
             med = ("no contact" if w["fore_deg"] is None else
@@ -205,10 +205,10 @@ def render(path, down, ang, groups, title, subtitle="", edge_deg=17.4):
             hx.grid(axis="y", alpha=0.3, lw=0.5)
             hx.tick_params(labelsize=7)
             hx.set_xlabel("back  <  fore/aft angle [deg]  >  front", fontsize=7.5, labelpad=1)
-            if L == 0:
-                hx.set_ylabel(f"% of contact time\nper {HIST_BIN_DEG:g} deg", fontsize=7.5)
+            hx.set_ylabel(f"% of contact time\nper {HIST_BIN_DEG:g} deg", fontsize=7.5, labelpad=1)
     cax = fig.add_axes([(W - 3.4) / W, 1 - 0.38 / H, 3.0 / W, 0.12 / H])
     cb = fig.colorbar(matplotlib.cm.ScalarMappable(norm=norm, cmap=cmap), cax=cax, orientation="horizontal")
-    cb.set_label(f"% of contact time per {BIN_DEG:g} deg cell  ·  dashed lines: rim edges", fontsize=7)
+    cax._is_cbar = True
+    cb.set_label(f"% of contact time per {BIN_DEG:g} deg cell (log colour scale)  ·  dashed lines: rim edges", fontsize=7)
     cb.ax.tick_params(labelsize=6.5)
     gait._save_rgb(fig, path)
