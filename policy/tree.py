@@ -17,15 +17,17 @@ final.pt
           │  ├─ calm .............................................. nets/slow_calm.pt  (rolling slow net to 4 m/s)
           │  └─ shove, only while the gyro reports a shove ......... nets/slow_shove.pt (the same, trained under force shoves)
           └─ StrideRetry > StrideV3
-             ├─ base = nominal (below terrain_low, reverse, pose) .. nets/gallop.pt (stride_nominal_net; weights shared)
+             ├─ base = PoseControl
+             │  ├─ nominal (below terrain_low, reverse) ............ nets/gallop.pt (stride_nominal_net; weights shared)
+             │  └─ pose (crouch / pitch / roll commands) ........... nets/stride_pose.pt
              ├─ robust (terrain_low .. terrain_high and up) ........ nets/stride_robust.pt (robust recipe from the gallop)
              ├─ sprint (blended in from 7 to 7.5 m/s; gate off) .... nets/stride_sprint.pt (gallop sprint, calf free)
              ├─ recovery (above 7 m/s while the sprint guard trips) nets/stride_recovery.pt
              ├─ (sprint confidence: Stride v3's gate classifiers; only read when a threshold is >= 0, not shipped)
              └─ grip (min of these; low grip caps robust's speed) .. nets/stride_grip_*.pt
 
-Lazy ticks: a net whose output is not used this step (the gallop outside its band, the slow nets, the nominal net,
-recovery, the escape net) only updates its heading filter (blocks.lazy: the filter update copied from the net's own
+Lazy ticks: a net whose output is not used this step (the gallop outside its band, the slow nets, the nominal and pose
+nets, recovery, the escape net) only updates its heading filter (blocks.lazy: the filter update copied from the net's own
 wrapper), so outputs are identical to running every net. A second load of the same file (the gallop in the nominal
 slot, slow_shove in Unstick) shares the first one's weights. If a net is replaced or retrained with a different filter,
 rerun policy/eqcheck.py (old vs new tree, max action difference must be 0).
@@ -39,11 +41,12 @@ from typing import Dict
 import torch
 import yaml
 
-from blocks import (BrakeRamp, Clamp, InputClip, SlowNet, SlowOrStride, SpeedBands, StrideRetry,
+from blocks import (BrakeRamp, Clamp, InputClip, PoseControl, SlowNet, SlowOrStride, SpeedBands, StrideRetry,
                     StrideV3, GyroCal, TiltFix, Unstick, RiseRamp, HeadHold, input_clip_ranges, lazy)
 
 SETTINGS = {
     "slow_net": {"on_lo": 1.0, "on_hi": 1.8, "roll_k": 0.7, "hold_s": 1.0, "in_s": 0.1, "out_s": 0.4},
+    "pose_control": {"scales": [0.06, 0.08, 0.06], "crouch_only": True},
     "stride": {"threshold": -1.0, "warmup_s": 1.5, "terrain_low": 7.0, "terrain_high": 7.5, "low_grip_cap": 5.5,
                "sprint_rise": 0.05, "sprint_guard_tilt": 0.4, "sprint_guard_rate": 10.5,
                "sprint_guard_innovation": 0.095, "recovery_forward_cap": 3.0, "recovery_min_speed": 7.0,
@@ -115,7 +118,7 @@ def build(nets: Path, deploy: Dict, consts: Dict, over: Dict = None) -> torch.nn
     if (s["stride"]["threshold"] >= 0 or s["stride"]["recovery_confidence_threshold"] >= 0) and not s["stride_sprint_conf"]:
         raise ValueError("a sprint-confidence threshold >= 0 needs the sprint-confidence classifiers (\"stride_sprint_conf\")")
     slow = SlowNet(lazy(L("slow_calm")), lazy(L("slow_shove")), **s["slow_net"])
-    base = lazy(L(s["stride_nominal_net"]))
+    base = PoseControl(lazy(L(s["stride_nominal_net"])), lazy(L("stride_pose")), **s["pose_control"])
     stride = StrideV3(base, lazy(L("stride_robust")), lazy(L("stride_sprint")), lazy(L("stride_recovery")),
                       [L(f"stride_sprint_conf_{i}") for i in s["stride_sprint_conf"]],
                       [L(f"stride_grip_{i}") for i in s["stride_grip"]], **s["stride"])
