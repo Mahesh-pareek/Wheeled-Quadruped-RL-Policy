@@ -3,22 +3,31 @@
 Observation layout (deploy.yaml): 360 values, term-major, oldest frame first, 6 frames per term:
     velocity_commands 0-17, base_ang_vel 18-35 (x0.25), projected_gravity 36-53, joint_pos_rel 54-149,
     joint_vel_rel 150-245 (x0.05), last_action 246-341, pose_commands 342-359.  Policy step 0.02 s.
-Every block runs all of its children on every call (their heading filters stay in step) and keeps its own state;
+Every child net advances its heading filter on every call; a net whose output is unused this step only ticks its filter
+(Lazy* wrappers, exact) instead of running its MLP. Each block keeps its own state;
 reset() resets the block and its children.
 
     SlowNet      calm net, plus a shove net that drives only while the gyro reports a shove
     StrideV3     Stride v3's arbitration over its own nets (pose control + robust/sprint/recovery experts)
     StrideRetry  Stride v3 with a 75-step warm-up and a 1.5 s sprint retry
-    SlowOrStride slow net below 2.0 m/s, Stride above 2.5 m/s; Stride always for reverse < -0.5 and pose commands
+    SlowOrStride slow net at or below 3.05 m/s, Stride from 3.5 m/s (tree.py settings); Stride always for reverse < -0.5 and pose commands
     InputClip    clips every input to the deploy ranges
     BrakeRamp    a brake that starts above 2.5 m/s lowers the forward command at <= decel m/s^2 (6 in this build)
-    SpeedBands   gallop between 1.5 and 6.5 m/s, the rest (the "outer" policy) elsewhere
+    SpeedBands   gallop between 3.05 and 6.5 m/s (tree.py settings), the rest (the "outer" policy) elsewhere; on a steep
+                 uphill the gallop drives at low speed too, and below 3.5 m/s the body is held parallel to the ramp
+    HeadHold     heading and sideways hold with no leak, added to the turn command from 0.5 to 7.25 m/s
     Unstick      hole escape: when the wheels stall under a forward command with the body still, back up, then
                  charge with the shove net until the wheels turn freely
+    TiltFix      replaces the projected-gravity frames with a learned tilt estimate (nets/tilt_est.pt, a small GRU that
+                 corrects the IMU filter's tilt from the observation history), blended in over a forward-command band
+    RiseRamp     a rising forward command climbs at 2.5 m/s^2 to 3 m/s and holds 0.5 s before going on
+    GyroCal      standstill gyro-bias calibration: averages the gyro while the robot stands still and subtracts it
     Clamp        moves each leg's PD target so its torque fits the measured actuator curve; feeds the inner
                  policy its own raw past actions
 """
 from typing import Dict, List
+
+import math
 
 import torch
 from torch import nn
@@ -36,8 +45,274 @@ JV_SCALE = 0.05
 
 def backfilled(obs: torch.Tensor) -> bool:
     """Episode start: the simulator backfills the history, so all 6 joint_pos frames are identical."""
-    blk = obs[:, 54:150].reshape(-1, 6, 16)
-    return bool(torch.max(torch.abs(blk - blk[:, -1:, :])) == 0)
+    xl = torch.jit.annotate(List[float], obs[0, 54:150].tolist())
+    return _const_frames(xl, 0, 6, 16)
+
+
+def _speed_gate(v: torch.Tensor, v0: float, v1: float) -> torch.Tensor:
+    if v0 <= 0.0:
+        return torch.ones_like(v)
+    return ((v - v0) / max(v1 - v0, 1e-6)).clamp(0.0, 1.0)
+
+
+def _push_history(fh: torch.Tensor, f: torch.Tensor, started: torch.Tensor, hist: int):
+    if float(started.item()) == 0.0:
+        fh.copy_(f.repeat(1, hist))
+    else:
+        fh.copy_(torch.cat([fh[:, 2:], f], 1))
+    started.fill_(1.0)
+
+
+def _const_frames(xl: List[float], off: int, hist: int, width: int) -> bool:
+    """True when all `hist` frames of a term are identical (episode start backfill); same test as max|blk - last| == 0."""
+    n = off + width * (hist - 1)
+    for f in range(hist - 1):
+        for j in range(width):
+            if xl[off + f * width + j] != xl[n + j]:
+                return False
+    return True
+
+
+def _speed_gate_f(v: float, v0: float, v1: float) -> float:
+    if v0 <= 0.0:
+        return 1.0
+    return min(max((v - v0) / max(v1 - v0, 1e-6), 0.0), 1.0)
+
+
+def _push_history_f(fh: torch.Tensor, a: float, b: float, started: float, hist: int):
+    f = torch.tensor([[a, b]])
+    if started == 0.0:
+        fh.copy_(f.repeat(1, hist))
+    else:
+        fh.copy_(torch.cat([fh[:, 2:], f], 1))
+
+
+# a skipped net's output is replaced by zeros(1, 16) (16 = action width; its blend weight is 0)
+
+
+class LazyEuler(nn.Module):
+    """A gallop-lineage net (clamp wrapper around EulerHeading). forward = the net; tick = only its heading-filter update
+    (a copy of EulerHeading.forward up to the MLP), for steps where its output is not used. The filter state never
+    depends on the MLP's output, so ticking leaves the net exactly where running it would."""
+
+    def __init__(self, net):
+        super().__init__()
+        self.net = net
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        return self.net(x)
+
+    @torch.jit.export
+    def tick(self, x: torch.Tensor):
+        m = self.net.m
+        xl = torch.jit.annotate(List[float], x[0].tolist())
+        st = torch.jit.annotate(List[float], torch.cat([m.i, m.e, m.started]).tolist())
+        if _const_frames(xl, 18, m.hist, 3) or st[2] == 0.0:
+            m.reset()
+            st = torch.jit.annotate(List[float], torch.cat([m.i, m.e, m.started]).tolist())
+        w0, w1, w2 = xl[33] / m.ang_scale, xl[34] / m.ang_scale, xl[35] / m.ang_scale
+        wz = w2
+        if m.blend > 0.0:
+            g1, g2 = xl[52], xl[53]
+            rate = -(w1 * g1 + w2 * g2) / max(g1 * g1 + g2 * g2, 0.25)
+            wz = wz + (rate - wz) * m.blend
+        cmd = xl[m.cmd_z]
+        v = math.sqrt(xl[m.cmd_x] * xl[m.cmd_x] + xl[m.cmd_x + 1] * xl[m.cmd_x + 1])
+        err = _speed_gate_f(v, m.gate_v0, m.gate_v1) * (wz - cmd)
+        i0 = min(max(st[0] * (1.0 - m.dt / m.tau_i) + err * m.dt, -m.clip_i), m.clip_i)
+        e1 = st[1] + (err - st[1]) * (m.dt / m.tau_e)
+        m.i.fill_(i0)
+        m.e.fill_(e1)
+        _push_history_f(m.fh, i0 * m.si, e1 * m.se, st[2], m.hist)
+        m.started.fill_(1.0)
+
+    @torch.jit.export
+    def reset(self):
+        self.net.reset()
+
+
+class LazyHW(nn.Module):
+    """A slow-lineage net (clamp wrapper around it10's HeadingWrapper); as LazyEuler."""
+
+    def __init__(self, net):
+        super().__init__()
+        self.net = net
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        return self.net(x)
+
+    @torch.jit.export
+    def tick(self, x: torch.Tensor):
+        m = self.net.m
+        xl = torch.jit.annotate(List[float], x[0].tolist())
+        st = torch.jit.annotate(List[float], torch.cat([m.i, m.e, m.started]).tolist())
+        if _const_frames(xl, 18, m.hist, 3) or st[2] == 0.0:
+            m.reset()
+            st = torch.jit.annotate(List[float], torch.cat([m.i, m.e, m.started]).tolist())
+        wz = xl[m.ang_z] / m.ang_scale
+        cmd = xl[m.cmd_z]
+        v = math.sqrt(xl[m.cmd_x] * xl[m.cmd_x] + xl[m.cmd_x + 1] * xl[m.cmd_x + 1])
+        err = _speed_gate_f(v, m.gate_v0, m.gate_v1) * (wz - cmd)
+        i0 = min(max(st[0] * (1.0 - m.dt / m.tau_i) + err * m.dt, -1.5), 1.5)
+        e0 = st[1] + (m.dt / m.tau_e) * (err - st[1])
+        m.i.fill_(i0)
+        m.e.fill_(e0)
+        _push_history_f(m.fh, i0 * m.si, e0 * m.se, st[2], m.hist)
+        m.started.fill_(1.0)
+
+    @torch.jit.export
+    def reset(self):
+        self.net.reset()
+
+
+class LazyHA(nn.Module):
+    """A Stride net (stride_control's HeadingActor, no clamp wrapper); as LazyEuler."""
+
+    def __init__(self, net):
+        super().__init__()
+        self.net = net
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        return self.net(x)
+
+    @torch.jit.export
+    def tick(self, observation: torch.Tensor):
+        m = self.net
+        xl = torch.jit.annotate(List[float], observation[0].tolist())
+        started = bool(int(m.started.item()))
+        backfill = True
+        off = 0
+        for width in [3, 3, 3, 16, 16, 16, 3]:
+            if backfill:
+                backfill = _const_frames(xl, off, 6, width)
+            off += 6 * width
+        if m.legacy_reset:
+            backfill = _const_frames(xl, 18, 6, 3)
+        if backfill or not started:
+            m.reset()
+            started = False
+        st = torch.jit.annotate(List[float], torch.cat([m.integral, m.filtered]).tolist())
+        speed = math.sqrt(xl[15] * xl[15] + xl[16] * xl[16])
+        gate = min(max((speed - m.gate_start) / (0.8 - m.gate_start), 0.0), 1.0)
+        measured = xl[35] / 0.25
+        if m.yaw_rate_blend > 0.0:
+            g1, g2 = xl[52], xl[53]
+            den = max(g1 * g1 + g2 * g2, 0.25)
+            yaw_rate = -((xl[34] / 0.25) * g1 + (xl[35] / 0.25) * g2) / den
+            straight = -min(max(abs(xl[17]) / 0.3, 0.0), 1.0) + 1.0
+            measured = measured + straight * m.yaw_rate_blend * (yaw_rate - measured)
+        error = gate * (measured - xl[17])
+        decay = 1.0 - 0.02 / m.tau_i if m.tau_i > 0.0 else 1.0
+        integral = min(max(decay * st[0] + 0.02 * error, -1.5), 1.5)
+        filtered = st[1] + (0.02 / m.tau_e) * (error - st[1])
+        if m.reset_when_stopped:
+            if not speed > m.gate_start:
+                integral = 0.0
+                filtered = 0.0
+        m.integral.fill_(integral)
+        m.filtered.fill_(filtered)
+        feature = torch.tensor([[integral * 2.0, filtered * 2.0]])
+        if started:
+            m.feature_history.copy_(torch.cat([m.feature_history[:, 2:], feature], 1))
+        else:
+            m.feature_history.copy_(feature.repeat(1, 6))
+        m.started.fill_(1)
+
+    @torch.jit.export
+    def reset(self):
+        self.net.reset()
+
+
+class LazyHAW(nn.Module):
+    """A Stride net (stride_control's HeadingActor, no clamp wrapper); as LazyEuler."""
+
+    def __init__(self, net):
+        super().__init__()
+        self.net = net
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        return self.net(x)
+
+    @torch.jit.export
+    def tick(self, observation: torch.Tensor):
+        m = self.net.m
+        xl = torch.jit.annotate(List[float], observation[0].tolist())
+        started = bool(int(m.started.item()))
+        backfill = True
+        off = 0
+        for width in [3, 3, 3, 16, 16, 16, 3]:
+            if backfill:
+                backfill = _const_frames(xl, off, 6, width)
+            off += 6 * width
+        if m.legacy_reset:
+            backfill = _const_frames(xl, 18, 6, 3)
+        if backfill or not started:
+            m.reset()
+            started = False
+        st = torch.jit.annotate(List[float], torch.cat([m.integral, m.filtered]).tolist())
+        speed = math.sqrt(xl[15] * xl[15] + xl[16] * xl[16])
+        gate = min(max((speed - m.gate_start) / (0.8 - m.gate_start), 0.0), 1.0)
+        measured = xl[35] / 0.25
+        if m.yaw_rate_blend > 0.0:
+            g1, g2 = xl[52], xl[53]
+            den = max(g1 * g1 + g2 * g2, 0.25)
+            yaw_rate = -((xl[34] / 0.25) * g1 + (xl[35] / 0.25) * g2) / den
+            straight = -min(max(abs(xl[17]) / 0.3, 0.0), 1.0) + 1.0
+            measured = measured + straight * m.yaw_rate_blend * (yaw_rate - measured)
+        error = gate * (measured - xl[17])
+        decay = 1.0 - 0.02 / m.tau_i if m.tau_i > 0.0 else 1.0
+        integral = min(max(decay * st[0] + 0.02 * error, -1.5), 1.5)
+        filtered = st[1] + (0.02 / m.tau_e) * (error - st[1])
+        if m.reset_when_stopped:
+            if not speed > m.gate_start:
+                integral = 0.0
+                filtered = 0.0
+        m.integral.fill_(integral)
+        m.filtered.fill_(filtered)
+        feature = torch.tensor([[integral * 2.0, filtered * 2.0]])
+        if started:
+            m.feature_history.copy_(torch.cat([m.feature_history[:, 2:], feature], 1))
+        else:
+            m.feature_history.copy_(feature.repeat(1, 6))
+        m.started.fill_(1)
+
+    @torch.jit.export
+    def reset(self):
+        self.net.reset()
+
+
+class LazyAny(nn.Module):
+    """Any other net: tick runs it and drops the output (no saving, always exact)."""
+
+    def __init__(self, net):
+        super().__init__()
+        self.net = net
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        return self.net(x)
+
+    @torch.jit.export
+    def tick(self, x: torch.Tensor):
+        self.net(x)
+
+    @torch.jit.export
+    def reset(self):
+        self.net.reset()
+
+
+def lazy(net) -> nn.Module:
+    """Wrap a loaded net so its parent can skip it (tick) on steps where its output is unused."""
+    inner = net.m if hasattr(net, "m") else net
+    kind = getattr(inner, "original_name", "")
+    if kind == "EulerHeading" and hasattr(net, "m"):
+        return LazyEuler(net)
+    if kind == "HeadingWrapper" and hasattr(net, "m"):
+        return LazyHW(net)
+    if kind == "HeadingActor" and not hasattr(net, "m"):
+        return LazyHA(net)
+    if kind == "HeadingActor":
+        return LazyHAW(net)
+    return LazyAny(net)
 
 
 class SlowNet(nn.Module):
@@ -55,10 +330,9 @@ class SlowNet(nn.Module):
         self.w0, self.wzc, self.avs = ANG, CMD + 2, ANG_SCALE
         for b in ("u", "cnt", "started", "lat"):
             self.register_buffer(b, torch.zeros(1))
+        self.register_buffer("need", torch.ones(1))   # set by the parent router: 0 = output unused this step
 
     def forward(self, obs: torch.Tensor) -> torch.Tensor:
-        a_c = self.calm(obs)
-        a_s = self.shove(obs)
         w = obs[0, self.w0:self.w0 + 3] / self.avs
         dist = max(abs(float(w[2]) - float(obs[0, self.wzc])), self.rk * abs(float(w[0])))
         if backfilled(obs) or float(self.started.item()) == 0.0:
@@ -79,8 +353,21 @@ class SlowNet(nn.Module):
         u = min(u + self.up, tgt) if tgt > u else max(u - self.dn, tgt)
         u = max(u, s) if s > 0.0 else u
         self.u.fill_(u)
-        if u <= 0.0:
+        need = float(self.need.item()) >= 0.5
+        run_c = need and u < 1.0
+        run_s = need and u > 0.0
+        if run_c:
+            a_c = self.calm(obs)
+        else:
+            self.calm.tick(obs); a_c = torch.zeros(1, 16)
+        if run_s:
+            a_s = self.shove(obs)
+        else:
+            self.shove.tick(obs); a_s = torch.zeros(1, 16)
+        if not run_s:
             return a_c
+        if not run_c:
+            return a_s
         return (1.0 - u) * a_c + u * a_s
 
     @torch.jit.export
@@ -89,33 +376,9 @@ class SlowNet(nn.Module):
         self.calm.reset(); self.shove.reset()
 
 
-class PoseControl(nn.Module):
-    """Stride's pose control: nominal, blended toward the pose expert as a pose is requested (crouch only for height)."""
-
-    def __init__(self, nominal, pose, scales: List[float], crouch_only: bool = True):
-        super().__init__()
-        self.nominal, self.pose = nominal, pose
-        self.crouch_only = bool(crouch_only)
-        self.register_buffer("pose_scales", torch.tensor(scales))
-
-    def forward(self, observation: torch.Tensor) -> torch.Tensor:
-        nominal_action = self.nominal(observation)
-        pose_action = self.pose(observation)
-        requested_pose = observation[:, 357:360].abs()
-        if self.crouch_only:
-            requested_pose[:, 0] = (-observation[:, 357]).clamp(min=0.0)
-        amount = torch.amax(requested_pose / self.pose_scales, dim=1, keepdim=True).clamp(0.0, 1.0)
-        weight = amount.square() * (3.0 - 2.0 * amount)
-        return (1.0 - weight) * nominal_action + weight * pose_action
-
-    @torch.jit.export
-    def reset(self):
-        self.nominal.reset(); self.pose.reset()
-
-
 class StrideV3(nn.Module):
     """Stride v3's arbitration (its own TractionPolicy, with the options it was released with, unused ones removed).
-      base   = PoseControl(nominal, pose), forward command capped at 7 (3 while guarded above 7 m/s, 5.5 while noisy)
+      base   = the nominal net (the gallop), forward command capped at 7 (3 while guarded above 7 m/s, 5.5 while noisy)
       fast   = robust, blended into sprint from 7 to 7.5 m/s once sprint confidence (min of the sprint classifiers,
                filtered) has stayed > threshold for 25 ticks with the tilt / gyro / gravity-innovation guard quiet
       result = base, blended into fast between terrain_low and terrain_high (no pose command), then recovery above
@@ -141,90 +404,128 @@ class StrideV3(nn.Module):
         self.sprint_guard_innovation = float(sprint_guard_innovation)
         self.recovery_forward_cap, self.recovery_min_speed = float(recovery_forward_cap), float(recovery_min_speed)
         self.recovery_confidence_threshold = float(recovery_confidence_threshold)
-        for b in ("age", "confidence_ticks", "sprint_weight", "guard_ticks", "noisy_ticks", "traction_score",
-                  "sprint_score", "recovery_score_ticks", "recovery_hold_ticks"):
-            self.register_buffer(b, torch.zeros(1))
+        # state: 0 age, 1 confidence_ticks, 2 sprint_weight, 3 guard_ticks, 4 noisy_ticks, 5 traction_score,
+        #        6 sprint_score, 7 recovery_score_ticks, 8 recovery_hold_ticks   (one tensor: read/written with 1-2 ops)
+        self.register_buffer("st", torch.zeros(9))
+        self.register_buffer("need", torch.ones(1))   # set by the parent router: 0 = output unused this step
+        # the sprint-confidence score is only compared with threshold and recovery_confidence_threshold; with both < 0
+        # every comparison has a fixed outcome, so the classifiers are not run
+        self.conf_used = self.threshold >= 0.0 or self.recovery_confidence_threshold >= 0.0
 
     @torch.jit.export
     def reset(self):
         self.baseline.reset(); self.robust.reset(); self.sprint.reset(); self.recovery.reset()
-        self.age.zero_(); self.confidence_ticks.zero_(); self.sprint_weight.zero_(); self.guard_ticks.zero_()
-        self.noisy_ticks.zero_(); self.traction_score.zero_(); self.sprint_score.zero_()
-        self.recovery_score_ticks.zero_(); self.recovery_hold_ticks.zero_()
+        self.st.zero_()
 
     def forward(self, obs):
         backfill = True
         offset = 0
         for width in [3, 3, 3, 16, 16, 16, 3]:
-            block = obs[:, offset:offset + 6 * width].reshape(6, width)
-            backfill = backfill and bool(torch.all(block == block[-1:]))
+            if backfill:
+                block = obs[:, offset:offset + 6 * width].reshape(6, width)
+                backfill = torch.equal(block, block[-1:].expand_as(block))
             offset += 6 * width
         if backfill:
             self.reset()
-        self.age.add_(1.)
-        confidence = torch.ones_like(self.age)
-        for classifier in self.classifiers:
-            confidence = torch.minimum(confidence, classifier(obs).reshape(-1))
-        grip_confidence = torch.ones_like(self.age)
+        confidence = 1.0
+        if self.conf_used:
+            c = torch.ones(1)
+            for classifier in self.classifiers:
+                c = torch.minimum(c, classifier(obs).reshape(-1))
+            confidence = float(c.item())
+        gc = torch.ones(1)
         for grip_classifier in self.grip_classifiers:
-            grip_confidence = torch.minimum(grip_confidence, grip_classifier(obs).reshape(-1))
-        self.traction_score.mul_(.96).add_(.04 * grip_confidence)
-        self.sprint_score.mul_(.96).add_(.04 * confidence)
-        gate_confidence = self.sprint_score
-        self.confidence_ticks.copy_(torch.where(gate_confidence > self.threshold, self.confidence_ticks + 1., 0.))
-        gravity = obs[:, 36:54].reshape(-1, 6, 3)
-        gyro = obs[:, 18:36].reshape(-1, 6, 3) / .25
-        pred = gravity[:, :-1] + .02 * torch.cross(gravity[:, :-1], gyro[:, :-1], dim=2)
-        innovation = (pred - gravity[:, 1:]).square().sum(2).sqrt().amax(1)
-        tilt = gravity[:, -1, :2].square().sum(1).sqrt()
-        rate = gyro[:, -1, :2].square().sum(1).sqrt()
-        active_sprint = (self.sprint_weight > .5) & (gate_confidence > self.threshold) & (obs[:, 15] >= 7.5)
-        tilt_limit = torch.where(active_sprint, self.sprint_guard_tilt, .3)
-        rate_limit = torch.where(active_sprint, self.sprint_guard_rate, 8.)
-        innovation_limit = torch.where(active_sprint, self.sprint_guard_innovation, .085)
-        unsafe = (innovation > innovation_limit) | (tilt > tilt_limit) | (rate > rate_limit)
-        self.noisy_ticks.copy_(torch.where(innovation > .10, 150., (self.noisy_ticks - 1.).clamp(min=0.)))
-        self.guard_ticks.copy_(torch.where(unsafe, 150., (self.guard_ticks - 1.).clamp(min=0.)))
-        rejected = (self.age > self.warmup_ticks) & (self.sprint_score < self.recovery_confidence_threshold) & (obs[:, 15] > self.recovery_min_speed)
-        self.recovery_score_ticks.copy_(torch.where(rejected, self.recovery_score_ticks + 1., 0.))
-        self.recovery_hold_ticks.copy_(torch.where(self.recovery_score_ticks >= 10., 150., (self.recovery_hold_ticks - 1.).clamp(min=0.)))
-        eligible = (self.age > self.warmup_ticks) & (self.confidence_ticks >= 25.) & (self.guard_ticks == 0.) & (self.recovery_hold_ticks == 0.)
-        self.sprint_weight.copy_(torch.where(eligible, (self.sprint_weight + self.sprint_rise).clamp(max=1.),
-                                             (self.sprint_weight - .2).clamp(min=0.)))
-        guarded = self.guard_ticks > 0.
-        base_obs = obs.clone(); base_obs[:, :18:3].clamp_(max=7.)
-        recovery_baseline = guarded & (obs[:, 15] > 7.)
-        base_obs[:, :18:3] = torch.minimum(base_obs[:, :18:3],
-                                           torch.where(recovery_baseline, self.recovery_forward_cap, 7.).reshape(-1, 1))
-        base_obs[:, :18:3] = torch.minimum(base_obs[:, :18:3], torch.where(self.noisy_ticks > 0., 5.5, 7.).reshape(-1, 1))
-        robust_obs = obs.clone()
-        grip_ceiling = torch.where(self.traction_score > .6, 8., self.low_grip_cap)
-        ceiling = torch.minimum(grip_ceiling, torch.where(guarded, self.recovery_forward_cap, 8.))
-        robust_obs[:, :18:3] = torch.minimum(robust_obs[:, :18:3], ceiling.reshape(-1, 1))
-        base = self.baseline(base_obs)
-        robust = self.robust(robust_obs)
-        sprint = self.sprint(obs)
-        speed = obs[:, 15:16]
-        terrain_fraction = ((speed - self.terrain_low) / (self.terrain_high - self.terrain_low)).clamp(0., 1.)
-        terrain_fraction = terrain_fraction.square() * (3. - 2. * terrain_fraction)
-        fast_fraction = ((speed - 7.) / .5).clamp(0., 1.)
-        fast_fraction = fast_fraction.square() * (3. - 2. * fast_fraction) * self.sprint_weight.reshape(-1, 1)
-        pose_fraction = (1. - obs[:, 357:360].abs().amax(1, keepdim=True) / .03).clamp(0., 1.)
-        fast = (1. - fast_fraction) * robust + fast_fraction * sprint
-        w = terrain_fraction * pose_fraction
-        w = w * (~recovery_baseline).float().reshape(-1, 1)
-        w = w * (self.noisy_ticks == 0.).float().reshape(-1, 1)
+            gc = torch.minimum(gc, grip_classifier(obs).reshape(-1))
+        # observation features in Python floats (batch is 1): one tolist, then scalar maths
+        xl = torch.jit.annotate(List[float], obs[0].tolist())
+        innovation = 0.0
+        for fr in range(5):
+            o1 = 36 + 3 * fr
+            o2 = 18 + 3 * fr
+            gx, gy, gz = xl[o1], xl[o1 + 1], xl[o1 + 2]
+            wx, wy, wz = xl[o2] / .25, xl[o2 + 1] / .25, xl[o2 + 2] / .25
+            px = gx + .02 * (gy * wz - gz * wy)
+            py = gy + .02 * (gz * wx - gx * wz)
+            pz = gz + .02 * (gx * wy - gy * wx)
+            dx, dy, dz = px - xl[o1 + 3], py - xl[o1 + 4], pz - xl[o1 + 5]
+            innovation = max(innovation, math.sqrt(dx * dx + dy * dy + dz * dz))
+        tilt = math.sqrt(xl[51] * xl[51] + xl[52] * xl[52])
+        rate = math.sqrt((xl[33] / .25) * (xl[33] / .25) + (xl[34] / .25) * (xl[34] / .25))
+        pose_max = max(abs(xl[357]), abs(xl[358]), abs(xl[359]))
+        v = xl[15]
+        grip_conf = float(gc.item())
+        need = float(self.need.item()) >= 0.5
+        st = torch.jit.annotate(List[float], self.st.tolist())
+        age = st[0] + 1.
+        traction = st[5] * .96 + .04 * grip_conf
+        sprint_score = st[6] * .96 + .04 * confidence
+        conf_ticks = st[1] + 1. if sprint_score > self.threshold else 0.
+        active_sprint = st[2] > .5 and sprint_score > self.threshold and v >= 7.5
+        tilt_limit = self.sprint_guard_tilt if active_sprint else .3
+        rate_limit = self.sprint_guard_rate if active_sprint else 8.
+        innovation_limit = self.sprint_guard_innovation if active_sprint else .085
+        unsafe = innovation > innovation_limit or tilt > tilt_limit or rate > rate_limit
+        noisy = 150. if innovation > .10 else max(st[4] - 1., 0.)
+        guard = 150. if unsafe else max(st[3] - 1., 0.)
+        rejected = age > float(self.warmup_ticks) and sprint_score < self.recovery_confidence_threshold and v > self.recovery_min_speed
+        rec_score = st[7] + 1. if rejected else 0.
+        rec_hold = 150. if rec_score >= 10. else max(st[8] - 1., 0.)
+        eligible = age > float(self.warmup_ticks) and conf_ticks >= 25. and guard == 0. and rec_hold == 0.
+        sprint_w = min(st[2] + self.sprint_rise, 1.) if eligible else max(st[2] - .2, 0.)
+        self.st.copy_(torch.tensor([age, conf_ticks, sprint_w, guard, noisy, traction, sprint_score, rec_score, rec_hold]))
+        guarded = guard > 0.
+        recovery_baseline = guarded and v > 7.
+        # forward-command caps of the three paths (each is a min over the same command, so one clamp per path)
+        base_cap = min(7., self.recovery_forward_cap if recovery_baseline else 7., 5.5 if noisy > 0. else 7.)
+        base_obs = obs.clone(); base_obs[:, :18:3].clamp_(max=base_cap)
+        grip_ceiling = 8. if traction > .6 else self.low_grip_cap
+        ceiling = min(grip_ceiling, self.recovery_forward_cap if guarded else 8.)
+        robust_obs = obs.clone(); robust_obs[:, :18:3].clamp_(max=ceiling)
+        tf = min(max((v - self.terrain_low) / (self.terrain_high - self.terrain_low), 0.), 1.)
+        tf = tf * tf * (3. - 2. * tf)
+        ff = min(max((v - 7.) / .5, 0.), 1.)
+        ff = ff * ff * (3. - 2. * ff) * sprint_w
+        pose_fraction = min(max(1. - pose_max / .03, 0.), 1.)
+        w = tf * pose_fraction
+        if recovery_baseline:
+            w = 0.
+        if noisy > 0.:
+            w = 0.
+        sprint_only = 1. if (v >= self.sprint_from and pose_fraction >= 1.) else 0.
+        # robust / sprint outputs are only read where their weight is nonzero; otherwise only their filters tick
+        zero_action = obs[:, :16] * 0.
+        use_fast = need and w > 0.
+        if use_fast or sprint_only > 0.:
+            robust = self.robust(robust_obs)
+        else:
+            self.robust.tick(robust_obs)
+            robust = zero_action
+        if (use_fast and ff > 0.) or sprint_only > 0.:
+            sprint = self.sprint(obs)
+        else:
+            self.sprint.tick(obs)
+            sprint = zero_action
+        fast = (1. - ff) * robust + ff * sprint
+        if need and w < 1.0:
+            base = self.baseline(base_obs)
+        else:
+            self.baseline.tick(base_obs); base = zero_action
         result = (1. - w) * base + w * fast
+        recovery_selected = guarded or rec_hold > 0.
+        recovery_weight = 1. if (recovery_selected and v > self.recovery_min_speed) else 0.
+        recovery_weight = recovery_weight * pose_fraction
+        if noisy > 0.:
+            recovery_weight = 0.
         recovery_obs = obs.clone()
         recovery_obs[:, :18:3].clamp_(max=self.recovery_forward_cap)
-        recovery_action = self.recovery(recovery_obs)
-        recovery_selected = guarded | (self.recovery_hold_ticks > 0.)
-        recovery_weight = (recovery_selected & (speed.reshape(-1) > self.recovery_min_speed)).float().reshape(-1, 1)
-        recovery_weight = recovery_weight * pose_fraction
-        recovery_weight = recovery_weight * (self.noisy_ticks == 0.).float().reshape(-1, 1)
-        result = (1. - recovery_weight) * result + recovery_weight * recovery_action
-        sprint_only = ((speed >= self.sprint_from) & (pose_fraction >= 1.)).float()
-        return (1. - sprint_only) * result + sprint_only * sprint
+        if need and recovery_weight > 0.:
+            recovery_action = self.recovery(recovery_obs)
+            result = (1. - recovery_weight) * result + recovery_weight * recovery_action
+        else:
+            self.recovery.tick(recovery_obs)
+        if sprint_only > 0.:
+            result = (1. - sprint_only) * result + sprint_only * sprint
+        return result
 
 
 class StrideRetry(nn.Module):
@@ -239,25 +540,27 @@ class StrideRetry(nn.Module):
         self.retry = int(round(retry_s / DT))
         for b in ("prev_cmd", "supp", "calm_lock", "retries"):
             self.register_buffer(b, torch.zeros(1))
+        self.register_buffer("need", torch.ones(1))
 
     def forward(self, obs: torch.Tensor) -> torch.Tensor:
+        self.m.need.copy_(self.need)
         c = float(obs[0, 15].item())
         if c > self.vmin and float(self.prev_cmd.item()) <= self.vmin:
             self.supp.fill_(self.win)
         self.prev_cmd.fill_(c)
-        locked = float(self.m.recovery_hold_ticks.item()) > 0.0
-        quiet = float(self.m.guard_ticks.item()) == 0.0
+        locked = float(self.m.st[8].item()) > 0.0
+        quiet = float(self.m.st[3].item()) == 0.0
         if locked and quiet and c > self.vmin:
             self.calm_lock.add_(1.0)
         else:
             self.calm_lock.zero_()
         if self.retry > 0 and float(self.calm_lock.item()) >= float(self.retry):
-            self.m.recovery_hold_ticks.zero_()
+            self.m.st[8] = 0.0
             self.supp.fill_(self.win)
             self.calm_lock.zero_()
             self.retries.add_(1.0)
         if float(self.supp.item()) > 0.0:
-            self.m.recovery_score_ticks.zero_()
+            self.m.st[7] = 0.0
             self.supp.sub_(1.0)
         return self.m(obs)
 
@@ -290,10 +593,9 @@ class SlowOrStride(nn.Module):
         self.register_buffer("smem", torch.zeros(1))
         self.register_buffer("started", torch.zeros(1))
         self.register_buffer("w_last", torch.zeros(1))
+        self.register_buffer("need", torch.ones(1))
 
     def forward(self, obs: torch.Tensor) -> torch.Tensor:
-        a_s = self.slow(obs)
-        a_f = self.fast(obs)
         c = obs[0, self.cmd].reshape(1)
         pose_on = bool(torch.max(torch.abs(obs[0, self.pose0:self.pose0 + 3])) > 1e-3)
         if pose_on or float(c.item()) < self.rev_min:
@@ -316,6 +618,12 @@ class SlowOrStride(nn.Module):
         step = (self.sel - self.w_last).clamp(-self.fade, self.fade)
         w = (self.w_last + step).clamp(0.0, 1.0)
         self.w_last.copy_(w)
+        need = float(self.need.item()) >= 0.5
+        wf = float(w.item())
+        self.slow.need.fill_(1.0 if need and wf < 1.0 else 0.0)   # both branches run; each only ticks the filters of
+        self.fast.need.fill_(1.0 if need and wf > 0.0 else 0.0)   # nets whose output is unused
+        a_s = self.slow(obs)
+        a_f = self.fast(obs)
         return (1.0 - w) * a_s + w * a_f
 
     @torch.jit.export
@@ -337,8 +645,10 @@ class InputClip(nn.Module):
         self.register_buffer("hi", hi.clone())
         self.obs_clip, self.h, self.c0, self.p0 = obs_clip, H, c0, p0
         self.cvx_lo, self.cvx_hi = cvx_lo, cvx_hi
+        self.register_buffer("need", torch.ones(1))
 
     def forward(self, obs: torch.Tensor) -> torch.Tensor:
+        self.m.need.copy_(self.need)
         x = torch.nan_to_num(obs, nan=0.0, posinf=self.obs_clip, neginf=-self.obs_clip)
         x = torch.maximum(torch.minimum(x, self.hi), self.lo)
         pose = x[:, self.p0:self.p0 + 3 * self.h].reshape(-1, self.h, 3)
@@ -395,8 +705,10 @@ class BrakeRamp(nn.Module):
         self.register_buffer("rampon", torch.ones(1))
         self.register_buffer("hist", torch.zeros(H))
         self.register_buffer("started", torch.zeros(1))
+        self.register_buffer("need", torch.ones(1))
 
     def forward(self, obs: torch.Tensor) -> torch.Tensor:
+        self.inner.need.copy_(self.need)
         raw = obs[0, 0:3 * self.H:3]
         c = float(raw[-1].item())
         finite = bool(torch.isfinite(raw).all()) and self.vlo <= c <= self.vhi
@@ -430,9 +742,69 @@ class SpeedBands(nn.Module):
     Reverse and pose commands always go to the outer policy."""
 
     def __init__(self, outer, mid, lo_up: float = 1.5, lo_dn: float = 1.2, hi_up: float = 6.5, hi_dn: float = 6.0,
-                 decel: float = 3.0, fade_s: float = 0.2):
+                 decel: float = 3.0, fade_s: float = 0.2, turn_wz: float = 99.0, turn_vx: float = 1.0,
+                 turn_ki: float = 0.0, turn_max: float = 1.0, turn_hold_s: float = 0.0,
+                 slope_on_deg: float = 99.0, slope_off_deg: float = 8.0, slope_on_s: float = 0.5, slope_off_s: float = 1.0,
+                 slope_vmin: float = 0.3, slope_tau_s: float = 0.5, level_lo_deg: float = 99.0, level_hi_deg: float = 99.5,
+                 slope_cmd_min: float = 0.0, level_vmax: float = 99.0, riser_cm: float = 99.0, riser_hold_s: float = 2.0,
+                 riser_mem_s: float = 0.0, slope_wheel_min: float = 0.0, level_in_slope: bool = False,
+                 slope_cmd_max: float = 99.0):
         super().__init__()
         assert lo_dn < lo_up < hi_dn < hi_up
+        # Ground slope phi (nose-up > 0) = body pitch (newest gravity frame) + the ground's pitch in the body frame, from the
+        # four wheel centres (sagittal leg kinematics on the newest joint angles: thigh 0.25 m, calf-to-wheel 0.2209 m, hips at
+        # x = +-0.2235 m), low-passed over slope_tau_s. The nets learned on flat ground to keep gravity straight down, so on a
+        # slope they hold the body level with the world and the nose drops toward the plane.
+        # level (uphill only): the gravity frames both children see are rotated by phi about the body y axis (weight ramping
+        #   from level_lo_deg to level_hi_deg of phi), so the nets hold the body parallel to the ground. 99: off. Downhill
+        #   (1 Dec ramp tests) levelling made the nets stop braking against gravity: falls at 3 m/s on 20 and 25 deg.
+        # steep climb: phi above slope_on_deg for slope_on_s under a forward command >= slope_vmin -> the gallop drives below
+        #   lo_up too; released after slope_off_s below slope_off_deg (or at a command below slope_vmin, reverse or a pose
+        #   command). slope_on_deg 99: off.
+        self.lv_lo, self.lv_hi = math.radians(level_lo_deg), math.radians(level_hi_deg)
+        # slope_cmd_max: while the steep climb is on, a forward command above this is handed to the gallop capped at it
+        # (the outer sprint nets above hi_up were never trained on ramps); 99 = off
+        self.sl_cmax = float(slope_cmd_max)
+        self.sl_cmin = slope_cmd_min   # steep climb: the gallop's forward command is raised to at least this
+        # levelling only at band speeds below level_vmax (faded out over 0.5 m/s): with the real attitude filter the gravity
+        # leans nose-up while the gallop accelerates, and on flat ground the estimate then passed level_lo_deg (gate, 4-7 m/s)
+        self.lv_vmax = level_vmax
+        # stairs guard (riser_cm, 99 = off): a riser event is any leg's wheel height in the body frame (leg kinematics, mean of
+        #   the 4 legs removed) changing by more than riser_cm over 0.1 s (oldest vs newest joint frame). Rolling up a smooth
+        #   ramp gives none (realistic 15-20 deg ramps: at most 1.3 cm), 10 cm stairs give one per riser. For riser_hold_s after
+        #   an event the steep climb may not start; once it is on it stays on (its gallop's own steps would read as risers).
+        self.riser = riser_cm / 100.0
+        self.riser_on = riser_cm < 90.0
+        self.riser_n = int(round(riser_hold_s / DT))
+        # rolling guard (slope_wheel_min > 0): within riser_mem_s of the last riser event the steep climb starts only while
+        #   the wheels turn forward (mean wheel joint velocity observation over the 6-frame history >= slope_wheel_min, about
+        #   0.9 per m/s). Stuck nose-up against a step the wheels stand still, so the riser hold running out cannot start a
+        #   gallop into the step; on a smooth ramp (no riser events) a stalled climb may still start it.
+        self.sl_wmin = slope_wheel_min
+        self.riser_mem = int(round(riser_mem_s / DT))
+        # level_in_slope: the body is held parallel to the ramp only while the steep climb is on, so the attitude filter's
+        #   short nose-up lean when the gallop accelerates on flat ground never levels (flat ground as without the block)
+        self.lv_slope = bool(level_in_slope)
+        for b in ("shold", "rmem"):
+            self.register_buffer(b, torch.zeros(1))
+        self.need_phi = slope_on_deg < 90.0 or level_lo_deg < 90.0
+        self.sl_on = math.sin(math.radians(slope_on_deg)) if slope_on_deg < 90.0 else 2.0
+        self.sl_off = math.sin(math.radians(slope_off_deg))
+        self.sl_non, self.sl_noff = int(round(slope_on_s / DT)), int(round(slope_off_s / DT))
+        self.sl_vmin, self.sl_a = slope_vmin, DT / max(slope_tau_s, DT)
+        for b in ("slope", "scnt", "spf"):
+            self.register_buffer(b, torch.zeros(1))
+        self.register_buffer("q0", torch.tensor([0.0, 0.65, -1.44, 0.0] * 2 + [0.0, 0.87, -1.37528, 0.0] * 2))
+        self.register_buffer("hx", torch.tensor([0.2235, 0.2235, -0.2235, -0.2235]))
+        self.q0l = [0.0, 0.65, -1.44, 0.0] * 2 + [0.0, 0.87, -1.37528, 0.0] * 2   # q0 / hx as Python floats (no tensor ops)
+        self.hxl = [0.2235, 0.2235, -0.2235, -0.2235]
+        # turn in place: |yaw cmd| >= turn_wz at |vx cmd| < turn_vx -> gallop, whose yaw command is raised by an integral of the
+        # gyro's yaw-rate error (gain turn_ki, command capped at +-turn_max); released below turn_wz/2 or at |vx| >= turn_vx + 0.5
+        self.turn_wz, self.turn_vx, self.turn_ki, self.turn_max = turn_wz, turn_vx, turn_ki, turn_max
+        self.register_buffer("turn", torch.zeros(1))
+        self.register_buffer("ti", torch.zeros(1))
+        self.turn_hold = int(round(turn_hold_s / 0.02))   # the turn condition must hold this long before the gallop takes over
+        self.register_buffer("tcnt", torch.zeros(1))
         self.outer, self.mid = outer, mid
         self.cmd, self.pose0 = CMD, POSE
         self.lo_up, self.lo_dn, self.hi_up, self.hi_dn = lo_up, lo_dn, hi_up, hi_dn
@@ -442,15 +814,115 @@ class SpeedBands(nn.Module):
             self.register_buffer(b, torch.zeros(1))
 
     def forward(self, obs: torch.Tensor) -> torch.Tensor:
-        a_o = self.outer(obs)
-        a_m = self.mid(obs)
-        c = float(obs[0, self.cmd].item())
-        first = backfilled(obs) or float(self.started.item()) == 0.0
-        s = c if first else max(c, float(self.s.item()) - self.dv)
+        xl = torch.jit.annotate(List[float], obs[0].tolist())
+        st = torch.jit.annotate(List[float], torch.cat([self.started, self.turn, self.ti, self.s, self.spf, self.shold,
+                                                         self.rmem, self.slope, self.scnt]).tolist())
+        c = xl[self.cmd]
+        first = _const_frames(xl, 54, 6, 16) or st[0] == 0.0
+        wzc = xl[self.cmd + 2]
+        mid_obs = obs
+        tmod = False
+        if st[1] > 0.0 and self.turn_ki > 0.0 and not first:
+            tmod = True
+            lim = self.turn_max / self.turn_ki
+            ti = min(max(st[2] + 0.02 * (wzc - xl[35] / 0.25), -lim), lim)   # DT, newest gyro z (ANG + 2), ANG_SCALE
+            self.ti.fill_(ti)
+            mid_obs = obs.clone()
+            mid_obs[0, 2:18:3] = (obs[0, 2:18:3] + self.turn_ki * ti).clamp(-self.turn_max, self.turn_max)
+        else:
+            self.ti.fill_(0.0)
+        s = c if first else max(c, st[3] - self.dv)
         self.s.fill_(s)
         self.started.fill_(1.0)
-        pose_on = bool(torch.max(torch.abs(obs[0, self.pose0:self.pose0 + 3])) > 1e-3)
-        if pose_on or c < 0.0 or s >= self.hi_up:
+        pose_on = max(abs(xl[self.pose0]), abs(xl[self.pose0 + 1]), abs(xl[self.pose0 + 2])) > 1e-3
+        wz = abs(wzc)
+        if first:
+            self.turn.fill_(0.0); self.tcnt.fill_(0.0)
+        phi = 0.0
+        shold = st[5]
+        rmem = st[6]
+        if self.need_phi:
+            sx = 0.0
+            sz = 0.0
+            zn = [0.0, 0.0, 0.0, 0.0]
+            for l in range(4):
+                t1 = self.q0l[4 * l + 1] + xl[134 + 4 * l + 1]
+                t12 = t1 + self.q0l[4 * l + 2] + xl[134 + 4 * l + 2]
+                sg = 1.0 if l < 2 else -1.0
+                zl = -0.25 * math.cos(t1) - 0.22088 * math.cos(t12)
+                zn[l] = zl
+                sx += sg * (self.hxl[l] - 0.25 * math.sin(t1) - 0.22088 * math.sin(t12))
+                sz += sg * zl
+            rel = math.atan2(sz * 0.5, sx * 0.5)
+            body = math.asin(max(-1.0, min(1.0, -xl[51])))   # newest gravity x = -sin(nose-up pitch)
+            raw = body + rel
+            phi = raw if first else st[4] + self.sl_a * (raw - st[4])
+            self.spf.fill_(phi)
+            if self.riser_on:
+                zo = [0.0, 0.0, 0.0, 0.0]                         # oldest joint frame, 0.1 s before the newest
+                for l in range(4):
+                    t1 = self.q0l[4 * l + 1] + xl[54 + 4 * l + 1]
+                    zo[l] = -0.25 * math.cos(t1) - 0.22088 * math.cos(t1 + self.q0l[4 * l + 2] + xl[54 + 4 * l + 2])
+                mn = (zn[0] + zn[1] + zn[2] + zn[3]) * 0.25
+                mo = (zo[0] + zo[1] + zo[2] + zo[3]) * 0.25
+                dz = 0.0
+                for l in range(4):
+                    dz = max(dz, abs((zn[l] - mn) - (zo[l] - mo)))
+                if first:
+                    shold = 0.0
+                    rmem = 0.0
+                elif dz > self.riser:
+                    shold = float(self.riser_n)
+                    rmem = float(self.riser_mem)
+                else:
+                    shold = max(0.0, shold - 1.0)
+                    rmem = max(0.0, rmem - 1.0)
+                self.shold.fill_(shold)
+                self.rmem.fill_(rmem)
+        smooth = (not self.riser_on) or shold == 0.0
+        slope = st[7]
+        if self.sl_on <= 1.0:
+            pf = math.sin(phi)
+            scnt = st[8]
+            if first or pose_on or c < self.sl_vmin:
+                slope = 0.0
+                scnt = 0.0
+            elif slope == 0.0:
+                rolling = self.sl_wmin <= 0.0 or (self.riser_mem > 0 and rmem == 0.0)
+                if not rolling:
+                    wsum = 0.0
+                    for k in range(24):
+                        wsum += xl[153 + 4 * k]
+                    rolling = wsum / 24.0 >= self.sl_wmin
+                scnt = scnt + 1.0 if (pf > self.sl_on and smooth and rolling) else 0.0
+                if scnt >= float(self.sl_non):
+                    slope = 1.0
+                    scnt = 0.0
+            else:
+                scnt = scnt + 1.0 if pf < self.sl_off else 0.0
+                if scnt >= float(self.sl_noff):
+                    slope = 0.0
+                    scnt = 0.0
+            self.slope.fill_(slope)
+            self.scnt.fill_(scnt)
+        capm = self.sl_cmax < 90.0 and slope > 0.0 and s > self.sl_cmax and not pose_on
+        if capm:
+            s = self.sl_cmax                              # local only: self.s keeps the commanded decel state
+        if wz >= self.turn_wz and abs(c) < self.turn_vx:
+            self.tcnt.add_(1.0)
+            if float(self.tcnt.item()) > float(self.turn_hold):
+                self.turn.fill_(1.0)
+        else:
+            self.tcnt.fill_(0.0)
+            if wz < 0.5 * self.turn_wz or abs(c) >= self.turn_vx + 0.5:
+                self.turn.fill_(0.0)
+        if pose_on or s >= self.hi_up:
+            self.sel.fill_(0.0)
+        elif float(self.turn.item()) > 0.0 and s < self.lo_up:
+            self.sel.fill_(1.0)
+        elif slope > 0.0 and s < self.lo_up:
+            self.sel.fill_(1.0)
+        elif c < 0.0:
             self.sel.fill_(0.0)
         elif s < self.lo_dn:
             self.sel.fill_(0.0)
@@ -462,11 +934,39 @@ class SpeedBands(nn.Module):
             self.w.copy_(self.sel)
         else:
             self.w.copy_((self.w + (self.sel - self.w).clamp(-self.fade, self.fade)).clamp(0.0, 1.0))
+        lv_ok = (not self.lv_slope) or slope > 0.0
+        if self.lv_lo < 1.5 and phi > self.lv_lo and s < self.lv_vmax + 0.5 and lv_ok:   # uphill only: downhill the nets' level posture brakes better
+            k = min(1.0, (phi - self.lv_lo) / max(self.lv_hi - self.lv_lo, 1e-6))
+            kv = min(1.0, max(0.0, (self.lv_vmax + 0.5 - s) / 0.5))
+            f = phi * k * k * (3.0 - 2.0 * k) * kv
+            cf, sf = math.cos(f), math.sin(f)
+            obs = obs.clone()
+            gx, gz = obs[0, 36:54:3].clone(), obs[0, 38:54:3].clone()   # frames x,y,z interleaved, oldest first
+            obs[0, 36:54:3] = gx * cf - gz * sf
+            obs[0, 38:54:3] = gz * cf + gx * sf
+            if tmod:
+                mid_obs = mid_obs.clone()
+                mid_obs[0, 36:54] = obs[0, 36:54]
+            else:
+                mid_obs = obs
+        if capm:
+            mid_obs = mid_obs.clone()
+            mid_obs[0, 0:18:3] = mid_obs[0, 0:18:3].clamp(max=self.sl_cmax)
+        if self.sl_cmin > 0.0 and slope > 0.0 and c < self.sl_cmin:
+            mid_obs = mid_obs.clone()
+            mid_obs[0, 0:18:3] = mid_obs[0, 0:18:3].clamp(min=self.sl_cmin)
+        wv = float(self.w.item())
+        self.outer.need.fill_(1.0 if wv < 1.0 else 0.0)   # the outer tree always runs; it only ticks nets whose output is unused
+        a_o = self.outer(obs)
+        if wv <= 0.0:                                     # gallop unused: filter tick only
+            self.mid.tick(mid_obs)
+            return a_o
+        a_m = self.mid(mid_obs)
         return (1.0 - self.w) * a_o + self.w * a_m
 
     @torch.jit.export
     def reset(self):
-        self.started.fill_(0.0)
+        self.started.fill_(0.0); self.slope.fill_(0.0); self.scnt.fill_(0.0); self.shold.fill_(0.0); self.rmem.fill_(0.0)
         self.outer.reset(); self.mid.reset()
 
 
@@ -479,7 +979,7 @@ class Unstick(nn.Module):
     escape = back up (inner tree, forward command back_v) for back_s, then charge (escape net, forward command
              charge_v) until the rim speed stays above free_v for free_s, or charge_s pass; then the inner tree again
              (0.1 s fade in, 0.2 s fade out). Sideways and turn commands are kept; only forward commands are replaced.
-    Both nets run every step, so their observation histories stay current."""
+    The escape net only ticks its heading filter while unused."""
 
     def __init__(self, inner, esc, stuck_v: float = 0.15, stuck_s: float = 2.0, back_v: float = -1.5,
                  back_s: float = 0.8, charge_v: float = 4.0, charge_s: float = 4.0, free_v: float = 1.2,
@@ -530,17 +1030,136 @@ class Unstick(nn.Module):
         oe = obs.clone()
         oe[:, 0:18:3] = self.charge_v
         a_in = self.inner(oi)
-        a_es = self.esc(oe)
         tgt = 1.0 if ph == 2.0 else 0.0
         w = float(self.w.item())
         w = min(w + self.fade * 2.0, tgt) if tgt > w else max(w - self.fade, tgt)
         self.w.fill_(w)
+        if w <= 0.0:   # escape net unused: filter tick only
+            self.esc.tick(oe)
+            return a_in
+        a_es = self.esc(oe)
         return (1.0 - w) * a_in + w * a_es
 
     @torch.jit.export
     def reset(self):
         self.slow.zero_(); self.phase.zero_(); self.t.zero_(); self.free.zero_(); self.w.zero_(); self.events.zero_()
         self.inner.reset(); self.esc.reset()
+
+
+class TiltFix(nn.Module):
+    """Learned tilt estimate in place of the IMU filter's. Every step the newest 60-value frame is rebuilt from the
+    term-major history and fed to the estimator, which keeps its last six estimates. The six projected-gravity frames
+    obs[36:54] become w * estimates + (1 - w) * incoming frames, w ramping from 0 at forward command gate_lo to 1 at
+    gate_hi, before the inner policy runs. On the first step after reset() the six slots start as the incoming gravity
+    frames; the estimator's own state starts at zero. The estimator runs every step, so its state is warm when w rises."""
+
+    def __init__(self, inner, est, gate_lo: float = 7.0, gate_hi: float = 7.5):
+        super().__init__()
+        self.inner, self.est = inner, est
+        self.gate_lo, self.gate_hi = float(gate_lo), float(gate_hi)
+        self.register_buffer("ring", torch.zeros(1, 18))
+        self.register_buffer("fresh", torch.ones(1))
+
+    def forward(self, obs: torch.Tensor) -> torch.Tensor:
+        o = torch.cat([obs[:, 15:18], obs[:, 33:36], obs[:, 51:54], obs[:, 134:150], obs[:, 230:246],
+                       obs[:, 326:342], obs[:, 357:360]], 1)
+        g = self.est(o)
+        if float(self.fresh.item()) > 0.5:
+            self.ring.copy_(obs[:, 36:54]); self.fresh.zero_()
+        self.ring.copy_(torch.cat([self.ring[:, 3:], g], 1))
+        w = min(max((float(obs[0, 15].item()) - self.gate_lo) / (self.gate_hi - self.gate_lo), 0.0), 1.0)
+        oi = obs.clone()
+        oi[:, 36:54] = w * self.ring + (1.0 - w) * obs[:, 36:54]
+        return self.inner(oi)
+
+    @torch.jit.export
+    def reset(self):
+        self.ring.zero_(); self.fresh.fill_(1.0)
+        self.est.reset(); self.inner.reset()
+
+
+class GyroCal(nn.Module):
+    """Standstill gyro-bias calibration. A real gyro reads a small rate at rest; the heading filters inside the networks
+    integrate it into a false heading error (the robust and sprint nets' filters, time constant 20 s, settle at 20 x the
+    bias). While the robot stands still (all commands within cmd_eps, no pose command, mean |leg joint velocity| of the
+    newest frame below still_jv rad/s, |gyro| below still_w rad/s) the bias is an exponential mean of the raw gyro with time
+    constant tau_s, preceded by an exact running mean over the first tau_s of standing (a single noisy first sample no
+    longer weighs 36 % after 1 s); otherwise it is held. The inner policy sees all six gyro frames
+    (obs[18:36], scale 0.25) minus the bias. The bias survives reset(): it belongs to the sensor, not to an episode."""
+
+    def __init__(self, inner, tau_s: float = 1.0, still_jv: float = 0.5, still_w: float = 0.3, cmd_eps: float = 0.05,
+                 odo_k: float = 0.0, odo_tau: float = 10.0, odo_vmax: float = 3.05, odo_jv: float = 1.5, odo_wmin: float = 3.0, odo_agree: float = 0.15,
+                 tilt_kp: float = 0.0, tilt_off_lo: float = 99.0, tilt_off_hi: float = 100.0):
+        super().__init__()
+        self.inner = inner
+        self.alpha = 0.02 / max(tau_s, 0.02)
+        self.odo_k, self.odo_a = float(odo_k), 0.02 / max(odo_tau, 0.02)
+        self.odo_vmax, self.odo_jv, self.odo_wmin, self.odo_agree = float(odo_vmax), float(odo_jv), float(odo_wmin), float(odo_agree)
+        self.register_buffer("wheels", torch.tensor([25 * 6 + 16 * 5 + i for i in (3, 7, 11, 15)], dtype=torch.long))
+        self.wheels_l = [25 * 6 + 16 * 5 + i for i in (3, 7, 11, 15)]
+        self.still_jv, self.still_w, self.cmd_eps = float(still_jv), float(still_w), float(cmd_eps)
+        jv_new = 25 * 6 + 16 * 5                       # newest joint-velocity frame in the term-major history
+        self.register_buffer("legs", torch.tensor([jv_new + i for i in range(16) if i % 4 != 3], dtype=torch.long))
+        self.legs_l = [jv_new + i for i in range(16) if i % 4 != 3]
+        self.register_buffer("bias", torch.zeros(1, 3))
+        self.register_buffer("n", torch.zeros(1))
+        # Tilt correction (30 Nov): a Mahony filter (gain tilt_kp, no integral term) fed a gyro with bias b settles with its
+        # estimated gravity rotated by b/kp: g_est = g + g x (b / kp). With the calibrated bias the block undoes it,
+        # g = g_est - g_est x e, e following b / kp with the filter's own time constant 1/kp. 0 = off.
+        self.tilt_kp = float(tilt_kp)
+        self.tilt_off_lo, self.tilt_off_hi = float(tilt_off_lo), float(tilt_off_hi)   # TiltFix band: its estimate is already bias-free
+        self.register_buffer("tilt_e", torch.zeros(1, 3))
+
+    def forward(self, obs: torch.Tensor) -> torch.Tensor:
+        xl = torch.jit.annotate(List[float], obs[0].tolist())   # scalar logic in Python floats (batch is 1)
+        cmd = max(abs(xl[15]), abs(xl[16]), abs(xl[17]))
+        pose = max(abs(xl[357]), abs(xl[358]), abs(xl[359]))
+        jsum = 0.0
+        for i in self.legs_l:
+            jsum += abs(xl[i])
+        jv = jsum / float(len(self.legs_l)) / 0.05
+        g0, g1, g2 = xl[33] / 0.25, xl[34] / 0.25, xl[35] / 0.25
+        still = cmd < self.cmd_eps and pose < 1e-3 and jv < self.still_jv and math.sqrt(g0 * g0 + g1 * g1 + g2 * g2) < self.still_w
+        bs = torch.jit.annotate(List[float], torch.cat([self.bias.reshape(3), self.n, self.tilt_e.reshape(3)]).tolist())
+        b0, b1, b2, n = bs[0], bs[1], bs[2], bs[3]
+        if still:
+            a = max(1.0 / (n + 1.0), self.alpha)   # running mean until n = 1/alpha, then the exponential mean
+            b0 = b0 + a * (g0 - b0)
+            b1 = b1 + a * (g1 - b1)
+            b2 = b2 + a * (g2 - b2)
+            self.bias.copy_(torch.tensor([[b0, b1, b2]]))
+            self.n.add_(1.0)
+        elif self.odo_k > 0.0:
+            # Rolling (slow-net band, legs still, all wheels turning forward): the wheels' left-right speed difference is a
+            # bias-free yaw rate, so the z bias follows gyro_z - wheel yaw rate with time constant odo_tau.
+            vx = xl[15]
+            w0, w1, w2, w3 = xl[self.wheels_l[0]] / 0.05, xl[self.wheels_l[1]] / 0.05, xl[self.wheels_l[2]] / 0.05, xl[self.wheels_l[3]] / 0.05
+            rolling = 0.3 < vx <= self.odo_vmax and pose < 1e-3 and jv < self.odo_jv and min(w0, w1, w2, w3) > self.odo_wmin
+            yf = 2.0 * self.odo_k * (w1 - w0)               # front-axle and rear-axle yaw rates; a slipping wheel
+            yr = 2.0 * self.odo_k * (w3 - w2)               # makes them disagree, and that step is skipped
+            if rolling and abs(yf - yr) < self.odo_agree:
+                yaw_w = 0.5 * (yf + yr)
+                b2 = b2 + self.odo_a * (g2 - yaw_w - b2)
+                self.bias.copy_(torch.tensor([[b0, b1, b2]]))
+        oi = obs.clone()
+        oi[:, 18:36].sub_(torch.tensor([0.25 * b0, 0.25 * b1, 0.25 * b2]).repeat(6))
+        if self.tilt_kp > 0.0:
+            c = min(0.02 * self.tilt_kp, 1.0)
+            t0 = bs[4] + c * (b0 / self.tilt_kp - bs[4])
+            t1 = bs[5] + c * (b1 / self.tilt_kp - bs[5])
+            t2 = bs[6] + c * (b2 / self.tilt_kp - bs[6])
+            te = torch.tensor([[t0, t1, t2]])
+            self.tilt_e.copy_(te)
+            gr = obs[:, 36:54].reshape(6, 3)
+            k = 1.0 - min(max((xl[15] - self.tilt_off_lo) / max(self.tilt_off_hi - self.tilt_off_lo, 1e-6), 0.0), 1.0)
+            gc = gr - k * torch.cross(gr, te.expand(6, 3), dim=1)
+            gc = gc / torch.linalg.vector_norm(gc, dim=1, keepdim=True).clamp(min=1e-6) * torch.linalg.vector_norm(gr, dim=1, keepdim=True)
+            oi[:, 36:54] = gc.reshape(1, 18)
+        return self.inner(oi)
+
+    @torch.jit.export
+    def reset(self):
+        self.inner.reset()
 
 
 class Clamp(nn.Module):
@@ -553,7 +1172,7 @@ class Clamp(nn.Module):
         braking side            the driving curve mirrored     wheels: wheel_cap x the simulator's straight-line law
     margin = (1 - cap) x plateau."""
 
-    def __init__(self, inner, c: Dict, cap: float = 1.0, wheel_cap: float = 1.0):
+    def __init__(self, inner, c: Dict, cap: float = 1.0, wheel_cap: float = 1.0, predict: float = 0.0):
         super().__init__()
         assert c["history_layout"] == "term_major_oldest_first" and c["num_obs_history"] == 360
         assert c["action_to_joint"] == list(range(16))
@@ -574,11 +1193,15 @@ class Clamp(nn.Module):
         self.register_buffer("bmargin", (1.0 - cap) * 38.71 * kn)
         self.jv_scale = float(c["joint_vel_scale"])
         self.wheel_cap = float(wheel_cap)
+        # predict > 0 (1 Dec): the window and the target bound use the joint speed extrapolated predict policy steps ahead from
+        # the newest two frames (5 ms action delay + 20 ms step = 1.25). Clamping at the newest observed speed starved an
+        # accelerating wheel: the bound kd (t - dq) shrinks as dq rises over the step, so it sat below the limit most of the step.
+        self.predict = float(predict)
 
     def window(self, dq: torch.Tensor):
         v = torch.maximum(torch.minimum(dq, self.vcorner), -self.vcorner)
-        hi_s = torch.minimum(self.sat * (1.0 - v / self.vnl), self.effort) - self.margin
-        lo_s = torch.maximum(self.sat * (-1.0 - v / self.vnl), -self.effort) + self.margin
+        hi_s = torch.minimum(self.sat * (1.0 - v / self.vnl), self.effort)     # wheels: wheel_cap alone sets the window (1 Dec;
+        lo_s = torch.maximum(self.sat * (-1.0 - v / self.vnl), -self.effort)    # cap's margin used to widen it too)
         hi_s = torch.where(self.legs, hi_s, self.wheel_cap * hi_s)
         lo_s = torch.where(self.legs, lo_s, self.wheel_cap * lo_s)
         w = torch.abs(dq) * self.kn
@@ -596,6 +1219,9 @@ class Clamp(nn.Module):
         self.hist.copy_(torch.cat([self.hist[1:], torch.clamp(a[0:1], -100.0, 100.0)], 0))
         q = self.default + obs[:, 134:150]
         dq = obs[:, 230:246] / self.jv_scale
+        if self.predict > 0.0:
+            dq = torch.where(self.legs, dq, dq + self.predict * (dq - obs[:, 214:230] / self.jv_scale))   # wheels only: leg speeds
+            # swing too sharply within a gait cycle for a straight-line extrapolation (all-joint prediction: 8.4 -> 4.6 m/s)
         lo, hi = self.window(dq)
         t = torch.where(self.is_pos, self.default + a * self.scale, a * self.scale)
         t = torch.maximum(torch.minimum(t, self.thi), self.tlo)
@@ -610,4 +1236,149 @@ class Clamp(nn.Module):
     @torch.jit.export
     def reset(self):
         self.hist.zero_()
+        self.inner.reset()
+
+
+class HeadHold(nn.Module):
+    """Heading and lateral hold (1 Dec). While driving forward (command above v_on) with no sideways or turn command, the
+    block integrates the heading error psi = integral of (Euler yaw rate - 0) and a lateral estimate y = integral of
+    v_cmd sin(psi), and adds u = -k_psi psi - k_y y (clipped to +-u_max rad/s) to the turn command in all six frames.
+    The gallop and Stride nets carry their own heading filters, but those leak (a 20 s or shorter time constant), so a
+    slow heading wander is forgotten and the robot keeps the new heading; this loop has no leak. A sideways or turn
+    command, a stop or an episode start resets it. Euler yaw rate (sin(roll) w_y + cos(roll) w_z) / cos(pitch) from the
+    newest gyro and gravity frames, because the gait rocks in pitch and roll together."""
+
+    def __init__(self, inner, v_on: float = 0.5, k_psi: float = 1.5, k_y: float = 0.05, u_max: float = 0.6, cmd_eps: float = 0.05,
+                 euler: float = 1.0, euler_hi: float = -1.0, hi_v: float = 6.5, hi_scale: float = 1.0,
+                 slip_v: List[float] = [0.0, 1.0], slip_deg: List[float] = [0.0, 0.0],
+                 dist_on: bool = False, dist_roll_deg: float = 13.0, dist_wx: float = 4.5, dist_wz: float = 0.8,
+                 dist_hold_s: float = 1.0, dist_ramp_s: float = 1.0, dist_reset: bool = False):
+        super().__init__()
+        self.inner = inner
+        # Disturbance gate (1 Dec, arena: the hold's corrections during shoves and recovery doubled self-collisions). Disturbed =
+        # roll above dist_roll_deg (from gravity), |roll rate| above dist_wx, or |yaw rate - commanded turn| above dist_wz rad/s
+        # (clean running up to 7 m/s: roll <= 9.3 deg, roll rate <= 3.3, yaw rate <= 0.56). While disturbed the hold's output is
+        # zero; it returns after dist_hold_s calm, ramping in over dist_ramp_s. dist_reset: also forget the heading and sideways
+        # estimates (keep the new heading) instead of steering back after the disturbance.
+        self.dist_on, self.dist_reset = bool(dist_on), bool(dist_reset)
+        self.d_g = math.sin(math.radians(float(dist_roll_deg))); self.d_wx, self.d_wz = float(dist_wx), float(dist_wz)
+        self.d_hold = int(round(float(dist_hold_s) / 0.02)); self.d_up = 0.02 / max(float(dist_ramp_s), 0.02)
+        self.register_buffer("gw", torch.ones(1))
+        self.register_buffer("gcnt", torch.zeros(1))
+        self.register_buffer("u_last", torch.zeros(1))
+        # Slip compensation (1 Dec): the gallop's measured mean sideslip angle (course - heading) versus forward command,
+        # interpolated in (slip_v, slip_deg). The loop aims the heading at -slip and integrates the sideways estimate along
+        # the course (heading + slip), so a systematic slide is steered out instead of accumulating.
+        self.slip_v = [float(v) for v in slip_v]; self.slip_r = [float(d) * 0.0174533 for d in slip_deg]
+        self.hi_scale = float(hi_scale)   # gain multiplier above hi_v (Stride band; its nets hold heading themselves); 0 = off there
+        self.euler_hi, self.hi_v = float(euler_hi), float(hi_v)   # euler_hi >= 0: that blend above hi_v (Stride band)
+        self.euler = float(euler)   # 1: Euler yaw rate; 0: body-z gyro (1 Dec replay: body z follows the true yaw better at 9 m/s)
+        self.v_on, self.k_psi, self.k_y, self.u_max, self.cmd_eps = float(v_on), float(k_psi), float(k_y), float(u_max), float(cmd_eps)
+        self.register_buffer("psi", torch.zeros(1))
+        self.register_buffer("y", torch.zeros(1))
+
+    def forward(self, obs: torch.Tensor) -> torch.Tensor:
+        vx = float(obs[0, 15].item())
+        side = max(abs(float(obs[0, 16].item())), abs(float(obs[0, 17].item())), float(obs[0, 357:360].abs().max().item()))
+        if backfilled(obs) or vx < self.v_on or side > self.cmd_eps or not bool(torch.isfinite(obs[0, 15:18]).all()):
+            self.psi.zero_(); self.y.zero_(); self.gw.fill_(1.0); self.gcnt.zero_(); self.u_last.zero_()
+            return self.inner(obs)
+        w = obs[0, 33:36] / 0.25
+        g = obs[0, 51:54]
+        if self.dist_on:
+            dist = abs(float(g[1].item())) > self.d_g or abs(float(w[0].item())) > self.d_wx or \
+                abs(float(w[2].item()) - float(self.u_last.item())) > self.d_wz
+            if dist:
+                self.gw.zero_(); self.gcnt.fill_(float(self.d_hold))
+                if self.dist_reset:
+                    self.psi.zero_(); self.y.zero_()
+            elif float(self.gcnt.item()) > 0.0:
+                self.gcnt.sub_(1.0)
+            else:
+                self.gw.add_(self.d_up).clamp_(max=1.0)
+        rate = -(w[1] * g[1] + w[2] * g[2]) / (g[1] * g[1] + g[2] * g[2]).clamp(min=0.25)
+        e = self.euler_hi if (self.euler_hi >= 0.0 and vx > self.hi_v) else self.euler
+        rate = w[2] + e * (rate - w[2])
+        self.psi.add_(0.02 * rate)
+        sl = self.slip(vx)
+        self.y.add_(0.02 * vx * torch.sin(self.psi + sl))
+        sc = self.hi_scale if vx > self.hi_v else 1.0
+        if sc <= 0.0:
+            self.psi.zero_(); self.y.zero_()
+            return self.inner(obs)
+        u = (sc * (-self.k_psi * (self.psi + sl) - self.k_y * self.y)).clamp(-self.u_max, self.u_max)
+        if self.dist_on:
+            if self.dist_reset and float(self.gcnt.item()) > 0.0:
+                self.psi.zero_(); self.y.zero_()   # keep forgetting through the calm hold; the ramp starts from the new heading
+            u = u * self.gw
+            self.u_last.copy_(u.reshape(1))
+        o = obs.clone()
+        o[0, 2:18:3] = obs[0, 2:18:3] + u
+        return self.inner(o)
+
+    def slip(self, v: float) -> float:
+        n = len(self.slip_v)
+        if v <= self.slip_v[0]:
+            return self.slip_r[0]
+        for i in range(1, n):
+            if v <= self.slip_v[i]:
+                a = (v - self.slip_v[i - 1]) / max(self.slip_v[i] - self.slip_v[i - 1], 1e-6)
+                return self.slip_r[i - 1] + a * (self.slip_r[i] - self.slip_r[i - 1])
+        return self.slip_r[n - 1]
+
+    @torch.jit.export
+    def reset(self):
+        self.psi.zero_(); self.y.zero_(); self.gw.fill_(1.0); self.gcnt.zero_(); self.u_last.zero_()
+        self.inner.reset()
+
+
+class RiseRamp(nn.Module):
+    """Speed-up ramp on the forward command: a rising command reaches the inner policy at <= rate_lo m/s^2 up to
+    hold_v, stays at hold_v for hold_s (the slow net settles at hold_v before the gallop's band starts just above it),
+    then rises at <= rate_hi m/s^2 to the real command. Falls, reverse and out-of-range commands pass unchanged
+    (BrakeRamp shapes brakes). The episode starts from 0, so a command already set at the first step is ramped too."""
+
+    def __init__(self, inner, vx_lo: float, vx_hi: float, rate_lo: float = 2.5, hold_v: float = 3.0,
+                 hold_s: float = 0.5, rate_hi: float = 4.0):
+        super().__init__()
+        self.inner = inner
+        self.H = H
+        self.up_lo, self.up_hi, self.hold_v, self.hold_n = rate_lo * DT, rate_hi * DT, hold_v, int(round(hold_s / DT))
+        self.vlo, self.vhi = vx_lo, vx_hi
+        self.register_buffer("hist", torch.zeros(H))
+        self.register_buffer("held", torch.zeros(1))
+        self.register_buffer("started", torch.zeros(1))
+
+    def forward(self, obs: torch.Tensor) -> torch.Tensor:
+        raw = obs[0, 0:3 * self.H:3]
+        c = float(raw[-1].item())
+        finite = bool(torch.isfinite(raw).all()) and self.vlo <= c <= self.vhi
+        if not finite:
+            self.started.fill_(0.0)
+            return self.inner(obs)
+        if backfilled(obs) or float(self.started.item()) == 0.0:
+            self.hist.copy_(torch.clamp(raw, max=0.0)); self.held.zero_(); self.started.fill_(1.0)
+        prev = float(self.hist[-1].item())
+        if c <= prev:
+            s = c
+        elif prev < self.hold_v:
+            s = min(c, prev + self.up_lo, self.hold_v)
+        elif float(self.held.item()) < self.hold_n:
+            s = prev
+        else:
+            s = min(c, prev + self.up_hi)
+        if s >= self.hold_v - 1e-6 and c > self.hold_v:
+            self.held.add_(1.0)
+        elif s < self.hold_v - 1e-6:
+            self.held.zero_()
+        self.hist.copy_(torch.cat([self.hist[1:], torch.full_like(self.hist[:1], s)]))
+        if bool(torch.equal(self.hist, raw)):
+            return self.inner(obs)
+        o = obs.clone()
+        o[0, 0:3 * self.H:3] = self.hist
+        return self.inner(o)
+
+    @torch.jit.export
+    def reset(self):
+        self.started.fill_(0.0); self.held.zero_()
         self.inner.reset()

@@ -1,0 +1,17 @@
+884 episodes, 906020 steps
+val Mahony mean 4.61 max 26.91 | est mean 4.61 p99 18.30 max 26.91 (untrained)
+it 0 loss 0.00664 | val Mahony mean 4.61 max 26.91 | est mean 4.50 p99 17.37 max 25.19
+it 500 loss 0.00053 | val Mahony mean 4.61 max 26.91 | est mean 1.96 p99 6.74 max 12.80
+it 1000 loss 0.00031 | val Mahony mean 4.61 max 26.91 | est mean 1.61 p99 5.41 max 13.34
+it 1500 loss 0.00026 | val Mahony mean 4.61 max 26.91 | est mean 1.43 p99 5.01 max 12.27
+it 2000 loss 0.00028 | val Mahony mean 4.61 max 26.91 | est mean 1.38 p99 4.80 max 12.12
+it 2500 loss 0.00019 | val Mahony mean 4.61 max 26.91 | est mean 1.35 p99 4.77 max 10.75
+it 3000 loss 0.00018 | val Mahony mean 4.61 max 26.91 | est mean 1.28 p99 4.67 max 9.96
+it 3500 loss 0.00015 | val Mahony mean 4.61 max 26.91 | est mean 1.25 p99 4.62 max 9.97
+it 4000 loss 0.00014 | val Mahony mean 4.61 max 26.91 | est mean 1.21 p99 4.57 max 9.85
+it 4500 loss 0.00011 | val Mahony mean 4.61 max 26.91 | est mean 1.20 p99 4.50 max 9.79
+it 5000 loss 0.00014 | val Mahony mean 4.61 max 26.91 | est mean 1.18 p99 4.49 max 9.66
+it 5500 loss 0.00013 | val Mahony mean 4.61 max 26.91 | est mean 1.17 p99 4.46 max 9.38
+it 6000 loss 0.00012 | val Mahony mean 4.61 max 26.91 | est mean 1.17 p99 4.47 max 9.43
+saved est/e1.pt
+HOLD flat dash: Mahony mean 11.70 max 22.01 | est mean 0.89 p99 2.06 max 2.34

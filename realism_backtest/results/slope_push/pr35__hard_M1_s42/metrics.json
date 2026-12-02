@@ -1,0 +1,219 @@
+{
+  "action_quality": {
+    "component_mean_0_100": {
+      "actuator_headroom": 99.03109878276068,
+      "smoothness": 67.73226009923509,
+      "stability": 89.40780498144888,
+      "tracking": 60.32776455441146
+    },
+    "formula": "safety_gate * (0.50*tracking + 0.25*stability + 0.10*smoothness + 0.15*actuator_headroom)",
+    "grade_counts": {
+      "good": 11751,
+      "poor": 7018,
+      "watch": 9421
+    },
+    "grades": {
+      "good_min": 80.0,
+      "watch_min": 60.0
+    },
+    "interpretation": "Outcome observed at the next policy tick; diagnostic association, not causal credit for an individual action.",
+    "mean_score_0_100": 74.14372434990555,
+    "n_invalid": 0,
+    "n_scored": 28190,
+    "n_unobserved": 54,
+    "name": "Policy action outcome diagnostic (0-100)",
+    "weights": {
+      "actuator_headroom": 0.15,
+      "smoothness": 0.1,
+      "stability": 0.25,
+      "tracking": 0.5
+    }
+  },
+  "cases_completed": 54,
+  "cases_failed": 0,
+  "cases_total": 54,
+  "categories": {
+    "speed_terrain": {
+      "cot_abs": {
+        "max": 4.418826278711651,
+        "mean": 0.8992338868725638,
+        "median": 0.6839634701406713,
+        "min": 0.13444434454716075,
+        "n": 27,
+        "p05": 0.29242506302354515,
+        "p95": 2.204203559387195
+      },
+      "n": 54,
+      "success_rate": 0.24074074074074073,
+      "sustained_forward_2s_mps": {
+        "max": 12.403966518173139,
+        "mean": 1.7839742691498741,
+        "median": 0.5202599128524209,
+        "min": 0.0,
+        "n": 54,
+        "p05": 0.0,
+        "p95": 5.518862775059934
+      }
+    }
+  },
+  "command_envelope_status_counts": {
+    "within_deploy_range": 54
+  },
+  "fall_count": 2,
+  "fall_rate": 0.037037037037037035,
+  "fall_rate_95ci": [
+    0.010216153585413057,
+    0.12535409343403314
+  ],
+  "mission_failure_reason_counts": {
+    "excessive_standing_drift": 11,
+    "insufficient_progress": 11,
+    "safety:self_collision": 1,
+    "safety:tilt_over_70_deg": 2,
+    "tracking_tolerance_exceeded": 36
+  },
+  "mission_success_95ci": [
+    0.14644154703850742,
+    0.36947779129238245
+  ],
+  "mission_success_rate": 0.24074074074074073,
+  "mode": "nominal",
+  "safety_failure_reason_counts": {
+    "self_collision": 1,
+    "tilt_over_70_deg": 2
+  },
+  "safety_pass_rate": 0.9444444444444444,
+  "statistics": {
+    "achieved_vx_mean": {
+      "max": 9.010236209618549,
+      "mean": 1.3956118564844526,
+      "median": 0.39421973722424203,
+      "min": -4.499678904476265,
+      "n": 54,
+      "p05": -0.10739818229474557,
+      "p95": 4.868760324417298
+    },
+    "action_score_mean_0_100": {
+      "max": 97.42595969400635,
+      "mean": 74.60962783536567,
+      "median": 73.26696051829157,
+      "min": 37.493666261673894,
+      "n": 54,
+      "p05": 42.76782515157775,
+      "p95": 96.58552362709362
+    },
+    "action_score_p10_0_100": {
+      "max": 93.87637084366044,
+      "mean": 66.23166773207755,
+      "median": 63.74305061504537,
+      "min": 32.3914377536669,
+      "n": 54,
+      "p05": 35.65980935373639,
+      "p95": 92.21375100538721
+    },
+    "cot_abs": {
+      "max": 4.418826278711651,
+      "mean": 0.8992338868725638,
+      "median": 0.6839634701406713,
+      "min": 0.13444434454716075,
+      "n": 27,
+      "p05": 0.29242506302354515,
+      "p95": 2.204203559387195
+    },
+    "cot_positive": {
+      "max": 3.359854143015406,
+      "mean": 0.6652313256131435,
+      "median": 0.4292803133870405,
+      "min": 0.058399508802233775,
+      "n": 27,
+      "p05": 0.11377407444856329,
+      "p95": 1.7353900024310498
+    },
+    "cot_signed": {
+      "max": 2.300882007319184,
+      "mean": 0.43122876435372487,
+      "median": 0.2182081880306548,
+      "min": -0.07214692942003971,
+      "n": 27,
+      "p05": -0.06487691412641913,
+      "p95": 1.266576445474903
+    },
+    "energy_J": {
+      "max": 14954.750832134045,
+      "mean": 2693.5682354793225,
+      "median": 907.6329778195641,
+      "min": 35.15545395097653,
+      "n": 54,
+      "p05": 43.69957703253567,
+      "p95": 8264.644527641589
+    },
+    "finish_100m_s": null,
+    "finish_cot_abs": null,
+    "finish_cot_signed": null,
+    "max_command_overspeed_mps": {
+      "max": 10.2259227913111,
+      "mean": 0.6441313570183987,
+      "median": 0.0,
+      "min": 0.0,
+      "n": 54,
+      "p05": 0.0,
+      "p95": 2.6353665695635207
+    },
+    "max_sustained_forward_2s_mps": {
+      "max": 12.403966518173139,
+      "mean": 1.7839742691498741,
+      "median": 0.5202599128524209,
+      "min": 0.0,
+      "n": 54,
+      "p05": 0.0,
+      "p95": 5.518862775059934
+    },
+    "mean_vx_body_mps": {
+      "max": 9.019962472993766,
+      "mean": 1.39734919980846,
+      "median": 0.3945989845590627,
+      "min": -4.507232969802568,
+      "n": 54,
+      "p05": -0.10743527476880008,
+      "p95": 4.87345163527142
+    },
+    "pitch_abs_max": {
+      "max": 1.1399556235027573,
+      "mean": 0.26143684633570846,
+      "median": 0.19370049485867447,
+      "min": 0.013113792150155415,
+      "n": 54,
+      "p05": 0.017408269204694574,
+      "p95": 0.689982864541239
+    },
+    "saturated_frac_worst_joint": {
+      "max": 0.4275,
+      "mean": 0.062102658423781286,
+      "median": 0.002,
+      "min": 0.0,
+      "n": 54,
+      "p05": 0.0,
+      "p95": 0.31489583333333304
+    },
+    "time_to_80pct_command_s": {
+      "max": 3.8660000000004584,
+      "mean": 0.9925652173912802,
+      "median": 0.8129999999999659,
+      "min": 0.1570000000000001,
+      "n": 23,
+      "p05": 0.18205000000000013,
+      "p95": 1.8040999999998568
+    },
+    "vx_err_rms": {
+      "max": 6.471757991023875,
+      "mean": 0.9381169704714651,
+      "median": 0.5133535525269586,
+      "min": 0.02604359659334312,
+      "n": 54,
+      "p05": 0.028686993961227102,
+      "p95": 3.4631975411724425
+    }
+  },
+  "terrain_families": {},
+  "terrain_gate_min_pass_rate": 0.9
+}

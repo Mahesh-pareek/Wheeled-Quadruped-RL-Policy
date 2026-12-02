@@ -1,0 +1,432 @@
+{
+  "name": "DHAV-1W outdoor terrain stress tune",
+  "schema_version": 3,
+  "split": "tune",
+  "tier": "stress",
+  "terrain_gate_min_pass_rate": 0.9,
+  "notes": "Tune and holdout use distinct scene seeds. Surface contact parameters are engineering assumptions. Sand and mud are compliant-contact proxies and do not model granular sinkage, soil shear failure, water flow, or vegetation deformation.",
+  "scenarios": [
+    {
+      "id": "tune_loaded_low_grip_gravel",
+      "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_surface_gravel_s49.xml",
+      "category": "stress",
+      "terrain_family": "gravel",
+      "surface_types": [
+        "gravel"
+      ],
+      "cmd_vel": [
+        1.2,
+        0,
+        0
+      ],
+      "duration_s": 9.0,
+      "payload_kg": 5.0,
+      "payload_com_x": 0.0,
+      "payload_com_y": 0.0,
+      "payload_com_z": 0.1,
+      "spawn_x": 0.0,
+      "friction_scale": 0.7,
+      "actuator_scale": 1.0,
+      "sim_timestep": 0.005,
+      "terminate_on_safety": true,
+      "randomize": {
+        "payload_kg": [
+          0.0,
+          5.0
+        ],
+        "payload_com_x": [
+          -0.07,
+          0.07
+        ],
+        "payload_com_y": [
+          -0.07,
+          0.07
+        ],
+        "payload_com_z": [
+          0.1,
+          0.24
+        ],
+        "friction_scale": [
+          0.8,
+          1.2
+        ],
+        "actuator_scale": [
+          0.85,
+          1.0
+        ],
+        "sensor_std": {
+          "base_ang_vel": [
+            0.0,
+            0.02
+          ],
+          "joint_vel_rel": [
+            0.0,
+            0.08
+          ]
+        },
+        "sensor_bias": {
+          "joint_pos_rel": [
+            -0.005,
+            0.005
+          ]
+        }
+      },
+      "terrain_profile_evidence": [
+        "engineering_proxy_uncalibrated"
+      ]
+    },
+    {
+      "id": "tune_loaded_low_grip_sand",
+      "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_surface_sand_s49.xml",
+      "category": "stress",
+      "terrain_family": "sand",
+      "surface_types": [
+        "sand"
+      ],
+      "cmd_vel": [
+        1.2,
+        0,
+        0
+      ],
+      "duration_s": 9.0,
+      "payload_kg": 5.0,
+      "payload_com_x": 0.0,
+      "payload_com_y": 0.0,
+      "payload_com_z": 0.1,
+      "spawn_x": 0.0,
+      "friction_scale": 0.7,
+      "actuator_scale": 1.0,
+      "sim_timestep": 0.005,
+      "terminate_on_safety": true,
+      "randomize": {
+        "payload_kg": [
+          0.0,
+          5.0
+        ],
+        "payload_com_x": [
+          -0.07,
+          0.07
+        ],
+        "payload_com_y": [
+          -0.07,
+          0.07
+        ],
+        "payload_com_z": [
+          0.1,
+          0.24
+        ],
+        "friction_scale": [
+          0.8,
+          1.2
+        ],
+        "actuator_scale": [
+          0.85,
+          1.0
+        ],
+        "sensor_std": {
+          "base_ang_vel": [
+            0.0,
+            0.02
+          ],
+          "joint_vel_rel": [
+            0.0,
+            0.08
+          ]
+        },
+        "sensor_bias": {
+          "joint_pos_rel": [
+            -0.005,
+            0.005
+          ]
+        }
+      },
+      "terrain_profile_evidence": [
+        "engineering_proxy_uncalibrated_no_granular_sinkage"
+      ]
+    },
+    {
+      "id": "tune_loaded_low_grip_mud",
+      "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_surface_mud_s49.xml",
+      "category": "stress",
+      "terrain_family": "mud",
+      "surface_types": [
+        "mud"
+      ],
+      "cmd_vel": [
+        1.2,
+        0,
+        0
+      ],
+      "duration_s": 9.0,
+      "payload_kg": 5.0,
+      "payload_com_x": 0.0,
+      "payload_com_y": 0.0,
+      "payload_com_z": 0.1,
+      "spawn_x": 0.0,
+      "friction_scale": 0.7,
+      "actuator_scale": 1.0,
+      "sim_timestep": 0.005,
+      "terminate_on_safety": true,
+      "randomize": {
+        "payload_kg": [
+          0.0,
+          5.0
+        ],
+        "payload_com_x": [
+          -0.07,
+          0.07
+        ],
+        "payload_com_y": [
+          -0.07,
+          0.07
+        ],
+        "payload_com_z": [
+          0.1,
+          0.24
+        ],
+        "friction_scale": [
+          0.8,
+          1.2
+        ],
+        "actuator_scale": [
+          0.85,
+          1.0
+        ],
+        "sensor_std": {
+          "base_ang_vel": [
+            0.0,
+            0.02
+          ],
+          "joint_vel_rel": [
+            0.0,
+            0.08
+          ]
+        },
+        "sensor_bias": {
+          "joint_pos_rel": [
+            -0.005,
+            0.005
+          ]
+        }
+      },
+      "terrain_profile_evidence": [
+        "engineering_proxy_uncalibrated_no_shear_failure"
+      ]
+    },
+    {
+      "id": "tune_loaded_low_grip_wet_grass",
+      "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_surface_wet_grass_s49.xml",
+      "category": "stress",
+      "terrain_family": "wet_grass",
+      "surface_types": [
+        "wet_grass"
+      ],
+      "cmd_vel": [
+        1.2,
+        0,
+        0
+      ],
+      "duration_s": 9.0,
+      "payload_kg": 5.0,
+      "payload_com_x": 0.0,
+      "payload_com_y": 0.0,
+      "payload_com_z": 0.1,
+      "spawn_x": 0.0,
+      "friction_scale": 0.7,
+      "actuator_scale": 1.0,
+      "sim_timestep": 0.005,
+      "terminate_on_safety": true,
+      "randomize": {
+        "payload_kg": [
+          0.0,
+          5.0
+        ],
+        "payload_com_x": [
+          -0.07,
+          0.07
+        ],
+        "payload_com_y": [
+          -0.07,
+          0.07
+        ],
+        "payload_com_z": [
+          0.1,
+          0.24
+        ],
+        "friction_scale": [
+          0.8,
+          1.2
+        ],
+        "actuator_scale": [
+          0.85,
+          1.0
+        ],
+        "sensor_std": {
+          "base_ang_vel": [
+            0.0,
+            0.02
+          ],
+          "joint_vel_rel": [
+            0.0,
+            0.08
+          ]
+        },
+        "sensor_bias": {
+          "joint_pos_rel": [
+            -0.005,
+            0.005
+          ]
+        }
+      },
+      "terrain_profile_evidence": [
+        "engineering_proxy_uncalibrated"
+      ]
+    },
+    {
+      "id": "tune_deep_concave_potholes_20cm",
+      "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_concave_potholes_h20.xml",
+      "category": "stress",
+      "terrain_family": "concave_potholes",
+      "surface_types": [
+        "dirt"
+      ],
+      "cmd_vel": [
+        0.8,
+        0,
+        0
+      ],
+      "duration_s": 12.0,
+      "payload_kg": 3.0,
+      "payload_com_x": 0.0,
+      "payload_com_y": 0.0,
+      "payload_com_z": 0.1,
+      "spawn_x": 0.0,
+      "friction_scale": 1.0,
+      "actuator_scale": 1.0,
+      "sim_timestep": 0.005,
+      "terminate_on_safety": true,
+      "randomize": {
+        "payload_kg": [
+          0.0,
+          5.0
+        ],
+        "payload_com_x": [
+          -0.07,
+          0.07
+        ],
+        "payload_com_y": [
+          -0.07,
+          0.07
+        ],
+        "payload_com_z": [
+          0.1,
+          0.24
+        ],
+        "friction_scale": [
+          0.8,
+          1.2
+        ],
+        "actuator_scale": [
+          0.85,
+          1.0
+        ],
+        "sensor_std": {
+          "base_ang_vel": [
+            0.0,
+            0.02
+          ],
+          "joint_vel_rel": [
+            0.0,
+            0.08
+          ]
+        },
+        "sensor_bias": {
+          "joint_pos_rel": [
+            -0.005,
+            0.005
+          ]
+        }
+      },
+      "terrain_profile_evidence": [
+        "engineering_proxy_uncalibrated"
+      ],
+      "coverage_bounds_m": [
+        -2.0,
+        10.0,
+        -1.2,
+        1.2
+      ],
+      "notes": "Deep tiled bowl profiles; evaluate as a geometry stress case."
+    },
+    {
+      "id": "tune_10kg_payload_extension",
+      "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_surface_wet_marble_s89.xml",
+      "category": "stress",
+      "terrain_family": "wet_marble",
+      "surface_types": [
+        "wet_marble"
+      ],
+      "cmd_vel": [
+        0.8,
+        0,
+        0
+      ],
+      "duration_s": 10.0,
+      "payload_kg": 10.0,
+      "payload_com_x": 0.07,
+      "payload_com_y": -0.07,
+      "payload_com_z": 0.24,
+      "spawn_x": 0.0,
+      "friction_scale": 1.0,
+      "actuator_scale": 1.0,
+      "sim_timestep": 0.005,
+      "terminate_on_safety": true,
+      "randomize": {
+        "payload_kg": [
+          10.0,
+          10.0
+        ],
+        "payload_com_x": [
+          -0.07,
+          0.07
+        ],
+        "payload_com_y": [
+          -0.07,
+          0.07
+        ],
+        "payload_com_z": [
+          0.1,
+          0.24
+        ],
+        "friction_scale": [
+          0.8,
+          1.2
+        ],
+        "actuator_scale": [
+          0.85,
+          1.0
+        ],
+        "sensor_std": {
+          "base_ang_vel": [
+            0.0,
+            0.02
+          ],
+          "joint_vel_rel": [
+            0.0,
+            0.08
+          ]
+        },
+        "sensor_bias": {
+          "joint_pos_rel": [
+            -0.005,
+            0.005
+          ]
+        }
+      },
+      "terrain_profile_evidence": [
+        "engineering_proxy_uncalibrated"
+      ],
+      "notes": "10 kg payload and extreme assumed base-frame offset; stress/presentation only, with no official extra points."
+    }
+  ]
+}

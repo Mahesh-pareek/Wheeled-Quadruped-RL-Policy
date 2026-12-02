@@ -1,6 +1,7 @@
 # hh400: the shove net
 
-The slow net's shove net (`policy/nets/slow_shove.pt`). It is the new-XML spikepush600 net (`../slow_shove_01_retrained_current_robot/model_600.pt`) trained for 400 more iterations with **one** change: the `heading_hold` reward weight goes from -2.5 to -4.0.
+The shove net of speed bands v3-v4 (`policy/nets/slow_shove.pt` until v5, which replaced it with
+`outer_policy_training/slow_net_sideways/11_force_shoves_exported_slow_shove/`). It is the new-XML spikepush600 net (`../slow_shove_01_retrained_current_robot/model_600.pt`) trained for 400 more iterations with **one** change: the `heading_hold` reward weight goes from -2.5 to -4.0.
 
 **Why.** The new-XML net survives shoves better than the original spikepush600, but after a hard shove at low speed it keeps yawing and then rolls over. A stronger heading-hold term targets that roll-over directly.
 
@@ -34,5 +35,5 @@ The 300-iteration checkpoint still fell on the seam shove, so it was not used.
 Checksums (sha256):
 ```
 dc13263a26487b416ba4878354640d899f8ddb6c605dca41554d042bceded357  model_400.pt
-ec12c0023cc26b089de6c3a81d6ae676cad1190d37f4e0d91227e34d3685a767  ../../nets/slow_shove.pt
+ec12c0023cc26b089de6c3a81d6ae676cad1190d37f4e0d91227e34d3685a767  ../../nets/slow_shove.pt (as shipped in v3-v4)
 ```

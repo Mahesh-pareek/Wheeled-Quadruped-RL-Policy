@@ -3,7 +3,7 @@
 Same settings, trained at 2.5 ms physics with decimation 8 (`XT_DT=0.0025`; policy still 50 Hz). 1201 iterations. 5.8 m/s top. Trained with sideways tracking (the `XTY_*` knobs below, `gallop_chain/sideways_retrain/README.md`).
 
 - **Parent:** 09_calf_limits_and_anchor_removed/model_2400.pt
-- **Code:** chain commit `a56a4f0` = this branch's code (as committed). Then `gallop_chain/sideways_retrain/side_track.py` copied into `iterations/` and `gallop_chain/sideways_retrain/side_track.patch` applied (a two-line hook at the start of `hard_conditions.apply`).
+- **Code:** this repository's code (as committed). Then `gallop_chain/sideways_retrain/side_track.py` copied into `iterations/` and `gallop_chain/sideways_retrain/side_track.patch` applied (a two-line hook at the start of `hard_conditions.apply`).
 - **Driver stage:** `it17_a`, 1201 iterations, picked `model_1200`
 - **Run folder:** `2026-11-28_09-45-53_skdt25_it17_a`
 - **Checkpoint:** `model_1200.pt`, sha256 `f3da087b1005ec6a8b294505609fb12280bc7ae3b85bc6cecd8093afa1e2675d`

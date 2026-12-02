@@ -1,0 +1,37 @@
+# Batches run with run_parts.sh (tag, policy, suite, base seed, sensing). Paths are relative to this folder.
+# Round 1 (+ round1_suites.sh: imu_train_101_00..04, seed 11, v4_nofix, real):
+r1_101_05	data_policies/v4_nofix	suites/imu_train_101_05.json	105	real
+r1x_202_00	data_policies/v4_attitude_sprint	suites/imu_train_202_00.json	200	real
+r1x_202_01	data_policies/v4_attitude_sprint	suites/imu_train_202_01.json	201	real
+r1t_303_00	data_policies/v4_nofix	suites/imu_train_303_00.json	300	truth
+r1h_404_00	data_policies/v4_nofix	suites/imu_train_404_00.json	400	hard
+r1h_404_01	data_policies/v4_nofix	suites/imu_train_404_01.json	401	hard
+# Round 2: the round-1 estimator in the loop (v4_e0), plus the same check run of two scenarios
+smoke	data_policies/v4_e0	suites/imu_train_1_00.json	1	real
+smokeT	data_policies/v4_nofix	suites/imu_train_1_00.json	2	truth
+e0_505_00	data_policies/v4_e0	suites/imu_train_505_00.json	500	real
+e0_505_01	data_policies/v4_e0	suites/imu_train_505_01.json	501	real
+e0_505_02	data_policies/v4_e0	suites/imu_train_505_02.json	502	real
+e0t_505_03	data_policies/v4_e0	suites/imu_train_505_03.json	503	truth
+e0h_505_04	data_policies/v4_e0	suites/imu_train_505_04.json	504	hard
+e0_606_00	data_policies/v4_e0	suites/imu_train_606_00.json	600	real
+e0_606_01	data_policies/v4_e0	suites/imu_train_606_01.json	601	real
+e0_606_02	data_policies/v4_e0	suites/imu_train_606_02.json	602	real
+e0t_606_03	data_policies/v4_e0	suites/imu_train_606_03.json	603	truth
+e0t_606_04	data_policies/v4_nofix	suites/imu_train_606_04.json	604	truth
+e0h_606_05	data_policies/v4_e0	suites/imu_train_606_05.json	605	hard
+# Round 3: the round-2 estimator in the loop (v4_e1). 707 = push suites (make_suites.py suites 40 8 707 pushes: 0-3 body pushes
+# of 150-450 N, payload 0-8 kg, 15 s, flat / 10 cm stairs / uneven); 808 = make_suites.py suites 40 2 808 (no pushes). Half
+# of them in the arena's conditions (dtruth, dtruthb, dreal). 707_01-03 were made before make_suites.py dropped overlapping
+# pushes (one scenario each differs from a fresh run; the stored files are the ones that ran, and the back-tester refused
+# the scenarios whose pushes overlapped).
+e1p_707_00	data_policies/v4_e1	suites/imu_train_707_00.json	700	dtruth
+e1p_707_01	data_policies/v4_e1	suites/imu_train_707_01.json	701	dtruth
+e1p_707_02	data_policies/v4_e1	suites/imu_train_707_02.json	702	dtruthb
+e1p_707_03	data_policies/v4_e1	suites/imu_train_707_03.json	703	dreal
+e1p_707_04	data_policies/v4_e1	suites/imu_train_707_04.json	704	truth
+e1p_707_05	data_policies/v4_e1	suites/imu_train_707_05.json	705	real
+e1p_707_06	data_policies/v4_e1	suites/imu_train_707_06.json	706	hard
+e1p_707_07	data_policies/v4_e1	suites/imu_train_707_07.json	707	dtruthb
+e1d_808_00	data_policies/v4_e1	suites/imu_train_808_00.json	800	dtruth
+e1d_808_01	data_policies/v4_e1	suites/imu_train_808_01.json	801	dtruthb

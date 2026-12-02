@@ -11,7 +11,7 @@ v5lim (from scratch, 4000 it) ──warm start──> v6w5 (3000 it) ──> it1
       01_legs_only_mixed_terrain_joint_limits/                           02_legs_only_no_veering/        ──> it18_f ──> it21_b (it21b) ──> spike600 ──> spikepush600
                                                                        slow_net//*            (slow net of final.pt)
 ```
-From it10_sfw on, the chain is in `scripts/chain/chain_stage.sh`; see [`router_build/README.md`](../router_build/README.md).
+From it10_sfw on, the chain is in `scripts/chain/chain_stage.sh`.
 
 ## Folders
 | path | what |

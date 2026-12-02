@@ -1,0 +1,9 @@
+{
+  "seed": 0,
+  "notes": "Engineering guess at a hobby-grade IMU and encoders; NOT a measured characterisation. Physical units before obs scaling. gyro rad/s, joint_pos rad, joint_vel rad/s; walk = bias random walk per sqrt(s).",
+  "channels": {
+    "base_ang_vel": {"std": 0.02, "bias": [0.01, -0.01, 0.02], "walk": 0.002},
+    "joint_pos_rel": {"std": 0.002, "bias": 0.0},
+    "joint_vel_rel": {"std": 0.08}
+  }
+}

@@ -3,7 +3,7 @@
 Speed run: knee_band, calf_speed, motor_sat count and the parent anchor removed; cap 7 from the start. 5.1-5.5 m/s; wheels now speed-limited. Trained with sideways tracking (the `XTY_*` knobs below, `gallop_chain/sideways_retrain/README.md`).
 
 - **Parent:** 08_speed_cap_7_sideways_tracking/model_2400.pt
-- **Code:** chain commit `9816a5b` = this branch's code + stage 08's `code.patch` (the same chain commit; apply with `git apply gallop_chain/stages/08_speed_cap_7_sideways_tracking/code.patch` from the repo root, reverse it afterwards). Then `gallop_chain/sideways_retrain/side_track.py` copied into `iterations/` and `gallop_chain/sideways_retrain/side_track.patch` applied (a two-line hook at the start of `hard_conditions.apply`).
+- **Code:** this repository's code + stage 08's `code.patch` (the same code; apply with `git apply gallop_chain/stages/08_speed_cap_7_sideways_tracking/code.patch` from the repo root, reverse it afterwards). Then `gallop_chain/sideways_retrain/side_track.py` copied into `iterations/` and `gallop_chain/sideways_retrain/side_track.patch` applied (a two-line hook at the start of `hard_conditions.apply`).
 - **Driver stage:** `it17_a`, 2401 iterations, picked `model_2400`
 - **Run folder:** `2026-11-28_08-01-09_skspeed_it17_a`
 - **Checkpoint:** `model_2400.pt`, sha256 `15adafbb5c9119e721dcabc29431ec5d7c7b9837ed30bbc146b150dcb073a66b`
