@@ -39,6 +39,19 @@ def mean(x):
     return round(sum(x) / len(x), 3) if x else None
 
 
+def height_fields(d, keep, limit=0.3):
+    """User rule: base height above the ground below it stays > 0.3 m (from min_height.py; reported, not ranked)."""
+    h = []
+    for f in glob.glob(os.path.join(d, "cases/*/analysis/min_base_height.json")):
+        if f.split(os.sep)[-3] in keep:
+            v = json.load(open(f)).get("min_base_height_m")
+            if v is not None:
+                h.append(v)
+    if not h:
+        return {"min_base_height_m": None, "low_height_runs": None, "height_runs": 0}
+    return {"min_base_height_m": round(min(h), 3), "low_height_runs": sum(x < limit for x in h), "height_runs": len(h)}
+
+
 def score(label, d, vmax=None):
     allrows = [r for r in csv.DictReader(open(os.path.join(d, "summary.csv"))) if r["status"] == "completed"]
     # runs commanded above the policy's own deploy limit are reported apart, never counted (critic r1)
@@ -74,6 +87,7 @@ def score(label, d, vmax=None):
         # user rule relayed by pc-b (pitch/roll < 17 deg): runs that reached >= 17 deg; reported, not ranked
         "tilt17_runs": sum(max(float(r.get("max_roll_abs_deg") or 0), float(r.get("max_pitch_abs_deg") or 0)) >= 17.0
                            for r in rows),
+        **height_fields(d, keep),
         "sat_worst_joint_mean": mean(fl("saturated_frac_worst_joint")),
         "vmax": vmax, "over_envelope": {"n": len(out), "fell": sum(r["fell"] == "True" for r in out),
                                          "unsafe": sum(r["safety_pass"] != "True" for r in out)},

@@ -39,7 +39,10 @@ ARENA_SCORES=$ARENA_REPO/arena_comms/work/scores.jsonl python -I arena_comms/too
 `tools/` is a port of the policy-arena skill's scripts. `arena_suite.py` keeps the physical envelope:
 terrain ≤ 10 cm, payload ≤ 10 kg, COM offset ≤ 8 cm, impulses ≤ 450 N × 0.2 s, friction ≥ 0.3,
 actuators ≥ 0.8 and commands ≤ 9 m/s. `arena_score.py` turns each suite into one JSON line. It reports
-falls, self-collision cases by pair, progress and speed. Tracking is reported but never ranked, and runs
+falls, self-collision cases by pair, progress and speed. It also checks the user's posture rule (body
+height > 0.3 m, pitch/roll < 17°): `tilt17_runs`, `min_base_height_m` and `low_height_runs`. These are
+reported, not ranked. `min_height.py` ray-casts from the base straight down to the scene geometry, and
+`arena_eval.sh` runs it before pruning. Tracking is reported but never ranked, and runs
 commanded above the deploy limit are counted separately. `arena_board.py` prints the scoreboard.
 
 ## Levels

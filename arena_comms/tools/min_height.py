@@ -1,0 +1,60 @@
+#!/usr/bin/env python3
+"""Per-case minimum base height above the ground directly below the base (user rule: > 0.3 m).
+
+    python -I min_height.py <suite_out_dir> [--limit 0.3]
+
+For each case: reads scenario.json (model) and analysis/timeseries_policy.csv (base_x, base_y, base_z, policy
+rate), loads the scene in MuJoCo with the robot moved out of the way, and casts a ray straight down from the
+base position to the static scene geometry. Writes analysis/min_base_height.json:
+{min_base_height_m, t_at_min_s, time_below_limit_s, limit_m}. Run it before raw CSVs are pruned.
+"""
+import csv, glob, json, os, sys
+import numpy as np
+import mujoco
+
+def ground_fn(model_path, cache={}):
+    if model_path not in cache:
+        m = mujoco.MjModel.from_xml_path(model_path); d = mujoco.MjData(m)
+        fj = [j for j in range(m.njnt) if m.jnt_type[j] == mujoco.mjtJoint.mjJNT_FREE]
+        for j in fj:                                   # park every free body far away so rays only see the scene
+            a = m.jnt_qposadr[j]; d.qpos[a:a + 3] = [1e4, 1e4, 1e3]
+        mujoco.mj_forward(m, d)
+        gid = np.zeros(1, dtype=np.int32); down = np.array([0.0, 0.0, -1.0])
+        def ground(x, y, z):
+            p = np.array([x, y, z + 0.05])
+            dist = mujoco.mj_ray(m, d, p, down, None, 1, -1, gid)
+            return None if dist < 0 else p[2] - dist
+        cache[model_path] = ground
+    return cache[model_path]
+
+def run(out_dir, limit=0.3):
+    n = 0
+    for c in sorted(glob.glob(os.path.join(out_dir, "cases/*/"))):
+        ts = os.path.join(c, "analysis/timeseries_policy.csv")
+        if not os.path.exists(ts):
+            continue
+        sc = json.load(open(os.path.join(c, "scenario.json")))
+        g = ground_fn(sc["scenario"].get("model") or json.load(open(os.path.join(c, "case_summary.json")))["model"])
+        rows = list(csv.DictReader(open(ts)))
+        best = (float("inf"), None); below = 0.0
+        dt = float(rows[1]["t"]) - float(rows[0]["t"]) if len(rows) > 1 else 0.02
+        for r in rows:
+            x, y, z = (float(r[k]) for k in ("base_x", "base_y", "base_z"))
+            gz = g(x, y, z)
+            if gz is None:
+                continue
+            h = z - gz
+            if h < best[0]:
+                best = (h, float(r["t"]))
+            if h < limit:
+                below += dt
+        json.dump({"min_base_height_m": None if best[1] is None else round(best[0], 4), "t_at_min_s": best[1],
+                   "time_below_limit_s": round(below, 3), "limit_m": limit},
+                  open(os.path.join(c, "analysis/min_base_height.json"), "w"))
+        n += 1
+    print(f"min_height: {n} cases in {out_dir}")
+
+if __name__ == "__main__":
+    a = sys.argv[1:]
+    lim = float(a[a.index("--limit") + 1]) if "--limit" in a else 0.3
+    run(a[0], lim)
