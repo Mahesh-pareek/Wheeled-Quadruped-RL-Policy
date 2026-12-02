@@ -1,7 +1,7 @@
 # Gallop chain: how the gallop inside `submission/final.pt` was trained
 
 The gallop drives `submission/final.pt` from 3.05 to 6.5 m/s (`policy/README.md` has how it is combined with the other
-networks). Eighteen stages, each warm-started from the one before. Stages 01-03 learn the gallop on the legs alone;
+networks). Eighteen stages, each warm-started from the one before, plus stage 19, a branch from stage 18 that is the gallop-band recovery network (`policy/nets/gallop_lo.pt`, driving up to 5.75 m/s in version 6). Stages 01-03 learn the gallop on the legs alone;
 stages 04-13 add the wheels and the rest of the training, with sideways tracking (`sideways_retrain/`); stages 14-17
 fix its heading feature, train it on the robot's attitude filter and tighten its speed tracking; stage 18 holds its
 training action noise below 0.3. Stage 18's checkpoint is `submission/final_weights.pt`, exported as `policy/nets/gallop.pt`. Speed bands v3 and v4 shipped stage 13.
@@ -31,6 +31,7 @@ which changes only when the observation or action setup does) are stored once an
 16_mahony_tilt                     [SM_a]          projected gravity from a Mahony filter (kp 0.5) with gyro bias
 17_tracking_knee_floor_exported_gallop [ST_a]      two-sided tracking to 9 m/s, heading-drift penalty, knee floor
 18_low_action_std_exported_gallop  [V7_g]          action std capped at 0.28, fixed learning rate 1e-7 -> submission/final_weights.pt
+19_gallop_band_recovery_exported_gallop_lo [GR_a] from stage 18: disturbed starts at 4-7 m/s, 150-300 N shoves -> policy/nets/gallop_lo.pt
 ```
 
 Stages 04-13 were first trained without sideways tracking, as speed bands v2's gallop chain (which went on to a

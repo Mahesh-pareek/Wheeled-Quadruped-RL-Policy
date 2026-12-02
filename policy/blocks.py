@@ -748,9 +748,30 @@ class SpeedBands(nn.Module):
                  slope_vmin: float = 0.3, slope_tau_s: float = 0.5, level_lo_deg: float = 99.0, level_hi_deg: float = 99.5,
                  slope_cmd_min: float = 0.0, level_vmax: float = 99.0, riser_cm: float = 99.0, riser_hold_s: float = 2.0,
                  riser_mem_s: float = 0.0, slope_wheel_min: float = 0.0, level_in_slope: bool = False,
-                 slope_cmd_max: float = 99.0):
+                 slope_cmd_max: float = 99.0,
+                 shove_turn_release: bool = False, sh_lo: float = 1.0, sh_hi: float = 1.8, sh_rk: float = 0.7,
+                 sh_hold_s: float = 1.0, sh_release_max_s: float = 2.0, sh_rev_ignore_s: float = 0.0):
         super().__init__()
         assert lo_dn < lo_up < hi_dn < hi_up
+        # shove_turn_release (version 6): the slow net's own shove detector (SlowNet: dist = max(|wz - wz_cmd|, sh_rk |wx|), latched
+        #   once dist reaches the middle of [sh_lo, sh_hi], cleared after sh_hold_s with dist <= sh_lo) is copied here; while it
+        #   is latched the turn-in-place latch is released and cannot re-arm (tcnt held at 0), so a shoved in-place turn goes
+        #   to the slow nets and their shove net; after the detector clears, the turn needs turn_hold_s of calm to re-latch.
+        self.tr_on = bool(shove_turn_release)
+        self.sh_lo, self.sh_mid, self.sh_rk = float(sh_lo), 0.5 * (float(sh_lo) + float(sh_hi)), float(sh_rk)
+        self.sh_hold = int(round(float(sh_hold_s) / DT))
+        # at most sh_release_max_s of release after the last reading at or above the latch level: the slow nets barely turn in place, so with a turn command near 1 rad/s
+        # |wz - wz_cmd| stays about 1.0 and sensor noise keeps refilling the latch's calm counter (synthetic: never re-armed);
+        # after the cap the turn may re-arm (turn_hold_s) even with the latch still set; the cap resets once the latch clears
+        self.sh_rmax = int(round(float(sh_release_max_s) / DT))
+        # sh_rev_ignore_s > 0: for this long after the turn command changes sign (|wz_cmd| >= turn_wz / 2 on both sides) the
+        #   detector's yaw term is ignored (roll-rate term only): on a clean in-place reversal the gyro lags the command and
+        #   |wz - wz_cmd| reaches about 2 |wz_cmd| (> latch level at |wz_cmd| >= 0.8). 0: off
+        self.sh_rev = int(round(float(sh_rev_ignore_s) / DT))
+        self.register_buffer("shsg", torch.zeros(1))
+        self.register_buffer("shrc", torch.zeros(1))
+        for b in ("shl", "shc", "shr"):
+            self.register_buffer(b, torch.zeros(1))
         # Ground slope phi (nose-up > 0) = body pitch (newest gravity frame) + the ground's pitch in the body frame, from the
         # four wheel centres (sagittal leg kinematics on the newest joint angles: thigh 0.25 m, calf-to-wheel 0.2209 m, hips at
         # x = +-0.2235 m), low-passed over slope_tau_s. The nets learned on flat ground to keep gravity straight down, so on a
@@ -908,7 +929,48 @@ class SpeedBands(nn.Module):
         capm = self.sl_cmax < 90.0 and slope > 0.0 and s > self.sl_cmax and not pose_on
         if capm:
             s = self.sl_cmax                              # local only: self.s keeps the commanded decel state
-        if wz >= self.turn_wz and abs(c) < self.turn_vx:
+        shv = False
+        if self.tr_on:   # copy of SlowNet's shove latch on the same inputs (newest gyro, newest turn command)
+            wx, wzr = xl[33] / 0.25, xl[35] / 0.25   # newest gyro x / z (ANG, ANG + 2; ANG_SCALE)
+            yterm = abs(wzr - wzc)
+            if self.sh_rev > 0:
+                if first:
+                    self.shsg.fill_(0.0); self.shrc.fill_(0.0)
+                sg = 0.0
+                if wzc >= 0.5 * self.turn_wz:
+                    sg = 1.0
+                elif wzc <= -0.5 * self.turn_wz:
+                    sg = -1.0
+                if sg != 0.0:
+                    if float(self.shsg.item()) * sg < 0.0:
+                        self.shrc.fill_(float(self.sh_rev))
+                    self.shsg.fill_(sg)
+                if float(self.shrc.item()) > 0.0:
+                    self.shrc.sub_(1.0)
+                    yterm = 0.0
+            dsh = max(yterm, self.sh_rk * abs(wx))
+            if first:
+                self.shl.fill_(0.0); self.shc.fill_(0.0); self.shr.fill_(0.0)
+            if dsh >= self.sh_mid:
+                self.shl.fill_(1.0)
+                self.shr.fill_(0.0)                       # the release cap counts from the last strong reading
+            if dsh > self.sh_lo:
+                self.shc.fill_(float(self.sh_hold))
+            elif float(self.shc.item()) > 0.0:
+                self.shc.sub_(1.0)
+            if float(self.shc.item()) <= 0.0:
+                self.shl.fill_(0.0)
+            shv = float(self.shl.item()) > 0.0
+            if not shv:
+                self.shr.fill_(0.0)
+            elif float(self.shr.item()) < float(self.sh_rmax):
+                self.shr.add_(1.0)
+            else:
+                shv = False
+        if shv:
+            self.tcnt.fill_(0.0)
+            self.turn.fill_(0.0)
+        elif wz >= self.turn_wz and abs(c) < self.turn_vx:
             self.tcnt.add_(1.0)
             if float(self.tcnt.item()) > float(self.turn_hold):
                 self.turn.fill_(1.0)
@@ -967,7 +1029,44 @@ class SpeedBands(nn.Module):
     @torch.jit.export
     def reset(self):
         self.started.fill_(0.0); self.slope.fill_(0.0); self.scnt.fill_(0.0); self.shold.fill_(0.0); self.rmem.fill_(0.0)
+        self.shl.fill_(0.0); self.shc.fill_(0.0); self.shr.fill_(0.0); self.shsg.fill_(0.0); self.shrc.fill_(0.0)
         self.outer.reset(); self.mid.reset()
+
+
+class CmdSplit(nn.Module):
+    """Version 6: lo (the gallop-band recovery net) drives for forward commands up to c_lo, hi (the gallop) from c_hi,
+    smoothstep blend between (newest forward command). The recovery net falls far less at 5-6 m/s but runs about 0.7 m/s
+    under a 7 m/s command, so it hands over before that.
+    Sits in SpeedBands' gallop slot; a net whose output is unused only ticks its filter."""
+
+    def __init__(self, lo, hi, c_lo: float = 5.75, c_hi: float = 6.25):
+        super().__init__()
+        self.lo, self.hi = lo, hi
+        self.c0, self.c1 = float(c_lo), float(c_hi)
+        self.ci = CMD
+
+    def weight(self, obs: torch.Tensor) -> float:
+        c = float(obs[0, self.ci])
+        f = min(max((c - self.c0) / max(self.c1 - self.c0, 1e-6), 0.0), 1.0)
+        return f * f * (3.0 - 2.0 * f)
+
+    def forward(self, obs: torch.Tensor) -> torch.Tensor:
+        w = self.weight(obs)
+        if w <= 0.0:
+            self.hi.tick(obs)
+            return self.lo(obs)
+        if w >= 1.0:
+            self.lo.tick(obs)
+            return self.hi(obs)
+        return (1.0 - w) * self.lo(obs) + w * self.hi(obs)
+
+    @torch.jit.export
+    def tick(self, obs: torch.Tensor):
+        self.lo.tick(obs); self.hi.tick(obs)
+
+    @torch.jit.export
+    def reset(self):
+        self.lo.reset(); self.hi.reset()
 
 
 class Unstick(nn.Module):

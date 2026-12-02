@@ -11,7 +11,9 @@ final.pt
       └─ SpeedBands: gallop for 3.05-6.5 m/s (hand-back 2.8 / 6.0), outer elsewhere and for reverse / pose; turn in place on the gallop
          steep uphill (ground slope from body pitch + wheel positions): gallop from 12 deg with a forward command of at least
          4 m/s, body held parallel to the ramp while it climbs; not started on stairs ... off: {"speed_bands": {"slope_on_deg": 99}}
-       ├─ gallop ................................................ nets/gallop.pt (gallop chain stage 18)
+       ├─ gallop slot = CmdSplit: recovery net up to 5.75 m/s, gallop from 6.25 m/s, smoothstep between ... off: {"gallop_split_on": false}
+       │  ├─ lo ................................................. nets/gallop_lo.pt (gallop chain stage 19, gallop-band recovery)
+       │  └─ hi ................................................. nets/gallop.pt
        └─ outer = BrakeRamp (6 m/s^2, no span limit) > InputClip > SlowOrStride (slow below 3.05, Stride above 3.5, reverse < -0.5, pose)
           ├─ SlowNet
           │  ├─ calm .............................................. nets/slow_calm.pt  (rolling slow net to 4 m/s)
@@ -39,7 +41,7 @@ from typing import Dict
 import torch
 import yaml
 
-from blocks import (BrakeRamp, Clamp, InputClip, SlowNet, SlowOrStride, SpeedBands, StrideRetry,
+from blocks import (CmdSplit, BrakeRamp, Clamp, InputClip, SlowNet, SlowOrStride, SpeedBands, StrideRetry,
                     StrideV3, GyroCal, TiltFix, Unstick, RiseRamp, HeadHold, input_clip_ranges, lazy)
 
 SETTINGS = {
@@ -55,7 +57,7 @@ SETTINGS = {
     "stride_retry": {"warmup": 75, "retry_s": 1.5},
     "slow_or_stride": {"sw_lo": 3.05, "sw_hi": 3.5, "fade_s": 0.2, "wheel_gain": 2.0, "decay": 3.0, "rev_min": -0.5},
     "brake_ramp": {"decel": 6.0, "span": 99.0, "gate": 2.5},   # version 3: decel 3.0, span 2.4 (one-step drop to cmd + 2.4)
-    "speed_bands": {"lo_up": 3.05, "lo_dn": 2.8, "hi_up": 6.5, "hi_dn": 6.0, "decel": 2.0, "fade_s": 0.2,
+    "speed_bands": {"lo_up": 3.05, "lo_dn": 2.8, "hi_up": 6.5, "hi_dn": 6.0, "decel": 3.0, "fade_s": 0.2,
                     "turn_wz": 0.3, "turn_vx": 0.5, "turn_ki": 1.5, "turn_max": 1.5, "turn_hold_s": 0.3,   # turn in place on the gallop
                     # steep climbs: ground slope from body pitch + wheel positions; above 12 deg uphill for 0.5 s at band speeds
                     # below 3.05 m/s the gallop drives with a forward command of at least 4 m/s, and while it does the nets see
@@ -65,7 +67,11 @@ SETTINGS = {
                     "level_in_slope": True, "riser_cm": 4.0, "riser_hold_s": 2.0, "riser_mem_s": 10.0, "slope_wheel_min": 0.2,
                     # while the steep climb is on, forward commands above 5 m/s stay on the gallop capped at 5 (the
                     # sprint nets above 6.5 were never trained on ramps: 0.6 m/s up 20 deg at 8.5); 99: off
-                    "slope_cmd_max": 5.0},
+                    "slope_cmd_max": 5.0,
+                    # version 6: a shove during a turn in place releases the turn latch (the slow nets' shove detector);
+                    # for 0.5 s after the turn command reverses the detector ignores the yaw term. Band deceleration 3 m/s^2
+                    # (version 5: 2): the forward command the gallop sees falls at most this fast while it hands back
+                    "shove_turn_release": True, "sh_rev_ignore_s": 0.5},
     "stride_nominal_net": "gallop",      # the net in Stride's nominal slot (Stride v2's control actor is not shipped)
     "unstick_on": True,                  # False: no hole escape (version 3)
     "unstick": {"stuck_s": 2.0, "calm_w": 0.5},
@@ -80,6 +86,8 @@ SETTINGS = {
     "head_hold": {"v_on": 0.5, "k_psi": 3.0, "k_y": 0.12, "u_max": 0.8, "euler_hi": 0.0, "hi_scale": 0.0, "hi_v": 7.25,
                   "slip_v": [4.0, 5.0, 6.0, 7.0], "slip_deg": [0.0, -0.4, -1.1, -2.4],   # sideslip compensation
                   "dist_on": True},  # released for a while after a shove / large roll / unexpected yaw rate
+    "gallop_split_on": True,             # version 6: nets/gallop_lo.pt drives the gallop band up to c_lo, nets/gallop.pt from c_hi
+    "gallop_split": {"c_lo": 5.75, "c_hi": 6.25},
     "clamp_on": True,                    # wrap the tree in Clamp
     "clamp": {"cap": 2.0, "wheel_cap": 1.0, "predict": 1.25},
 }
@@ -122,7 +130,10 @@ def build(nets: Path, deploy: Dict, consts: Dict, over: Dict = None) -> torch.nn
     router = SlowOrStride(slow, StrideRetry(stride, **s["stride_retry"]), **s["slow_or_stride"])
     vx = deploy["twist_command"]["lin_vel_x"]
     outer = BrakeRamp(InputClip(router, **input_clip_ranges(deploy)), float(vx[0]), float(vx[1]), **s["brake_ramp"])
-    bands = SpeedBands(outer, lazy(L("gallop")), **s["speed_bands"])
+    mid = lazy(L("gallop"))
+    if s["gallop_split_on"]:
+        mid = CmdSplit(lazy(L("gallop_lo")), mid, **s["gallop_split"])
+    bands = SpeedBands(outer, mid, **s["speed_bands"])
     if s["head_hold_on"]:   # inside Unstick: its back-up command resets the hold, and its escape net is never steered
         bands = HeadHold(bands, **s["head_hold"])
     if s["unstick_on"]:

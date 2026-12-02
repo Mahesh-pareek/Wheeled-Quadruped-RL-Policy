@@ -1,4 +1,92 @@
-# Model card: speed bands v5 (`final.pt`)
+# Model card: speed bands v6 (`final.pt`)
+
+Speed bands v5 with a recovery network for the gallop's band and two switching changes. Everything not listed here is
+v5's, described in the v5 section below.
+
+## Changes relative to v5
+
+1. **Gallop-band recovery network** (`policy/nets/gallop_lo.pt`, gallop chain stage 19). v5 had a recovery network only
+   above 7 m/s (Stride's), and on the measured motor curve most falls under shoves came from forward commands of 5-7 m/s.
+   Stage 19 trains v5's gallop on from disturbed starts at 4-7 m/s (body tilted up to 20°, angular kicks up to 2.5 rad/s,
+   sideways slide up to 1 m/s, half of the episode resets) and 150-300 N shoves with a rise time of 0-0.08 s, with a tilt
+   penalty from 12°, a body floor of 0.30 m and the measured leg-actuator curve in training. On its own it cut falls at
+   commands of 5-6 m/s by about three quarters but ran about 0.7 m/s under a 7 m/s command, so the gallop slot is split
+   by forward command (`CmdSplit`): the recovery network drives up to 5.75 m/s, v5's gallop from 6.25 m/s, with a
+   smoothstep blend between.
+2. **Band deceleration 3 m/s²** (v5: 2): a falling command lowers the gallop band's speed faster, so a brake hands back
+   to the outer policy sooner.
+3. **Shoved turns in place:** a shove during a turn in place releases the turn latch (the slow nets' shove detector,
+   copied into `SpeedBands`), so the slow nets and their shove net take the turn instead of the gallop; for 0.5 s after
+   the turn command reverses, the detector ignores its yaw term.
+
+`--variant '{"gallop_split_on": false, "speed_bands": {"decel": 2.0, "shove_turn_release": false}}'` gives v5's tree
+back (max action difference 0 against v5's `final.pt`).
+
+| commanded speed | policy that drives (v6) |
+|---|---|
+| below 3.05 m/s | **outer**: the slow nets, rolling on the wheels |
+| 3.05 to 5.75 m/s | **gallop-band recovery network** |
+| 5.75 to 6.25 m/s | blend of the recovery network and the gallop |
+| 6.25 to 6.5 m/s | **gallop** |
+| above 6.5 m/s | **outer**: as in v5 (gallop up to 7 in Stride's nominal slot, then robust and sprint nets) |
+
+## Evaluation of v6
+
+All on the measured leg-actuator curve (the stronger, hardware-like motor model), against v5 and against v5 with items
+2 and 3 only ("v5 + 2, 3"), same tools, same day.
+
+**Stress levels** (the back-tester's default physics, true tilt, no sensor noise; 14 levels of shoves, payloads, low
+grip, weak motors, terrain and brakes at seeds 42 and 43; matched runs that all three policies finished; the run is still
+being completed, these are the first 2,480):
+
+| policy | falls | unsafe runs | self-collisions | progress |
+|---|---|---|---|---|
+| **v6** | **95** | **336** | 242 | 0.729 |
+| v5 + 2, 3 | 112 | 379 | 270 | 0.732 |
+| v5 | 120 | 381 | 264 | 0.732 |
+
+**Shoves capped at 300 N** (151 shove scenarios from the stress levels with every shove capped at 300 N, 8 trials each,
+as an instant step and as a 0.04 s force ramp; 2,809 matched runs so far):
+
+| policy | falls | unsafe runs | progress |
+|---|---|---|---|
+| **v6** | **105** | **462** | 0.717 |
+| v5 + 2, 3 | 150 | 508 | 0.718 |
+| v5 | 189 | 602 | 0.717 |
+
+Falls by forward command over both sets (5,289 runs): v5 45 / 40 / 92 / 88 / 44 at below 3, 3-5, 5-6, 6-7 and above
+7 m/s; v6 42 / 23 / **31** / 57 / 47.
+
+**Gate** (realistic sensing as in the v5 section, one seed; mean forward speed over the second half):
+
+| cmd | v5, friction 1.0 / 0.5 | v6, friction 1.0 / 0.5 |
+|---|---|---|
+| 4 | 4.11 / 4.30 | 4.02 / 4.18 |
+| 5 | 5.36 / 5.58 | 5.28 / 5.52 |
+| 6 | 5.94 / 6.63 | 5.89 / 6.44 |
+| 7 | 6.72 / 7.51 | 6.70 / 7.44 |
+| 8 | 8.48 / 8.73 | 8.11 / 8.45 |
+| 9 | 8.06 / 8.61 | 8.06 / 8.61 |
+
+Commands 1-3 are unchanged. No run falls or self-collides; the brake from 8.5 m/s dips 10.8° nose-down (v5 on the same
+seed 12.3°), it gets out of the 14 cm pothole at both commands. Settled speed error (command minus speed, from 2 s after the
+start) is the same as v5's or closer to zero at every command up to 7.
+
+**Motor usage** (the same gate runs, per joint group: torque RMS, mean absolute mechanical power, unmet torque, share of
+steps past the motor curve): at or below v5 in every group; thigh power 49.3 -> 47.8 W, calf 37.6 -> 37.1 W.
+
+**Cost per step:** both gallop-slot networks run only inside the 5.75-6.25 m/s blend (+0.07 ms on a laptop there,
+unchanged elsewhere). `final.pt` stores 2,583,542 parameters, 10.7 MB.
+
+## Known limitations of v6
+- The stress and 300 N results above are partial (the remaining levels and the 0.08 s ramp were still running).
+- The 6-7 m/s band, where the networks hand over, gains less than 5-6 m/s (57 falls against v5's 88; v5 + 2, 3: 44).
+- Command 8 at friction 1.0 ran 8.11 m/s on the one gate seed (v5 8.48); five-seed figures are still to come.
+- Everything listed for v5 below still applies.
+
+---
+
+## Speed bands v5 (the base of v6)
 
 Speed bands v4 made ready for the robot's real sensors, with a new gallop and new
 slow nets. Changes relative to v4:
@@ -93,10 +181,10 @@ sends; without one the tree's actions are unchanged (max difference 0). Stride's
 - **Internal state:** heading filters in every actor, the tilt estimator's GRU state, the gyro bias, the heading hold's
   integrals, the ramp and the switching blocks' timers, so `final.pt` must be called once per control step. `reset()`
   resets all of it except the gyro bias, which carries over between episodes like a calibration.
-- **Size:** 2,226,278 parameters stored, 9.2 MB (v4: 3.32 M, 13.5 MB). The gallop and the shove net each fill two
+- **Size (v6):** 2,583,542 parameters stored, 10.7 MB. v5: 2,226,278, 9.2 MB (v4: 3.32 M, 13.5 MB). The gallop and the shove net each fill two
   slots and share their weights; counted once per slot, the tree has 2,940,806.
 
-**Why `deploy.yaml` differs from the gallop run's.** `final.pt` is a tree of 11 networks behind one contract, the
+**Why `deploy.yaml` differs from the gallop run's.** `final.pt` is a tree of 12 networks behind one contract (v6; v5: 11), the
 stock deploy observation, as in v3 and v4; `policy/build.py` copies `submission/deploy.yaml` unchanged. v4 was in the
 same position: its `deploy.yaml` also differed from its gallop run's (stage 13). The gallop run's own `deploy.yaml`
 (`gallop_chain/stages/18_low_action_std_exported_gallop/params/deploy.yaml`, stored once as stage 16's)
@@ -250,6 +338,6 @@ Downhill is unchanged: the block acts only uphill.
 - **Sim only.** Nothing here has run on the real robot.
 
 ## Checksums (sha256)
-- `final.pt`: `df1d41ada4e138f741e42794eae609d18476599274da4ebc0856b9059a93167c`. `python -I policy/build.py <out> --check submission/final.pt` rebuilds it from `policy/nets/` with max action difference 0 over 3,072 stateful steps.
+- `final.pt` (v6): `3daef4e589e1f2903f1e4d0fbe328d0cb731274d24472c0f62f468d0052ebcf2`. `python -I policy/build.py <out> --check submission/final.pt` rebuilds it from `policy/nets/` with max action difference 0 over 3,072 stateful steps.
 - `final_weights.pt`: `2a7b842f8271cc34696ccf9c6130e7b507989ded98be202dbef3a810731d7caf`, the gallop's raw checkpoint (`gallop_chain/stages/18_low_action_std_exported_gallop`, `model_200`). `agent.yaml` is that stage's own.
 - Latency: run `final.pt` with oneDNN off, 1 thread and `inference_mode` (`submission/load_low_latency.py`). On a Raspberry Pi 4 that took p50 from about 35 ms to 8.6 ms in the profiling in `latency_tester/REPORT.md`. These settings live in the runner; they cannot be stored inside the TorchScript file.
