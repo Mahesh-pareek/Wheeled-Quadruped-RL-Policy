@@ -71,6 +71,9 @@ def score(label, d, vmax=None):
         "vx_mean": mean(fl("achieved_vx_mean")), "vx_peak_2s": max(fl("max_sustained_forward_2s_mps"), default=None),
         "t100_mean": mean(fl("finish_100m_s")), "progress": mean(fl("progress_fraction")),
         "max_tilt_deg": max(fl("max_tilt_deg"), default=None),
+        # user rule relayed by pc-b (pitch/roll < 17 deg): runs that reached >= 17 deg; reported, not ranked
+        "tilt17_runs": sum(max(float(r.get("max_roll_abs_deg") or 0), float(r.get("max_pitch_abs_deg") or 0)) >= 17.0
+                           for r in rows),
         "sat_worst_joint_mean": mean(fl("saturated_frac_worst_joint")),
         "vmax": vmax, "over_envelope": {"n": len(out), "fell": sum(r["fell"] == "True" for r in out),
                                          "unsafe": sum(r["safety_pass"] != "True" for r in out)},
