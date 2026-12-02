@@ -34,7 +34,6 @@ import hashlib
 import json
 import math
 import threading
-import time
 from datetime import datetime
 from pathlib import Path
 
@@ -608,7 +607,7 @@ class Dash:
         except ImportError:
             return "skipped: imageio not installed"
         try:
-            import imageio_ffmpeg  # noqa: F401
+            import imageio_ffmpeg  # noqa: F401  (availability check only)
         except ImportError:
             return "skipped: imageio-ffmpeg not installed"
         try:

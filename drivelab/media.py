@@ -137,7 +137,6 @@ class Media:
         m = sim.model
         self.sim, self.m = sim, m
         self.name = spec.get("name", "media")
-        nm = lambda g: mujoco.mj_id2name(m, mujoco.mjtObj.mjOBJ_GEOM, g) or ""  # noqa: E731
         gid = lambda n: mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_GEOM, n)       # noqa: E731
         # sand patches: (HField, soil params, label)
         self.sand = []
