@@ -1,0 +1,1 @@
+# v8clip_scm_pD: clip V8 + slow-command cap 2.6 + fast_sprint = sI fine-tune pD (400 it from sI model_1499; pC + STRIDE_W_FLAT -6, STRIDE_W_ANGXY -0.05; clip +-34, hip -10/6, critic wheel state) with the +-25 deg hip clamp.

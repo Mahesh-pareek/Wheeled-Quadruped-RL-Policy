@@ -1,0 +1,1 @@
+# v8clip_scm_pC: clip V8 + slow-command cap 2.6 + fast_sprint = sI fine-tune pC (400 it from sI model_1499; overshoot -5, tracking 2.5, STRIDE_BENCH_MOTOR=1 (mirrored braking on every world), STRIDE_W_TRQ90 -1, commands capped at 8.0; clip +-34, hip -10/6, critic wheel state) with the +-25 deg hip clamp.

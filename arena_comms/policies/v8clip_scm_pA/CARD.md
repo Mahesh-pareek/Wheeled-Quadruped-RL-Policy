@@ -1,0 +1,1 @@
+# v8clip_scm_pA: clip V8 + slow-command cap 2.6 + fast_sprint = sI fine-tune pA (400 it from sI model_1499; overshoot -2, tracking 2.5 (sI's mix:0.5 motor); clip +-34, hip -10/6, critic wheel state) with the +-25 deg hip clamp.
