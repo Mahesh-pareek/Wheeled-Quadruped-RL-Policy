@@ -1,10 +1,10 @@
 # PR #52 (`018d824`): test report
 
-Simulation only. 9992 runs. GitHub shows HTML files as source code, so to read the full report get this folder onto a computer and open `OPEN_THIS_REPORT.html` in a browser.
+Simulation only. 11119 runs. GitHub shows HTML files as source code, so to read the full report get this folder onto a computer and open `OPEN_THIS_REPORT.html` in a browser.
 
 | Set | Runs | Tipped over | Self-collision |
 |---|---|---|---|
-| All runs | 9992 | 588 | 547 |
+| All runs | 11119 | 630 | 588 |
 | Command runs, flat, grass, gravel | 1452 | 2 | 9 |
 | Command runs, 15° ramps | 352 | 60 | 35 |
 | Command runs, 25° ramps | 352 | 161 | 105 |
