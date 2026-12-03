@@ -1,0 +1,1 @@
+# v8clip_scm_qB: clip V8 + slow-command cap 2.6 + fast_sprint = sG fine-tune qB (400 it from sG model_1499; overshoot -5, tracking 2.5, STRIDE_BENCH_MOTOR=1, TRQ90 -1, commands <= 8.0; sG's governor 33/35 + hip -10/6 kept) with the +-25 deg hip clamp.
