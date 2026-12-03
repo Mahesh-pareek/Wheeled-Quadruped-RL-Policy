@@ -1,6 +1,6 @@
 """Build final.pt from nets/ and tree.py, and check it against a reference policy.
 
-  python -I policy/build.py <out_dir> [--variant '{"stride": {"terrain_low": 5.5}}'] [--check submission/final.pt]
+  python -I policy/build.py <out_dir> [--variant '{"fast_mixer": {"terrain_low": 5.5}}'] [--check submission/final.pt]
                                  [--net NAME=PATH ...]   (PATH replaces nets/NAME.pt for this build)
 
 Writes <out_dir>/final.pt (TorchScript, debug members removed) and <out_dir>/deploy.yaml (= submission/deploy.yaml).
@@ -15,7 +15,7 @@ import yaml
 
 P = Path(__file__).resolve().parent
 sys.path.insert(0, str(P))
-from tree import build  # noqa: E402
+from tree import OLD_NETS, build  # noqa: E402
 
 ROOT = P.parent
 
@@ -62,7 +62,7 @@ def main():
         import tempfile
         tmp = Path(tempfile.mkdtemp()); shutil.copytree(nets, tmp / "nets"); nets = tmp / "nets"
         for kv in a.net:
-            k, v = kv.split("=", 1); shutil.copy(v, nets / f"{k}.pt")
+            k, v = kv.split("=", 1); shutil.copy(v, nets / f"{OLD_NETS.get(k, k)}.pt")   # old names (gallop_lo, stride_*) accepted
     m = torch.jit.script(build(nets, deploy, consts, json.loads(a.variant)))
     out = Path(a.out); out.mkdir(parents=True, exist_ok=True)
     m.save(str(out / "final_debug.pt")); strip(out / "final_debug.pt", out / "final.pt"); (out / "final_debug.pt").unlink()

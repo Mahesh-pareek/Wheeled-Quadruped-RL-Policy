@@ -18,11 +18,11 @@ long 3000-call runs, strace/perf counters, per-line op profile (the Pi went to c
 ## Bottlenecks (in order)
 1. **oneDNN (`torch.backends.mkldnn`) on tiny addmm calls on the Pi**: about 4x. Off: 34.9 -> 8.6 ms. Fix: `torch.backends.mkldnn.enabled = False`.
 2. **Op count / dispatch.** 3,788 aten ops per step, mostly tiny tensors. Cut to 1,724 (-54%), laptop p50 1.05 -> 0.62 ms.
-   Done in `policy/blocks.py`: `StrideV3` guard logic and the heading-filter ticks of unused nets in Python floats;
+   Done in `policy/blocks.py`: `FastMixer` (then `StrideV3`) guard logic and the heading-filter ticks of unused nets in Python floats;
    `robust`/`sprint` only tick their filters when their output is unused; `backfilled()`/tick checks via one `torch.equal` or a list; `GyroCal` in floats.
 3. **Autograd overhead**: use `torch.inference_mode()`, not `no_grad` (-17%).
 4. **First inference ~27 s on the Pi** (TorchScript profiling): warm up before the control loop.
-5. Remaining op budget: Linear 230 ops (1.06 ms laptop), `Clamp` 145, `SlowOrStride` 80, `GyroCal` 75, `StrideV3` 74, `Unstick` 66.
+5. Remaining op budget: Linear 230 ops (1.06 ms laptop), `Clamp` 145, `SlowOrFast` (then `SlowOrStride`) 80, `GyroCal` 75, `FastMixer` (then `StrideV3`) 74, `Unstick` 66.
 
 ## OS-level profile (laptop, optimized policy, 1 thread)
 - Back-to-back 1,200 calls: p50 0.69, p99 0.76, max 1.9 ms; paced 50 Hz: p50 1.5, p99 2.3, max 3.1 ms. 0 calls over 20 ms.

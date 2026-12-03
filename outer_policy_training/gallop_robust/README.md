@@ -1,6 +1,6 @@
 # gallop_robust: how the robust net in `submission/final.pt` was trained
 
-`policy/nets/stride_robust.pt` is Stride's robust expert. Stride blends it in from its terrain_low (7 m/s) and it drives
+`policy/nets/fast_robust.pt` (named `stride_robust.pt` before 3 Dec) is FastMixer's robust expert. FastMixer blends it in from its terrain_low (7 m/s) and it drives
 the first ~1.5 s of a dash from standstill (the sprint warm-up). Speed bands v3 used Stride v3's own robust expert; this
 one is Stride v3's robust recipe started from the sideways gallop instead.
 

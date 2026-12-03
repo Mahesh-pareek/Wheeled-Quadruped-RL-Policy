@@ -30,12 +30,12 @@ final.pt
                   └─ SpeedBands: the gallop drives 3.05-6.5 m/s and turns in place, the outer policy elsewhere
                      ├─ gallop ................................................... policy/nets/gallop.pt
                      │     trained in gallop_chain/stages/ (01-17)
-                     └─ outer policy: slow net below 3.05 m/s, Stride v3 above 3.5 m/s, and for reverse and pose
+                     └─ outer policy: slow net below 3.05 m/s, FastMixer (high-speed experts) above 3.5 m/s, and for reverse and pose
                         ├─ slow net, calm ........................................ policy/nets/slow_calm.pt
                         │     trained in outer_policy_training/slow_net_sideways/ (stages 01-10)
                         ├─ slow net, shove (drives only while the gyro reports a shove) policy/nets/slow_shove.pt
                         │     trained in outer_policy_training/slow_net_sideways/ (stage 11)
-                        └─ Stride v3 (7 networks) ................................ policy/nets/stride_*.pt
+                        └─ FastMixer: Stride v3's arbitration over 7 networks ... policy/nets/fast_*.pt, grip_classifier_*.pt
                               trained with outer_policy_training/stride_v3/; the sprint net in outer_policy_training/gallop_sprint/,
                               the robust net in outer_policy_training/gallop_robust/
 ```
@@ -106,16 +106,16 @@ Stages 04-18 ran with sideways tracking (`gallop_chain/sideways_retrain/`).
 ```
 
 **Sprint net in `final.pt`** (`outer_policy_training/gallop_sprint/`): gallop stage 13 → `01_sprint_from_sideways_gallop`
-→ `02_sprint_longer_calf_free_exported_stride_sprint` (exported as policy/nets/stride_sprint.pt).
+→ `02_sprint_longer_calf_free_exported_stride_sprint` (exported as policy/nets/fast_sprint.pt).
 
 **Robust net in `final.pt`** (`outer_policy_training/gallop_robust/`): a gain-12 export of gallop stage 13 →
-`01_robust_from_sideways_gallop_exported_stride_robust` (exported as policy/nets/stride_robust.pt).
+`01_robust_from_sideways_gallop_exported_stride_robust` (exported as policy/nets/fast_robust.pt).
 
 **Previous shove net** (`policy/training/`, speed bands v4's, no longer in `final.pt`): the slow-net lineage retrained
 on the current robot model (`slow_shove_01_retrained_current_robot/`), then `slow_shove_02_final/`. The shove net in
 `final.pt` is `slow_net_sideways/13_low_action_std_exported_slow_shove/` (stage 11 trained on with low action noise).
 
-**Stride v3** (`outer_policy_training/stride_v3/`): the Stride networks `final.pt` still uses. Speed bands v3's robust
+**Stride v3** (`outer_policy_training/stride_v3/`): Stride v3's code and the two Stride v3 networks `final.pt` still uses (recovery expert, grip classifiers; FastMixer's robust and sprint nets were retrained from our gallop). Speed bands v3's robust
 actor started from the earlier it21 checkpoint, then prior control and terrain stages (`lineage/`); the grip
 classifiers are in the same folder; pose is an export of it11 model 600. The sprint net is in `gallop_sprint/`, the
 robust net now in `gallop_robust/`.
