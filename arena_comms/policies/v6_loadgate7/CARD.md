@@ -1,0 +1,1 @@
+# v6_loadgate7: PR 52 head (c5c7ec5 tree, unpadded) with pc-a's load-gate v2 (tools/loadgate/loadgate_v2_w75.json: 75-step window, threshold 5.7624, fitted on the build's own inputs). Unflagged identical to c5c7ec5.
