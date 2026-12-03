@@ -46,17 +46,15 @@ All on the measured leg-actuator curve, against v5 and against v5 with items 2 a
 
 **Stress levels** (the back-tester's default physics, true tilt, no sensor noise): 14 levels of shoves, payloads (most
 runs carry 5-10 kg off-centre), low grip, weak motors, terrain and brakes, plus the same shoves capped at 300 N as an
-instant step, 0.04 s and 0.08 s force ramps and equal-impulse ramps; seeds 42 and 43; 16,659 runs every policy finished:
+instant step, 0.04 s and 0.08 s force ramps and equal-impulse ramps; seeds 42 and 43; 16,671 runs every policy finished
+("v6, 3 m/s² everywhere" is v6 without item 2's split; 40 of the v6 runs ended in a runner error and are not counted):
 
-| policy | falls | unsafe runs | self-collisions | runs with the body below 0.30 m | falls at 5-5.75 m/s | falls at 5.75-6.5 m/s |
-|---|---|---|---|---|---|---|
-| **v6** | **437** | **2,218** | 1,789 | **4,412** | **76** | 91 |
-| v5 + 2, 3 | 640 | 2,408 | **1,777** | 4,482 | 273 | **88** |
-| v5 | 811 | 2,813 | 2,027 | 4,519 | 273 | 237 |
-
-The table above is v6 before the split band deceleration of item 2 (3 m/s² at every speed). With the split, on the
-5,344 of these runs already finished for it: falls 214 -> 203 (above 7 m/s 52 -> 41), unsafe runs 830 -> 849; the
-5-6.5 m/s bands are unchanged.
+| policy | falls | unsafe runs | self-collisions | runs with the body below 0.30 m | falls at 5-5.75 / 5.75-6.5 / above 7 m/s |
+|---|---|---|---|---|---|
+| **v6** | **413** | 2,264 | 1,821 | 4,446 | **77** / 91 / **114** |
+| v6, 3 m/s² everywhere | 438 | **2,235** | 1,805 | **4,430** | 77 / 91 / 139 |
+| v5 + 2, 3 | 643 | 2,425 | **1,791** | 4,506 | 275 / **88** / 147 |
+| v5 | 815 | 2,832 | 2,042 | 4,540 | 275 / 239 / 129 |
 
 **Brakes with a top-heavy payload** (10 kg at 0.14-0.24 m up, centred or 7 cm forward / back; brakes from 6.5-8.5 m/s to
 0 or 3, some shoved; 12 cases x 8 trials x 3 seeds = 288 runs per policy, on the second test bench below):
