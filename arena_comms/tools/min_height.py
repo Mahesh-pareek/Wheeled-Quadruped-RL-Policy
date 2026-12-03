@@ -70,6 +70,26 @@ def vx_tracking(rows, sc, rand=None):
             "vx_grip_capped_frac": round(capped / len(err), 3)}
 
 
+def brake_context(rows):
+    """Brake attribution: brake time = first step where cmd_vx falls > 1 m/s below its running max; speed at the brake;
+    peak |pitch| / |roll| (deg) and their times after it; final time and speed (a fall ends the run early)."""
+    import math
+    mx, tb, vb = -1e9, None, None
+    for r in rows:
+        c = float(r["cmd_vx"]); mx = max(mx, c)
+        if tb is None and c < mx - 1.0:
+            tb, vb = float(r["t"]), float(r["v_x"])
+    if tb is None:
+        return {"brake_t": None}
+    after = [r for r in rows if float(r["t"]) >= tb]
+    deg = lambda r, k: abs(math.degrees(float(r[k])))
+    pk = max(after, key=lambda r: deg(r, "pitch")); rk = max(after, key=lambda r: deg(r, "roll"))
+    return {"brake_t": tb, "vx_at_brake": round(vb, 3),
+            "peak_pitch_deg": round(math.degrees(float(pk["pitch"])), 2), "peak_pitch_dt": round(float(pk["t"]) - tb, 3),
+            "peak_roll_deg": round(math.degrees(float(rk["roll"])), 2), "peak_roll_dt": round(float(rk["t"]) - tb, 3),
+            "t_end": float(rows[-1]["t"]), "vx_end": round(float(rows[-1]["v_x"]), 3)}
+
+
 def run(out_dir, limit=0.3):
     n = 0
     for c in sorted(glob.glob(os.path.join(out_dir, "cases/*/"))):
@@ -94,6 +114,7 @@ def run(out_dir, limit=0.3):
         json.dump({"min_base_height_m": None if best[1] is None else round(best[0], 4), "t_at_min_s": best[1],
                    "time_below_limit_s": round(below, 3), "limit_m": limit},
                   open(os.path.join(c, "analysis/min_base_height.json"), "w"))
+        json.dump(brake_context(rows), open(os.path.join(c, "analysis/brake_context.json"), "w"))
         json.dump(vx_tracking(rows, sc["scenario"], sc.get("randomization", {}).get("randomized", {})),
                   open(os.path.join(c, "analysis/vx_tracking.json"), "w"))
         n += 1
