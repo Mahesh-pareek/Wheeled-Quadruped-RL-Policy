@@ -1,10 +1,10 @@
 # PR #50 (`c4f56cd`): test report
 
-Simulation only. 6062 runs. GitHub shows HTML files as source code, so to read the full report get this folder onto a computer and open `OPEN_THIS_REPORT.html` in a browser.
+Simulation only. 7189 runs. GitHub shows HTML files as source code, so to read the full report get this folder onto a computer and open `OPEN_THIS_REPORT.html` in a browser.
 
 | Set | Runs | Tipped over | Self-collision |
 |---|---|---|---|
-| All runs | 6062 | 542 | 493 |
+| All runs | 7189 | 572 | 528 |
 | Command runs, flat, grass, gravel | 1452 | 0 | 5 |
 | Command runs, 15° ramps | 352 | 48 | 31 |
 | Command runs, 25° ramps | 352 | 151 | 105 |
