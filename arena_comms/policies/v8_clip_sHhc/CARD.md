@@ -1,0 +1,1 @@
+# v8_clip_sHhc: pc-a build. Kit `arena_comms/build/capped/v8_clip.json` on speed-bands v6 `c0d22fb`, with `fast_sprint` = pc-c sprint arm sH (governor-trained, hip band -3/9 deg, 1500 it) wrapped in `policy/hip_clamp.py ... 25` (the +-25 deg hip clamp every other net has; pc-b's `v8tgov_sH` lacks it). sH weights taken unchanged from `v8tgov_sH` (checked equal).
