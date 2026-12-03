@@ -1,0 +1,1 @@
+# v8clip_scm_sG_cr (pc-b build of pc-a's recipe): clip V8 + slow-command cap 2.6 + fast_sprint = sG (hip clamp 25) behind tools/cmd_remap.py "0:0,4:3.62,5:4.4,6:5.06,7:6.45,7.25:7.0,7.6:7.6,9.5:9.5" (pc-a's published sG remap points; the 0 / 7.6 / 9.5 ends follow v8clip_sI_cr).
