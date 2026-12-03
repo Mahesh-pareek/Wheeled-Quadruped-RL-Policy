@@ -18,7 +18,25 @@ for c in sorted(glob.glob(os.path.join(sys.argv[1], "cases/*/"))):
     rz = sc.get("randomization", {}).get("randomized", {}); s = sc["scenario"]
     lab = {k: float(s.get(k, rz.get(k, 0.0)) or 0.0) for k in ("payload_kg", "payload_com_x", "payload_com_y", "payload_com_z")}
     m = min(len(A), len(T))
-    np.savez_compressed(os.path.join(c, "analysis/obs50.npz"), obs=A[:m], names=np.array(names), vx=T["v_x"][:m].astype(np.float32),
+    # physics-rate wheel speed (timeseries_sim.csv), reduced to the policy step: peak |dq| over the 4 wheels and the share of
+    # (sample x wheel) above 35 rad/s in each step window (pc-a, 4 Dec: wheel-cap comparisons on the same metric as pc-b / pc-d)
+    wx = {}
+    ts = os.path.join(c, "analysis/timeseries_sim.csv")
+    if os.path.exists(ts):
+        with open(ts) as f:
+            sh = next(csv.reader(f))
+        wc = [sh.index(f"dq_{l}_wheel_joint") for l in ("FL", "FR", "RL", "RR") if f"dq_{l}_wheel_joint" in sh]
+        if len(wc) == 4:
+            Wd = np.abs(np.genfromtxt(ts, delimiter=",", skip_header=1, usecols=[0] + wc, dtype=np.float64))
+            ts_t, wd = Wd[:, 0], Wd[:, 1:]
+            edges = np.searchsorted(ts_t, T["t"][:m].astype(np.float64), side="right")
+            starts = np.r_[0, edges[:-1]]
+            wmax = np.zeros(m, np.float32); wfrac = np.zeros(m, np.float32)
+            for i, (a, b) in enumerate(zip(starts, edges)):
+                if b > a:
+                    seg = wd[a:b]; wmax[i] = seg.max(); wfrac[i] = (seg > 35.0).mean()
+            wx = dict(wheel_max=wmax, wheel_frac35=wfrac, wheel_peak_run=np.float32(wd.max()), wheel_frac35_run=np.float32((wd > 35.0).mean()))
+    np.savez_compressed(os.path.join(c, "analysis/obs50.npz"), obs=A[:m], names=np.array(names), vx=T["v_x"][:m].astype(np.float32), **wx,
                         t=T["t"][:m].astype(np.float32), scenario=sc["scenario_id"], label=json.dumps(lab),
                         fell=os.path.exists(os.path.join(c, "analysis/mission_events.jsonl")))
     n += 1
