@@ -80,7 +80,10 @@ SETTINGS = {
                     # pitch-rate statistics flags a heavy load (latched until reset). Flagged, the band speed falls at load_decel at
                     # every speed and the gallop slot brakes along it instead of seeing the raw step to the new command
                     "load_gate": True, "load_decel": 2.0, "load_outer": True, "load_outer_below": 3.05,
-                    "load_wheel_margin": 1.0},
+                    "load_wheel_margin": 1.0,
+                    # second detector (v2: 1.5 s window, constants fitted on this tree's own inputs, file next to tree.py) from
+                    # 5 m/s up; either detector latches the flag (below 5 m/s only the 2 s detector runs)
+                    "load_spec2": "loadgate_v2_w75.json", "load_min_cmd2": 5.0},
     "fast_nominal_net": "gallop",        # the net in FastMixer's nominal slot (Stride v3's own control actor is not shipped)
     "unstick_on": True,                  # False: no hole escape (version 3)
     "unstick": {"stuck_s": 2.0, "calm_w": 0.5},
@@ -154,7 +157,11 @@ def build(nets: Path, deploy: Dict, consts: Dict, over: Dict = None) -> torch.nn
     mid = lazy(L("gallop"))
     if s["gallop_split_on"]:
         mid = CmdSplit(lazy(L("gallop_recovery")), mid, **s["gallop_split"])
-    bands = SpeedBands(outer, mid, **s["speed_bands"])
+    sb = dict(s["speed_bands"])
+    for key in ("load_spec", "load_spec2"):
+        if sb.get(key) and not Path(sb[key]).is_absolute():
+            sb[key] = str(Path(__file__).resolve().parent / sb[key])
+    bands = SpeedBands(outer, mid, **sb)
     if s["head_hold_on"]:   # inside Unstick: its back-up command resets the hold, and its escape net is never steered
         bands = HeadHold(bands, **s["head_hold"])
     if s["unstick_on"]:

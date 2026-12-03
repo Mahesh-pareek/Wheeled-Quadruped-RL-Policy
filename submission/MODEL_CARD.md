@@ -40,7 +40,11 @@ sprint nets and Stride v3's recovery expert with Stride v3's arbitration logic. 
    and the gallop slot sees that ramp instead of the step to the new command; once the band speed is below 3.05 m/s (the
    hand-back to the slow nets) the outer policy sees it too. Above that the outer policy (FastMixer's high-speed nets) keeps its own
    brake: a shoved, loaded brake from 7-8.5 m/s did worse with the ramp. Without the flag nothing changes. The detector
-   was fitted on one seed of cruises with and without 5-10 kg and checked on another; replayed through this file on
+   was fitted on one seed of cruises with and without 5-10 kg and checked on another. From 5 m/s up a second detector runs
+   next to it: the same eight features over 1.5 s (75 steps), with its baselines, weights and threshold refitted on this
+   tree's own inputs (the tilt filter's gravity and the ramped command; `policy/loadgate_v2_w75.json`); either one latches
+   the flag. Below 5 m/s it stays off: at 4 m/s it also flagged 5 kg loads, whose brakes then met side shoves at speed.
+   The first detector replayed through this file on
    both seeds (304 unloaded runs, 320 with 10 kg) it flagged 10 kg at 6-7 m/s in every run and 2 unloaded runs, mid-run
    on 6 cm step waves, where a flag only gives a gentler stop.
 
@@ -69,8 +73,9 @@ everywhere" is v6 without item 2's split and item 5; falls are grouped by the hi
 
 | policy | falls | unsafe runs | self-collisions | runs with the body below 0.30 m | falls at 5-5.75 / 5.75-6.5 / above 7 m/s |
 |---|---|---|---|---|---|
-| **v6** | **362** | 2,135 | 1,782 | **4,279** | **72** / 113 / **27** |
-| v6 without item 5 | 384 | **2,129** | 1,750 | 4,295 | **72** / 113 / 28 |
+| **v6** | **340** | **2,116** | 1,785 | 4,293 | **72** / **96** / **22** |
+| v6 with item 5's first detector only | 362 | 2,135 | 1,782 | **4,279** | **72** / 113 / 27 |
+| v6 without item 5 | 384 | 2,129 | 1,750 | 4,295 | **72** / 113 / 28 |
 | v6, 3 m/s² everywhere | 409 | 2,138 | 1,734 | **4,279** | **72** / 113 / 39 |
 | v5 + 2, 3 | 601 | 2,324 | **1,730** | 4,371 | 256 / 113 / 49 |
 | v5 | 746 | 2,676 | 1,953 | 4,389 | 256 / 263 / 44 |
@@ -79,25 +84,27 @@ everywhere" is v6 without item 2's split and item 5; falls are grouped by the hi
 
 | | 4-7 m/s cruise then brake, 10 kg at 0.24 m centred or 7 cm forward and sideways, 5 kg (56) | brakes from 8.5 m/s with payloads (54) | team protocol payload block (480) |
 |---|---|---|---|
-| **v6** | **1 / 1** | **5 / 7** | **6 / 8** |
-| v6 with the outer ramp at every speed | **1 / 1** | **5 / 7** | **6 / 8** |
+| **v6** | **1 / 1** | **4 / 6** | **5 / 7** |
+| v6 with the first detector only | **1 / 1** | 5 / 7 | 6 / 8 |
+| v6 with the outer ramp at every speed | **1 / 1** | 5 / 7 | 6 / 8 |
 | v6 with a 1 s settle and a higher threshold | 2 / 2 | 6 / 8 | 7 / 9 |
 | v6, ramp in the gallop slot only | 22 / 22 | 11 / 13 | 12 / 14 |
 | v6 without item 5 | 32 / 39 | 14 / 17 | 15 / 18 |
 | v5 | 36 / 38 | 17 / 20 | 18 / 21 |
 
-Stress levels, shoves of at most 300 N (scenarios with a stronger shove left out), the 15,655 runs every variant finished:
+Stress levels, shoves of at most 300 N (scenarios with a stronger shove left out), the 15,679 runs every variant finished:
 
 | | falls | unsafe | self-collisions | progress |
 |---|---|---|---|---|
-| **v6** | **362** | 2,108 | 1,755 | 0.730 |
-| v6 with the outer ramp at every speed | 405 | 2,152 | 1,753 | 0.732 |
-| v6 with a 1 s settle and a higher threshold | 384 | **2,102** | **1,723** | 0.729 |
-| v6, ramp in the gallop slot only | 368 | 2,107 | 1,744 | 0.731 |
-| v6 without item 5 | 384 | **2,102** | **1,723** | 0.729 |
+| **v6** | **340** | **2,093** | 1,762 | 0.730 |
+| v6 with the first detector only | 362 | 2,112 | 1,759 | 0.730 |
+| v6 with the outer ramp at every speed | 405 | 2,156 | 1,757 | 0.732 |
+| v6 with a 1 s settle and a higher threshold | 384 | 2,106 | **1,727** | 0.729 |
+| v6, ramp in the gallop slot only | 368 | 2,111 | 1,748 | 0.731 |
+| v6 without item 5 | 384 | 2,106 | **1,727** | 0.729 |
 
-Most stress runs carry a 5-10 kg payload; flagged brakes fall less (falls -22) but run longer in contact (self-collisions
-+32). The gate below is unchanged (no payload, never flagged).
+Most stress runs carry a 5-10 kg payload; flagged brakes fall less (falls -44 against v6 without item 5) and run slightly
+longer in contact (self-collisions +35). The gate below is unchanged (no payload, never flagged).
 
 **Brakes with a top-heavy payload** (10 kg at 0.14-0.24 m up, centred or 7 cm forward / back; brakes from 6.5-8.5 m/s to
 0 or 3, some shoved; 12 cases x 8 trials x 3 seeds = 288 runs per policy, on the second test bench below):
@@ -422,7 +429,7 @@ Downhill is unchanged: the block acts only uphill.
 - **Sim only.** Nothing here has run on the real robot.
 
 ## Checksums (sha256)
-- `final.pt` (v6): `7099dbe03a8a761c27ba5a20df83cef75078bfa56b91760a56908f1b8c432913`, made by
+- `final.pt` (v6): `824dd255e1bda30f996719a10fd8128906df356c38146f0f4acc0f520e9231b7`, made by
   `python -I policy/build.py <out>` then `python policy/optimize_pi.py <out>/final.pt submission/final.pt` (these bytes
   with torch 2.13; other torch versions give other bytes and the same actions, e.g. torch 2.11 gave the file timed on the
   Pi above). `python -I policy/build.py <out> --check submission/final.pt` rebuilds the plain tree from `policy/nets/` and

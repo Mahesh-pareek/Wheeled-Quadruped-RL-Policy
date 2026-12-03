@@ -755,7 +755,8 @@ class SpeedBands(nn.Module):
                  shove_turn_release: bool = False, sh_lo: float = 1.0, sh_hi: float = 1.8, sh_rk: float = 0.7,
                  sh_hold_s: float = 1.0, sh_release_max_s: float = 2.0, sh_rev_ignore_s: float = 0.0,
                  load_gate: bool = False, load_decel: float = 2.0, load_outer: bool = False, load_settle: int = 0, load_thr_add: float = 0.0,
-                 load_wheel_margin: float = -1.0, load_outer_below: float = 99.0):
+                 load_wheel_margin: float = -1.0, load_outer_below: float = 99.0, load_spec: str = "",
+                 load_spec2: str = "", load_min_cmd2: float = 5.0):
         super().__init__()
         assert lo_dn < lo_up < hi_dn < hi_up
         # shove_turn_release (version 6): the slow net's own shove detector (SlowNet: dist = max(|wz - wz_cmd|, sh_rk |wx|), latched
@@ -861,7 +862,45 @@ class SpeedBands(nn.Module):
         self.lg_wm = float(load_wheel_margin)   # >= 0: a flagged brake's ramp starts at wheel speed + this (if lower)
         self.lg_settle = int(load_settle)   # v1.1: steps after a command change before rows enter the window
         self.lg_thr = float(load_thr_add) + 5.4069
-        self.register_buffer("lgbuf", torch.zeros(100, 11, dtype=torch.float64))
+        # load_spec: a detector JSON (v2, fitted on the build's own inputs) replacing the v1 constants above: window_steps,
+        #   cmd_table, base / sd / weights per feature, bias, threshold (+ load_thr_add)
+        self.lg_win = 100
+        if load_spec:
+            import json as _json
+            sp = _json.load(open(load_spec))
+            order = ["thigh_pos_share", "calf_mean", "calf_ext_share", "wheel_ripple", "thigh_rms", "calf_rms", "grav_x", "gyro_y_rms"]
+            self.lg_win = int(sp["window_steps"])
+            self.lg_cmd = [float(v) for v in sp["cmd_table"]]
+            self.lg_base = [[float(v) for v in sp["base"][k]] for k in order]
+            self.lg_sd = [[float(v) for v in sp["sd"][k]] for k in order]
+            self.lg_w = [float(sp["weights"][k]) for k in order]
+            self.lg_bias = float(sp["bias"])
+            self.lg_thr = float(load_thr_add) + float(sp["threshold"])
+        self.register_buffer("lgbuf", torch.zeros(self.lg_win, 11, dtype=torch.float64))
+        # load_spec2: a second detector (e.g. v2's 1.5 s window) run in parallel from load_min_cmd2 up; either flag latches
+        self.lg2_on = bool(load_spec2)
+        self.lg2_win = 1
+        self.lg2_minc = float(load_min_cmd2)
+        self.lg2_cmd = [4.0, 5.0]
+        self.lg2_base = [[0.0, 0.0]]
+        self.lg2_sd = [[1.0, 1.0]]
+        self.lg2_w = [0.0]
+        self.lg2_bias = 0.0
+        self.lg2_thr = 1e9
+        if load_spec2:
+            import json as _json
+            sp2 = _json.load(open(load_spec2))
+            order2 = ["thigh_pos_share", "calf_mean", "calf_ext_share", "wheel_ripple", "thigh_rms", "calf_rms", "grav_x", "gyro_y_rms"]
+            self.lg2_win = int(sp2["window_steps"])
+            self.lg2_cmd = [float(v) for v in sp2["cmd_table"]]
+            self.lg2_base = [[float(v) for v in sp2["base"][k]] for k in order2]
+            self.lg2_sd = [[float(v) for v in sp2["sd"][k]] for k in order2]
+            self.lg2_w = [float(sp2["weights"][k]) for k in order2]
+            self.lg2_bias = float(sp2["bias"])
+            self.lg2_thr = float(sp2["threshold"])
+        self.register_buffer("lg2buf", torch.zeros(self.lg2_win, 11, dtype=torch.float64))
+        for b2 in ("lg2n", "lg2i", "lg2c"):
+            self.register_buffer(b2, torch.zeros(1))
         for b in ("lgn", "lgi", "lgflag", "lgc", "lgs", "lgb"):
             self.register_buffer(b, torch.zeros(1))
 
@@ -1108,12 +1147,14 @@ class SpeedBands(nn.Module):
         gy = 4.0 * xl[34]
         row = torch.tensor([tps / 4.0, (ca[0] + ca[1] + ca[2] + ca[3]) / 4.0, ce / 4.0, wv[0], wv[1], wv[2], wv[3],
                             tsq / 4.0, csq / 4.0, xl[51], gy * gy], dtype=torch.float64)
+        if self.lg2_on:
+            self.load_update2(row, c, first)
         i = int(self.lgi.item())
         self.lgbuf[i] = row
-        self.lgi.fill_(float((i + 1) % 100))
-        n = min(int(self.lgn.item()) + 1, 100)
+        self.lgi.fill_(float((i + 1) % self.lg_win))
+        n = min(int(self.lgn.item()) + 1, self.lg_win)
         self.lgn.fill_(float(n))
-        if n < 100 or float(self.lgflag.item()) > 0.0:
+        if n < self.lg_win or float(self.lgflag.item()) > 0.0:
             return
         m = self.lgbuf.mean(0)
         wstd = self.lgbuf[:, 3:7].std(0, unbiased=False).mean()
@@ -1133,11 +1174,42 @@ class SpeedBands(nn.Module):
         if score > self.lg_thr:
             self.lgflag.fill_(1.0)
 
+    def load_update2(self, row: torch.Tensor, c: float, first: bool):
+        if first or c < self.lg2_minc or abs(c - float(self.lg2c.item())) > 1e-6:
+            self.lg2n.fill_(0.0)
+        self.lg2c.fill_(c)
+        if c < self.lg2_minc or float(self.lgflag.item()) > 0.0:
+            return
+        i = int(self.lg2i.item())
+        self.lg2buf[i] = row
+        self.lg2i.fill_(float((i + 1) % self.lg2_win))
+        n = min(int(self.lg2n.item()) + 1, self.lg2_win)
+        self.lg2n.fill_(float(n))
+        if n < self.lg2_win:
+            return
+        m = self.lg2buf.mean(0)
+        wstd = self.lg2buf[:, 3:7].std(0, unbiased=False).mean()
+        f = [float(m[0]), float(m[1]), float(m[2]), float(wstd), math.sqrt(float(m[7])), math.sqrt(float(m[8])),
+             float(m[9]), math.sqrt(float(m[10]))]
+        tab = self.lg2_cmd
+        cc = min(max(c, tab[0]), tab[-1])
+        k = 0
+        while k < len(tab) - 2 and cc > tab[k + 1]:
+            k += 1
+        a = (cc - tab[k]) / (tab[k + 1] - tab[k])
+        score = self.lg2_bias
+        for j in range(8):
+            bj = self.lg2_base[j][k] + a * (self.lg2_base[j][k + 1] - self.lg2_base[j][k])
+            sj = self.lg2_sd[j][k] + a * (self.lg2_sd[j][k + 1] - self.lg2_sd[j][k])
+            score += self.lg2_w[j] * (f[j] - bj) / max(sj, 1e-9)
+        if score > self.lg2_thr:
+            self.lgflag.fill_(1.0)
+
     @torch.jit.export
     def reset(self):
         self.started.fill_(0.0); self.slope.fill_(0.0); self.scnt.fill_(0.0); self.shold.fill_(0.0); self.rmem.fill_(0.0)
         self.shl.fill_(0.0); self.shc.fill_(0.0); self.shr.fill_(0.0); self.shsg.fill_(0.0); self.shrc.fill_(0.0)
-        self.lgflag.fill_(0.0); self.lgn.fill_(0.0); self.lgi.fill_(0.0); self.lgc.fill_(0.0); self.lgs.fill_(0.0); self.lgb.fill_(0.0); self.shist.zero_()
+        self.lgflag.fill_(0.0); self.lgn.fill_(0.0); self.lgi.fill_(0.0); self.lgc.fill_(0.0); self.lgs.fill_(0.0); self.lgb.fill_(0.0); self.lg2n.fill_(0.0); self.lg2i.fill_(0.0); self.lg2c.fill_(0.0); self.shist.zero_()
         self.outer.reset(); self.mid.reset()
 
 
