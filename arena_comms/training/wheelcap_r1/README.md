@@ -28,8 +28,8 @@ work starts from identical code.
 
 ## Scripts (`scripts/`)
 
-**Layout:** one folder per experiment holding  (the patched repo) and  (these scripts);
-the scripts find  as  from their own location and run from there.
+**Layout:** one folder per experiment holding `train/` (the patched repo) and `scripts/wc_train/` (these scripts);
+the scripts find `train/` as `../../train` from their own location and run from there.
 
 Training runs inside the team container through `in_train.sh` (it passes `SLIP`, `SCHED` and `X2` with `--env`, because of
 `--cleanenv`). The jobs are 30 min debug-queue jobs on one GPU; `job_train*.pbs` gives the GPU back (exit 3) if another job
