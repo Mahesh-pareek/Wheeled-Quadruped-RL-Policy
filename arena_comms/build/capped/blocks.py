@@ -395,7 +395,8 @@ class FastMixer(nn.Module):
                  sprint_guard_rate: float = 10.5, sprint_guard_innovation: float = 0.095,
                  recovery_forward_cap: float = 3.0, recovery_min_speed: float = 7.0,
                  recovery_confidence_threshold: float = 0.35, sprint_from: float = 99.0,
-                 guard_sprint_w: float = 99.0, guard_persist: int = 1, guard_release_tilt: float = -1.0):
+                 guard_sprint_w: float = 99.0, guard_persist: int = 1, guard_release_tilt: float = -1.0,
+                 recovery_over_sprint: bool = False):
         super().__init__()
         self.baseline, self.robust, self.sprint, self.recovery = base, robust, sprint, recovery
         self.sprint_from = float(sprint_from)
@@ -415,6 +416,10 @@ class FastMixer(nn.Module):
         # only at v >= 7.5); guard_persist > 1: the limit must be exceeded on that many consecutive ticks; guard_release_tilt >= 0:
         # a running guard ends as soon as tilt, rate and innovation are back inside the limits and tilt < guard_release_tilt.
         self.g_sw, self.g_persist, self.g_rel = float(guard_sprint_w), int(guard_persist), float(guard_release_tilt)
+        # recovery_over_sprint: with sprint_from < 99 the sprint-only blend used to be applied after the recovery blend and
+        # overwrote it, so a tripped guard above recovery_min_speed never reached the recovery expert. True: sprint-only first,
+        # recovery blended over it.
+        self.rec_over = bool(recovery_over_sprint)
         self.register_buffer("gcnt", torch.zeros(1))
         self.register_buffer("st", torch.zeros(9))
         self.register_buffer("need", torch.ones(1))   # set by the parent router: 0 = output unused this step
@@ -527,6 +532,8 @@ class FastMixer(nn.Module):
         else:
             self.baseline.tick(base_obs); base = zero_action
         result = (1. - w) * base + w * fast
+        if self.rec_over and sprint_only > 0.:
+            result = (1. - sprint_only) * result + sprint_only * sprint
         recovery_selected = guarded or rec_hold > 0.
         recovery_weight = 1. if (recovery_selected and v > self.recovery_min_speed) else 0.
         recovery_weight = recovery_weight * pose_fraction
@@ -539,7 +546,7 @@ class FastMixer(nn.Module):
             result = (1. - recovery_weight) * result + recovery_weight * recovery_action
         else:
             self.recovery.tick(recovery_obs)
-        if sprint_only > 0.:
+        if sprint_only > 0. and not self.rec_over:
             result = (1. - sprint_only) * result + sprint_only * sprint
         return result
 
@@ -592,11 +599,16 @@ class SlowOrFast(nn.Module):
     force FastMixer (the slow nets never trained on them)."""
 
     def __init__(self, slow, fast, sw_lo: float = 2.0, sw_hi: float = 2.5, fade_s: float = 0.2,
-                 wheel_gain: float = 2.0, decay: float = 3.0, rev_min: float = -0.5, slow_wheel_max: float = 0.0):
+                 wheel_gain: float = 2.0, decay: float = 3.0, rev_min: float = -0.5, slow_wheel_max: float = 0.0,
+                 slow_cmd_max: float = 0.0):
         super().__init__()
         self.slow, self.fast = slow, fast
         # slow_wheel_max > 0 (wheel speed cap): the slow nets' wheel velocity targets held inside +-slow_wheel_max rad/s
         self.swm = float(slow_wheel_max) / 10.0
+        # slow_cmd_max > 0 (wheel speed cap): the slow nets see a forward command of at most slow_cmd_max (all six frames). Behind a
+        # +-34 rad/s wheel clip they roll at most ~2.9 m/s; at a 3 m/s command both wheels sat on the clip and the nets had no
+        # wheel-speed headroom left to steer (heading crept 37 deg in 20 s). 0 = off.
+        self.scm = float(slow_cmd_max)
         self.wg = wheel_gain * 0.086 / JV_SCALE
         self.dec = decay * DT
         self.cmd = CMD
@@ -640,7 +652,12 @@ class SlowOrFast(nn.Module):
         wf = float(w.item())
         self.slow.need.fill_(1.0 if need and wf < 1.0 else 0.0)   # both branches run; each only ticks the filters of
         self.fast.need.fill_(1.0 if need and wf > 0.0 else 0.0)   # nets whose output is unused
-        a_s = self.slow(obs)
+        if self.scm > 0.0:
+            o_s = obs.clone()
+            o_s[0, 0:18:3] = o_s[0, 0:18:3].clamp(max=self.scm)
+            a_s = self.slow(o_s)
+        else:
+            a_s = self.slow(obs)
         if self.swm > 0.0:
             a_s = a_s.clone()
             a_s[:, 3::4] = a_s[:, 3::4].clamp(-self.swm, self.swm)
