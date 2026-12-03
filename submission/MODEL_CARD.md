@@ -47,8 +47,19 @@ sprint nets and Stride v3's recovery expert with Stride v3's arbitration logic. 
    The first detector replayed through this file on
    both seeds (304 unloaded runs, 320 with 10 kg) it flagged 10 kg at 6-7 m/s in every run and 2 unloaded runs, mid-run
    on 6 cm step waves, where a flag only gives a gentler stop.
+6. **FastMixer tilt guard eased at the hand-over to the sprint** (`fast_mixer`: `guard_sprint_w` 0.5, `guard_persist` 3,
+   `guard_release_tilt` 0.2). Under realistic sensing (Mahony attitude kp 0.5, hardware IMU noise, 5 ms action delay) the
+   lurch at the hand-over from the robust to the sprint net overshot the estimated tilt past the 0.3 rad limit, and the guard
+   parked the robot on the gallop at 5.5 m/s or less for 3 s. Now the sprint limit (0.4 rad) applies as soon as the sprint
+   weight passes 0.5, a limit must be exceeded on 3 ticks in a row, and the guard ends once the tilt is back below 0.2 rad.
+   On the 0 to 8.5 m/s ramp under that sensing (seeds 42-44) the speed after the 7 m/s step averages 7.49 m/s
+   (before: 7.03) and the time more than 1 m/s under the command drops from 5.6 to 4.6 s; each guard trip now lasts
+   0.06-0.08 s. The remaining dips come from the sprint net itself (it settles nose-down at about 6.5 m/s for a few seconds
+   after a 24° lurch), not from the guard. Stress levels, 14 levels x 2 seeds with shoves of at most 300 N (4,000 runs):
+   falls 94 -> 99, unsafe runs 586 -> 578, self-collisions 494 -> 481 (a tie); the gate below gives the same result.
+   The stress tables below are for v6 before item 6.
 
-`--variant '{"gallop_split_on": false, "speed_bands": {"decel": 2.0, "shove_turn_release": false, "load_gate": false}}'` gives v5's tree
+`--variant '{"gallop_split_on": false, "speed_bands": {"decel": 2.0, "shove_turn_release": false, "load_gate": false}, "fast_mixer": {"guard_sprint_w": 99.0, "guard_persist": 1, "guard_release_tilt": -1.0}}'` gives v5's tree
 back (max action difference 0 against v5's `final.pt`).
 
 | commanded speed | network that drives (v6) |
@@ -167,7 +178,8 @@ max difference 0 over 2,650 steps on the Pi and on x86, and over the 3,072-step 
 ## Known limitations of v6
 - **Pi 4B:** about 5 % of steps still take longer than the 20 ms control period; during the 0.2 s cross-fades both
   gallop-slot networks run and every fade step misses (nine in a row). A brake hands over at once (no fade).
-- Ramps are unchanged from v5 (the recovery network was not trained on them).
+- Ramps: the gallop-band recovery network was not trained on them. On the realistic 0 to 8.5 m/s ramp every seed still
+  dips once to 4.7-5.9 m/s after the 7 m/s step (the sprint net's nose-down mode, item 6).
 - Heavy load: the load is flagged only after about 4-5 s of steady running at 4 m/s or more, and at 4-5 m/s often not
   at all; those brakes are v6's without item 5. The Pi timing above is for v6 without item 5; the detector adds one
   100 x 11 buffer and its means per step (not yet timed on the Pi).
@@ -429,7 +441,7 @@ Downhill is unchanged: the block acts only uphill.
 - **Sim only.** Nothing here has run on the real robot.
 
 ## Checksums (sha256)
-- `final.pt` (v6): `824dd255e1bda30f996719a10fd8128906df356c38146f0f4acc0f520e9231b7`, made by
+- `final.pt` (v6): `8a929ff1b228a049a5219d35bb85a61c11e30761f947e687e276f5e5df296d0d`, made by
   `python -I policy/build.py <out>` then `python policy/optimize_pi.py <out>/final.pt submission/final.pt` (these bytes
   with torch 2.13; other torch versions give other bytes and the same actions, e.g. torch 2.11 gave the file timed on the
   Pi above). `python -I policy/build.py <out> --check submission/final.pt` rebuilds the plain tree from `policy/nets/` and

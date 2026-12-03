@@ -394,7 +394,8 @@ class FastMixer(nn.Module):
                  low_grip_cap: float = 5.5, sprint_rise: float = 0.05, sprint_guard_tilt: float = 0.4,
                  sprint_guard_rate: float = 10.5, sprint_guard_innovation: float = 0.095,
                  recovery_forward_cap: float = 3.0, recovery_min_speed: float = 7.0,
-                 recovery_confidence_threshold: float = 0.35, sprint_from: float = 99.0):
+                 recovery_confidence_threshold: float = 0.35, sprint_from: float = 99.0,
+                 guard_sprint_w: float = 99.0, guard_persist: int = 1, guard_release_tilt: float = -1.0):
         super().__init__()
         self.baseline, self.robust, self.sprint, self.recovery = base, robust, sprint, recovery
         self.sprint_from = float(sprint_from)
@@ -409,6 +410,12 @@ class FastMixer(nn.Module):
         self.recovery_confidence_threshold = float(recovery_confidence_threshold)
         # state: 0 age, 1 confidence_ticks, 2 sprint_weight, 3 guard_ticks, 4 noisy_ticks, 5 traction_score,
         #        6 sprint_score, 7 recovery_score_ticks, 8 recovery_hold_ticks   (one tensor: read/written with 1-2 ops)
+        # tilt-guard options: a lurch at the hand-over to the sprint tripped the 0.3 rad tilt limit and parked the robot on the
+        # gallop at <= 5.5 m/s for 3 s. guard_sprint_w < 99: the sprint limits apply whenever sprint_w > guard_sprint_w (not
+        # only at v >= 7.5); guard_persist > 1: the limit must be exceeded on that many consecutive ticks; guard_release_tilt >= 0:
+        # a running guard ends as soon as tilt, rate and innovation are back inside the limits and tilt < guard_release_tilt.
+        self.g_sw, self.g_persist, self.g_rel = float(guard_sprint_w), int(guard_persist), float(guard_release_tilt)
+        self.register_buffer("gcnt", torch.zeros(1))
         self.register_buffer("st", torch.zeros(9))
         self.register_buffer("need", torch.ones(1))   # set by the parent router: 0 = output unused this step
         # the sprint-confidence score is only compared with threshold and recovery_confidence_threshold; with both < 0
@@ -418,7 +425,7 @@ class FastMixer(nn.Module):
     @torch.jit.export
     def reset(self):
         self.baseline.reset(); self.robust.reset(); self.sprint.reset(); self.recovery.reset()
-        self.st.zero_()
+        self.st.zero_(); self.gcnt.zero_()
 
     def forward(self, obs):
         backfill = True
@@ -463,13 +470,19 @@ class FastMixer(nn.Module):
         traction = st[5] * .96 + .04 * grip_conf
         sprint_score = st[6] * .96 + .04 * confidence
         conf_ticks = st[1] + 1. if sprint_score > self.threshold else 0.
-        active_sprint = st[2] > .5 and sprint_score > self.threshold and v >= 7.5
+        active_sprint = (st[2] > .5 and sprint_score > self.threshold and v >= 7.5) or st[2] > self.g_sw
         tilt_limit = self.sprint_guard_tilt if active_sprint else .3
         rate_limit = self.sprint_guard_rate if active_sprint else 8.
         innovation_limit = self.sprint_guard_innovation if active_sprint else .085
         unsafe = innovation > innovation_limit or tilt > tilt_limit or rate > rate_limit
         noisy = 150. if innovation > .10 else max(st[4] - 1., 0.)
+        if self.g_persist > 1:
+            gpc = float(self.gcnt.item()) + 1. if unsafe else 0.
+            self.gcnt.fill_(gpc)
+            unsafe = gpc >= float(self.g_persist)
         guard = 150. if unsafe else max(st[3] - 1., 0.)
+        if self.g_rel >= 0. and guard > 0. and not unsafe and tilt < self.g_rel:
+            guard = 0.
         rejected = age > float(self.warmup_ticks) and sprint_score < self.recovery_confidence_threshold and v > self.recovery_min_speed
         rec_score = st[7] + 1. if rejected else 0.
         rec_hold = 150. if rec_score >= 10. else max(st[8] - 1., 0.)

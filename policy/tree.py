@@ -54,7 +54,9 @@ SETTINGS = {
                "sprint_rise": 0.05, "sprint_guard_tilt": 0.4, "sprint_guard_rate": 10.5,
                "sprint_guard_innovation": 0.095, "recovery_forward_cap": 3.0, "recovery_min_speed": 7.0,
                "recovery_confidence_threshold": -1.0,   # -1: no confidence gate (recovery still blends in when the sprint guard trips)
-               "sprint_from": 99.0},                    # 99: off (FastMixer blends nominal -> robust -> sprint from 7 to 7.5)
+               "sprint_from": 99.0,                     # 99: off (FastMixer blends nominal -> robust -> sprint from 7 to 7.5)
+               "guard_sprint_w": 0.5, "guard_persist": 3, "guard_release_tilt": 0.2},   # tilt guard: sprint limits from sprint
+               # weight 0.5, 3 consecutive ticks over a limit to trip, released below 0.2 rad (shipped before: 99 / 1 / -1 = off)
     "fast_sprint_conf": [],                # sprint-confidence classifiers (their minimum); only read when "threshold" or
                                          # "recovery_confidence_threshold" is >= 0, so none are loaded or shipped
     "fast_grip": [0, 1, 2],              # which grip classifiers are used (their minimum)
