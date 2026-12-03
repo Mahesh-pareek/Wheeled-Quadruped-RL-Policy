@@ -116,7 +116,9 @@ detector ignores its yaw term (on a clean reversal the gyro lags the command). `
 **Heavy-load brake (version 6).** `SpeedBands` keeps a 100-step buffer of eight statistics of the newest observation frame
 while the forward command is constant and at least 4 m/s, scores them against an unloaded per-command baseline and latches
 a load flag above a fixed threshold (all constants are in `blocks.py`). With the flag set, a brake lowers the band speed at
-`load_decel` (2 m/s²) and the gallop slot and the outer policy (`load_outer`) see that ramp instead of the step. `--variant '{"speed_bands": {"load_gate": false}}'`
+`load_decel` (2 m/s²), from the wheels' rolling speed + `load_wheel_margin` when lower, and the gallop slot sees that ramp
+instead of the step; the outer policy sees it too below band speed `load_outer_below` (3.05 m/s). The window starts
+`load_settle` steps after a command change and the threshold is raised by `load_thr_add`. `--variant '{"speed_bands": {"load_gate": false}}'`
 removes it.
 
 ## Rebuild

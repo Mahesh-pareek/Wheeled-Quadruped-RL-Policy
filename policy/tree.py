@@ -77,7 +77,8 @@ SETTINGS = {
                     # heavy-load gate: after 2 s at a constant forward command >= 4 m/s, a fixed detector on joint, gravity and
                     # pitch-rate statistics flags a heavy load (latched until reset). Flagged, the band speed falls at load_decel at
                     # every speed and the gallop slot brakes along it instead of seeing the raw step to the new command
-                    "load_gate": True, "load_decel": 2.0, "load_outer": True},
+                    "load_gate": True, "load_decel": 2.0, "load_outer": True, "load_outer_below": 3.05,
+                    "load_settle": 50, "load_thr_add": 0.5, "load_wheel_margin": 1.0},
     "stride_nominal_net": "gallop",      # the net in Stride's nominal slot (Stride v2's control actor is not shipped)
     "unstick_on": True,                  # False: no hole escape (version 3)
     "unstick": {"stuck_s": 2.0, "calm_w": 0.5},

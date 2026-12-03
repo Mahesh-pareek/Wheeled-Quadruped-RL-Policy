@@ -751,7 +751,8 @@ class SpeedBands(nn.Module):
                  slope_cmd_max: float = 99.0,
                  shove_turn_release: bool = False, sh_lo: float = 1.0, sh_hi: float = 1.8, sh_rk: float = 0.7,
                  sh_hold_s: float = 1.0, sh_release_max_s: float = 2.0, sh_rev_ignore_s: float = 0.0,
-                 load_gate: bool = False, load_decel: float = 2.0, load_outer: bool = False):
+                 load_gate: bool = False, load_decel: float = 2.0, load_outer: bool = False, load_settle: int = 0, load_thr_add: float = 0.0,
+                 load_wheel_margin: float = -1.0, load_outer_below: float = 99.0):
         super().__init__()
         assert lo_dn < lo_up < hi_dn < hi_up
         # shove_turn_release (version 6): the slow net's own shove detector (SlowNet: dist = max(|wz - wz_cmd|, sh_rk |wx|), latched
@@ -847,15 +848,18 @@ class SpeedBands(nn.Module):
         #   slot sees it (mid_band_cmd); unflagged, nothing changes.
         self.lg_on = bool(load_gate)
         self.dv_load = float(load_decel) * DT
+        self.lg_outer_below = float(load_outer_below)   # outer ramp only while the band speed is below this (slow side)
         self.lg_outer = bool(load_outer)   # flagged: the outer policy also brakes along the band ramp (no hard stop after hand-back)
         self.lg_cmd = [4.0, 5.0, 6.0, 7.0, 8.5]
         self.lg_base = [[0.630632, 0.568667, 0.526347, 0.510194, 0.522326], [-0.165379, -0.040502, 0.013707, 0.037467, 0.035276], [0.357868, 0.40575, 0.564021, 0.593153, 0.52134], [2.764854, 3.088416, 2.721806, 2.922095, 3.162333], [3.722797, 4.950511, 5.637094, 5.695381, 7.584181], [3.271682, 4.252749, 4.581227, 4.855415, 6.22764], [0.052774, 0.044964, 0.039729, 0.038841, -0.009146], [1.552179, 1.13619, 0.949014, 0.81946, 2.144071]]
         self.lg_sd = [[0.029923, 0.025415, 0.017221, 0.015646, 0.029441], [0.021078, 0.028041, 0.027082, 0.034827, 0.020666], [0.049169, 0.060174, 0.03223, 0.03997, 0.040042], [0.323234, 0.524727, 0.882995, 0.960501, 0.709574], [1.125075, 0.96761, 1.19014, 1.390596, 0.949162], [0.782042, 0.588383, 0.652902, 0.857089, 0.754721], [0.0086, 0.013779, 0.008906, 0.007586, 0.008663], [0.471289, 0.128595, 0.091056, 0.154249, 0.580936]]
         self.lg_w = [1.005346, -0.764214, -0.66963, 0.180134, 2.825029, -1.525278, -0.42258, -1.441256]
         self.lg_bias = -3.269134
-        self.lg_thr = 5.4069
+        self.lg_wm = float(load_wheel_margin)   # >= 0: a flagged brake's ramp starts at wheel speed + this (if lower)
+        self.lg_settle = int(load_settle)   # v1.1: steps after a command change before rows enter the window
+        self.lg_thr = float(load_thr_add) + 5.4069
         self.register_buffer("lgbuf", torch.zeros(100, 11, dtype=torch.float64))
-        for b in ("lgn", "lgi", "lgflag", "lgc"):
+        for b in ("lgn", "lgi", "lgflag", "lgc", "lgs", "lgb"):
             self.register_buffer(b, torch.zeros(1))
 
     def forward(self, obs: torch.Tensor) -> torch.Tensor:
@@ -882,6 +886,14 @@ class SpeedBands(nn.Module):
         if self.lg_on and float(self.lgflag.item()) > 0.0:
             dvs = self.dv_load
         s = c if first else max(c, st[3] - dvs)
+        if self.lg_on and self.lg_wm >= 0.0 and float(self.lgflag.item()) > 0.0 and not first:
+            if s > c + 1e-6:
+                if float(self.lgb.item()) == 0.0:          # brake starts: ramp from the rolling speed, not the command
+                    vw = (xl[233] + xl[237] + xl[241] + xl[245]) / 4.0 / 0.05 * 0.086
+                    s = max(c, min(s, vw + self.lg_wm))
+                    self.lgb.fill_(1.0)
+            else:
+                self.lgb.fill_(0.0)
         self.s.fill_(s)
         if self.lg_on:
             if first:
@@ -1054,7 +1066,7 @@ class SpeedBands(nn.Module):
         wv = float(self.w.item())
         self.outer.need.fill_(1.0 if wv < 1.0 else 0.0)   # the outer tree always runs; it only ticks nets whose output is unused
         o_obs = obs
-        if self.lg_outer and float(self.lgflag.item()) > 0.0 and s > c + 1e-6 and slope == 0.0 and not first:
+        if self.lg_outer and float(self.lgflag.item()) > 0.0 and s > c + 1e-6 and s < self.lg_outer_below and slope == 0.0 and not first:
             o_obs = obs.clone()
             o_obs[0, 0:18:3] = torch.maximum(self.shist, obs[0, 0:18:3])
         a_o = self.outer(o_obs)
@@ -1070,8 +1082,12 @@ class SpeedBands(nn.Module):
     def load_update(self, xl: List[float], c: float, first: bool):
         if first or c < 4.0 or abs(c - float(self.lgc.item())) > 1e-6:
             self.lgn.fill_(0.0)
+            self.lgs.fill_(0.0)
         self.lgc.fill_(c)
         if c < 4.0:
+            return
+        if float(self.lgs.item()) < float(self.lg_settle):
+            self.lgs.add_(1.0)
             return
         th = [xl[231], xl[235], xl[239], xl[243]]
         ca = [xl[136], xl[140], xl[144], xl[148]]
@@ -1118,7 +1134,7 @@ class SpeedBands(nn.Module):
     def reset(self):
         self.started.fill_(0.0); self.slope.fill_(0.0); self.scnt.fill_(0.0); self.shold.fill_(0.0); self.rmem.fill_(0.0)
         self.shl.fill_(0.0); self.shc.fill_(0.0); self.shr.fill_(0.0); self.shsg.fill_(0.0); self.shrc.fill_(0.0)
-        self.lgflag.fill_(0.0); self.lgn.fill_(0.0); self.lgi.fill_(0.0); self.lgc.fill_(0.0); self.shist.zero_()
+        self.lgflag.fill_(0.0); self.lgn.fill_(0.0); self.lgi.fill_(0.0); self.lgc.fill_(0.0); self.lgs.fill_(0.0); self.lgb.fill_(0.0); self.shist.zero_()
         self.outer.reset(); self.mid.reset()
 
 
