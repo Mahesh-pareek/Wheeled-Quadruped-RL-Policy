@@ -77,6 +77,9 @@ if __name__ == "__main__":
     sel = common.selected_ids()
     if sel is not None and "--smoke" not in sys.argv:
         todo = [c for c in todo if c["id"] in sel]
+    if os.environ.get("RUN_BLOCKS"):                     # add-on runs: only these blocks (e.g. "R"), the rest is already done
+        keep = set(os.environ["RUN_BLOCKS"].split(","))
+        todo = [c for c in todo if c["block"] in keep]
     DEADLINE[0] = time.time() + budget
     common.load_drivelab()
     import run  # noqa: F401  preload before the workers fork

@@ -31,7 +31,7 @@ RES = ITER / os.environ.get("RESDIR", "results")
 DT = 0.02
 LIM = dict(low=0.30, tip=70.0, roll=17.0, pitch=17.0)
 CLEAR_S = 0.10                       # quiet time that closes an event
-PROTOCOL = "v3 (v2 cases unchanged; added blocks I potholes, J terrain changes, K runways, L step waves, M features on ramps)"
+PROTOCOL = "v4 (v2 cases unchanged; v3 blocks I-M on 16 m wide worlds; v4 blocks N full grid grass/gravel, O full grid on potholes, P turns on rough ground, Q pushes on more ground; v5 block R the 4-7 m/s regime)"
 _CFG_FILE = Path(os.environ.get("POLICY_JSON") or ITER / "policy.json")             # {"pr": 44, "commit": "e168844", "bands": [...]}
 CFG = json.loads(_CFG_FILE.read_text()) if _CFG_FILE.is_file() else {"pr": "local", "commit": "-", "bands": []}
 LABEL = CFG.get("label") or f"PR #{CFG['pr']}"
@@ -60,9 +60,10 @@ def scene_path(name):
             src = src if src.exists() else XMLS / "scene_flat.xml"
             head = src.read_text()
             head = head[:head.index("</asset>")]
-            tmp = dst.with_suffix(f".{os.getpid()}.tmp")
-            tmp.write_text(T3.scene_xml(name[len("scene_v3_"):-4], head))
-            os.replace(tmp, dst)
+            for fn, content in sorted(T3.scene_files(name[len("scene_v3_"):-4], head).items(), key=lambda kv: kv[0].endswith(".xml")):
+                tmp = (XMLS / fn).with_suffix(f".{os.getpid()}.tmp")                   # height-map PNGs first, the XML last
+                (tmp.write_bytes if isinstance(content, bytes) else tmp.write_text)(content)
+                os.replace(tmp, XMLS / fn)
         return dst
     return _scene_path_v1(name)
 

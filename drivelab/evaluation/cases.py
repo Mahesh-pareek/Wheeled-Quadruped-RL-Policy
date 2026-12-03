@@ -107,7 +107,7 @@ def make():
     import terrains_v3 as T3
     W = T3.SPECS
     straight4 = [(1, 0, 0), (3, 0, 0), (5, 0, 0), (8.5, 0, 0)]
-    for t in [n for n in W if W[n]["kind"] == "potholes"]:                      # I: holes and bumps up to 10 cm
+    for t in [n for n in W if W[n]["kind"] == "potholes" and not W[n].get("big")]:                      # I: holes and bumps up to 10 cm
         for cm in straight4 + [(3, 0, 0.5), (3, 0, -0.5)]:
             add("I", t, cm)
         add("I", t, (5, 0, 0), name="brake 5 to 0")
@@ -119,7 +119,7 @@ def make():
             add("K", t, cm)
         add("K", t, (5, 0, 0), name="brake 5 to 0")
         add("K", t, (5, 0, 0), name="brake 5 to -1", after=[-1.0, 0.0, 0.0])
-    for t in [n for n in W if W[n]["kind"] == "steps"]:                         # L: continuous step up / step down
+    for t in [n for n in W if W[n]["kind"] == "steps" and not W[n].get("big")]:                         # L: continuous step up / step down
         for vx in (1, 3, 5):
             add("L", t, (vx, 0, 0))
         if W[t]["var"] or (abs(W[t]["period"] - 1.5) < 1e-9 and abs(W[t]["duty"] - 0.5) < 1e-9):
@@ -127,6 +127,57 @@ def make():
     for t in [n for n in W if W[n]["kind"].startswith("ramp_")]:                # M: features on 15 and 25 degree ramps
         for vx in (1, 3, 5):
             add("M", t, (vx, 0, 0))
+    # ---- protocol v4 (added 3 Dec 2026, after every v3 case; total 9,992) ----
+    grid = list(itertools.product(VX_A1, (-0.5, 0, 0.5), (-1, -0.5, -0.25, 0, 0.25, 0.5, 1)))   # the 273 flat commands
+    for t in ("grass", "gravel"):                                                # N: full command grid on grass and gravel
+        for cm in grid:
+            add("N", t, cm)
+    for t in ("big_pot_down6_sparse", "big_pot_down6_dense", "big_pot_down10_sparse", "big_pot_down10_dense",
+              "big_pot_up6_sparse", "big_pot_up6_dense", "big_pot_up10_sparse", "big_pot_up10_dense"):
+        for cm in grid:                                                          # O: full command grid on 8 pothole worlds
+            add("O", t, cm)
+    turns = [(vx, 0, wz) for vx in (1, 3, 5) for wz in (-1, -0.5, 0.5, 1)] + [(vx, vy, 0) for vx in (1, 3, 5) for vy in (-0.5, 0.5)]
+    for t in [n for n in W if n.startswith("big_") and (W[n]["kind"] == "steps" or (W[n]["kind"] == "potholes" and W[n]["h"] == 0.03))]:
+        for cm in turns:                                                         # P: turns and sideways on rough ground
+            add("P", t, cm)
+    for t in ("grass", "gravel", "r15_h000", "r15_h180"):                        # Q: pushes on more ground
+        for f in (250, 350):
+            for vx in (0, 4):
+                for p in P:
+                    add("Q", t, (vx, 0, 0), name=f"push {f}N cruising vx {vx:g}", push=dict(p, force=f, t=4.0, phase="cruising"))
+    # ---- protocol v5 (added 3 Dec 2026, after every v4 case): the 4-7 m/s regime, block R. 12 s holds so the
+    # robot is really at speed for the settled stretch; pushes at most 300 N; terrain at most 10 cm.
+    RS = (4, 4.5, 5, 5.5, 6, 6.5, 7)
+    HOLD_R = 12.0
+    for t in ("flat", "grass", "gravel"):                                       # driving: straight, turns, sideways
+        for rep in range(2):
+            for v in RS:
+                for cm in ((v, 0, 0), (v, 0, 0.5), (v, 0, -0.5), (v, 0, 1), (v, 0, -1), (v, 0.5, 0), (v, -0.5, 0)):
+                    add("R", t, cm, rep, name=f"regime vx {v:g} vy {cm[1]:g} wz {cm[2]:g}", hold=HOLD_R)
+    for p in ("P2", "P3", "P4", "P5", "P11", "P13", "P14", "P15"):              # payloads
+        for t in ("flat", "grass"):
+            for v in RS:
+                for cm in ((v, 0, 0), (v, 0, 0.5)):
+                    add("R", t, cm, payload=p, name=f"regime payload vx {v:g} wz {cm[2]:g}", hold=HOLD_R)
+    PR_ = [p for p in P if p["height"] in ("centre", "top") and p["along"] in ("middle", "front end", "rear end", "middle")][:8]
+    for f in (150, 250, 300):                                                    # pushes (<= 300 N) while cruising at speed
+        for t in ("flat", "grass"):
+            for v in RS:
+                for p in PR_:
+                    add("R", t, (v, 0, 0), name=f"regime push {f}N vx {v:g}", hold=HOLD_R, push=dict(p, force=f, t=8.0, phase="cruising"))
+    for t in ("flat", "grass", "gravel"):                                       # delays
+        for v in RS:
+            add("R", t, (v, 0, 0), latency=10, name=f"regime motor delay 10 ms vx {v:g}", hold=HOLD_R)
+            add("R", t, (v, 0, 0), latency=20, name=f"regime motor delay 20 ms vx {v:g}", hold=HOLD_R)
+            add("R", t, (v, 0, 0), sensor_delay=10, name=f"regime sensor delay 10 ms vx {v:g}", hold=HOLD_R)
+    for t in ("flat", "grass", "gravel"):                                       # brakes after a 14 s run-up
+        for v in RS:
+            for to in (0, -1):
+                add("R", t, (v, 0, 0), name=f"regime brake {v:g} to {to}", hold=14.0, after=[float(to), 0.0, 0.0])
+    for t in [n for n in W if n.startswith("fast_") or n.startswith("obj_")]:   # holes, bumps, step waves, loose objects
+        for v in RS:
+            for cm in ((v, 0, 0), (v, 0, 0.5), (v, 0, -0.5)):
+                add("R", t, cm, name=f"regime vx {v:g} wz {cm[2]:g}", hold=HOLD_R)
     for i, c in enumerate(out):
         c["id"] = i
         c["seed"] = zlib.crc32(f"{c['block']}|{c['terrain']}|{c['name']}|{c['payload']}|{c['latency']}|{c['rep']}".encode())

@@ -32,7 +32,7 @@ const renderer = new THREE.WebGLRenderer({ canvas: c3d, antialias: !isPhone, pow
 renderer.setPixelRatio(Math.min(devicePixelRatio, isPhone ? 1.5 : 2));
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x0a0e13);
-scene.fog = new THREE.Fog(0x0a0e13, 25, 70);
+scene.fog = new THREE.Fog(0x0a0e13, 40, 120);
 const camera = new THREE.PerspectiveCamera(55, 1, 0.05, 300);
 camera.position.set(-2.5, -1.5, 1.4);
 const orbit = new OrbitControls(camera, c3d);
@@ -101,9 +101,9 @@ function checkerTexture() {
   const cv = document.createElement("canvas");
   cv.width = cv.height = 128;
   const g = cv.getContext("2d");
-  g.fillStyle = "#1d2a38"; g.fillRect(0, 0, 128, 128);
-  g.fillStyle = "#16212d"; g.fillRect(0, 0, 64, 64); g.fillRect(64, 64, 64, 64);
-  g.strokeStyle = "#3a4c60"; g.lineWidth = 2; g.strokeRect(0, 0, 128, 128);
+  g.fillStyle = "#4a5a6c"; g.fillRect(0, 0, 128, 128);              // light enough to stand out from the dark background
+  g.fillStyle = "#3a4858"; g.fillRect(0, 0, 64, 64); g.fillRect(64, 64, 64, 64);
+  g.strokeStyle = "#8da3bb"; g.lineWidth = 2; g.strokeRect(0, 0, 128, 128);   // 1 m grid lines
   const t = new THREE.CanvasTexture(cv);
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
   t.anisotropy = 4;
@@ -162,10 +162,18 @@ async function geomObject(gd) {
     case 0: { // plane (size 0 = infinite)
       const hx = s[0] > 0 ? s[0] : 150, hy = s[1] > 0 ? s[1] : 150;
       geo = new THREE.PlaneGeometry(2 * hx, 2 * hy);
-      const tex = checkerTexture();
-      tex.repeat.set(hx, hy);                          // 1 m checker cells: speed is readable
-      mat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.95, color: 0xffffff, side: THREE.DoubleSide });   // seen from below too (camera under a ramp)
-      break;
+      // plain surface plus real 1 m grid lines (an image texture rendered as noise on some browsers); seen from below too
+      mat = new THREE.MeshStandardMaterial({ color: 0x4a5563, roughness: 0.95, side: THREE.DoubleSide,
+                                             polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
+      const pm = new THREE.Mesh(geo, mat);
+      const n = Math.round(2 * Math.max(hx, hy));
+      const grid = new THREE.GridHelper(n, n, 0x9fb3c8, 0x7a8ca0);
+      grid.rotation.x = Math.PI / 2;                  // GridHelper lies in x-z; the plane is in x-y
+      grid.material.transparent = true; grid.material.opacity = 0.55;
+      grid.updateMatrix();
+      pm.add(grid);
+      pm.matrixAutoUpdate = false;
+      return pm;
     }
     case 1: geo = await fetchHfield(gd.hfield); mat = new THREE.MeshStandardMaterial({ color: new THREE.Color(gd.rgba[0], gd.rgba[1], gd.rgba[2]), roughness: 1, flatShading: false }); break;
     case 2: geo = new THREE.SphereGeometry(s[0], 20, 14); break;
@@ -391,7 +399,14 @@ function baseFrame(m) {
   return new THREE.Quaternion().setFromEuler(e);
 }
 
+let topV = 0, topF = 0, topT = -1;           // highest speed this run (resets when the sim time restarts)
 function hud(m) {
+  if (m.t < topT - 1e-6) topV = topF = 0;
+  topT = m.t;
+  topV = Math.max(topV, Math.hypot(m.v[0], m.v[1]));
+  topF = Math.max(topF, m.v[0]);
+  $("hTop").textContent = topV.toFixed(2);
+  $("hTopF").textContent = topF.toFixed(2);
   $("sT").textContent = m.t.toFixed(1);
   $("sRtf").textContent = m.rtf.toFixed(2);
   $("sFrom").textContent = m.from;

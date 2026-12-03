@@ -78,7 +78,7 @@ def self_clearance(payload, qpos):
     m, d = sim.model, sim.data
     best, name = 0.5, ""
     for q in qpos[::2]:
-        d.qpos[:] = q
+        d.qpos[:] = q[:d.qpos.shape[0]]          # the robot comes first; loose-object worlds add their bodies after it
         mujoco.mj_kinematics(m, d)
         low = np.linalg.norm(d.geom_xpos[g1] - d.geom_xpos[g2], axis=1) - m.geom_rbound[g1] - m.geom_rbound[g2]
         for i in np.flatnonzero(low < best):
@@ -1335,7 +1335,8 @@ def build(ms, S, clips, foot, errors):
         D.h1("method", "14. Method, assumptions, limits, data")
         done = Counter(m["block"] for m in ms)
         sel = common.selected_ids()
-        planned = Counter(c["block"] for c in cases.make() if sel is None or c["id"] in sel)
+        ran = {m["block"] for m in ms}
+        planned = Counter(c["block"] for c in cases.make() if (sel is None or c["id"] in sel) and c["block"] in ran)
         D.add(table(["block", "what", "runs done", "planned"], [[b, R.BLOCKS[b], done[b], planned[b]] for b in R.BLOCKS if planned.get(b)]))
         D.add("<ul><li>Simulation only: MuJoCo with DriveLab's stepping of the organisers' evaluator loop, policy at 50 Hz, 0.5 ms physics. Nothing here ran on the robot.</li>"
               "<li>21 November bench torque-speed curve on the leg joints; the braking side is assumed. Wheels use the simulator law.</li><li>True gravity and no sensor noise unless a block says so.</li>"
@@ -1348,6 +1349,7 @@ def build(ms, S, clips, foot, errors):
     def terrain_v3():
         import report_v3
         report_v3.section(D, ms, RES, save, mpl, table, R.heat, esc)
+        report_v3.regime_section(D, ms, save, mpl, table, R.heat, esc)
 
     for fn in (summary, events, braking, braking_all, clearance, reach, poc, wobble_nose_hip, erratic, vibration, jerk, gait_chapter, path, disturbances, pushes, torque, drivelab, method, terrain_v3):
         t0 = time.time()

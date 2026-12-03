@@ -187,3 +187,58 @@ def section(D, ms, res, save, mpl, table, heat, esc, fmt=lambda x, f="{:.2f}": "
         fig.suptitle(f"{w}, command 3 m/s: wheel centre paths in the ground frame (hip held only in x, ground = 0), before, during and after each change", fontsize=10)
         fig.tight_layout()
         D.add(save(fig, f"t3_loop_{w}.png"))
+
+
+def _regime_group(m):
+    n, t = m["name"], m["terrain"]
+    if "push" in n:
+        return f"push {m['push']['force']} N ({t})"
+    if m["payload"] != "P0":
+        return f"payload {m['payload']} ({t})"
+    if "delay" in n:
+        return f"{'sensor' if 'sensor' in n else 'motor'} delay {int(m['sensor_delay'] or m['latency'])} ms ({t})"
+    if "brake" in n:
+        return f"brake to {int(m['after'][0])} ({t})"
+    if t.startswith("obj_"):
+        return f"loose objects, {t[4:]}"
+    if t.startswith("fast_"):
+        return t[5:].replace("pot_", "holes/bumps ").replace("sq_", "steps ")
+    kind = "straight" if m["cmd"][1] == 0 and m["cmd"][2] == 0 else ("turn" if m["cmd"][2] else "sideways")
+    return f"{t}, {kind}"
+
+
+def regime_section(D, ms, save, mpl, table, heat, esc):
+    g = [m for m in ms if m["block"] == "R"]
+    if not g:
+        return
+    D.h1("regime", "14c. The 4-7 m/s regime (protocol v5)")
+    D.what("Every command from 4 to 7 m/s in 0.5 m/s steps, held 12 s so the robot is really at speed (brakes after a 14 s run-up): "
+           "straight, turns (±0.5, ±1 rad/s) and sideways (±0.5 m/s) on flat, grass and gravel; 8 payloads; pushes of 150, 250 and 300 N "
+           "while cruising; motor delay 10 and 20 ms and sensor delay 10 ms; brakes to 0 and to -1; holes, bumps and step waves up to "
+           "10 cm; and loose balls, blocks and logs up to 10 cm high that move when hit. Each cell is the share of runs in that condition "
+           "at that commanded speed.")
+    vxs = sorted({m["cmd"][0] for m in g})
+    groups = sorted({_regime_group(m) for m in g})
+    def grid(f):
+        return [[(np.mean([f(m) for m in g if _regime_group(m) == k and m["cmd"][0] == v]) * 100) if any(_regime_group(m) == k and m["cmd"][0] == v for m in g) else np.nan
+                 for v in vxs] for k in groups]
+    fall = lambda m: float(any(e["severity"] == "fall" for e in m["events"]))  # noqa: E731
+    D.add(heat("r5_fall.png", groups, [f"{v:g}" for v in vxs], grid(fall), "4-7 m/s: % of runs with a fall event", "{:.0f}", vmax=100,
+               yl="condition (terrain in brackets)", cl="% of runs with a fall event (body below 0.30 m or tipped over)"))
+    D.add(heat("r5_tip.png", groups, [f"{v:g}" for v in vxs], grid(lambda m: float(m["fell"] is not None)), "4-7 m/s: % of runs that tipped over", "{:.0f}",
+               vmax=100, yl="condition (terrain in brackets)", cl="% of runs that tipped over (70° or more)"))
+    D.add(heat("r5_tilt.png", groups, [f"{v:g}" for v in vxs], grid(lambda m: float(any(e["id"] in ("E4", "E5") for e in m["events"]))),
+               "4-7 m/s: % of runs with roll or pitch beyond 17°", "{:.0f}", vmax=100, yl="condition (terrain in brackets)",
+               cl="% of runs with roll or pitch beyond 17° (relative to the ground)"))
+    sg = [m for m in g if _regime_group(m).endswith("straight")]
+    terr = sorted({m["terrain"] for m in sg})
+    M = [[np.mean([m["stability"]["reach"]["achieved"][0] for m in sg if m["terrain"] == t and m["cmd"][0] == v and m["stability"].get("reach")] or [np.nan])
+          for v in vxs] for t in terr]
+    D.add(heat("r5_speed.png", terr, [f"{v:g}" for v in vxs], M, "4-7 m/s, straight: forward speed reached (m/s), mean of the last 3 s of 12 s",
+               "{:.2f}", "viridis", cl="forward speed reached (m/s)"))
+    rows = []
+    for k in groups:
+        s = [m for m in g if _regime_group(m) == k]
+        rows.append([esc(k), len(s), sum(m["fell"] is not None for m in s), int(sum(fall(m) for m in s)),
+                     sum(any(e["id"] == "E3" for e in m["events"]) for m in s), sum(any(e["id"] in ("E4", "E5") for e in m["events"]) for m in s)])
+    D.add(table(["condition", "runs", "tipped", "any fall event", "self-collision", "roll or pitch > 17°"], rows))

@@ -409,25 +409,30 @@ MuJoCo can't simulate sand grains, snow, mud or water, so DriveLab adds them as 
 ## Full test case list (cluster only)
 
 `drivelab/evaluation/protocol_cases.csv` lists every test case of the PR test protocol, the same list for every policy so the
-reports compare: **6,062** cases. Ids 0 to 5819 are the 5,820 cases behind the reports on the `iteration_report` branch
-(PR #46, protocol v2); ids 5820 to 6061 are the 242 cases added in protocol v3 for upcoming reports:
+reports compare: **11,119** cases. New cases are always added after the existing ones, so ids never change.
 
-| Block | Cases | What |
-|---|---|---|
-| I | 84 | holes and bumps up to 3, 6 and 10 cm, sparse and dense, with varied size and depth |
-| J | 24 | terrain changes within one world (flat, grass, low friction, rough ground, holes, a 10° climb), crossed at 1.5 to 8.5 m/s |
-| K | 36 | concave and convex runways (5°, 10° and 15° cross slope), straight commands and brakes only |
-| L | 65 | continuous step up / step down: 3, 6 and 10 cm steps, 0.6 and 1.5 m periods, 25, 50 and 75 % duty, and two randomly varied waves |
-| M | 33 | holes, bumps and steps on 15° and 25° ramps, headed up, across and down the slope |
+| Ids | Protocol | Block | Cases | What |
+|---|---|---|---|---|
+| 0-5819 | v2 | A1-H, El | 5,820 | command grids, payloads, delays, pushes, braking, noise, dashes, filtered tilt (the original reports) |
+| 5820-6061 | v3 | I | 84 | holes and bumps up to 3, 6 and 10 cm, sparse and dense, with varied size and depth |
+| | v3 | J | 24 | terrain changes within one world (flat, grass, low friction, rough ground, holes, a 10° climb) |
+| | v3 | K | 36 | concave and convex runways (5°, 10°, 15° cross slope), straight commands and brakes only |
+| | v3 | L | 65 | continuous step up / step down: 3, 6, 10 cm steps, 0.6 and 1.5 m periods, 25/50/75 % duty, two randomly varied |
+| | v3 | M | 33 | holes, bumps and steps on 15° and 25° ramps |
+| 6062-9991 | v4 | N | 546 | the full 273-command grid on grass and gravel |
+| | v4 | O | 2,184 | the full command grid on 8 pothole and bump worlds (6 and 10 cm), 110 x 80 m |
+| | v4 | P | 432 | turns and sideways on all step waves and shallow holes |
+| | v4 | Q | 768 | pushes of 250 and 350 N at 48 points on grass, gravel and 15° ramps |
+| 9992-11118 | v5 | R | 1,127 | the 4-7 m/s regime: every command from 4 to 7 m/s in 0.5 steps, held 12 s, with turns, sideways, 8 payloads, pushes up to 300 N, delays, brakes, holes, bumps, step waves and loose objects on the floor (all features at most 10 cm) |
 
-One row per case: id, protocol, test block, terrain (kind, description, slope, robot heading, feature height, density, step
-period and duty, cross slope, surface changes), command (vx, vy, wz), hold and brake times, repeat and seed, payload (type,
-mass, position), motor and sensor delay, sensor noise, filtered tilt, push (force, phase, time, place, direction) and dash
-length. The v3 worlds are generated from code with fixed seeds (`drivelab/evaluation/terrains_v3.py`); reports that include
-them get a section on terrain features and on what happens at each change of terrain (settling time and distance, speed
-dip, pitch and roll change, sideways drift and wheel paths before, during and after).
+One row per case: id, protocol, test block, terrain (kind, description, world size, slope, robot heading, feature height,
+density, step period and duty, cross slope, surface changes), command (vx, vy, wz), hold and brake times, repeat and seed,
+payload, motor and sensor delay, sensor noise, filtered tilt, push (force, phase, time, place, direction) and dash length.
+Worlds of v3 to v5 are generated from code with fixed seeds (`drivelab/evaluation/terrains_v3.py`); on them the low-body event
+measures height above the local ground. Reports that include them get section 14b (terrain features and what happens at each
+change of terrain) and section 14c (the 4-7 m/s regime).
 
-The complete set was only ever run on the GPU cluster (about 30 minutes per policy); it is **not**
+The complete set was only ever run on the GPU cluster (about 30 minutes per policy with many jobs in parallel); it is **not**
 included in DriveLab or the back-tester as a complete run. DriveLab's Evaluation page runs short, fixed subsets of these
 same cases (the `id` column matches the ids in each evaluation's `selection.json` and `metrics_all.json`).
 

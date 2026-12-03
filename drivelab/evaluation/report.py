@@ -26,7 +26,10 @@ BLOCKS = dict(A1="all command combinations, flat", A2="reduced combinations, gra
               G="100 m dash", H="filtered tilt (extra)",
               El="braking after a 14 s run-up (extra)",
               I="potholes and bumps up to 10 cm (v3)", J="terrain changes within one world (v3)", K="concave and convex runways (v3)",
-              L="continuous step up / step down (v3)", M="holes, bumps and steps on 15 and 25 degree ramps (v3)")
+              L="continuous step up / step down (v3)", M="holes, bumps and steps on 15 and 25 degree ramps (v3)",
+              N="full command grid on grass and gravel (v4)", O="full command grid on 8 pothole worlds (v4)",
+              P="turns and sideways on rough ground (v4)", Q="pushes on grass, gravel and 15 degree ramps (v4)",
+              R="the 4-7 m/s regime: driving, payloads, pushes, delays, brakes, rough ground, loose objects (v5)")
 PAGES = (("index.html", "Summary"), ("events.html", "Events"), ("stability.html", "Stability"),
          ("erratic_vibration.html", "Erraticness, vibration, jerk"), ("gait.html", "Gait"), ("path.html", "Path and energy"),
          ("drivelab.html", "DriveLab pictures"), ("clips.html", "Clips"))
@@ -790,6 +793,8 @@ if __name__ == "__main__":
     sel = common.selected_ids()
     if sel is not None:
         allc = [c for c in allc if c["id"] in sel]
+    ran = {m["block"] for m in ms}                       # a report lists only the blocks this policy was run on
+    allc = [c for c in allc if c["block"] in ran]
     planned = Counter(c["block"] for c in allc)
     sha = hashlib.sha256(common.POLICY.read_bytes()).hexdigest()
     errors = len({f.name.split(".")[0] for f in (RES / "errors").glob("[0-9]*.txt")} - {f.name for f in (RES / "done").iterdir()})
