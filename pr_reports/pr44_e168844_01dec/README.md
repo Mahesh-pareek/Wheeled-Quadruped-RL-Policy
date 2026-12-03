@@ -1,10 +1,10 @@
 # PR #44 (`e168844`): test report
 
-Simulation only. 5820 runs. GitHub shows HTML files as source code, so to read the full report get this folder onto a computer and open `OPEN_THIS_REPORT.html` in a browser.
+Simulation only. 6947 runs. GitHub shows HTML files as source code, so to read the full report get this folder onto a computer and open `OPEN_THIS_REPORT.html` in a browser.
 
 | Set | Runs | Tipped over | Self-collision |
 |---|---|---|---|
-| All runs | 5820 | 534 | 473 |
+| All runs | 6947 | 584 | 519 |
 | Command runs, flat, grass, gravel | 1452 | 0 | 12 |
 | Command runs, 15° ramps | 352 | 54 | 35 |
 | Command runs, 25° ramps | 352 | 155 | 97 |
