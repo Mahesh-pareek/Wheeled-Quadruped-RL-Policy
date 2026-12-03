@@ -1034,21 +1034,75 @@ class SpeedBands(nn.Module):
 
 
 class CmdSplit(nn.Module):
-    """Version 6: lo (the gallop-band recovery net) drives for forward commands up to c_lo, hi (the gallop) from c_hi,
-    smoothstep blend between (newest forward command). The recovery net falls far less at 5-6 m/s but runs about 0.7 m/s
-    under a 7 m/s command, so it hands over before that.
-    Sits in SpeedBands' gallop slot; a net whose output is unused only ticks its filter."""
+    """Version 6: lo (the gallop-band recovery net) and hi (the gallop) share the gallop slot by forward command.
 
-    def __init__(self, lo, hi, c_lo: float = 5.75, c_hi: float = 6.25):
+    switch=False (first v6 build): smoothstep blend of the two over c_lo..c_hi on the newest forward command, so between
+      them both nets run every step.
+    switch=True: one net drives at a time. hi is selected when the command reaches c_hi, lo when it falls to c_lo; in
+      between the current choice is kept (hysteresis). With g_hi > 0 the gallop also drives at low band speeds: hi below
+      g_lo, lo again from g_hi. With brake_drop > 0, a command below its six-frame maximum by more than brake_drop (a brake)
+      selects hi for brake_hold_s after the last such step (at once with brake_instant). A change of choice cross-fades over fade_s; only then do both
+      nets run. The net whose output is unused only ticks its heading filter."""
+
+    def __init__(self, lo, hi, c_lo: float = 5.75, c_hi: float = 6.25, g_lo: float = 0.0, g_hi: float = 0.0,
+                 brake_drop: float = 0.0, brake_hold_s: float = 1.5, switch: bool = False, fade_s: float = 0.2,
+                 brake_instant: bool = False):
         super().__init__()
         self.lo, self.hi = lo, hi
         self.c0, self.c1 = float(c_lo), float(c_hi)
         self.ci = CMD
+        self.g0, self.g1 = float(g_lo), float(g_hi)
+        self.bd = float(brake_drop)
+        self.bh = int(round(float(brake_hold_s) / DT))
+        self.sw = bool(switch)
+        self.fade = DT / max(float(fade_s), DT)
+        self.bi = bool(brake_instant)   # a brake jumps straight to hi, no cross-fade (a shove often acts during the brake)
+        for name in ("bcnt", "sel", "w", "started"):
+            self.register_buffer(name, torch.zeros(1))
+
+    def braking(self, obs: torch.Tensor, c: float) -> bool:
+        if self.bd <= 0.0:
+            return False
+        cm = float(obs[0, 0:18:3].max())
+        if cm - c > self.bd:
+            self.bcnt.fill_(float(self.bh))
+        elif float(self.bcnt.item()) > 0.0:
+            self.bcnt.sub_(1.0)
+        return float(self.bcnt.item()) > 0.0
 
     def weight(self, obs: torch.Tensor) -> float:
         c = float(obs[0, self.ci])
-        f = min(max((c - self.c0) / max(self.c1 - self.c0, 1e-6), 0.0), 1.0)
-        return f * f * (3.0 - 2.0 * f)
+        if not self.sw:
+            f = min(max((c - self.c0) / max(self.c1 - self.c0, 1e-6), 0.0), 1.0)
+            w = f * f * (3.0 - 2.0 * f)
+            if self.g1 > 0.0:
+                g = min(max((c - self.g0) / max(self.g1 - self.g0, 1e-6), 0.0), 1.0)
+                w = max(w, 1.0 - g * g * (3.0 - 2.0 * g))
+            if self.braking(obs, c):
+                w = 1.0
+            return w
+        first = backfilled(obs) or float(self.started.item()) == 0.0
+        self.started.fill_(1.0)
+        s = float(self.sel.item())
+        if c >= self.c1 or (self.g1 > 0.0 and c <= self.g0):
+            s = 1.0
+        elif c <= self.c0 and (self.g1 <= 0.0 or c >= self.g1):
+            s = 0.0
+        if first:
+            s = 1.0 if (c >= 0.5 * (self.c0 + self.c1) or (self.g1 > 0.0 and c < 0.5 * (self.g0 + self.g1))) else 0.0
+        self.sel.fill_(s)
+        brk = self.braking(obs, c)
+        if brk:
+            s = 1.0
+        w = float(self.w.item())
+        if first or (brk and self.bi):
+            w = s
+        elif s > w:
+            w = min(s, w + self.fade)
+        elif s < w:
+            w = max(s, w - self.fade)
+        self.w.fill_(w)
+        return w
 
     def forward(self, obs: torch.Tensor) -> torch.Tensor:
         w = self.weight(obs)
@@ -1062,10 +1116,13 @@ class CmdSplit(nn.Module):
 
     @torch.jit.export
     def tick(self, obs: torch.Tensor):
+        if self.sw:
+            self.weight(obs)
         self.lo.tick(obs); self.hi.tick(obs)
 
     @torch.jit.export
     def reset(self):
+        self.bcnt.fill_(0.0); self.sel.fill_(0.0); self.w.fill_(0.0); self.started.fill_(0.0)
         self.lo.reset(); self.hi.reset()
 
 

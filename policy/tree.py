@@ -11,7 +11,8 @@ final.pt
       └─ SpeedBands: gallop for 3.05-6.5 m/s (hand-back 2.8 / 6.0), outer elsewhere and for reverse / pose; turn in place on the gallop
          steep uphill (ground slope from body pitch + wheel positions): gallop from 12 deg with a forward command of at least
          4 m/s, body held parallel to the ramp while it climbs; not started on stairs ... off: {"speed_bands": {"slope_on_deg": 99}}
-       ├─ gallop slot = CmdSplit: recovery net up to 5.75 m/s, gallop from 6.25 m/s, smoothstep between ... off: {"gallop_split_on": false}
+       ├─ gallop slot = CmdSplit: one net at a time, hysteresis switch: recovery net from 4.75 up to 5.5 m/s, gallop from 5.75
+       │  and below 4.25 and for 1.5 s after a brake (at once); 0.2 s cross-fade on other changes ... off: {"gallop_split_on": false}
        │  ├─ lo ................................................. nets/gallop_lo.pt (gallop chain stage 19, gallop-band recovery)
        │  └─ hi ................................................. nets/gallop.pt
        └─ outer = BrakeRamp (6 m/s^2, no span limit) > InputClip > SlowOrStride (slow below 3.05, Stride above 3.5, reverse < -0.5, pose)
@@ -87,7 +88,8 @@ SETTINGS = {
                   "slip_v": [4.0, 5.0, 6.0, 7.0], "slip_deg": [0.0, -0.4, -1.1, -2.4],   # sideslip compensation
                   "dist_on": True},  # released for a while after a shove / large roll / unexpected yaw rate
     "gallop_split_on": True,             # version 6: nets/gallop_lo.pt drives the gallop band up to c_lo, nets/gallop.pt from c_hi
-    "gallop_split": {"c_lo": 5.75, "c_hi": 6.25},
+    "gallop_split": {"switch": True, "c_lo": 5.5, "c_hi": 5.75, "g_lo": 4.25, "g_hi": 4.75, "fade_s": 0.2,
+                     "brake_drop": 1.0, "brake_hold_s": 1.5, "brake_instant": True},
     "clamp_on": True,                    # wrap the tree in Clamp
     "clamp": {"cap": 2.0, "wheel_cap": 1.0, "predict": 1.25},
 }

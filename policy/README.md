@@ -98,9 +98,12 @@ reverse, pose, gyro and tilt spikes; prints the largest action difference, which
 **Gallop-band recovery net (version 6).** Between 4 and 7 m/s the gallop drove alone, with no recovery net (Stride's
 works only above 7 m/s), and most falls under shoves on the measured motor curve came from forward commands of 5-7 m/s.
 `nets/gallop_lo.pt` is the gallop trained on from disturbed starts at 4-7 m/s and 150-300 N shoves (gallop chain stage 19).
-It falls far less at 5-6 m/s but runs about 0.7 m/s under a 7 m/s command, so `CmdSplit` gives it the band up to a
-forward command of 5.75 m/s and hands over to `nets/gallop.pt` by 6.25 m/s (smoothstep on the newest forward command; the
-net whose output is unused only ticks its heading filter). `--variant '{"gallop_split_on": false}'` removes it.
+It falls far less at 5-6 m/s but runs about 0.7 m/s under a 7 m/s command. `CmdSplit` lets one of the two drive at a
+time, chosen by the newest forward command with hysteresis: the recovery net from 4.75 to 5.5 m/s, the gallop at 5.75 m/s
+and above and below 4.25 m/s (so a curb at 4 m/s is taken as in version 5), the current choice kept in between. A brake
+(the command more than 1 m/s below its six-frame maximum) gives the gallop the slot at once for 1.5 s; other changes
+cross-fade over 0.2 s. The net whose output is unused only ticks its heading filter. `--variant '{"gallop_split_on": false}'`
+removes it.
 
 **Band deceleration and shoved turns (version 6).** In the gallop's band a falling command lowers the band speed at
 3 m/s² (version 5: 2), so a brake hands back to the outer policy sooner. And a shove during a turn in place now releases
@@ -114,7 +117,17 @@ From the repo root, in the project venv:
 ```bash
 python -I policy/build.py /tmp/out --check submission/final.pt
 ```
-It writes `/tmp/out/final.pt` and `deploy.yaml` and prints the largest action difference from the shipped file over 3,072 stateful steps (commands 0-9 m/s with reverse, sideways, turn, pose and gyro-shove segments): 0. `--variant '<json>'` overrides any entry of `SETTINGS`.
+It writes `/tmp/out/final.pt` and `deploy.yaml` and prints the largest action difference from the shipped file over 3,072 stateful steps (commands 0-9 m/s with reverse, sideways, turn, pose and gyro-shove segments): 0.
+
+The shipped `submission/final.pt` is that build passed through `optimize_pi.py` for the Raspberry Pi 4B:
+```bash
+python policy/optimize_pi.py /tmp/out/final.pt submission/final.pt
+python policy/eqcheck.py /tmp/out/final.pt submission/final.pt     # max |diff| 0
+```
+It stores each dense weight matrix with at least 128 inputs with 8 unused floats at the end of every row (same
+coefficients and shapes; the padded stride avoids a slow matrix-multiply path on the Pi's CPU), freezes the graph with
+`reset()` kept, and drops redundant full-tensor slices. Same actions; on the Pi 4B p99 35 ms instead of 47 ms and 4.7 % of
+steps over 20 ms instead of about 23 % (`submission/MODEL_CARD.md`). The bytes depend on the torch version. `--variant '<json>'` overrides any entry of `SETTINGS`.
 
 ## The networks
 | file | parameters | what it is | trained in |
@@ -158,5 +171,6 @@ Each writes `submissions/final/<name>/policy.pt` (the Stride exports write `<dir
 | `hip_clamp.py` | wraps an exported policy so the four hip side-joint targets stay within ±<deg> of the default |
 | `clamp_consts.json` | gains, scales and motor law the clamp needs; `clamp_consts.py` regenerates it identically from the simulator |
 | `euler_gallop.py` | the gallop export's last step: heading feature on the Euler yaw rate |
+| `optimize_pi.py` | the Raspberry Pi 4B step after `build.py` (row-padded dense weights, frozen graph; same actions) |
 | `eqcheck.py` | steps two policies on the same varied observations; largest action difference and latency |
 | `training/` | checkpoints and settings of the previous shove net (hh400) (`slow_shove_01_retrained_current_robot`, `slow_shove_02_final`); no longer in `final.pt`, kept because the tilt estimator's training data was collected with speed bands v4, which used it (`outer_policy_training/tilt_estimator/data_policies.sh`) |
