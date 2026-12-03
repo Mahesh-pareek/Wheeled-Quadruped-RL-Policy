@@ -1,0 +1,1444 @@
+diff -ruN base_4847926/iterations/bench_motor.py tree/iterations/bench_motor.py
+--- base_4847926/iterations/bench_motor.py	1970-01-01 05:30:00.000000000 +0530
++++ tree/iterations/bench_motor.py	2026-12-03 16:44:10.994657092 +0530
+@@ -0,0 +1,105 @@
++"""Measured leg-actuator torque-speed curve for training (26 Nov, user: "use the new motor curve ... use the mirror of that
++curve for braking / lower cap", "add penalty for exceeding the torque limits by 90%").
++
++Bench data (21 Nov, o40 actuator, gear 10, joint-side torque sensor, 27.5 V), motoring side:
++    hip / thigh   f(w) = min(38.71, 53.34 - 0.9759 w - 0.04997 w^2),  zero at 24.3 rad/s
++    knee          torque x2, speed /2  ->  2 f(2 w): plateau 77.4 N.m, zero at 12.15 rad/s
++Braking uses the mirror of the same curve, so the envelope is |tau| <= s f(k |w|) in all four quadrants
++(s = k = 1 for hip/thigh, 2 for the knee). Wheels keep the simulator's DC law (the bench data has no wheel).
++
++LEGS_BENCH_MOTOR=1     hip/thigh/knee actuators use this envelope instead of the simulator's linear DC law; their
++                       cfg velocity_limit becomes the bench zero-torque speed (24.3 / 12.15 rad/s), so the lineage's
++                       joint_velocity_reserve (LEGS_LIMIT_PEN) measures against the bench curve. Set LEGS_W_TRQ=0 with it:
++                       torque_reserve assumes the linear DC law.
++LEGS_W_TRQ90=<w>       reward weight (negative) of torque_over_90: sum over the 12 leg joints of
++                       clamp((|tau| - 0.9 lim) / (0.1 lim), 0, 1)  -> 0 below 90 % of the curve, 1 per joint at the curve
++"""
++from __future__ import annotations
++
++from dataclasses import dataclass
++
++import torch
++
++from mjlab.actuator.dc_actuator import DcMotorActuator, DcMotorActuatorCfg
++from mjlab.actuator.pd_actuator import IdealPdActuator, pd_torque
++
++A0, A1, A2, PLATEAU = 53.34, 0.9759, 0.04997, 38.71
++ZERO_SPEED = 24.3          # hip / thigh; knee 12.15
++
++
++def bench_limit(vel: torch.Tensor, t_scale, v_scale) -> torch.Tensor:
++    w = vel.abs() * v_scale
++    return (A0 - A1 * w - A2 * w * w).clamp(min=0.0, max=PLATEAU) * t_scale
++
++
++class BenchMotorActuator(DcMotorActuator):
++    param_names = (*IdealPdActuator.param_names, "saturation_effort", "velocity_limit_motor", "bench_t", "bench_v", "bench_s")
++
++    @staticmethod
++    def control_law(params, cmd):
++        tau = pd_torque(params["stiffness"], params["damping"], cmd)
++        lim = bench_limit(cmd.vel, params["bench_t"], params["bench_v"]) * params["bench_s"]
++        return torch.clamp(tau, min=-lim, max=lim)
++
++    def initialize(self, mj_model, model, data, device):
++        super().initialize(mj_model, model, data, device)
++        shape = (data.nworld, len(self._target_names))
++        self.bench_t = torch.full(shape, float(self.cfg.bench_t), dtype=torch.float, device=device)
++        self.bench_v = torch.full(shape, float(self.cfg.bench_v), dtype=torch.float, device=device)
++        self.bench_s = torch.ones(shape, dtype=torch.float, device=device)
++
++    def set_effort_limit(self, env_ids, effort_limit):
++        """Weak-motor events (hard_conditions XTH_MOTOR_MIN) scale the continuous limit; the bench envelope
++        has no such limit, so carry the same per-env factor onto the whole curve instead."""
++        super().set_effort_limit(env_ids, effort_limit)
++        self.bench_s[env_ids] = self.force_limit[env_ids] / self.default_force_limit[env_ids].clamp(min=1e-6)
++
++
++@dataclass(kw_only=True)
++class BenchMotorActuatorCfg(DcMotorActuatorCfg):
++    bench_t: float = 1.0
++    bench_v: float = 1.0
++
++    def build(self, entity, target_ids, target_names):
++        return BenchMotorActuator(self, entity, target_ids, target_names)
++
++
++def to_bench(actuator_cfg):
++    """Leg DcMotorActuatorCfg -> BenchMotorActuatorCfg (same fields); knee gets torque x2 / speed /2."""
++    import dataclasses
++    exprs = " ".join(actuator_cfg.target_names_expr)
++    if "wheel" in exprs:
++        return actuator_cfg
++    knee = "calf" in exprs
++    fields = {f.name: getattr(actuator_cfg, f.name) for f in dataclasses.fields(actuator_cfg)}
++    fields["velocity_limit"] = ZERO_SPEED / (2.0 if knee else 1.0)
++    return BenchMotorActuatorCfg(**fields, bench_t=2.0 if knee else 1.0, bench_v=2.0 if knee else 1.0)
++
++
++def torque_over_90(env):
++    st = getattr(env, "_bench_legs", None)
++    robot = env.scene["robot"]
++    if st is None:
++        ids, names = robot.find_joints((".*_hip_joint", ".*_thigh_joint", ".*_calf_joint"), preserve_order=True)
++        scale = torch.tensor([2.0 if "calf" in n else 1.0 for n in names], device=env.device)
++        st = env._bench_legs = (torch.as_tensor(ids, device=env.device), scale)
++    ids, scale = st
++    tau = robot.data.qfrc_actuator[:, ids].abs()
++    lim = bench_limit(robot.data.joint_vel[:, ids], scale, scale)
++    return ((tau - 0.9 * lim) / (0.1 * lim).clamp(min=1e-3)).clamp(min=0.0, max=1.0).sum(-1)
++
++
++def apply(cfg, play: bool = False):
++    """Chain hook (iterations/hard_conditions.apply), same knobs as the legs-only rebuild:
++    LEGS_BENCH_MOTOR=1  hip/thigh/knee actuators use the bench curve (braking mirrored); wheels untouched
++    LEGS_W_TRQ90=<w>    torque_over_90 penalty (training only)
++    No-op unless one is set."""
++    import dataclasses
++    import os
++    if os.environ.get("LEGS_BENCH_MOTOR", "0") == "1":
++        art = cfg.scene.entities["robot"].articulation
++        cfg.scene.entities["robot"].articulation = dataclasses.replace(
++            art, actuators=tuple(to_bench(a) for a in art.actuators))
++    if float(os.environ.get("LEGS_W_TRQ90", "0")) != 0.0 and not play:
++        from mjlab.managers import RewardTermCfg
++        cfg.rewards["torque_over_90"] = RewardTermCfg(func=torque_over_90, weight=float(os.environ["LEGS_W_TRQ90"]))
+diff -ruN base_4847926/iterations/brake_start.py tree/iterations/brake_start.py
+--- base_4847926/iterations/brake_start.py	1970-01-01 05:30:00.000000000 +0530
++++ tree/iterations/brake_start.py	2026-12-03 16:44:10.994657092 +0530
+@@ -0,0 +1,92 @@
++"""Brake starts for a recovery-net retrain from the gallop (XTB_* knobs, off unless XTB_FRAC > 0).
++
++In the deploy tree the recovery net drives above 7 m/s when the sprint guard trips, with its forward command capped
++at 3 m/s, so its job is to brake from sprint speed without diving or rolling. The gallop was never trained above
++about 6 m/s or for braking from there. With XTB_FRAC > 0 that share of episode resets starts driving straight ahead
++at U(XTB_V) m/s in the body frame (wheels spinning to match, 0.086 m radius), with a forward command of U(XTB_CMD),
++no sideways or yaw command, held U(XTB_HOLD) s; then the lane's normal commands resume.
++
++  XTB_FRAC   share of resets that brake-start (0 = off)
++  XTB_V      start speed range, m/s           (default 5.5:9.0)
++  XTB_CMD    forward command range, m/s       (default 0.0:3.0)
++  XTB_HOLD   command hold range, s            (default 4.0:6.0)
++
++Implemented as a reset event (sets the root and wheel velocities after reset_base has written the pose) plus a wrapper
++on the twist command term's reset, which runs after the events and would otherwise overwrite the command.
++"""
++import os
++
++import torch
++
++FRAC = float(os.environ.get("XTB_FRAC", "0"))
++V = tuple(float(x) for x in os.environ.get("XTB_V", "5.5:9.0").split(":"))
++CMD = tuple(float(x) for x in os.environ.get("XTB_CMD", "0.0:3.0").split(":"))
++HOLD = tuple(float(x) for x in os.environ.get("XTB_HOLD", "4.0:6.0").split(":"))
++WHEEL_RADIUS = 0.086
++
++
++def _wrap_command(env):
++    term = env.command_manager.get_term("twist")
++    if getattr(term, "_xtb_wrapped", False):
++        return term
++    inner = term.reset
++
++    def reset(*args, **kwargs):
++        out = inner(*args, **kwargs)
++        flag = getattr(env, "_xtb_pending", None)
++        if flag is not None and bool(flag.any()):
++            ids = flag.nonzero().flatten(); n = len(ids); d = env.device
++            term.vel_command_b[ids, 0] = torch.empty(n, device=d).uniform_(*CMD)
++            term.vel_command_b[ids, 1:] = 0.0
++            if hasattr(term, "vel_command_w"):
++                term.vel_command_w[ids] = term.vel_command_b[ids]
++            for a in ("is_sprint_env", "is_forward_env", "is_atcap_env", "is_heading_env", "is_standing_env"):
++                t = getattr(term, a, None)
++                if isinstance(t, torch.Tensor) and t.dtype == torch.bool:
++                    t[ids] = False
++            term.time_left[ids] = torch.empty(n, device=d).uniform_(*HOLD)
++            flag[ids] = False
++        return out
++
++    term.reset = reset
++    term._xtb_wrapped = True
++    return term
++
++
++def brake_start(env, env_ids, frac: float = FRAC):
++    """Reset event: a share frac of env_ids starts at U(V) m/s straight ahead, wheels spinning to match."""
++    _wrap_command(env)
++    if env_ids is None:
++        env_ids = torch.arange(env.num_envs, device=env.device)
++    if not hasattr(env, "_xtb_pending"):
++        env._xtb_pending = torch.zeros(env.num_envs, dtype=torch.bool, device=env.device)
++    ids = env_ids[torch.rand(len(env_ids), device=env.device) < frac]
++    n = len(ids)
++    if n == 0:
++        return
++    from mjlab.utils.lab_api.math import quat_apply
++    robot = env.scene["robot"]
++    v0 = torch.empty(n, device=env.device).uniform_(*V)
++    fwd = torch.zeros(n, 3, device=env.device); fwd[:, 0] = v0
++    lin_w = quat_apply(robot.data.root_link_quat_w[ids], fwd); lin_w[:, 2] = 0.0
++    vel = torch.zeros(n, 6, device=env.device); vel[:, :3] = lin_w
++    robot.write_root_link_velocity_to_sim(vel, env_ids=ids)
++    wid = getattr(env, "_xtb_wheels", None)
++    if wid is None:
++        w, _ = robot.find_joints((".*_wheel_joint",))
++        wid = env._xtb_wheels = torch.as_tensor(w, device=env.device)
++    robot.write_joint_velocity_to_sim((v0 / WHEEL_RADIUS)[:, None].expand(n, len(wid)).contiguous(),
++                                      joint_ids=wid, env_ids=ids)
++    env._xtb_pending[ids] = True
++    if not getattr(env, "_xtb_logged", False):
++        env._xtb_logged = True
++        print(f"[brake_start] {n} of {len(env_ids)} resets, v0 {v0.min().item():.2f}-{v0.max().item():.2f} m/s, "
++              f"cmd {CMD}, hold {HOLD}, wheels {wid.tolist()}", flush=True)
++
++
++def apply(cfg, play: bool = False):
++    if FRAC <= 0 or play:
++        return cfg
++    from mjlab.managers import EventTermCfg
++    cfg.events["xtb_brake_start"] = EventTermCfg(func=brake_start, mode="reset", params={"frac": FRAC})
++    return cfg
+diff -ruN base_4847926/iterations/gate.py tree/iterations/gate.py
+--- base_4847926/iterations/gate.py	1970-01-01 05:30:00.000000000 +0530
++++ tree/iterations/gate.py	2026-12-03 16:43:52.382960911 +0530
+@@ -0,0 +1,135 @@
++"""Review-meet gate terms (24 Nov): calm, smooth wheel-legged motion with a safe self-gap and sideways tracking.
++
++The organisers' deployability gate rejects heavy leg use when it is not needed (their example: following 4 m/s),
++jerky joints, self-collision risk (a distance margin may be added), and not tracking VY. Each knob is off unless set:
++
++  GATE_W_ACC      weight of leg_joint_acc = sum over the 12 leg joints of joint_acc^2 [rad^2/s^4]   e.g. -2e-6
++  GATE_W_AIR      weight of wheels_airborne = number of wheels off the ground, while |cmd vx| < GATE_AIR_VMAX
++                  (legs may stride above it)                                                       e.g. -0.5
++  GATE_AIR_VMAX   default 3.5 m/s (rolling alone reaches ~3.5 m/s: 45 rad/s no-load x 0.086 m wheel radius)
++  GATE_W_GAP      weight of self_gap = sum over the backtester's self-clearance pairs of
++                  clamp((GATE_GAP_D0 - gap) / 0.01, 0, 3)  (self_clearance.py geometry)            e.g. -1.0
++  GATE_GAP_D0     gap the penalty starts at, default 0.04 m
++  GATE_W_VY       weight given to the existing track_lin_vel_y (and track_lin_vel_y_lin) terms       e.g. 1.5
++  GATE_W_HIP      weight given to the existing joint_deviation_hip term (hip side joint near 0)       e.g. -0.5
++  GATE_W_HIPACC   weight of hip_joint_acc = sum over the 4 hip side joints of joint_acc^2 (erratic hips)  e.g. -1e-5
++  GATE_W_HIPVEL   weight of hip_joint_vel = sum over the 4 hip side joints of joint_vel^2            e.g. -0.05
++  GATE_W_HEADING  weight given to the existing heading_error term (Stride: squared leaky integral of yaw error;
++                  pair with STRIDE_HEADING_TAU=20 so slow drift is not forgotten)                     e.g. -4.0
++  GATE_W_FEETAIR  weight given to the existing feet_air_time reward (the gallop chain pays +0.5 for air time)  e.g. 0
++
++  GATE_W_HEADDRIFT weight of heading_drift = h^2, h = leaky integral of (yaw rate - commanded yaw rate) [rad],
++                  time constant GATE_HEADING_TAU (default 20 s), integrated only while |cmd yaw rate| <
++                  GATE_HEADING_STRAIGHT (0.1) and zeroed otherwise, capped at GATE_HEADING_CLAMP (0.5 rad), zeroed at
++                  each episode start (27 Nov fix: uncapped, it reached -5..-7 per step under the heading controller
++                  and the policy learned to fall to end it) (legs-only rebuild,
++                  26 Nov: the lineage's own yaw terms price the yaw RATE, not the accumulated heading)   e.g. -3.0
++
++Used by the gallop chain (iterations/hard_conditions.apply), the Stride stack (stride_control/env_cfg.py) and the
++legs-only rebuild.
++"""
++import os
++
++import torch
++
++E = os.environ.get
++W_ACC = float(E("GATE_W_ACC", "0"))
++W_AIR = float(E("GATE_W_AIR", "0"))
++AIR_VMAX = float(E("GATE_AIR_VMAX", "3.5"))
++W_GAP = float(E("GATE_W_GAP", "0"))
++GAP_D0 = float(E("GATE_GAP_D0", "0.04"))
++W_VY = E("GATE_W_VY")
++W_HIP = E("GATE_W_HIP")
++W_FEETAIR = E("GATE_W_FEETAIR")
++W_HIPACC = float(E("GATE_W_HIPACC", "0"))
++W_HIPVEL = float(E("GATE_W_HIPVEL", "0"))
++W_HEADING = E("GATE_W_HEADING")
++W_HEADDRIFT = float(E("GATE_W_HEADDRIFT", "0"))
++HEADING_TAU = float(E("GATE_HEADING_TAU", "20"))
++HEADING_STRAIGHT = float(E("GATE_HEADING_STRAIGHT", "0.1"))   # |cmd yaw rate| below this counts as "go straight"
++HEADING_CLAMP = float(E("GATE_HEADING_CLAMP", "0.5"))         # |h| cap [rad]: worst case = weight x 0.25 per step
++
++
++def leg_joint_acc(env):
++    st = getattr(env, "_gate_legs", None)
++    robot = env.scene["robot"]
++    if st is None:
++        ids, _ = robot.find_joints((".*_hip_joint", ".*_thigh_joint", ".*_calf_joint"))
++        st = env._gate_legs = torch.as_tensor(ids, device=env.device)
++    return torch.sum(torch.square(robot.data.joint_acc[:, st]), dim=1)
++
++
++def _hips(env):
++    st = getattr(env, "_gate_hips", None)
++    if st is None:
++        ids, _ = env.scene["robot"].find_joints((".*_hip_joint",))
++        st = env._gate_hips = torch.as_tensor(ids, device=env.device)
++    return st
++
++
++def hip_joint_acc(env):
++    return torch.sum(torch.square(env.scene["robot"].data.joint_acc[:, _hips(env)]), dim=1)
++
++
++def hip_joint_vel(env):
++    return torch.sum(torch.square(env.scene["robot"].data.joint_vel[:, _hips(env)]), dim=1)
++
++
++def wheels_airborne(env, vmax: float = AIR_VMAX, sensor_name: str = "wheels_ground_contact"):
++    air = (env.scene[sensor_name].data.current_air_time > 0.0).float().sum(-1)
++    cmd = env.command_manager.get_command("twist")
++    return air * (cmd[:, 0].abs() < vmax).float()
++
++
++def self_gap(env, d0: float = GAP_D0):
++    from iterations.self_clearance import _gaps
++    g = _gaps(env, "_gate_gap")
++    return ((d0 - g) / 0.01).clamp(min=0.0, max=3.0).sum(-1)
++
++
++def heading_drift(env, command_name: str = "twist", tau: float = HEADING_TAU):
++    robot = env.scene["robot"]
++    h = getattr(env, "_gate_heading", None)
++    if h is None:
++        h = env._gate_heading = torch.zeros(env.num_envs, device=env.device)
++    cmd = env.command_manager.get_command(command_name)
++    straight = cmd[:, 2].abs() < HEADING_STRAIGHT              # only drift while NOT asked to turn
++    h[(env.episode_length_buf <= 1) | ~straight] = 0.0         # fresh episode, or a turn command: start over
++    err = robot.data.root_link_ang_vel_b[:, 2] - cmd[:, 2]
++    dt = env.step_dt
++    h.mul_(1.0 - dt / tau).add_(torch.nan_to_num(err, nan=0.0) * dt * straight.float()).clamp_(-HEADING_CLAMP, HEADING_CLAMP)
++    return h.square()
++
++
++def active() -> bool:
++    return any((W_ACC, W_AIR, W_GAP, W_VY is not None, W_HIP is not None, W_FEETAIR is not None, W_HIPACC, W_HIPVEL, W_HEADING is not None, W_HEADDRIFT))
++
++
++def apply(cfg, play: bool = False):
++    if play or not active():
++        return cfg
++    from mjlab.managers import RewardTermCfg
++    rw = cfg.rewards
++    if W_ACC:
++        rw["gate_leg_joint_acc"] = RewardTermCfg(func=leg_joint_acc, weight=W_ACC, params={})
++    if W_AIR:
++        rw["gate_wheels_airborne"] = RewardTermCfg(func=wheels_airborne, weight=W_AIR, params={})
++    if W_GAP:
++        rw["gate_self_gap"] = RewardTermCfg(func=self_gap, weight=W_GAP, params={})
++    if W_VY is not None:
++        for name in ("track_lin_vel_y", "track_lin_vel_y_lin"):
++            if name in rw:
++                rw[name].weight = float(W_VY)
++    if W_HIP is not None and "joint_deviation_hip" in rw:
++        rw["joint_deviation_hip"].weight = float(W_HIP)
++    if W_HIPACC:
++        rw["gate_hip_joint_acc"] = RewardTermCfg(func=hip_joint_acc, weight=W_HIPACC, params={})
++    if W_HIPVEL:
++        rw["gate_hip_joint_vel"] = RewardTermCfg(func=hip_joint_vel, weight=W_HIPVEL, params={})
++    if W_HEADING is not None and "heading_error" in rw:
++        rw["heading_error"].weight = float(W_HEADING)
++    if W_HEADDRIFT:
++        rw["gate_heading_drift"] = RewardTermCfg(func=heading_drift, weight=W_HEADDRIFT, params={})
++    if W_FEETAIR is not None and "feet_air_time" in rw:
++        rw["feet_air_time"].weight = float(W_FEETAIR)
++    return cfg
+diff -ruN base_4847926/iterations/hard_conditions.py tree/iterations/hard_conditions.py
+--- base_4847926/iterations/hard_conditions.py	2026-12-03 16:08:41.000000000 +0530
++++ tree/iterations/hard_conditions.py	2026-12-03 16:44:32.156434506 +0530
+@@ -3,7 +3,7 @@
+ `apply(cfg)` is a no-op unless an XTH_* knob is set, so the original chain stays reproducible.
+ Hooked into the it16_sprint, it17_fastcap and it20_cheetah registers (chain stages 4-7).
+ 
+-it21 failures it targets (from the it21 backtests):
++it21 failures it targets:
+   holdout_drop_2m             8/8 tilt   driving off a 2 m deck at 0.8 m/s, 0-5 kg, motors 0.85-1.0
+   holdout_wet_marble          6/8 tilt   floor mu 0.25 x 0.35..1.25 (down to ~0.09) at 1.2 m/s
+   holdout_10cm_steps_at_speed 5/8 self-collision (same-side wheels)   10 cm square steps at 2 m/s
+@@ -17,6 +17,10 @@
+                     on the ladder; the robot spawns on top and drives off                e.g. 0.1
+   XTH_DROP_MIN/MAX  ledge height range [m], default 0.10 / 2.0
+   XTH_MOTOR_MIN     per-env motor strength scale U(min, 1) at each reset (backtester 0.85)
++  XTH_VSAG          per-env supply-voltage scale U(XTH_VSAG, 1) at each reset (battery sag, ideal DC
++                    motor): stall torque AND no-load speed scale with it, the continuous current cap does
++                    not. Combines with XTH_MOTOR_MIN. The motor_limits penalties use the sagged curve.
++                    Matches the backtester's voltage_scale.                                 e.g. 0.85
+   XTH_LOWGRIP       share of resets whose wheel friction is drawn from XTH_LOWGRIP_RANGE instead of
+                     the stock 0.04..1.5 startup draw                                     e.g. 0.25
+   XTH_LOWGRIP_RANGE default 0.05:0.30
+@@ -28,6 +32,13 @@
+                     shift that mass really causes (m/(m+M) x offset, M = model trunk mass). The stock draw is independent
+                     uniform mass and COM, so 9-10 kg pushed into a corner came up ~0.1% of the time;
+                     steps_ablation's 5-10 kg back-left/right payloads failed it21 6/10.      e.g. 0.2
++  XTH_SHOVE         force shoves like the arena's: every XTH_SHOVE_EVERY s (default 2:4) a horizontal force of
++                    XTH_SHOVE N (min:max magnitude, random heading, 2/3 of them sideways +-30 deg) held for
++                    XTH_SHOVE_DUR s (default 0.1:0.2) at a point 0.15 m up and +-0.15 m fore/aft of the trunk
++                    origin, so it rolls and yaws the robot (the velocity kicks of push_robot don't)  e.g. 250:500
++  XTH_SHOVE_RISE    shove jerk: rise time range, s (min:max, default 0:0 = instant step, the most jerk). Each shove's force
++                    ramps linearly from 0 to full over its rise time and back down over the same time before it ends
++                    (trapezoid, rise capped at half the duration), so jerk ~ force / rise^2; e.g. 0:0.08 mixes sharp and soft
+ The 1.5 cm self-clearance penalty (XTC_* knobs) lives in iterations/self_clearance.py and is applied here too.
+ The payload COM range is the existing XT10_COM_XY knob (trunk COM shift; it21 used 0.04).
+ """
+@@ -44,11 +55,16 @@
+ DROP_MIN = float(E("XTH_DROP_MIN", "0.10"))
+ DROP_MAX = float(E("XTH_DROP_MAX", "2.0"))
+ MOTOR_MIN = float(E("XTH_MOTOR_MIN", "0"))
++VSAG = float(E("XTH_VSAG", "0"))
+ LOWGRIP = float(E("XTH_LOWGRIP", "0"))
+ LOWGRIP_RANGE = tuple(float(x) for x in E("XTH_LOWGRIP_RANGE", "0.05:0.30").split(":"))
+ W_SIDECOLL = float(E("XTH_W_SIDECOLL", "0"))
+ W_SIDECLEAR = float(E("XTH_W_SIDECLEAR", "0"))
+ HEAVY = float(E("XTH_HEAVY", "0"))
++SHOVE = tuple(float(x) for x in E("XTH_SHOVE", "0:0").split(":"))
++SHOVE_DUR = tuple(float(x) for x in E("XTH_SHOVE_DUR", "0.1:0.2").split(":"))
++SHOVE_RISE = tuple(float(x) for x in E("XTH_SHOVE_RISE", "0:0").split(":"))
++SHOVE_EVERY = tuple(float(x) for x in E("XTH_SHOVE_EVERY", "2:4").split(":"))
+ HEAVY_KG = tuple(float(x) for x in E("XTH_HEAVY_KG", "5:6.25:7.5:8.75:10").split(":"))
+ HEAVY_XY = tuple(float(x) for x in E("XTH_HEAVY_XY", "0.05:0.07").split(":"))
+ HEAVY_Z = tuple(float(x) for x in E("XTH_HEAVY_Z", "0.10:0.24").split(":"))
+@@ -74,6 +90,28 @@
+             geom_friction(env, ids, ranges=rng, asset_cfg=cfg, operation="abs")
+ 
+ 
++def motor_supply(env, env_ids, scale_range=(1.0, 1.0), volt_range=(1.0, 1.0)):
++    """Reset event: per-env motor strength s (stall + continuous torque) and supply voltage v (stall torque
++    and no-load speed). saturation = cfg x s x v, continuous = default x s, no-load = cfg x v.
++    v is kept in env._xt_volt for the motor_limits penalties."""
++    from mjlab.actuator.dc_actuator import DcMotorActuator
++    if env_ids is None:
++        env_ids = torch.arange(env.num_envs, device=env.device)
++    k = len(env_ids)
++    s = torch.empty(k, 1, device=env.device).uniform_(*scale_range)
++    v = torch.empty(k, 1, device=env.device).uniform_(*volt_range)
++    for a in env.scene["robot"].actuators:
++        if not isinstance(a, DcMotorActuator):
++            continue
++        a.saturation_effort[env_ids] = float(a.cfg.saturation_effort) * s * v
++        a.velocity_limit_motor[env_ids] = float(a.cfg.velocity_limit) * v
++        a.set_effort_limit(env_ids, effort_limit=a.default_force_limit[env_ids] * s)
++    volt = getattr(env, "_xt_volt", None)
++    if volt is None:
++        volt = env._xt_volt = torch.ones(env.num_envs, device=env.device)
++    volt[env_ids] = v[:, 0]
++
++
+ # Same field declaration as pseudo_inertia_with_zero_frac: without it mjlab keeps ONE body_mass/ipos for
+ # all worlds, so every env got the same payload (caught in the local check, 11 Nov).
+ @requires_model_fields("body_mass", "body_ipos", "body_inertia", "body_iquat", recompute=RecomputeLevel.set_const)
+@@ -115,11 +153,90 @@
+                            t3_range=(f * heavy_z[0], f * heavy_z[1]), **extra)
+ 
+ 
++class shove_impulse:
++    """Step event: per-env force shoves on the trunk (XTH_SHOVE). Writes the wrench with
++    write_external_wrench_to_sim and clears it when the shove ends; torque = offset x force (world frame)."""
++
++    def __init__(self, cfg, env):
++        from mjlab.managers import SceneEntityCfg
++        ac = SceneEntityCfg("robot", body_names=("base",))
++        ac.resolve(env.scene)
++        self.asset, self.body_ids = env.scene["robot"], ac.body_ids
++        n, d = env.num_envs, env.device
++        self.dt, self.n, self.dev = env.step_dt, n, d
++        self.left = torch.zeros(n, device=d)
++        self.wait = torch.empty(n, device=d).uniform_(*SHOVE_EVERY)
++        self.on = torch.zeros(n, dtype=torch.bool, device=d)
++        self.ramp = SHOVE_RISE[1] > 0
++        if self.ramp:   # full wrench, elapsed, duration and rise per env for the trapezoid
++            self.f_full = torch.zeros(n, 3, device=d); self.t_full = torch.zeros(n, 3, device=d)
++            self.el = torch.zeros(n, device=d); self.dur = torch.ones(n, device=d); self.rise = torch.zeros(n, device=d)
++
++    def reset(self, env_ids=None):
++        if env_ids is None:
++            env_ids = torch.arange(self.n, device=self.dev)
++        ids = env_ids[self.on[env_ids]]
++        if len(ids):
++            z = torch.zeros(len(ids), len(self.body_ids), 3, device=self.dev)
++            self.asset.write_external_wrench_to_sim(z, z, env_ids=ids, body_ids=self.body_ids)
++        self.on[env_ids] = False
++        self.left[env_ids] = 0.0
++        self.wait[env_ids] = torch.empty(len(env_ids), device=self.dev).uniform_(*SHOVE_EVERY)
++
++    def __call__(self, env, env_ids, **kw):
++        d = self.dev
++        self.left[self.on] -= self.dt
++        done = self.on & (self.left <= 0)
++        if self.ramp:
++            self.el[self.on] += self.dt
++            live = self.on & ~done
++            if live.any():
++                ids = live.nonzero(as_tuple=False).squeeze(-1)
++                r = self.rise[ids].clamp(min=1e-6)
++                sc = torch.minimum(torch.ones_like(r), torch.minimum(self.el[ids] / r, (self.dur[ids] - self.el[ids]) / r)).clamp(min=0.0)
++                self.asset.write_external_wrench_to_sim((self.f_full[ids] * sc[:, None])[:, None, :], (self.t_full[ids] * sc[:, None])[:, None, :],
++                                                        env_ids=ids, body_ids=self.body_ids)
++        if done.any():
++            ids = done.nonzero(as_tuple=False).squeeze(-1)
++            z = torch.zeros(len(ids), len(self.body_ids), 3, device=d)
++            self.asset.write_external_wrench_to_sim(z, z, env_ids=ids, body_ids=self.body_ids)
++            self.on[ids] = False
++            self.wait[ids] = torch.empty(len(ids), device=d).uniform_(*SHOVE_EVERY)
++        self.wait[~self.on] -= self.dt
++        go = (~self.on) & (self.wait <= 0)
++        if not go.any():
++            return
++        ids = go.nonzero(as_tuple=False).squeeze(-1); k = len(ids)
++        from mjlab.utils.lab_api.math import quat_apply, yaw_quat
++        q = yaw_quat(self.asset.data.root_link_quat_w[ids])
++        side = torch.rand(k, device=d) < 2.0 / 3.0
++        ang = torch.where(side, torch.sign(torch.rand(k, device=d) - 0.5) * 1.5708, torch.zeros(k, device=d))
++        ang = ang + torch.where(side, (torch.rand(k, device=d) - 0.5) * 1.0472, torch.rand(k, device=d) * 6.2832)
++        mag = torch.empty(k, device=d).uniform_(*SHOVE)
++        f_b = torch.stack([mag * torch.cos(ang), mag * torch.sin(ang), torch.zeros(k, device=d)], -1)
++        off_b = torch.stack([torch.sign(torch.rand(k, device=d) - 0.5) * 0.15, torch.zeros(k, device=d),
++                             torch.full((k,), 0.15, device=d)], -1)
++        f_w, off_w = quat_apply(q, f_b), quat_apply(self.asset.data.root_link_quat_w[ids], off_b)
++        tq = torch.cross(off_w, f_w, dim=-1)
++        dur = torch.empty(k, device=d).uniform_(*SHOVE_DUR)
++        if self.ramp:   # first step of the ramp; later steps rescale in __call__
++            rise = torch.minimum(torch.empty(k, device=d).uniform_(*SHOVE_RISE), 0.5 * dur)
++            self.f_full[ids], self.t_full[ids], self.dur[ids], self.rise[ids] = f_w, tq, dur, rise
++            self.el[ids] = self.dt   # this first write is the ramp at t = dt
++            sc = torch.minimum(torch.ones(k, device=d), self.dt / rise.clamp(min=1e-6))
++            f_w, tq = f_w * sc[:, None], tq * sc[:, None]
++        self.asset.write_external_wrench_to_sim(f_w[:, None, :], tq[:, None, :], env_ids=ids, body_ids=self.body_ids)
++        self.left[ids] = dur
++        self.on[ids] = True
++
++
+ def active() -> bool:
+-    return any((STAIRS, DROP, MOTOR_MIN, LOWGRIP, W_SIDECOLL, W_SIDECLEAR, HEAVY))
++    return any((STAIRS, DROP, MOTOR_MIN, VSAG, LOWGRIP, W_SIDECOLL, W_SIDECLEAR, HEAVY, SHOVE[1]))
+ 
+ 
+ def apply(cfg, play: bool = False):
++    from iterations import side_track   # sideways tracking + hip tuck for the lineage retrain (XTY_* knobs)
++    side_track.apply(cfg, play)
+     from iterations import gallop_terms    # gallop edits + v6w5 yaw fix, XTG_* knobs
+     gallop_terms.apply(cfg, play)
+     from iterations import motor_limits    # DC-curve torque / hard-stop / speed penalties, XTM_* knobs
+@@ -128,6 +245,22 @@
+     stiff_knee.apply(cfg, play)
+     from iterations import self_clearance  # 1.5 cm self-clearance penalty, XTC_* knobs
+     self_clearance.apply(cfg, play)
++    from iterations import imu_robust      # IMU latency / bias / gain, XTI_* knobs (training only)
++    imu_robust.apply(cfg, play)
++    from iterations import bench_motor     # bench-measured leg-actuator curve + 90 % torque penalty, LEGS_BENCH_MOTOR / LEGS_W_TRQ90
++    bench_motor.apply(cfg, play)
++    from iterations import gate            # gate terms (heading drift etc.), GATE_* knobs (off unless set)
++    gate.apply(cfg, play)
++    from iterations import posture_guard   # knee floor / pitch dive / body floor / hip tuck, XTP_* knobs (off unless set)
++    posture_guard.apply(cfg, play)
++    from iterations import brake_start     # brake starts at sprint speed with a low command, XTB_* knobs (off unless set)
++    brake_start.apply(cfg, play)
++    from iterations import recover_start   # disturbed starts at gallop speed (gallop-band recovery net), XTR_* knobs (off unless set)
++    recover_start.apply(cfg, play)
++    from iterations import wheel_cap       # wheel speed cap: velocity-target clip + overspeed penalty, XTWC_* knobs (off unless set)
++    wheel_cap.apply(cfg, play)
++    from iterations import reward_weights  # XTW_<term>=<weight> overrides (after every term-adding hook)
++    reward_weights.apply(cfg, play)
+     from iterations import sim_dt          # finer training physics, XT_DT knob (last: resizes sensor histories)
+     return sim_dt.apply(_hard_body(cfg, play), play)
+ 
+@@ -175,9 +308,15 @@
+         ev.func = payload_heavy_corner
+         ev.params = {**ev.params, "heavy_share": HEAVY, "heavy_kg": HEAVY_KG, "heavy_xy": HEAVY_XY,
+                      "heavy_z": HEAVY_Z}
+-    if MOTOR_MIN:
++    if VSAG:
++        cfg.events["motor_strength"] = EventTermCfg(
++            func=motor_supply, mode="reset",
++            params={"scale_range": (MOTOR_MIN or 1.0, 1.0), "volt_range": (VSAG, 1.0)})
++    elif MOTOR_MIN:
+         cfg.events["motor_strength"] = EventTermCfg(
+             func=r22.motor_strength, mode="reset", params={"scale_range": (MOTOR_MIN, 1.0)})
++    if SHOVE[1] > 0:
++        cfg.events["shove_impulse"] = EventTermCfg(func=shove_impulse, mode="step", params={})
+     if LOWGRIP:
+         cfg.events["low_grip"] = EventTermCfg(
+             func=low_grip, mode="reset", params={"share": LOWGRIP, "low_range": LOWGRIP_RANGE})
+diff -ruN base_4847926/iterations/imu_robust.py tree/iterations/imu_robust.py
+--- base_4847926/iterations/imu_robust.py	1970-01-01 05:30:00.000000000 +0530
++++ tree/iterations/imu_robust.py	2026-12-03 16:43:52.380960836 +0530
+@@ -0,0 +1,191 @@
++"""IMU corruption for training (XTI_* knobs). Off unless a knob is set; never applied to play/eval.
++
++    XTI_LAG_MAX   max IMU latency in policy steps (20 ms each) on the actor's base_ang_vel and
++                  projected_gravity; lag drawn from [0, XTI_LAG_MAX] by mjlab's DelayBuffer.   e.g. 1
++    XTI_LAG_HOLD  probability the lag is kept from the previous step (so it changes in runs)    default 0.9
++    XTI_GBIAS     per-episode gyro bias, uniform +-XTI_GBIAS rad/s per axis                    e.g. 0.05
++    XTI_GGAIN     per-episode gyro gain error, uniform 1 +- XTI_GGAIN                           e.g. 0.05
++    XTI_PBIAS     per-episode projected-gravity offset, uniform +-XTI_PBIAS per axis, renormalised
++                  (0.02 ~ 1.1 deg of IMU mount tilt)                                            e.g. 0.02
++    XTI_MAHONY_KP the actor's projected gravity comes from a Mahony filter (gain kp, no integral term) on the
++                  measured (biased) gyro and an accelerometer, as the realistic back-tester's
++                  --attitude-estimator mahony (scripts/_hw_realism.py MahonyAttitude). Accelerometer = specific
++                  force from the change in base velocity over the policy step; the filter starts at the true
++                  attitude at reset and is stepped in XTI_MAHONY_SUB sub-steps per policy step.   e.g. 0.5
++    XTI_MAHONY_SHARE share of envs that see the filter's gravity (the rest see the true one)    default 1.0
++    XTI_MAHONY_SUB   sub-steps per policy step                                                default 4
++
++The gyro bias and gain also reach the heading features (it10 heading_feat): on the robot, the
++policy wrapper integrates the measured (biased) yaw rate, so in training the integrator must see
++the same corrupted gyro. Only the actor's IMU terms are delayed; the critic keeps clean values.
++
++Why: the arena's imu_gbias_cruise50 (0.03 rad/s gyro bias) and imu_n4_cruise50 (gyro noise 0.08)
++scenarios fail 7-8/8 for the gallop chain at 5 m/s with a lateral shove.
++"""
++
++import os
++
++import torch
++
++E = os.environ.get
++LAG_MAX = int(E("XTI_LAG_MAX", "0"))
++LAG_HOLD = float(E("XTI_LAG_HOLD", "0.9"))
++GBIAS = float(E("XTI_GBIAS", "0"))
++GGAIN = float(E("XTI_GGAIN", "0"))
++PBIAS = float(E("XTI_PBIAS", "0"))
++MKP = float(E("XTI_MAHONY_KP", "0"))
++MSHARE = float(E("XTI_MAHONY_SHARE", "1.0"))
++MSUB = int(E("XTI_MAHONY_SUB", "4"))
++
++
++def active() -> bool:
++    return any((LAG_MAX, GBIAS, GGAIN, PBIAS, MKP))
++
++
++def _state(env):
++    st = getattr(env, "_xti", None)
++    if st is None:
++        n, d = env.num_envs, env.device
++        st = {"gbias": torch.zeros(n, 3, device=d), "ggain": torch.ones(n, 1, device=d),
++              "pbias": torch.zeros(n, 3, device=d)}
++        env._xti = st
++    return st
++
++
++def imu_resample(env, env_ids, gbias, ggain, pbias):
++    """Reset event: draw this episode's gyro bias / gain and gravity offset."""
++    st = _state(env)
++    if env_ids is None:
++        env_ids = torch.arange(env.num_envs, device=env.device)
++    k = len(env_ids)
++    u = lambda *s: torch.rand(*s, device=env.device) * 2.0 - 1.0  # noqa: E731
++    st["gbias"][env_ids] = u(k, 3) * gbias
++    st["ggain"][env_ids] = 1.0 + u(k, 1) * ggain
++    st["pbias"][env_ids] = u(k, 3) * pbias
++
++
++def corrupt_gyro(env, w):
++    """(n, 3) measured angular velocity -> biased, gain-scaled. Identity when off."""
++    if not (GBIAS or GGAIN):
++        return w
++    st = _state(env)
++    return w * st["ggain"] + st["gbias"]
++
++
++def imu_ang_vel(env, sensor_name="robot/imu_ang_vel"):
++    from mjlab.envs import mdp
++    return corrupt_gyro(env, mdp.builtin_sensor(env, sensor_name=sensor_name))
++
++
++def imu_projected_gravity(env, **params):
++    from mjlab.envs import mdp
++    g = mdp.projected_gravity(env, **params)
++    if not PBIAS:
++        return g
++    g = g + _state(env)["pbias"]
++    return g / torch.linalg.vector_norm(g, dim=-1, keepdim=True).clamp_min(1e-6)
++
++
++# --- Mahony attitude filter (XTI_MAHONY_KP) -------------------------------------------------------------------------
++def _qmul(a, b):
++    aw, ax, ay, az = a.unbind(-1); bw, bx, by, bz = b.unbind(-1)
++    return torch.stack([aw * bw - ax * bx - ay * by - az * bz, aw * bx + ax * bw + ay * bz - az * by,
++                        aw * by - ax * bz + ay * bw + az * bx, aw * bz + ax * by - ay * bx + az * bw], -1)
++
++
++def _rotate_inv(q, v):
++    """v (world) -> body frame of q (w, x, y, z), q unit."""
++    w, u = q[..., :1], -q[..., 1:]
++    t = 2.0 * torch.cross(u, v, dim=-1)
++    return v + w * t + torch.cross(u, t, dim=-1)
++
++
++def _mahony_state(env):
++    st = _state(env)
++    if "mq" not in st:
++        a = env.scene["robot"].data
++        st["mq"] = a.root_link_quat_w.clone()
++        st["mv"] = a.root_link_lin_vel_w.clone()
++        st["mstamp"] = torch.full((1,), -1, dtype=torch.long, device=env.device)
++        st["mon"] = torch.rand(env.num_envs, device=env.device) < MSHARE
++    return st
++
++
++def mahony_reset(env, env_ids):
++    """Reset event: the filter restarts at the true attitude (calibrated on the stand, as the back-tester)."""
++    st = _mahony_state(env)
++    if env_ids is None:
++        env_ids = torch.arange(env.num_envs, device=env.device)
++    a = env.scene["robot"].data
++    st["mq"][env_ids] = a.root_link_quat_w[env_ids]
++    st["mv"][env_ids] = a.root_link_lin_vel_w[env_ids]
++    st["mon"][env_ids] = torch.rand(len(env_ids), device=env.device) < MSHARE
++
++
++def _mahony_step(env, st):
++    a = env.scene["robot"].data
++    dt = float(env.step_dt)
++    qt = a.root_link_quat_w
++    v = a.root_link_lin_vel_w
++    acc_w = (v - st["mv"]) / dt
++    acc_w[:, 2] += 9.81                                  # specific force: up when at rest
++    st["mv"] = v.clone()
++    acc_b = _rotate_inv(qt, acc_w)
++    w_b = corrupt_gyro(env, _rotate_inv(qt, a.root_link_ang_vel_w))
++    up_meas = acc_b / torch.linalg.vector_norm(acc_b, dim=-1, keepdim=True).clamp_min(1e-6)
++    q = st["mq"]; h = dt / MSUB
++    zup = torch.zeros_like(up_meas); zup[:, 2] = 1.0
++    for _ in range(MSUB):
++        up_est = _rotate_inv(q, zup)
++        rate = w_b + MKP * torch.cross(up_meas, up_est, dim=-1)
++        ang = torch.linalg.vector_norm(rate, dim=-1, keepdim=True) * h
++        axis = rate / torch.linalg.vector_norm(rate, dim=-1, keepdim=True).clamp_min(1e-9)
++        dq = torch.cat([torch.cos(ang / 2), axis * torch.sin(ang / 2)], -1)
++        q = _qmul(q, dq)
++        q = q / torch.linalg.vector_norm(q, dim=-1, keepdim=True)
++    st["mq"] = q
++
++
++def mahony_projected_gravity(env, **params):
++    """Actor projected gravity from the Mahony filter (true gravity for envs outside XTI_MAHONY_SHARE)."""
++    from mjlab.envs import mdp
++    g_true = mdp.projected_gravity(env, **params)
++    st = _mahony_state(env)
++    c = int(env.common_step_counter)
++    if int(st["mstamp"].item()) != c:                    # one filter step per env step
++        _mahony_step(env, st); st["mstamp"].fill_(c)
++    zdn = torch.zeros_like(g_true); zdn[:, 2] = -1.0
++    g = _rotate_inv(st["mq"], zdn)
++    if PBIAS:
++        g = g + st["pbias"]
++        g = g / torch.linalg.vector_norm(g, dim=-1, keepdim=True).clamp_min(1e-6)
++    return torch.where(st["mon"][:, None], g, g_true)
++
++
++def apply(cfg, play: bool = False):
++    if play or not active():
++        return cfg
++    from mjlab.envs import mdp
++    from mjlab.managers import EventTermCfg
++
++    terms = cfg.observations["actor"].terms
++    g, p = terms["base_ang_vel"], terms["projected_gravity"]
++    assert g.func is mdp.builtin_sensor, g.func
++    assert p.func is mdp.projected_gravity, p.func
++    if GBIAS or GGAIN:
++        g.func = imu_ang_vel
++    if PBIAS:
++        p.func = imu_projected_gravity
++    if MKP:
++        p.func = mahony_projected_gravity
++        cfg.events["mahony_reset"] = EventTermCfg(func=mahony_reset, mode="reset", params={})
++    if LAG_MAX:
++        for t in (g, p):
++            t.delay_min_lag, t.delay_max_lag, t.delay_hold_prob = 0, LAG_MAX, LAG_HOLD
++    if GBIAS or GGAIN or PBIAS:
++        cfg.events["imu_resample"] = EventTermCfg(
++            func=imu_resample, mode="reset", params={"gbias": GBIAS, "ggain": GGAIN, "pbias": PBIAS})
++    print(f"[imu_robust] lag 0..{LAG_MAX} (hold {LAG_HOLD}) gbias {GBIAS} ggain {GGAIN} pbias {PBIAS} "
++          f"mahony kp {MKP} share {MSHARE} sub {MSUB}",
++          flush=True)
++    return cfg
+diff -ruN base_4847926/iterations/it10_heading/features.py tree/iterations/it10_heading/features.py
+--- base_4847926/iterations/it10_heading/features.py	2026-12-03 16:08:41.000000000 +0530
++++ tree/iterations/it10_heading/features.py	2026-12-03 16:43:52.379960798 +0530
+@@ -20,6 +20,8 @@
+ one update rule both paths use.
+ """
+ 
++import os
++
+ import torch
+ 
+ DT = 0.02          # policy step [s]
+@@ -29,6 +31,7 @@
+ SCALE_I = 2.0      # network-input scale
+ SCALE_E = 2.0
+ ANG_NOISE = 0.2    # rad/s, the actor's base_ang_vel noise (env_cfgs.py)
++YAW_RATE_BLEND = float(os.environ.get("XT10_YAW_RATE", "0"))   # 0 = body-z rate (stock), 1 = Euler yaw rate
+ 
+ 
+ def speed_gate(v_cmd: torch.Tensor, v0: float, v1: float) -> torch.Tensor:
+@@ -64,7 +67,17 @@
+         env._xt10_feat = st
+     stamp = int(env.common_step_counter)
+     if st["step"] != stamp:
+-        wz = mdp.builtin_sensor(env, sensor_name=sensor_name)[:, 2]
++        from iterations.imu_robust import corrupt_gyro  # identity unless XTI_GBIAS / XTI_GGAIN
++        gyro = corrupt_gyro(env, mdp.builtin_sensor(env, sensor_name=sensor_name))
++        wz = gyro[:, 2]
++        if YAW_RATE_BLEND > 0.0:
++            # Euler yaw rate (sin(roll) w_y + cos(roll) w_z) / cos(pitch), from the projected gravity. The gallop rocks in
++            # pitch and roll together, which turns the robot while the body-z rate averages ~0 (4 m/s: -19 deg in 15 s
++            # that the body-z integral never sees, while heading_hold_long charges the true heading). Same formula as
++            # Stride's euler_yaw_rate and the deploy wrapper policy/euler_gallop.py.
++            g = env.scene["robot"].data.projected_gravity_b
++            rate = -(gyro[:, 1] * g[:, 1] + gyro[:, 2] * g[:, 2]) / (g[:, 1].square() + g[:, 2].square()).clamp(min=0.25)
++            wz = wz + YAW_RATE_BLEND * (rate - wz)
+         if noise:
+             wz = wz + (torch.rand_like(wz) * 2.0 - 1.0) * noise
+         c3 = env.command_manager.get_command(command_name)
+diff -ruN base_4847926/iterations/it10_heading/rl.py tree/iterations/it10_heading/rl.py
+--- base_4847926/iterations/it10_heading/rl.py	2026-12-03 16:08:41.000000000 +0530
++++ tree/iterations/it10_heading/rl.py	2026-12-03 16:43:52.383960949 +0530
+@@ -17,6 +17,10 @@
+     if std_max is not None:
+         dist = cfg.actor.distribution_cfg
+         dist["std_range"] = (1.0e-6, float(std_max))
++    lr = os.environ.get("XT_LR")
++    if lr is not None:   # fixed learning rate (no adaptive-KL schedule): small, steady steps for close fine-tunes
++        cfg.algorithm.learning_rate = float(lr)
++        cfg.algorithm.schedule = "fixed"
+     if os.environ.get("XT10_SYM_AUG", "0") == "1":
+         cfg.algorithm.symmetry_cfg["use_data_augmentation"] = True
+     return cfg
+diff -ruN base_4847926/iterations/posture_guard.py tree/iterations/posture_guard.py
+--- base_4847926/iterations/posture_guard.py	1970-01-01 05:30:00.000000000 +0530
++++ tree/iterations/posture_guard.py	2026-12-03 16:44:10.994657092 +0530
+@@ -0,0 +1,86 @@
++"""Ported from the slow tree 30 Nov for the gallop chain. 29 Nov (user: "make sure there is no weird dive or the knees coming too close to the ground"): posture guard for
++the wheel-only slow net. Three penalties, each zero in normal driving (stand pose: knees 0.25-0.28 m above their wheel's
++contact point, body 0.44 m), all off unless their weight is set.
++
++  knee_floor  = sum over the 4 legs of clamp((XTP_KNEE_MIN - gap) / 0.05, 0, 2)^2, gap = knee (calf_link origin) height
++                above the bottom of the same leg's wheel (terrain-independent: the wheel is on the ground)
++  pitch_dive  = clamp((|pitch| - XTP_PITCH_DEG) / 10 deg, 0, 2)^2, pitch from the projected gravity
++  body_floor  = clamp((XTP_HMIN - h) / 0.05, 0, 2)^2, h = body height above the mean wheel bottom
++  XTP_W_KNEE (-2), XTP_KNEE_MIN 0.15 m;  XTP_W_PITCH (-2), XTP_PITCH_DEG 10;  XTP_W_HFLOOR (-2), XTP_HMIN 0.34 m
++  hip_tuck    (29 Nov, user: "too much tuck in at 3 m/s") = sum over the 4 hips of clamp((inward - XTP_TUCK_DEG) / 5 deg, 0, 3)^2,
++                inward = hip side angle towards the body (left legs -q, right legs +q, checked on dhav1w.xml), only in envs without a
++                sideways command (|vy cmd| < 0.1; sidestepping needs the hips). Both slow nets tuck 14-16 deg at 3 m/s.
++  XTP_W_TUCK (-1), XTP_TUCK_DEG 5
++"""
++import math
++import os
++
++import torch
++
++E = os.environ.get
++W_KNEE = float(E("XTP_W_KNEE", "0"))
++KNEE_MIN = float(E("XTP_KNEE_MIN", "0.15"))
++W_PITCH = float(E("XTP_W_PITCH", "0"))
++PITCH_DEG = float(E("XTP_PITCH_DEG", "10"))
++W_HFLOOR = float(E("XTP_W_HFLOOR", "0"))
++HMIN = float(E("XTP_HMIN", "0.34"))
++W_TUCK = float(E("XTP_W_TUCK", "0"))
++TUCK_DEG = float(E("XTP_TUCK_DEG", "5"))
++WHEEL_R = 0.086
++LEGS = ("FL", "FR", "RL", "RR")
++
++
++def _ids(env):
++    ids = getattr(env, "_xtp_ids", None)
++    if ids is None:
++        robot = env.scene["robot"]
++        k, _ = robot.find_bodies([f"{l}_calf_link" for l in LEGS], preserve_order=True)
++        w, _ = robot.find_bodies([f"{l}_wheel" for l in LEGS], preserve_order=True)
++        ids = env._xtp_ids = (torch.as_tensor(k, device=env.device), torch.as_tensor(w, device=env.device))
++    return ids
++
++
++def knee_floor(env, knee_min: float = KNEE_MIN):
++    k, w = _ids(env)
++    z = env.scene["robot"].data.body_link_pos_w[..., 2]
++    gap = z[:, k] - (z[:, w] - WHEEL_R)
++    return torch.square(((knee_min - gap) / 0.05).clamp(min=0.0, max=2.0)).sum(-1)
++
++
++def pitch_dive(env, pitch_deg: float = PITCH_DEG):
++    g = env.scene["robot"].data.projected_gravity_b
++    pitch = torch.asin(g[:, 0].clamp(-1.0, 1.0)).abs()
++    return torch.square(((pitch - math.radians(pitch_deg)) / math.radians(10.0)).clamp(min=0.0, max=2.0))
++
++
++def body_floor(env, hmin: float = HMIN):
++    _, w = _ids(env)
++    d = env.scene["robot"].data
++    h = d.root_link_pos_w[:, 2] - (d.body_link_pos_w[:, w, 2] - WHEEL_R).mean(-1)
++    return torch.square(((hmin - h) / 0.05).clamp(min=0.0, max=2.0))
++
++
++def hip_tuck(env, tuck_deg: float = TUCK_DEG):
++    ids = getattr(env, "_xtp_hips", None)
++    if ids is None:
++        robot = env.scene["robot"]
++        h, _ = robot.find_joints([f"{l}_hip_joint" for l in LEGS], preserve_order=True)
++        ids = env._xtp_hips = torch.as_tensor(h, device=env.device)
++        env._xtp_side = torch.tensor([-1.0, 1.0, -1.0, 1.0], device=env.device)   # FL, FR, RL, RR: + = inward
++    d = env.scene["robot"].data
++    inward = torch.rad2deg((d.joint_pos[:, ids] - d.default_joint_pos[:, ids]) * env._xtp_side)
++    pen = torch.square(((inward - tuck_deg) / 5.0).clamp(min=0.0, max=3.0)).sum(-1)
++    vy = env.command_manager.get_command("twist")[:, 1].abs()
++    return pen * (vy < 0.1).float()
++
++
++def apply(cfg, play: bool = False):
++    if play:
++        return cfg
++    from mjlab.managers import RewardTermCfg
++    for name, func, w in (("xtp_knee_floor", knee_floor, W_KNEE), ("xtp_pitch_dive", pitch_dive, W_PITCH),
++                          ("xtp_body_floor", body_floor, W_HFLOOR), ("xtp_hip_tuck", hip_tuck, W_TUCK)):
++        if w:
++            cfg.rewards[name] = RewardTermCfg(func=func, weight=w, params={})
++            print(f"[posture_guard] {name} weight {w}", flush=True)
++    return cfg
+diff -ruN base_4847926/iterations/recover_start.py tree/iterations/recover_start.py
+--- base_4847926/iterations/recover_start.py	1970-01-01 05:30:00.000000000 +0530
++++ tree/iterations/recover_start.py	2026-12-03 16:44:10.994657092 +0530
+@@ -0,0 +1,112 @@
++"""Disturbed starts in the gallop band, for a gallop-band recovery net (XTR_* knobs, off unless XTR_FRAC > 0).
++
++The deploy tree has a recovery net only above 7 m/s (Stride's slot). Between about 4 and 7 m/s the gallop drives alone and the
++arena's falls concentrate there (hw: 16-21 % of runs at command 5-7 fall, 1.6 % above 8). With XTR_FRAC > 0 that share of episode
++resets starts already disturbed at gallop speed: driving at U(XTR_V) m/s in the body frame (wheels spinning to match), sliding
++sideways at U(-XTR_VY, XTR_VY) m/s, body rolled / pitched by U(-XTR_TILT, XTR_TILT) deg each, with angular-velocity kicks
++U(-XTR_ANGV, XTR_ANGV) rad/s about roll / pitch / yaw, under a forward command U(XTR_CMD) (no sideways / yaw command) held
++U(XTR_HOLD) s; then the lane's normal commands resume. The base is lifted XTR_DZ m so a tilted body starts with wheels at or
++just above the ground.
++
++  XTR_FRAC   share of resets that start disturbed (0 = off)
++  XTR_V      start forward speed, m/s       (default 4.0:7.0)
++  XTR_CMD    forward command range, m/s     (default 3.0:7.0)
++  XTR_HOLD   command hold range, s          (default 3.0:5.0)
++  XTR_TILT   max start roll and pitch, deg  (default 20)
++  XTR_ANGV   max start angular rate, rad/s  (default 2.5)
++  XTR_VY     max start sideways speed, m/s  (default 1.0)
++  XTR_DZ     start lift, m                  (default 0.04)
++
++Same mechanics as brake_start.py (reset event after reset_base + a wrapper on the twist command's reset).
++"""
++import math
++import os
++
++import torch
++
++E = os.environ.get
++FRAC = float(E("XTR_FRAC", "0"))
++V = tuple(float(x) for x in E("XTR_V", "4.0:7.0").split(":"))
++CMD = tuple(float(x) for x in E("XTR_CMD", "3.0:7.0").split(":"))
++HOLD = tuple(float(x) for x in E("XTR_HOLD", "3.0:5.0").split(":"))
++TILT = math.radians(float(E("XTR_TILT", "20")))
++ANGV = float(E("XTR_ANGV", "2.5"))
++VY = float(E("XTR_VY", "1.0"))
++DZ = float(E("XTR_DZ", "0.04"))
++WHEEL_RADIUS = 0.086
++
++
++def _wrap_command(env):
++    term = env.command_manager.get_term("twist")
++    if getattr(term, "_xtr_wrapped", False):
++        return term
++    inner = term.reset
++
++    def reset(*args, **kwargs):
++        out = inner(*args, **kwargs)
++        flag = getattr(env, "_xtr_pending", None)
++        if flag is not None and bool(flag.any()):
++            ids = flag.nonzero().flatten(); n = len(ids); d = env.device
++            term.vel_command_b[ids, 0] = torch.empty(n, device=d).uniform_(*CMD)
++            term.vel_command_b[ids, 1:] = 0.0
++            if hasattr(term, "vel_command_w"):
++                term.vel_command_w[ids] = term.vel_command_b[ids]
++            for a in ("is_sprint_env", "is_atcap_env", "is_heading_env", "is_standing_env"):
++                t = getattr(term, a, None)
++                if isinstance(t, torch.Tensor) and t.dtype == torch.bool:
++                    t[ids] = False
++            t = getattr(term, "is_forward_env", None)
++            if isinstance(t, torch.Tensor) and t.dtype == torch.bool:
++                t[ids] = True
++            term.time_left[ids] = torch.empty(n, device=d).uniform_(*HOLD)
++            flag[ids] = False
++        return out
++
++    term.reset = reset
++    term._xtr_wrapped = True
++    return term
++
++
++def recover_start(env, env_ids, frac: float = FRAC):
++    """Reset event: a share frac of env_ids starts disturbed at gallop speed."""
++    _wrap_command(env)
++    if env_ids is None:
++        env_ids = torch.arange(env.num_envs, device=env.device)
++    if not hasattr(env, "_xtr_pending"):
++        env._xtr_pending = torch.zeros(env.num_envs, dtype=torch.bool, device=env.device)
++    ids = env_ids[torch.rand(len(env_ids), device=env.device) < frac]
++    n = len(ids)
++    if n == 0:
++        return
++    from mjlab.utils.lab_api.math import quat_apply, quat_from_euler_xyz, quat_mul
++    d = env.device
++    robot = env.scene["robot"]
++    u = lambda lo, hi: torch.empty(n, device=d).uniform_(lo, hi)
++    pos = robot.data.root_link_pos_w[ids].clone(); pos[:, 2] += DZ
++    dq = quat_from_euler_xyz(u(-TILT, TILT), u(-TILT, TILT), torch.zeros(n, device=d))
++    quat = quat_mul(robot.data.root_link_quat_w[ids], dq)
++    robot.write_root_link_pose_to_sim(torch.cat([pos, quat], dim=-1), env_ids=ids)
++    v0 = u(*V)
++    body = torch.zeros(n, 3, device=d); body[:, 0] = v0; body[:, 1] = u(-VY, VY)
++    lin_w = quat_apply(quat, body); lin_w[:, 2] = 0.0
++    vel = torch.zeros(n, 6, device=d); vel[:, :3] = lin_w
++    vel[:, 3] = u(-ANGV, ANGV); vel[:, 4] = u(-ANGV, ANGV); vel[:, 5] = u(-ANGV, ANGV)
++    robot.write_root_link_velocity_to_sim(vel, env_ids=ids)
++    wid = getattr(env, "_xtr_wheels", None)
++    if wid is None:
++        w, _ = robot.find_joints((".*_wheel_joint",))
++        wid = env._xtr_wheels = torch.as_tensor(w, device=d)
++    robot.write_joint_velocity_to_sim((v0 / WHEEL_RADIUS)[:, None].expand(n, len(wid)).contiguous(), joint_ids=wid, env_ids=ids)
++    env._xtr_pending[ids] = True
++    if not getattr(env, "_xtr_logged", False):
++        env._xtr_logged = True
++        print(f"[recover_start] {n} of {len(env_ids)} resets, v0 {v0.min().item():.2f}-{v0.max().item():.2f} m/s, cmd {CMD}, "
++              f"tilt <= {math.degrees(TILT):.0f} deg, angv <= {ANGV}, vy <= {VY}, hold {HOLD}, wheels {wid.tolist()}", flush=True)
++
++
++def apply(cfg, play: bool = False):
++    if FRAC <= 0 or play:
++        return cfg
++    from mjlab.managers import EventTermCfg
++    cfg.events["xtr_recover_start"] = EventTermCfg(func=recover_start, mode="reset", params={"frac": FRAC})
++    return cfg
+diff -ruN base_4847926/iterations/reward_weights.py tree/iterations/reward_weights.py
+--- base_4847926/iterations/reward_weights.py	1970-01-01 05:30:00.000000000 +0530
++++ tree/iterations/reward_weights.py	2026-12-03 16:43:52.379960798 +0530
+@@ -0,0 +1,22 @@
++"""Reward-weight overrides, XTW_<term>=<weight> (e.g. XTW_directional_progress=2.0). Off unless set.
++
++The Euler-heading gallop (stage 14) holds heading but tops out near 6 m/s at commands 6-7 (stage 13: 6.9); the speed
++terms keep their stage-13 weights, so this raises them without touching the code of any term. Applied after every
++other hook so it sets the final weight; an unknown term name raises.
++"""
++import os
++
++
++def overrides():
++    return {k[4:]: float(v) for k, v in os.environ.items() if k.startswith("XTW_")}
++
++
++def apply(cfg, play: bool = False):
++    ov = overrides()
++    for name, w in ov.items():
++        if name not in cfg.rewards:
++            raise KeyError(f"XTW_{name}: no reward term {name!r}")
++        cfg.rewards[name].weight = w
++    if ov:
++        print("[reward_weights]", " ".join(f"{k}={v:g}" for k, v in sorted(ov.items())))
++    return cfg
+diff -ruN base_4847926/iterations/side_track.py tree/iterations/side_track.py
+--- base_4847926/iterations/side_track.py	1970-01-01 05:30:00.000000000 +0530
++++ tree/iterations/side_track.py	2026-12-03 16:43:52.384960987 +0530
+@@ -0,0 +1,208 @@
++"""Sideways (v_y) tracking for every stage of a lineage retrain (27 Nov, user: retrain every network "as it is just
++with sidetracking"). No-op unless XTY_W or XTY_ENVS is set, so the original recipes stay reproducible.
++
++  XTY_W=<w>      weight of the existing sideways tracking terms (track_lin_vel_y, and track_lin_vel_y_lin where the
++                 env has it). The legs-only stages used 0.3 ("stage 1 is about FORWARD speed").
++  XTY_W_HIP=<w>  weight of the existing joint_deviation_hip term (hip side joint away from 0, i.e. hips tucked in or
++                 splayed); set from the chain stages on (user, 27 Nov: "add the hip tuck in penalty somewhere in the middle").
++  XTY_ENVS=<p>   share of resampled, moving envs (not standing, not in the at-cap lane) whose command gets a sideways
++                 component v_y = +-U(XTY_MIN 0.2, range max) on top of the forward / yaw command they drew.
++                 In the stock mix a sideways command only comes from the uniform lane, at |v_y| <= 0.5, rarely large.
++
++  XTY_VSCALE=<v0:v1:min>  (28 Nov, user: "keep decreasing the sideways weight for higher speeds") multiplies both
++                 sideways terms by a per-env factor of the forward COMMAND |vx|: 1 up to v0, falling linearly to <min> at
++                 v1 and above, e.g. 1.0:7.0:0.1. Keyed on the command, not the measured speed, so rolling slowly at a high
++                 command (lineage A rolled ~5 s on its wheels before galloping, keeping v_y ~ 0) earns no full v_y reward.
++
++  XTY_HIP_CLIP_DEG=<deg>  (28 Nov, user: "i want the hips fixed no matter what") hard limit on the hip side-joint
++                 position TARGET, +-deg around the default, through the Pos_* action terms' clip, in training AND play.
++                 Replaces a strong joint_deviation_hip penalty, which (lineage A) paid the policy to roll on its wheels.
++
++  XTY_STOCK_STRAIGHT=1  (28 Nov) the raised XTY_W applies only in envs whose sideways command |vy| >= 0.1; envs without one
++                 keep the stage's stock weight (factor stock / XTY_W). Every sideways lineage learned to roll on its wheels at
++                 low commands from it17_a on (vy = 0 exactly earns the full raised reward); the original chain does not.
++
++  XTY_W_ROLL=<w>, XTY_W_ROLLTRK=<w>, XTY_ROLL_VX=<v>  (28 Nov 19:00, user: no stepping at 2 m/s, roll up to ~3 m/s) in the
++                 roll band (forward command |vx| <= v, fading out by v + 0.5): roll_air = any wheel off the ground (air time
++                 / 40 ms, mean of 4), roll_track = |vx - cmd| (A4 rolled but stalled at 1.62 under a 2 m/s command).
++  XTY_ROLL_VY_FREE=<v>  (28 Nov 17:10) roll_air x (1 - |vy cmd| / v): v1 rolled but lost sideways tracking (2+0.3 -> vy 0.02).
++  XTY_W_HIPBAND=<w>, XTY_HIPBAND_DEG=<deg>  (28 Nov) hip_band = sum over the 4 hip side joints of
++                 clamp((|q - q_default| - band) / 10 deg, 0, 2)^2: free inside +-band, quadratic outside (same as gate.py).
++
++The command edit wraps the runtime term that the env's twist cfg builds (instance-level, after its own resample and
++ACS), so it works whatever command class a stage uses.
++"""
++import os
++
++import torch
++
++W = os.environ.get("XTY_W")
++ENVS = float(os.environ.get("XTY_ENVS", "0"))
++VY_MIN = float(os.environ.get("XTY_MIN", "0.2"))
++W_HIP = os.environ.get("XTY_W_HIP")
++VSCALE = os.environ.get("XTY_VSCALE")
++HIP_CLIP = os.environ.get("XTY_HIP_CLIP_DEG")
++STOCK_STRAIGHT = os.environ.get("XTY_STOCK_STRAIGHT", "0") == "1"
++W_HIPBAND = float(os.environ.get("XTY_W_HIPBAND", "0"))
++HIPBAND_DEG = float(os.environ.get("XTY_HIPBAND_DEG", "20"))
++W_ROLL = float(os.environ.get("XTY_W_ROLL", "0"))         # 28 Nov 19:00 (user: "i dont want stepping on 2 m/s", roll up to ~3)
++W_ROLLTRK = float(os.environ.get("XTY_W_ROLLTRK", "0"))
++ROLL_VX = float(os.environ.get("XTY_ROLL_VX", "3.0"))
++ROLL_VY_FREE = float(os.environ.get("XTY_ROLL_VY_FREE", "0"))   # 28 Nov 17:10: roll_air fades out with |vy cmd| (0 = off)
++
++
++def vy_scale(cmd_vx, v0: float, v1: float, smin: float):
++    """1 for |vx| <= v0, linear down to smin at |vx| >= v1."""
++    f = ((cmd_vx.abs() - v0) / max(v1 - v0, 1e-6)).clamp(0.0, 1.0)
++    return 1.0 - f * (1.0 - smin)
++
++
++def _straight_stock(func, ratio):
++    def f(env, **params):
++        vy = env.command_manager.get_command("twist")[:, 1].abs()
++        return func(env, **params) * torch.where(vy >= 0.1, torch.ones_like(vy), torch.full_like(vy, ratio))
++    f.__name__ = getattr(func, "__name__", "vy_term") + "_straightstock"
++    return f
++
++
++def _scaled(func, v0, v1, smin):
++    def scaled(env, **params):
++        return func(env, **params) * vy_scale(env.command_manager.get_command("twist")[:, 0], v0, v1, smin)
++    scaled.__name__ = getattr(func, "__name__", "vy_term") + "_vscaled"
++    return scaled
++DEBUG = os.environ.get("XTY_DEBUG", "0") == "1"   # print the sideways-command share every 5 resamples (tests)
++
++
++def _wrap_term(term, vy_max):
++    orig = term._resample_command
++
++    calls = [0]
++
++    def _resample_command(env_ids):
++        orig(env_ids)
++        if DEBUG:
++            calls[0] += 1
++            if calls[0] % 5 == 0:
++                vy = term.vel_command_b[:, 1].abs()
++                print(f"[side_track] |vy| >= {VY_MIN}: {(vy >= VY_MIN - 1e-6).float().mean():.2f} of envs, "
++                      f"mean |vy| {vy.mean():.3f}", flush=True)
++        if env_ids.numel() == 0:
++            return
++        sel = torch.rand(env_ids.numel(), device=term.device) < ENVS
++        for flag in ("is_standing_env", "is_atcap_env"):
++            f = getattr(term, flag, None)
++            if f is not None:
++                sel &= ~f[env_ids]
++        ids = env_ids[sel]
++        if ids.numel() == 0:
++            return
++        mag = torch.empty(ids.numel(), device=term.device).uniform_(min(VY_MIN, vy_max), vy_max)
++        sign = torch.where(torch.rand(ids.numel(), device=term.device) < 0.5, -1.0, 1.0)
++        term.vel_command_b[ids, 1] = mag * sign
++        if hasattr(term, "vel_command_w"):
++            term.vel_command_w[ids] = term.vel_command_b[ids]
++
++    term._resample_command = _resample_command
++    if DEBUG:
++        print(f"[side_track] wrapped {type(term).__name__} (sideways share {ENVS}, |vy| {VY_MIN}..{vy_max})", flush=True)
++    return term
++
++
++def hip_band(env, band_deg: float = 20.0):
++    ids = getattr(env, "_xty_hips", None)
++    if ids is None:
++        j, _ = env.scene["robot"].find_joints((".*_hip_joint",))
++        ids = env._xty_hips = torch.as_tensor(j, device=env.device)
++    d = env.scene["robot"].data
++    dev = torch.rad2deg((d.joint_pos[:, ids] - d.default_joint_pos[:, ids]).abs())
++    return torch.square(((dev - band_deg) / 10.0).clamp(min=0.0, max=2.0)).sum(dim=1)
++
++
++def _roll_gate(env, v1: float):
++    """1 for forward commands |vx| <= v1, linear down to 0 at v1 + 0.5 (the roll band)."""
++    vx = env.command_manager.get_command("twist")[:, 0].abs()
++    return ((v1 + 0.5 - vx) / 0.5).clamp(min=0.0, max=1.0)
++
++
++def roll_air(env, v1: float = 3.0, sensor_name: str = "wheels_ground_contact"):
++    """In the roll band: mean over the 4 wheels of clamp(air time / 40 ms, 0, 1), no grace (any lifted wheel costs)."""
++    air = env.scene[sensor_name].data.current_air_time
++    g = _roll_gate(env, v1)
++    if ROLL_VY_FREE > 0:   # the wheels can't move the robot sideways: a sideways command may lift wheels (step) freely
++        vy = env.command_manager.get_command("twist")[:, 1].abs()
++        g = g * (1.0 - (vy / ROLL_VY_FREE).clamp(max=1.0))
++    return g * (air / 0.04).clamp(min=0.0, max=1.0).mean(dim=1)
++
++
++def roll_track(env, v1: float = 3.0):
++    """In the roll band: |forward speed - forward command| (body frame), clamped to 2 m/s."""
++    vx = env.scene["robot"].data.root_link_lin_vel_b[:, 0]
++    cmd = env.command_manager.get_command("twist")[:, 0]
++    return _roll_gate(env, v1) * (vx - cmd).abs().clamp(max=2.0)
++
++
++def hip_clip(cfg):
++    import math
++    r = math.radians(float(HIP_CLIP))
++    n = 0
++    for name, a in cfg.actions.items():
++        if name.startswith("Pos_"):
++            clip = dict(a.clip or {})
++            clip[".*_hip_joint"] = (-r, r)
++            a.clip = clip
++            n += 1
++    if n == 0:
++        raise KeyError("XTY_HIP_CLIP_DEG: no Pos_* action terms")
++    print(f"[side_track] hip side-joint target clipped to +-{HIP_CLIP} deg on {n} position action terms", flush=True)
++
++
++def apply(cfg, play: bool = False):
++    if HIP_CLIP:
++        hip_clip(cfg)
++    if play:
++        return cfg
++    if W is not None:
++        for name in ("track_lin_vel_y", "track_lin_vel_y_lin"):
++            if name in cfg.rewards:
++                stock = float(cfg.rewards[name].weight)
++                cfg.rewards[name].weight = float(W)
++                if STOCK_STRAIGHT and float(W) != 0.0:
++                    cfg.rewards[name].func = _straight_stock(cfg.rewards[name].func, stock / float(W))
++                    print(f"[side_track] {name}: weight {W} with a sideways command, stock {stock} without", flush=True)
++    if VSCALE:
++        v0, v1, smin = (float(x) for x in VSCALE.split(":"))
++        for name in ("track_lin_vel_y", "track_lin_vel_y_lin"):
++            t = cfg.rewards.get(name) if hasattr(cfg.rewards, "get") else None
++            if t is None:
++                continue
++            if isinstance(t.func, type):
++                raise TypeError(f"XTY_VSCALE: {name} is a class term, not supported")
++            t.func = _scaled(t.func, v0, v1, smin)
++        print(f"[side_track] sideways weight x1 up to |vx| {v0}, down to x{smin} at {v1}", flush=True)
++    if W_HIPBAND:
++        from mjlab.managers import RewardTermCfg
++        cfg.rewards["xty_hip_band"] = RewardTermCfg(func=hip_band, weight=W_HIPBAND, params={"band_deg": HIPBAND_DEG})
++        print(f"[side_track] hip_band weight {W_HIPBAND}, free band +-{HIPBAND_DEG} deg", flush=True)
++    if W_ROLL or W_ROLLTRK:
++        from mjlab.managers import RewardTermCfg
++        if W_ROLL:
++            cfg.rewards["xty_roll_air"] = RewardTermCfg(func=roll_air, weight=W_ROLL, params={"v1": ROLL_VX})
++        if W_ROLLTRK:
++            cfg.rewards["xty_roll_track"] = RewardTermCfg(func=roll_track, weight=W_ROLLTRK, params={"v1": ROLL_VX})
++        print(f"[side_track] roll band |vx| <= {ROLL_VX} (ramp to {ROLL_VX + 0.5}): wheel-air weight {W_ROLL}, "
++              f"forward-tracking weight {W_ROLLTRK}", flush=True)
++    if W_HIP is not None:
++        if "joint_deviation_hip" not in cfg.rewards:
++            raise KeyError("XTY_W_HIP: this env has no joint_deviation_hip term")
++        cfg.rewards["joint_deviation_hip"].weight = float(W_HIP)
++    if ENVS > 0 and "twist" in cfg.commands:
++        cls = type(cfg.commands["twist"])
++        if not getattr(cls, "_xty_wrapped", False):
++            build = cls.build
++
++            def _build(self, env):
++                return _wrap_term(build(self, env), float(self.ranges.lin_vel_y[1]))
++
++            cls.build = _build
++            cls._xty_wrapped = True
++    return cfg
+diff -ruN base_4847926/iterations/wheel_cap.py tree/iterations/wheel_cap.py
+--- base_4847926/iterations/wheel_cap.py	1970-01-01 05:30:00.000000000 +0530
++++ tree/iterations/wheel_cap.py	2026-12-03 19:36:36.218750839 +0530
+@@ -0,0 +1,136 @@
++"""Wheel speed cap (organiser operating limit: the wheels must never exceed 33-35 rad/s). Off unless set.
++Plan agreed on PR #51 (3 Dec): same motor model (wheel no-load 45 rad/s, bench leg curve, deployed torque backstop);
++the cap is an operating limit the policy must learn to respect.
++
++  XTWC_VMAX      clip the wheel velocity TARGET to +-VMAX rad/s in the action terms (deploy: Clamp(wheel_vmax=34)).
++  XTWC_SCHED     optional cap schedule "vmax@iteration,...", e.g. "45@0,40@100,36@200,34@300": the clip in force from each
++                 iteration on (lowered gradually; the last value must equal XTWC_VMAX). XTWC_IT0 = iteration this job
++                 starts from (resumed runs), so the schedule follows the run's iteration count, not the job's.
++  XTWC_W         weight (negative) of the overspeed shoulder on the measured wheel speed: sum over wheels of
++                 clamp((|dq| - XTWC_W0) / (XTWC_W1 - XTWC_W0), 0, 4)^2; 0 below W0 (33), 1 at W1 (35).
++  XTWC_W_SLIP    weight (negative) of the wheel-slip penalty: for every wheel touching the ground, the squared velocity of
++                 its contact point relative to the ground, (v_hub_fwd - omega r)^2 + v_hub_lat^2 (m/s, each part clamped
++                 to +-5). It teaches the legs to sweep back in stance so a capped wheel rolls instead of skidding.
++Round 2 (3 Dec, PR #51: pc-d / pc-a), all off unless set:
++  XTWC_SLIP_SIGMA   > 0: saturating slip, per wheel 1 - exp(-slip^2 / sigma^2) (m/s), so a skidding wheel costs at most
++                    |XTWC_W_SLIP| and the slip term cannot outbid speed tracking.
++  XTWC_SLIP_IT      slip term off before this run iteration, then ramped in linearly over XTWC_SLIP_RAMP iterations (100).
++  XTWC_TRACK_STDMAX override std_max of track_lin_vel_x (stage 18: 2.8, about 2.4 m/s wide at 6 m/s): tighter speed tracking.
++  XTWC_LOG_HIP      every N iterations print per-leg hip q min / max and the worst tuck over all envs (training log).
++"""
++import os
++
++import torch
++
++LEGS = ("FL", "FR", "RL", "RR")
++R_WHEEL = 0.086
++STEPS_PER_IT = 24          # rsl_rl num_steps_per_env of this recipe
++VMAX = float(os.environ.get("XTWC_VMAX", "0"))
++SCHED = [(float(a), int(b)) for a, b in (p.split("@") for p in os.environ.get("XTWC_SCHED", "").replace("+", ",").split(",") if p)]
++IT0 = int(os.environ.get("XTWC_IT0", "0"))
++W = float(os.environ.get("XTWC_W", "0"))
++W0 = float(os.environ.get("XTWC_W0", "33.0"))
++W1 = float(os.environ.get("XTWC_W1", "35.0"))
++W_SLIP = float(os.environ.get("XTWC_W_SLIP", "0"))
++SLIP_SIGMA = float(os.environ.get("XTWC_SLIP_SIGMA", "0"))
++SLIP_IT = int(os.environ.get("XTWC_SLIP_IT", "0"))
++SLIP_RAMP = int(os.environ.get("XTWC_SLIP_RAMP", "100"))
++TRACK_STDMAX = float(os.environ.get("XTWC_TRACK_STDMAX", "0"))
++LOG_HIP = int(os.environ.get("XTWC_LOG_HIP", "0"))
++
++
++def _iteration(env):
++    return IT0 + env.common_step_counter // STEPS_PER_IT
++
++
++def wheel_overspeed(env, asset_cfg, w0: float, w1: float, max_excess: float = 4.0):
++    w = env.scene[asset_cfg.name].data.joint_vel[:, asset_cfg.joint_ids].abs()
++    return ((w - w0) / (w1 - w0)).clamp(min=0.0, max=max_excess).square().sum(dim=1)
++
++
++def wheel_slip(env, sensor_name: str = "wheels_ground_contact", max_err: float = 5.0):
++    robot = env.scene["robot"]
++    cache = getattr(env, "_wc_wheel_ids", None)
++    if cache is None:
++        bodies, _ = robot.find_bodies([f"{w}_wheel" for w in LEGS], preserve_order=True)
++        joints, _ = robot.find_joints([f"{w}_wheel_joint" for w in LEGS], preserve_order=True)
++        cache = env._wc_wheel_ids = (bodies, joints)
++    bodies, joints = cache
++    yaw = robot.data.heading_w
++    fwd = torch.stack((torch.cos(yaw), torch.sin(yaw)), dim=1).unsqueeze(1)        # [B, 1, 2]
++    lat = torch.stack((-torch.sin(yaw), torch.cos(yaw)), dim=1).unsqueeze(1)
++    v = robot.data.body_link_lin_vel_w[:, bodies, :2]                                # [B, 4, 2]
++    s_fwd = ((v * fwd).sum(-1) - robot.data.joint_vel[:, joints] * R_WHEEL).clamp(-max_err, max_err)
++    s_lat = (v * lat).sum(-1).clamp(-max_err, max_err)
++    on = env.scene[sensor_name].data.found.bool().reshape(s_fwd.shape)
++    e2 = s_fwd.square() + s_lat.square()
++    if SLIP_SIGMA > 0:
++        e2 = 1.0 - torch.exp(-e2 / SLIP_SIGMA ** 2)
++    gate = 1.0
++    if SLIP_IT > 0:
++        gate = min(max((_iteration(env) - SLIP_IT) / max(SLIP_RAMP, 1), 0.0), 1.0)
++    return (e2 * on).sum(dim=1) * gate
++
++
++def hip_log(env, env_ids, **kw):
++    it = _iteration(env)
++    if it % LOG_HIP or getattr(env, "_wc_hip_it", -1) == it:
++        return
++    env._wc_hip_it = it
++    robot = env.scene["robot"]
++    ids = getattr(env, "_wc_hip_ids", None)
++    if ids is None:
++        ids = env._wc_hip_ids = robot.find_joints([f"{w}_hip_joint" for w in LEGS], preserve_order=True)[0]
++    q = robot.data.joint_pos[:, ids] - robot.data.default_joint_pos[:, ids]
++    tuck = torch.stack((-q[:, 0], q[:, 1], -q[:, 2], q[:, 3]), 1).amax(1)      # left legs tuck at -q, right at +q
++    print(f"[wheel_cap] it {it} hip q min " + " ".join(f"{L} {v:+.2f}" for L, v in zip(LEGS, q.amin(0).tolist()))
++          + " | max " + " ".join(f"{L} {v:+.2f}" for L, v in zip(LEGS, q.amax(0).tolist()))
++          + f" | tuck p50 {tuck.median().item():.3f} p95 {torch.quantile(tuck, 0.95).item():.3f}", flush=True)
++
++
++def _set_clip(env, vmax: float):
++    for leg in LEGS:
++        c = env.action_manager.get_term(f"Vel_{leg}")._clip
++        c[..., 0] = -vmax
++        c[..., 1] = vmax
++
++
++def wheel_cap_schedule(env, env_ids, **kw):
++    it = IT0 + env.common_step_counter // STEPS_PER_IT
++    v = SCHED[0][0]
++    for vm, start in SCHED:
++        if it >= start:
++            v = vm
++    if getattr(env, "_wc_vmax", None) != v:
++        _set_clip(env, v)
++        env._wc_vmax = v
++        print(f"[wheel_cap] iteration {it}: wheel velocity target clip +-{v:g} rad/s", flush=True)
++
++
++def apply(cfg, play: bool = False):
++    if VMAX > 0:
++        for leg in LEGS:
++            cfg.actions[f"Vel_{leg}"].clip = {".*_wheel_joint": (-VMAX, VMAX)}
++        if SCHED and not play:
++            assert SCHED[-1][0] == VMAX, "XTWC_SCHED must end at XTWC_VMAX"
++            from mjlab.managers import EventTermCfg
++            cfg.events["wheel_cap_schedule"] = EventTermCfg(func=wheel_cap_schedule, mode="step", params={})
++    if not play:
++        from mjlab.managers import RewardTermCfg
++        from mjlab.managers.scene_entity_config import SceneEntityCfg
++        if W:
++            cfg.rewards["wheel_overspeed"] = RewardTermCfg(
++                func=wheel_overspeed, weight=W,
++                params={"asset_cfg": SceneEntityCfg("robot", joint_names=(".*_wheel_joint",)), "w0": W0, "w1": W1})
++        if W_SLIP:
++            cfg.rewards["wheel_slip"] = RewardTermCfg(func=wheel_slip, weight=W_SLIP, params={})
++        if TRACK_STDMAX > 0:
++            t = cfg.rewards["track_lin_vel_x"]
++            t.params = {**t.params, "std_max": TRACK_STDMAX}
++        if LOG_HIP:
++            from mjlab.managers import EventTermCfg
++            cfg.events["wheel_cap_hip_log"] = EventTermCfg(func=hip_log, mode="step", params={})
++    if VMAX > 0 or W or W_SLIP or TRACK_STDMAX or LOG_HIP:
++        print(f"[wheel_cap] clip {VMAX:g} sched {SCHED} it0 {IT0} overspeed {W:g} ({W0:g}-{W1:g}) slip {W_SLIP:g} sigma {SLIP_SIGMA:g} "
++              f"from it {SLIP_IT} (+{SLIP_RAMP}) track std_max {TRACK_STDMAX or 'unchanged'} hip log {LOG_HIP}", flush=True)
++    return cfg
+diff -ruN base_4847926/policy/blocks.py tree/policy/blocks.py
+--- base_4847926/policy/blocks.py	2026-12-03 16:08:41.000000000 +0530
++++ tree/policy/blocks.py	2026-12-03 19:41:18.491588469 +0530
+@@ -1417,7 +1417,7 @@
+         braking side            the driving curve mirrored     wheels: wheel_cap x the simulator's straight-line law
+     margin = (1 - cap) x plateau."""
+ 
+-    def __init__(self, inner, c: Dict, cap: float = 1.0, wheel_cap: float = 1.0, predict: float = 0.0):
++    def __init__(self, inner, c: Dict, cap: float = 1.0, wheel_cap: float = 1.0, predict: float = 0.0, wheel_vmax: float = 0.0):
+         super().__init__()
+         assert c["history_layout"] == "term_major_oldest_first" and c["num_obs_history"] == 360
+         assert c["action_to_joint"] == list(range(16))
+@@ -1442,6 +1442,8 @@
+         # the newest two frames (5 ms action delay + 20 ms step = 1.25). Clamping at the newest observed speed starved an
+         # accelerating wheel: the bound kd (t - dq) shrinks as dq rises over the step, so it sat below the limit most of the step.
+         self.predict = float(predict)
++        # wheel_vmax > 0 (3 Dec, organiser cap on wheel speed): wheel velocity targets held to +-wheel_vmax rad/s; 0 = off
++        self.wheel_vmax = float(wheel_vmax)
+ 
+     def window(self, dq: torch.Tensor):
+         v = torch.maximum(torch.minimum(dq, self.vcorner), -self.vcorner)
+@@ -1470,6 +1472,8 @@
+         lo, hi = self.window(dq)
+         t = torch.where(self.is_pos, self.default + a * self.scale, a * self.scale)
+         t = torch.maximum(torch.minimum(t, self.thi), self.tlo)
++        if self.wheel_vmax > 0.0:
++            t = torch.where(self.legs, t, torch.clamp(t, -self.wheel_vmax, self.wheel_vmax))
+         kp = torch.clamp(self.kp, min=1e-6)
+         kd = torch.clamp(self.kd, min=1e-6)
+         tmin = torch.where(self.is_pos, q + (lo + self.kd * dq) / kp, dq + lo / kd)
+diff -ruN base_4847926/policy/tree.py tree/policy/tree.py
+--- base_4847926/policy/tree.py	2026-12-03 16:08:41.000000000 +0530
++++ tree/policy/tree.py	2026-12-03 19:41:18.491588469 +0530
+@@ -40,6 +40,7 @@
+ from pathlib import Path
+ from typing import Dict
+ 
++import os
+ import torch
+ import yaml
+ 
+@@ -156,7 +157,10 @@
+         bands = RiseRamp(bands, float(vx[0]), float(vx[1]), **s["rise_ramp"])
+     if not s["clamp_on"]:
+         return bands.eval()
+-    return Clamp(bands, consts, **s["clamp"]).eval()
++    ck = dict(s["clamp"])
++    if float(os.environ.get("WHEEL_VMAX", "0")) > 0:   # 3 Dec: wheel speed cap at build time (unset = shipped tree)
++        ck["wheel_vmax"] = float(os.environ["WHEEL_VMAX"])
++    return Clamp(bands, consts, **ck).eval()
+ 
+ 
+ if __name__ == "__main__":
