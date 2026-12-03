@@ -751,7 +751,7 @@ class SpeedBands(nn.Module):
                  slope_cmd_max: float = 99.0,
                  shove_turn_release: bool = False, sh_lo: float = 1.0, sh_hi: float = 1.8, sh_rk: float = 0.7,
                  sh_hold_s: float = 1.0, sh_release_max_s: float = 2.0, sh_rev_ignore_s: float = 0.0,
-                 load_gate: bool = False, load_decel: float = 2.0):
+                 load_gate: bool = False, load_decel: float = 2.0, load_outer: bool = False):
         super().__init__()
         assert lo_dn < lo_up < hi_dn < hi_up
         # shove_turn_release (version 6): the slow net's own shove detector (SlowNet: dist = max(|wz - wz_cmd|, sh_rk |wx|), latched
@@ -847,6 +847,7 @@ class SpeedBands(nn.Module):
         #   slot sees it (mid_band_cmd); unflagged, nothing changes.
         self.lg_on = bool(load_gate)
         self.dv_load = float(load_decel) * DT
+        self.lg_outer = bool(load_outer)   # flagged: the outer policy also brakes along the band ramp (no hard stop after hand-back)
         self.lg_cmd = [4.0, 5.0, 6.0, 7.0, 8.5]
         self.lg_base = [[0.630632, 0.568667, 0.526347, 0.510194, 0.522326], [-0.165379, -0.040502, 0.013707, 0.037467, 0.035276], [0.357868, 0.40575, 0.564021, 0.593153, 0.52134], [2.764854, 3.088416, 2.721806, 2.922095, 3.162333], [3.722797, 4.950511, 5.637094, 5.695381, 7.584181], [3.271682, 4.252749, 4.581227, 4.855415, 6.22764], [0.052774, 0.044964, 0.039729, 0.038841, -0.009146], [1.552179, 1.13619, 0.949014, 0.81946, 2.144071]]
         self.lg_sd = [[0.029923, 0.025415, 0.017221, 0.015646, 0.029441], [0.021078, 0.028041, 0.027082, 0.034827, 0.020666], [0.049169, 0.060174, 0.03223, 0.03997, 0.040042], [0.323234, 0.524727, 0.882995, 0.960501, 0.709574], [1.125075, 0.96761, 1.19014, 1.390596, 0.949162], [0.782042, 0.588383, 0.652902, 0.857089, 0.754721], [0.0086, 0.013779, 0.008906, 0.007586, 0.008663], [0.471289, 0.128595, 0.091056, 0.154249, 0.580936]]
@@ -1052,7 +1053,11 @@ class SpeedBands(nn.Module):
             mid_obs[0, 0:18:3] = mid_obs[0, 0:18:3].clamp(min=self.sl_cmin)
         wv = float(self.w.item())
         self.outer.need.fill_(1.0 if wv < 1.0 else 0.0)   # the outer tree always runs; it only ticks nets whose output is unused
-        a_o = self.outer(obs)
+        o_obs = obs
+        if self.lg_outer and float(self.lgflag.item()) > 0.0 and s > c + 1e-6 and slope == 0.0 and not first:
+            o_obs = obs.clone()
+            o_obs[0, 0:18:3] = torch.maximum(self.shist, obs[0, 0:18:3])
+        a_o = self.outer(o_obs)
         if self.lg_on and float(self.lgflag.item()) > 0.0 and s > c + 1e-6 and slope == 0.0 and not first:
             mid_obs = mid_obs.clone()                     # flagged load: the gallop slot brakes along the band ramp
             mid_obs[0, 0:18:3] = torch.maximum(self.shist, mid_obs[0, 0:18:3])

@@ -30,8 +30,9 @@ v5's, described in the v5 section below.
    command is constant and at least 4 m/s: thigh-velocity sign share, calf mean and extension share, wheel-speed ripple,
    thigh and calf speed RMS, gravity x and pitch-rate RMS, all from the newest observation frame. Each is z-scored against
    an unloaded baseline per command (4 / 5 / 6 / 7 / 8.5 m/s, interpolated), weighted and summed; above the threshold the
-   load flag is set and kept until `reset()`. With the flag set, a brake lowers the band speed at 2 m/s² at every speed
-   and the gallop slot sees that ramp instead of the step to the new command. Without the flag nothing changes. The
+   load flag is set and kept until `reset()`. With the flag set, a brake lowers the band speed at 2 m/s² at every speed,
+   and both the gallop slot and, after the hand-back, the outer policy see that ramp instead of the step to the new
+   command, so no network stops hard. Without the flag nothing changes. The
    detector was fitted on one seed of cruises with and without 5-10 kg and checked on another: 10 kg flagged in 120 of 160
    runs (6-7 m/s all, 4 m/s 8 of 32), unloaded runs (cruises, 300 N shoves, low grip, weak motors, holes, steps, brakes,
    turns) never flagged.
@@ -65,18 +66,28 @@ instant step, 0.04 s and 0.08 s force ramps and equal-impulse ramps; seeds 42 an
 | v5 + 2, 3 | 643 | 2,425 | **1,791** | 4,506 | 275 / **88** / 147 |
 | v5 | 815 | 2,832 | 2,042 | 4,540 | 275 / 239 / 129 |
 
-**Heavy-load brake (item 5)**, same 16,671 stress runs and the payload suites (falls / unsafe runs):
+**Heavy-load brake (item 5)**, payload suites (falls / unsafe runs):
 
-| | stress levels: falls / unsafe / self-collisions / body below 0.30 m | 4-7 m/s cruise then brake, 10 kg at 0.24 m centred or 7 cm forward and sideways, 5 kg (56) | brakes from 8.5 m/s with payloads (54) | team protocol payload block (480) |
+| | 4-7 m/s cruise then brake, 10 kg at 0.24 m centred or 7 cm forward and sideways, 5 kg (56) | brakes from 8.5 m/s with payloads (54) | team protocol payload block (480) |
+|---|---|---|---|
+| **v6** | **1 / 1** | **5 / 7** | **6 / 8** |
+| v6, ramp in the gallop slot only | 22 / 22 | 11 / 13 | 12 / 14 |
+| v6 without item 5 | 32 / 39 | 14 / 17 | 15 / 18 |
+| v5 | 36 / 38 | 17 / 20 | 18 / 21 |
+
+The stress-level results for the version with the ramp in the gallop slot only (same 16,671 runs as above; the full
+version's results follow in a later update):
+
+| | falls | unsafe | self-collisions | body below 0.30 m |
 |---|---|---|---|---|
-| **v6** | **397** / **2,231** / 1,842 / 4,482 | **22 / 22** | **11 / 13** | **12 / 14** |
-| v6 without item 5 | 413 / 2,264 / **1,821** / **4,446** | 32 / 39 | 14 / 17 | 15 / 18 |
-| v5 | 815 / 2,832 / 2,042 / 4,540 | 36 / 38 | 17 / 20 | 18 / 21 |
+| v6, ramp in the gallop slot only | **397** | **2,231** | 1,842 | 4,482 |
+| v6 without item 5 | 413 | 2,264 | **1,821** | **4,446** |
+| v5 | 815 | 2,832 | 2,042 | 4,540 |
 
 The flag was set in 688 of the stress runs (most stress runs carry a 5-10 kg payload); the gate below is unchanged (no
-payload, never flagged). The centred 10 kg load now survives the brake (falls 9 of 14 -> 1); the loads 7 cm forward and
-sideways still fall (21 of 28 -> 21), about 1 s after the gallop hands back to the outer policy, which still sees the raw
-command.
+payload, never flagged). With the ramp in the gallop slot only, the loads 7 cm forward and sideways still fell (21 of 28),
+starting as the gallop handed back to the outer policy, which saw the raw command; feeding the outer policy the same ramp
+leaves 1 fall in 56.
 
 **Brakes with a top-heavy payload** (10 kg at 0.14-0.24 m up, centred or 7 cm forward / back; brakes from 6.5-8.5 m/s to
 0 or 3, some shoved; 12 cases x 8 trials x 3 seeds = 288 runs per policy, on the second test bench below):
@@ -140,8 +151,8 @@ max difference 0 over 2,650 steps on the Pi and on x86, and over the 3,072-step 
 - **Pi 4B:** about 5 % of steps still take longer than the 20 ms control period; during the 0.2 s cross-fades both
   gallop-slot networks run and every fade step misses (nine in a row). A brake hands over at once (no fade).
 - Ramps are unchanged from v5 (the recovery network was not trained on them).
-- Heavy load: 10 kg mounted high and off-centre still tips during a brake (item 5); at 4-5 m/s the load is often not
-  flagged, and those brakes are v6's without item 5. The Pi timing above is for v6 without item 5; the detector adds one
+- Heavy load: at 4-5 m/s the load is often not flagged, and those brakes are v6's without item 5. The stress-level
+  results for item 5 as shipped are pending (those above are for the gallop-slot-only ramp). The Pi timing above is for v6 without item 5; the detector adds one
   100 x 11 buffer and its means per step (not yet timed on the Pi).
 - At friction 0.4 a command of 8 m/s averages 7.41 m/s over five seeds (v5 + 2, 3: 7.79).
 - Brakes from 6.5 m/s with a top-heavy payload: 5 of 24 tip against v5's 2 (3 m/s² still applies below 6 m/s).
@@ -401,7 +412,7 @@ Downhill is unchanged: the block acts only uphill.
 - **Sim only.** Nothing here has run on the real robot.
 
 ## Checksums (sha256)
-- `final.pt` (v6): `87850266878919b29b0f1dc1ab6db84b5f70dc9826393543633f5ae7a8d2aa9f`, made by
+- `final.pt` (v6): `766fd00297ff0f4651deb3407df67cf01b6af4fa9c2dc4a9272dd6f10a58e791`, made by
   `python -I policy/build.py <out>` then `python policy/optimize_pi.py <out>/final.pt submission/final.pt` (these bytes
   with torch 2.13; other torch versions give other bytes and the same actions, e.g. torch 2.11 gave the file timed on the
   Pi above). `python -I policy/build.py <out> --check submission/final.pt` rebuilds the plain tree from `policy/nets/` and
