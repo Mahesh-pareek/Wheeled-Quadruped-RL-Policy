@@ -12,3 +12,4 @@ To get only this branch: `git clone --branch iteration_report --single-branch --
 | [pr14_d38256b_02dec](pr14_d38256b_02dec/README.md) | PR #14, commit `d38256b`, tested 2 December 2026 (same 5,820 cases as PR #44) |
 | [pr17_b61dcc2_02dec](pr17_b61dcc2_02dec/README.md) | PR #17, commit `b61dcc2`, tested 2 December 2026 (same 5,820 cases as PR #44) |
 | [pr52_018d824_03dec](pr52_018d824_03dec/README.md) | PR #52, commit `018d824`, tested 2 December 2026 (same 5,820 cases as PR #44) |
+| [pr50_c4f56cd_03dec](pr50_c4f56cd_03dec/README.md) | PR #50, commit `c4f56cd`, tested 2 December 2026 (same 5,820 cases as PR #44) |
