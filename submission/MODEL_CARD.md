@@ -19,8 +19,9 @@ v5's, described in the v5 section below.
      and keeps it for 1.5 s;
    - any other change cross-fades over 0.2 s, the only time both networks run.
    Below 4.25 m/s the gallop keeps driving, so a 10 cm curb at 4 m/s is taken as in v5.
-2. **Band deceleration 3 m/s²** (v5: 2): a falling command lowers the gallop band's speed faster, so a brake hands back
-   to the outer policy sooner.
+2. **Band deceleration 3 m/s² below 6 m/s** (v5: 2): a falling command lowers the gallop band's speed faster, so a brake
+   hands back to the outer policy sooner. Above 6 m/s it stays at v5's 2 m/s²: at 3 m/s² a brake from sprint speed with a
+   top-heavy payload (10 kg mounted 14 cm up, forward of the centre) tipped nose-down about three times as often as in v5.
 3. **Shoved turns in place:** a shove during a turn in place releases the turn latch (the slow nets' shove detector,
    copied into `SpeedBands`), so the slow nets and their shove net take the turn instead of the gallop; for 0.5 s after
    the turn command reverses, the detector ignores its yaw term.
@@ -53,6 +54,22 @@ instant step, 0.04 s and 0.08 s force ramps and equal-impulse ramps; seeds 42 an
 | v5 + 2, 3 | 640 | 2,408 | **1,777** | 4,482 | 273 | **88** |
 | v5 | 811 | 2,813 | 2,027 | 4,519 | 273 | 237 |
 
+The table above is v6 before the split band deceleration of item 2 (3 m/s² at every speed). With the split, on the
+5,344 of these runs already finished for it: falls 214 -> 203 (above 7 m/s 52 -> 41), unsafe runs 830 -> 849; the
+5-6.5 m/s bands are unchanged.
+
+**Brakes with a top-heavy payload** (10 kg at 0.14-0.24 m up, centred or 7 cm forward / back; brakes from 6.5-8.5 m/s to
+0 or 3, some shoved; 12 cases x 8 trials x 3 seeds = 288 runs per policy, on the second test bench below):
+
+| policy | falls | unsafe runs | falls, 10 kg high and 7 cm forward (of 24) | median peak pitch in that case |
+|---|---|---|---|---|
+| **v6** | **12** | 31 | **4** | **51°** |
+| v6 with 3 m/s² above 6 m/s | 31 | 41 | 15 | 67° |
+| v5 | 10 | 27 | 7 | 60° |
+
+The team test protocol's payload cases (480 runs on level ground and grass, incl. 10 kg 14 cm up and +-7 cm, each
+ending in a brake): v6 15 falls, v6 with 3 m/s² above 6 m/s 23, v5 18.
+
 **A second test bench** (a different machine and scorer: a 4-7 m/s level with 300 N shoves as steps and ramps, a holdout
 level and a hard level with shoves capped at 300 N; seeds 42-44, 2,136 runs per policy):
 
@@ -76,10 +93,10 @@ v5 1,209. Motor usage within 3 % of v5 on all three seeds.
 | 8 | 8.48 / 8.73 | 8.64 / 8.47 |
 | 9 | 8.06 / 8.61 | 8.06 / 8.61 |
 
-Commands 1-3 are unchanged. No run falls or self-collides; the brake from 8.5 m/s dips 7.0° nose-down (v5 on this seed
+Commands 1-3 are unchanged. No run falls or self-collides; the brake from 8.5 m/s dips 9.0° nose-down (v5 on this seed
 12.3°), it gets out of the 14 cm pothole at both commands. Over five seeds (v5 + 2, 3 in brackets): cmd 7 / 8 / 9 at
 friction 1.0 give 6.66 / 8.39 / 8.44 m/s (6.65 / 8.39 / 8.44), cmd 6 at friction 0.5 6.58 (6.61), cmd 8 at friction 0.4
-7.41 (7.79); the brake from 8.5 m/s dips 9.6° on average, at most 11.3° (10.5°, 17.3°), from 6 m/s 8.5°, at most 11.2°
+7.41 (7.79); the brake from 8.5 m/s dips 10.4° on average, at most 11.7° (10.5°, 17.3°), from 6 m/s 8.5°, at most 11.2°
 (9.2°, 14.0°). **Motor usage** on the gate runs (per joint group:
 torque RMS, mean absolute power, unmet torque, share of steps past the motor curve) is v5's within 1 %.
 
@@ -104,8 +121,7 @@ max difference 0 over 2,650 steps on the Pi and on x86, and over the 3,072-step 
   gallop-slot networks run and every fade step misses (nine in a row). A brake hands over at once (no fade).
 - Ramps are unchanged from v5 (the recovery network was not trained on them).
 - At friction 0.4 a command of 8 m/s averages 7.41 m/s over five seeds (v5 + 2, 3: 7.79).
-- A brake from 8.5 m/s with a top-heavy payload (10 kg mounted 14 cm up) tips more often than in v5 (the faster band
-  deceleration); a split deceleration (version 5's 2 m/s² above 6 m/s) is being tested.
+- Brakes from 6.5 m/s with a top-heavy payload: 5 of 24 tip against v5's 2 (3 m/s² still applies below 6 m/s).
 - Everything listed for v5 below still applies.
 
 ---
@@ -362,7 +378,7 @@ Downhill is unchanged: the block acts only uphill.
 - **Sim only.** Nothing here has run on the real robot.
 
 ## Checksums (sha256)
-- `final.pt` (v6): `6937a6f3a28af11eab2859ec4ab579fe6659d046a3330510099a0101a2d575cc`, made by
+- `final.pt` (v6): `09bd70db8ac7b30eb523f05e9d9d45ddd00d414f3fdfa35704b5f4fdd75d28c5`, made by
   `python -I policy/build.py <out>` then `python policy/optimize_pi.py <out>/final.pt submission/final.pt` (these bytes
   with torch 2.13; other torch versions give other bytes and the same actions, e.g. torch 2.11 gave the file timed on the
   Pi above). `python -I policy/build.py <out> --check submission/final.pt` rebuilds the plain tree from `policy/nets/` and

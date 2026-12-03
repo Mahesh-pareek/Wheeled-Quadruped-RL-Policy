@@ -106,7 +106,8 @@ cross-fade over 0.2 s. The net whose output is unused only ticks its heading fil
 removes it.
 
 **Band deceleration and shoved turns (version 6).** In the gallop's band a falling command lowers the band speed at
-3 m/s² (version 5: 2), so a brake hands back to the outer policy sooner. And a shove during a turn in place now releases
+3 m/s² below 6 m/s (version 5: 2), so a brake hands back to the outer policy sooner; above 6 m/s it stays at 2 m/s²
+(`decel_hi`, `decel_split`), because a brake from sprint speed with a top-heavy payload tipped nose-down far more often at 3. And a shove during a turn in place now releases
 the turn latch: the slow nets' own shove detector (`SlowNet`) is copied into `SpeedBands`; while it reports a shove the
 turn goes to the slow nets and their shove net instead of the gallop, and for 0.5 s after the turn command reverses the
 detector ignores its yaw term (on a clean reversal the gyro lags the command). `--variant '{"speed_bands": {"decel": 2.0,

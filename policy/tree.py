@@ -58,7 +58,7 @@ SETTINGS = {
     "stride_retry": {"warmup": 75, "retry_s": 1.5},
     "slow_or_stride": {"sw_lo": 3.05, "sw_hi": 3.5, "fade_s": 0.2, "wheel_gain": 2.0, "decay": 3.0, "rev_min": -0.5},
     "brake_ramp": {"decel": 6.0, "span": 99.0, "gate": 2.5},   # version 3: decel 3.0, span 2.4 (one-step drop to cmd + 2.4)
-    "speed_bands": {"lo_up": 3.05, "lo_dn": 2.8, "hi_up": 6.5, "hi_dn": 6.0, "decel": 3.0, "fade_s": 0.2,
+    "speed_bands": {"lo_up": 3.05, "lo_dn": 2.8, "hi_up": 6.5, "hi_dn": 6.0, "decel": 3.0, "decel_hi": 2.0, "decel_split": 6.0, "fade_s": 0.2,
                     "turn_wz": 0.3, "turn_vx": 0.5, "turn_ki": 1.5, "turn_max": 1.5, "turn_hold_s": 0.3,   # turn in place on the gallop
                     # steep climbs: ground slope from body pitch + wheel positions; above 12 deg uphill for 0.5 s at band speeds
                     # below 3.05 m/s the gallop drives with a forward command of at least 4 m/s, and while it does the nets see

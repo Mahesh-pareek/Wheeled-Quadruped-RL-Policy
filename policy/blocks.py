@@ -742,7 +742,7 @@ class SpeedBands(nn.Module):
     Reverse and pose commands always go to the outer policy."""
 
     def __init__(self, outer, mid, lo_up: float = 1.5, lo_dn: float = 1.2, hi_up: float = 6.5, hi_dn: float = 6.0,
-                 decel: float = 3.0, fade_s: float = 0.2, turn_wz: float = 99.0, turn_vx: float = 1.0,
+                 decel: float = 3.0, decel_hi: float = -1.0, decel_split: float = 99.0, fade_s: float = 0.2, turn_wz: float = 99.0, turn_vx: float = 1.0,
                  turn_ki: float = 0.0, turn_max: float = 1.0, turn_hold_s: float = 0.0,
                  slope_on_deg: float = 99.0, slope_off_deg: float = 8.0, slope_on_s: float = 0.5, slope_off_s: float = 1.0,
                  slope_vmin: float = 0.3, slope_tau_s: float = 0.5, level_lo_deg: float = 99.0, level_hi_deg: float = 99.5,
@@ -830,6 +830,10 @@ class SpeedBands(nn.Module):
         self.cmd, self.pose0 = CMD, POSE
         self.lo_up, self.lo_dn, self.hi_up, self.hi_dn = lo_up, lo_dn, hi_up, hi_dn
         self.dv = decel * DT
+        # decel_hi >= 0: above band speed decel_split the band speed falls at decel_hi instead (version 6: a brake from sprint
+        # speed with a top-heavy payload tipped nose-down far more often at 3 m/s^2; below the split decel keeps its faster hand-back)
+        self.dv_hi = (decel_hi if decel_hi >= 0.0 else decel) * DT
+        self.dv_split = float(decel_split)
         self.fade = DT / max(fade_s, DT)
         for b in ("s", "sel", "w", "started"):
             self.register_buffer(b, torch.zeros(1))
@@ -852,7 +856,7 @@ class SpeedBands(nn.Module):
             mid_obs[0, 2:18:3] = (obs[0, 2:18:3] + self.turn_ki * ti).clamp(-self.turn_max, self.turn_max)
         else:
             self.ti.fill_(0.0)
-        s = c if first else max(c, st[3] - self.dv)
+        s = c if first else max(c, st[3] - (self.dv_hi if st[3] > self.dv_split else self.dv))
         self.s.fill_(s)
         self.started.fill_(1.0)
         pose_on = max(abs(xl[self.pose0]), abs(xl[self.pose0 + 1]), abs(xl[self.pose0 + 2])) > 1e-3
