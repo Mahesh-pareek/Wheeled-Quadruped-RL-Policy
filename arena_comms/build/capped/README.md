@@ -34,3 +34,12 @@ python -I policy/build.py <out> --variant "$(cat arena_comms/build/capped/v8_cli
   `deploy.yaml` identical;
 - `v8_clip_lg9.json` vs V8: 0 on these synthetic inputs (the second detector only acts on a real heavy load from 5 m/s);
 - `v8_gov.json` vs V8: 0.42 (governor vs clip, expected).
+
+## FastMixer-band variants (added after pc-a's gov V8 vs tilthold finding)
+`tilthold` did **not** use `sprint_from`. It moved FastMixer's own blend band (`terrain_low` / `terrain_high` 4.25 / 4.5,
+shipped 7.0 / 7.5), so the robust → sprint blend and its sprint-mode settings start at 4.5. It also had `hi_dn` 4.25.
+| file | cap | layout |
+|---|---|---|
+| `th_gov.json` | governor 33/35 + slow clip 34 | = `v6_gov_sprint45_tilthold` (eqcheck diff **0** vs its policy.pt) |
+| `th_clip.json` | clip ±34 | same layout behind the clip |
+| `v8t_gov.json` / `v8t_clip.json` | governor / clip | V8 hand-over (4.0 / 3.6, TiltFix 4.0–4.5, HeadHold 4.0) with the FastMixer band at 3.75 / 4.0 |
