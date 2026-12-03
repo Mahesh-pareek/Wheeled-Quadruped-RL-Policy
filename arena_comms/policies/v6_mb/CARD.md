@@ -1,0 +1,1 @@
+# v6_mb: shipped v6 (d60) + SpeedBands mid_band_cmd: while the band speed is above the command (a brake), the gallop slot sees the band ramp (3 m/s^2 below 6 m/s, 2 above) in all six command frames instead of the raw step.
