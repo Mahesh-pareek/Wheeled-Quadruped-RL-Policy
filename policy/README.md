@@ -113,6 +113,12 @@ turn goes to the slow nets and their shove net instead of the gallop, and for 0.
 detector ignores its yaw term (on a clean reversal the gyro lags the command). `--variant '{"speed_bands": {"decel": 2.0,
 "shove_turn_release": false}}'` restores version 5.
 
+**Heavy-load brake (version 6).** `SpeedBands` keeps a 100-step buffer of eight statistics of the newest observation frame
+while the forward command is constant and at least 4 m/s, scores them against an unloaded per-command baseline and latches
+a load flag above a fixed threshold (all constants are in `blocks.py`). With the flag set, a brake lowers the band speed at
+`load_decel` (2 m/s²) and the gallop slot sees that ramp instead of the step. `--variant '{"speed_bands": {"load_gate": false}}'`
+removes it.
+
 ## Rebuild
 From the repo root, in the project venv:
 ```bash

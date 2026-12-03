@@ -750,7 +750,8 @@ class SpeedBands(nn.Module):
                  riser_mem_s: float = 0.0, slope_wheel_min: float = 0.0, level_in_slope: bool = False,
                  slope_cmd_max: float = 99.0,
                  shove_turn_release: bool = False, sh_lo: float = 1.0, sh_hi: float = 1.8, sh_rk: float = 0.7,
-                 sh_hold_s: float = 1.0, sh_release_max_s: float = 2.0, sh_rev_ignore_s: float = 0.0):
+                 sh_hold_s: float = 1.0, sh_release_max_s: float = 2.0, sh_rev_ignore_s: float = 0.0,
+                 load_gate: bool = False, load_decel: float = 2.0):
         super().__init__()
         assert lo_dn < lo_up < hi_dn < hi_up
         # shove_turn_release (version 6): the slow net's own shove detector (SlowNet: dist = max(|wz - wz_cmd|, sh_rk |wx|), latched
@@ -837,6 +838,24 @@ class SpeedBands(nn.Module):
         self.fade = DT / max(fade_s, DT)
         for b in ("s", "sel", "w", "started"):
             self.register_buffer(b, torch.zeros(1))
+        self.register_buffer("shist", torch.zeros(6))   # band-speed history (six command frames) for the gentle brake
+        # load_gate (version 6): heavy-load detector (observation only; fitted on the shipped v6: 10 kg flagged in 120/160 held-out
+        #   runs, unloaded 0/152 incl. shoves, low grip, weak motors, holes, steps and brakes). Over the last 100 steps at a constant
+        #   forward command >= 4 m/s: thigh-velocity sign share, calf mean and extension share, wheel-speed ripple, thigh and calf
+        #   speed RMS, gravity x, pitch-rate RMS; each z-scored against the unloaded per-command baseline, weighted and summed;
+        #   flagged above the threshold and latched until reset. While flagged, the band speed falls at load_decel and the gallop
+        #   slot sees it (mid_band_cmd); unflagged, nothing changes.
+        self.lg_on = bool(load_gate)
+        self.dv_load = float(load_decel) * DT
+        self.lg_cmd = [4.0, 5.0, 6.0, 7.0, 8.5]
+        self.lg_base = [[0.630632, 0.568667, 0.526347, 0.510194, 0.522326], [-0.165379, -0.040502, 0.013707, 0.037467, 0.035276], [0.357868, 0.40575, 0.564021, 0.593153, 0.52134], [2.764854, 3.088416, 2.721806, 2.922095, 3.162333], [3.722797, 4.950511, 5.637094, 5.695381, 7.584181], [3.271682, 4.252749, 4.581227, 4.855415, 6.22764], [0.052774, 0.044964, 0.039729, 0.038841, -0.009146], [1.552179, 1.13619, 0.949014, 0.81946, 2.144071]]
+        self.lg_sd = [[0.029923, 0.025415, 0.017221, 0.015646, 0.029441], [0.021078, 0.028041, 0.027082, 0.034827, 0.020666], [0.049169, 0.060174, 0.03223, 0.03997, 0.040042], [0.323234, 0.524727, 0.882995, 0.960501, 0.709574], [1.125075, 0.96761, 1.19014, 1.390596, 0.949162], [0.782042, 0.588383, 0.652902, 0.857089, 0.754721], [0.0086, 0.013779, 0.008906, 0.007586, 0.008663], [0.471289, 0.128595, 0.091056, 0.154249, 0.580936]]
+        self.lg_w = [1.005346, -0.764214, -0.66963, 0.180134, 2.825029, -1.525278, -0.42258, -1.441256]
+        self.lg_bias = -3.269134
+        self.lg_thr = 5.4069
+        self.register_buffer("lgbuf", torch.zeros(100, 11, dtype=torch.float64))
+        for b in ("lgn", "lgi", "lgflag", "lgc"):
+            self.register_buffer(b, torch.zeros(1))
 
     def forward(self, obs: torch.Tensor) -> torch.Tensor:
         xl = torch.jit.annotate(List[float], obs[0].tolist())
@@ -856,8 +875,18 @@ class SpeedBands(nn.Module):
             mid_obs[0, 2:18:3] = (obs[0, 2:18:3] + self.turn_ki * ti).clamp(-self.turn_max, self.turn_max)
         else:
             self.ti.fill_(0.0)
-        s = c if first else max(c, st[3] - (self.dv_hi if st[3] > self.dv_split else self.dv))
+        if self.lg_on:
+            self.load_update(xl, c, first)
+        dvs = self.dv_hi if st[3] > self.dv_split else self.dv
+        if self.lg_on and float(self.lgflag.item()) > 0.0:
+            dvs = self.dv_load
+        s = c if first else max(c, st[3] - dvs)
         self.s.fill_(s)
+        if self.lg_on:
+            if first:
+                self.shist.copy_(obs[0, 0:18:3])
+            else:
+                self.shist.copy_(torch.cat([self.shist[1:], torch.full_like(self.shist[:1], s)]))
         self.started.fill_(1.0)
         pose_on = max(abs(xl[self.pose0]), abs(xl[self.pose0 + 1]), abs(xl[self.pose0 + 2])) > 1e-3
         wz = abs(wzc)
@@ -1024,16 +1053,67 @@ class SpeedBands(nn.Module):
         wv = float(self.w.item())
         self.outer.need.fill_(1.0 if wv < 1.0 else 0.0)   # the outer tree always runs; it only ticks nets whose output is unused
         a_o = self.outer(obs)
+        if self.lg_on and float(self.lgflag.item()) > 0.0 and s > c + 1e-6 and slope == 0.0 and not first:
+            mid_obs = mid_obs.clone()                     # flagged load: the gallop slot brakes along the band ramp
+            mid_obs[0, 0:18:3] = torch.maximum(self.shist, mid_obs[0, 0:18:3])
         if wv <= 0.0:                                     # gallop unused: filter tick only
             self.mid.tick(mid_obs)
             return a_o
         a_m = self.mid(mid_obs)
         return (1.0 - self.w) * a_o + self.w * a_m
 
+    def load_update(self, xl: List[float], c: float, first: bool):
+        if first or c < 4.0 or abs(c - float(self.lgc.item())) > 1e-6:
+            self.lgn.fill_(0.0)
+        self.lgc.fill_(c)
+        if c < 4.0:
+            return
+        th = [xl[231], xl[235], xl[239], xl[243]]
+        ca = [xl[136], xl[140], xl[144], xl[148]]
+        cv = [xl[232], xl[236], xl[240], xl[244]]
+        wv = [20.0 * xl[233], 20.0 * xl[237], 20.0 * xl[241], 20.0 * xl[245]]
+        tps = 0.0
+        ce = 0.0
+        tsq = 0.0
+        csq = 0.0
+        for j in range(4):
+            tps += 1.0 if th[j] > 0.0 else 0.0
+            ce += 1.0 if ca[j] > 0.0 else 0.0
+            tsq += (20.0 * th[j]) * (20.0 * th[j])
+            csq += (20.0 * cv[j]) * (20.0 * cv[j])
+        gy = 4.0 * xl[34]
+        row = torch.tensor([tps / 4.0, (ca[0] + ca[1] + ca[2] + ca[3]) / 4.0, ce / 4.0, wv[0], wv[1], wv[2], wv[3],
+                            tsq / 4.0, csq / 4.0, xl[51], gy * gy], dtype=torch.float64)
+        i = int(self.lgi.item())
+        self.lgbuf[i] = row
+        self.lgi.fill_(float((i + 1) % 100))
+        n = min(int(self.lgn.item()) + 1, 100)
+        self.lgn.fill_(float(n))
+        if n < 100 or float(self.lgflag.item()) > 0.0:
+            return
+        m = self.lgbuf.mean(0)
+        wstd = self.lgbuf[:, 3:7].std(0, unbiased=False).mean()
+        f = [float(m[0]), float(m[1]), float(m[2]), float(wstd), math.sqrt(float(m[7])), math.sqrt(float(m[8])),
+             float(m[9]), math.sqrt(float(m[10]))]
+        tab = self.lg_cmd
+        cc = min(max(c, tab[0]), tab[-1])
+        k = 0
+        while k < len(tab) - 2 and cc > tab[k + 1]:
+            k += 1
+        a = (cc - tab[k]) / (tab[k + 1] - tab[k])
+        score = self.lg_bias
+        for j in range(8):
+            bj = self.lg_base[j][k] + a * (self.lg_base[j][k + 1] - self.lg_base[j][k])
+            sj = self.lg_sd[j][k] + a * (self.lg_sd[j][k + 1] - self.lg_sd[j][k])
+            score += self.lg_w[j] * (f[j] - bj) / max(sj, 1e-9)
+        if score > self.lg_thr:
+            self.lgflag.fill_(1.0)
+
     @torch.jit.export
     def reset(self):
         self.started.fill_(0.0); self.slope.fill_(0.0); self.scnt.fill_(0.0); self.shold.fill_(0.0); self.rmem.fill_(0.0)
         self.shl.fill_(0.0); self.shc.fill_(0.0); self.shr.fill_(0.0); self.shsg.fill_(0.0); self.shrc.fill_(0.0)
+        self.lgflag.fill_(0.0); self.lgn.fill_(0.0); self.lgi.fill_(0.0); self.lgc.fill_(0.0); self.shist.zero_()
         self.outer.reset(); self.mid.reset()
 
 

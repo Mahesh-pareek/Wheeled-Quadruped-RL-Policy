@@ -11,6 +11,7 @@ final.pt
       └─ SpeedBands: gallop for 3.05-6.5 m/s (hand-back 2.8 / 6.0), outer elsewhere and for reverse / pose; turn in place on the gallop
          steep uphill (ground slope from body pitch + wheel positions): gallop from 12 deg with a forward command of at least
          4 m/s, body held parallel to the ramp while it climbs; not started on stairs ... off: {"speed_bands": {"slope_on_deg": 99}}
+         heavy load (detected after 2 s of steady running at >= 4 m/s): brakes along a 2 m/s^2 ramp ... off: {"speed_bands": {"load_gate": false}}
        ├─ gallop slot = CmdSplit: one net at a time, hysteresis switch: recovery net from 4.75 up to 5.5 m/s, gallop from 5.75
        │  and below 4.25 and for 1.5 s after a brake (at once); 0.2 s cross-fade on other changes ... off: {"gallop_split_on": false}
        │  ├─ lo ................................................. nets/gallop_lo.pt (gallop chain stage 19, gallop-band recovery)
@@ -72,7 +73,11 @@ SETTINGS = {
                     # version 6: a shove during a turn in place releases the turn latch (the slow nets' shove detector);
                     # for 0.5 s after the turn command reverses the detector ignores the yaw term. Band deceleration 3 m/s^2
                     # (version 5: 2): the forward command the gallop sees falls at most this fast while it hands back
-                    "shove_turn_release": True, "sh_rev_ignore_s": 0.5},
+                    "shove_turn_release": True, "sh_rev_ignore_s": 0.5,
+                    # heavy-load gate: after 2 s at a constant forward command >= 4 m/s, a fixed detector on joint, gravity and
+                    # pitch-rate statistics flags a heavy load (latched until reset). Flagged, the band speed falls at load_decel at
+                    # every speed and the gallop slot brakes along it instead of seeing the raw step to the new command
+                    "load_gate": True, "load_decel": 2.0},
     "stride_nominal_net": "gallop",      # the net in Stride's nominal slot (Stride v2's control actor is not shipped)
     "unstick_on": True,                  # False: no hole escape (version 3)
     "unstick": {"stuck_s": 2.0, "calm_w": 0.5},
