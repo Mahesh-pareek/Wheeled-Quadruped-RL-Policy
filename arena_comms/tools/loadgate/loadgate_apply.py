@@ -29,6 +29,7 @@ for f in sorted(glob.glob(f"{d}/cases/*/analysis/obs50.npz")):
         if t[e] < min_t or e - Wn - settle < 0 or c.max() - c.min() > 1e-6 or c[0] < 3.99: continue
         s = score(feats(o[e - Wn:e]), c[0]); smax = max(smax, s)
         if s > thr: first = float(t[e]); break
+    os.environ.get("LG_DUMP") and print("RUN", os.path.basename(os.path.dirname(os.path.dirname(f))), first, round(smax - thr, 2))
     R.append(dict(sid=sid, grp="B" if sid.startswith("B_") else "A", kg=L["payload_kg"], cmd=L.get("cmd_vx", float(cmd[0])), first=first, margin=smax - thr))
 print(f"runs {len(R)}  threshold {thr}  stride {stride}  min_t {min_t}  settle {settle} steps")
 neg = [r for r in R if r["kg"] == 0]; fp = [r for r in neg if r["first"] is not None]
