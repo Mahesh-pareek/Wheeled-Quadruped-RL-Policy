@@ -45,14 +45,13 @@ All on the measured leg-actuator curve, against v5 and against v5 with items 2 a
 
 **Stress levels** (the back-tester's default physics, true tilt, no sensor noise): 14 levels of shoves, payloads (most
 runs carry 5-10 kg off-centre), low grip, weak motors, terrain and brakes, plus the same shoves capped at 300 N as an
-instant step, 0.04 s and 0.08 s force ramps and equal-impulse ramps; seeds 42 and 43. Runs every policy finished; the
-v6 run was still being completed (6,170 of 16,565):
+instant step, 0.04 s and 0.08 s force ramps and equal-impulse ramps; seeds 42 and 43; 16,659 runs every policy finished:
 
-| policy | falls | unsafe runs | self-collisions | falls at 5-5.75 m/s | falls at 5.75-6.5 m/s |
-|---|---|---|---|---|---|
-| **v6** | **213** | **888** | **679** | **35** | 49 |
-| v5 + 2, 3 | 267 | 964 | 703 | 92 | **45** |
-| v5 | 326 | 1,075 | 759 | 92 | 98 |
+| policy | falls | unsafe runs | self-collisions | runs with the body below 0.30 m | falls at 5-5.75 m/s | falls at 5.75-6.5 m/s |
+|---|---|---|---|---|---|---|
+| **v6** | **437** | **2,218** | 1,789 | **4,412** | **76** | 91 |
+| v5 + 2, 3 | 640 | 2,408 | **1,777** | 4,482 | 273 | **88** |
+| v5 | 811 | 2,813 | 2,027 | 4,519 | 273 | 237 |
 
 **A second test bench** (a different machine and scorer: a 4-7 m/s level with 300 N shoves as steps and ramps, a holdout
 level and a hard level with shoves capped at 300 N; seeds 42-44, 2,136 runs per policy):
@@ -78,8 +77,10 @@ v5 1,209. Motor usage within 3 % of v5 on all three seeds.
 | 9 | 8.06 / 8.61 | 8.06 / 8.61 |
 
 Commands 1-3 are unchanged. No run falls or self-collides; the brake from 8.5 m/s dips 7.0° nose-down (v5 on this seed
-12.3°; over three seeds v6 8.9° mean, 9.4° largest), it gets out of the 14 cm pothole at both commands. Over three
-seeds: cmd 7 / 8 / 9 at friction 1.0 give 6.64 / 8.39 / 8.37 m/s. **Motor usage** on the gate runs (per joint group:
+12.3°), it gets out of the 14 cm pothole at both commands. Over five seeds (v5 + 2, 3 in brackets): cmd 7 / 8 / 9 at
+friction 1.0 give 6.66 / 8.39 / 8.44 m/s (6.65 / 8.39 / 8.44), cmd 6 at friction 0.5 6.58 (6.61), cmd 8 at friction 0.4
+7.41 (7.79); the brake from 8.5 m/s dips 9.6° on average, at most 11.3° (10.5°, 17.3°), from 6 m/s 8.5°, at most 11.2°
+(9.2°, 14.0°). **Motor usage** on the gate runs (per joint group:
 torque RMS, mean absolute power, unmet torque, share of steps past the motor curve) is v5's within 1 %.
 
 **10 cm curb at 4 m/s** (8 trials): lowest body height above the ground 0.27-0.34 m, the same as v5.
@@ -101,8 +102,10 @@ max difference 0 over 2,650 steps on the Pi and on x86, and over the 3,072-step 
 ## Known limitations of v6
 - **Pi 4B:** about 5 % of steps still take longer than the 20 ms control period; during the 0.2 s cross-fades both
   gallop-slot networks run and every fade step misses (nine in a row). A brake hands over at once (no fade).
-- The stress-level figures above are partial (the remaining runs were still going).
 - Ramps are unchanged from v5 (the recovery network was not trained on them).
+- At friction 0.4 a command of 8 m/s averages 7.41 m/s over five seeds (v5 + 2, 3: 7.79).
+- A brake from 8.5 m/s with a top-heavy payload (10 kg mounted 14 cm up) tips more often than in v5 (the faster band
+  deceleration); a split deceleration (version 5's 2 m/s² above 6 m/s) is being tested.
 - Everything listed for v5 below still applies.
 
 ---
