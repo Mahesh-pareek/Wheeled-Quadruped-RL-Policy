@@ -1,0 +1,1 @@
+# v8sG_s65: PR 52 band layout (gallop 3.05-6.5 with gallop_recovery 4.75-5.5, sprint from 6.5; TiltFix 6.5-7.0, HeadHold to 6.5) behind the +-34 wheel clip + slow-command cap 2.6, fast_sprint = sG + remap capped at 7.7 (cmd_remap 0:0,4:3.62,5:4.4,6:5.06,7:6.45,7.25:7.0,7.7:7.5,9.5:7.5) + hip clamp 25. Base for the user's efficient-to-6.5 step.
