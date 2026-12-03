@@ -1,0 +1,73 @@
+diff --git a/policy/blocks.py bb/policy/blocks.py
+index f385cd9..656d468 100644
+--- a/policy/blocks.py
++++ bb/policy/blocks.py
+@@ -579,9 +579,11 @@ class SlowOrFast(nn.Module):
+     force FastMixer (the slow nets never trained on them)."""
+ 
+     def __init__(self, slow, fast, sw_lo: float = 2.0, sw_hi: float = 2.5, fade_s: float = 0.2,
+-                 wheel_gain: float = 2.0, decay: float = 3.0, rev_min: float = -0.5):
++                 wheel_gain: float = 2.0, decay: float = 3.0, rev_min: float = -0.5, slow_wheel_max: float = 0.0):
+         super().__init__()
+         self.slow, self.fast = slow, fast
++        # slow_wheel_max > 0 (wheel speed cap): the slow nets' wheel velocity targets held inside +-slow_wheel_max rad/s
++        self.swm = float(slow_wheel_max) / 10.0
+         self.wg = wheel_gain * 0.086 / JV_SCALE
+         self.dec = decay * DT
+         self.cmd = CMD
+@@ -626,6 +628,9 @@ class SlowOrFast(nn.Module):
+         self.slow.need.fill_(1.0 if need and wf < 1.0 else 0.0)   # both branches run; each only ticks the filters of
+         self.fast.need.fill_(1.0 if need and wf > 0.0 else 0.0)   # nets whose output is unused
+         a_s = self.slow(obs)
++        if self.swm > 0.0:
++            a_s = a_s.clone()
++            a_s[:, 3::4] = a_s[:, 3::4].clamp(-self.swm, self.swm)
+         a_f = self.fast(obs)
+         return (1.0 - w) * a_s + w * a_f
+ 
+@@ -1509,7 +1514,8 @@ class Clamp(nn.Module):
+         braking side            the driving curve mirrored     wheels: wheel_cap x the simulator's straight-line law
+     margin = (1 - cap) x plateau."""
+ 
+-    def __init__(self, inner, c: Dict, cap: float = 1.0, wheel_cap: float = 1.0, predict: float = 0.0):
++    def __init__(self, inner, c: Dict, cap: float = 1.0, wheel_cap: float = 1.0, predict: float = 0.0,
++                 wheel_vmax: float = 0.0, wheel_gov_lo: float = 0.0, wheel_gov_hi: float = 0.0):
+         super().__init__()
+         assert c["history_layout"] == "term_major_oldest_first" and c["num_obs_history"] == 360
+         assert c["action_to_joint"] == list(range(16))
+@@ -1534,6 +1540,14 @@ class Clamp(nn.Module):
+         # the newest two frames (5 ms action delay + 20 ms step = 1.25). Clamping at the newest observed speed starved an
+         # accelerating wheel: the bound kd (t - dq) shrinks as dq rises over the step, so it sat below the limit most of the step.
+         self.predict = float(predict)
++        # wheel_vmax > 0 (organisers: measured wheel speed at most 33-35 rad/s): wheel velocity targets held inside
++        # +-wheel_vmax rad/s, so a wheel spinning faster is braked back toward the cap (kd (t - dq) < 0). 0 = off.
++        self.wheel_vmax = float(wheel_vmax)
++        # wheel speed governor: drive torque in the direction of rotation fades from full at |dq| = wheel_gov_lo to 0 at
++        # wheel_gov_hi (predicted wheel speed); above wheel_gov_hi the target is pulled to wheel_gov_hi, so the wheel brakes
++        # back. Braking torque is never limited. A loaded wheel below wheel_gov_lo keeps its full push (a target clip
++        # removes that push, because torque = kd (target - dq)). 0 = off.
++        self.gov_lo, self.gov_hi = float(wheel_gov_lo), float(wheel_gov_hi)
+ 
+     def window(self, dq: torch.Tensor):
+         v = torch.maximum(torch.minimum(dq, self.vcorner), -self.vcorner)
+@@ -1562,11 +1576,20 @@ class Clamp(nn.Module):
+         lo, hi = self.window(dq)
+         t = torch.where(self.is_pos, self.default + a * self.scale, a * self.scale)
+         t = torch.maximum(torch.minimum(t, self.thi), self.tlo)
++        if self.wheel_vmax > 0.0:
++            t = torch.where(self.legs, t, torch.clamp(t, -self.wheel_vmax, self.wheel_vmax))
+         kp = torch.clamp(self.kp, min=1e-6)
+         kd = torch.clamp(self.kd, min=1e-6)
+         tmin = torch.where(self.is_pos, q + (lo + self.kd * dq) / kp, dq + lo / kd)
+         tmax = torch.where(self.is_pos, q + (hi + self.kd * dq) / kp, dq + hi / kd)
+         t = torch.maximum(torch.minimum(t, tmax), tmin)
++        if self.gov_hi > 0.0:
++            sgn = torch.where(dq >= 0.0, torch.ones_like(dq), -torch.ones_like(dq))
++            f = torch.clamp((self.gov_hi - torch.abs(dq)) / max(self.gov_hi - self.gov_lo, 1e-3), 0.0, 1.0)
++            push = (t - dq) * sgn                                     # > 0: target ahead of the wheel (driving)
++            t_gov = torch.where(push > 0.0, dq + sgn * f * push, t)   # drive torque scaled by f; braking untouched
++            t_gov = sgn * torch.minimum(sgn * t_gov, torch.full_like(t_gov, self.gov_hi))   # never a target beyond the limit
++            t = torch.where(self.legs, t, t_gov)
+         b = torch.where(self.is_pos, (t - self.default) / self.scale, t / self.scale)
+         return a + 1.0 * (b - a)
+ 
