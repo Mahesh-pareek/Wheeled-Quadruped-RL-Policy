@@ -1,0 +1,199 @@
+{
+ "obs_layout": {
+  "cmd": [
+   0,
+   1,
+   2
+  ],
+  "gyro_x0.25": [
+   3,
+   4,
+   5
+  ],
+  "gravity": [
+   6,
+   7,
+   8
+  ],
+  "joint_pos_rel(FL,FR,RL,RR x hip,thigh,calf,wheel)": "9..24",
+  "joint_vel_x0.05": "25..40",
+  "last_action": "41..56"
+ },
+ "features": {
+  "thigh_pos_share": "mean over window and 4 legs of [obs[26,30,34,38] > 0]",
+  "calf_mean": "mean over window and 4 legs of obs[11,15,19,23]",
+  "calf_ext_share": "mean over window and 4 legs of [obs[11,15,19,23] > 0]",
+  "wheel_ripple": "mean over 4 wheels of std over window of 20*obs[28,32,36,40]",
+  "thigh_rms": "sqrt(mean over window and legs of (20*obs[26,30,34,38])^2)",
+  "calf_rms": "sqrt(mean over window and legs of (20*obs[27,31,35,39])^2)",
+  "grav_x": "mean over window of obs[6]",
+  "gyro_y_rms": "sqrt(mean over window of (4*obs[4])^2)"
+ },
+ "z": "z_j = (f_j - base_j(cmd)) / sd_j(cmd), base/sd linearly interpolated in cmd over the table (clamped at ends)",
+ "score": "sum_j w_j z_j + bias; flag if score > threshold",
+ "latch": "stay flagged until controller reset",
+ "window_steps": 75,
+ "min_cmd_vx": 4.0,
+ "require_constant_cmd_over_window": true,
+ "inputs_note": "v2: fitted on the BUILD's own inputs: grav_x = SpeedBands' tilt-estimator gravity (xl[51]), not raw obs[6]; command = SpeedBands' ramped command (lgc). Other 7 features unchanged from v1.",
+ "evaluate": "as SpeedBands.load_update today: every step, buffer count reset on any change of the ramped command and on reset(); latch",
+ "cmd_table": [
+  4.0,
+  5.0,
+  6.0,
+  7.0,
+  8.5
+ ],
+ "base": {
+  "thigh_pos_share": [
+   0.635682,
+   0.568343,
+   0.52625,
+   0.510502,
+   0.519858
+  ],
+  "calf_mean": [
+   -0.171036,
+   -0.038764,
+   0.017148,
+   0.042046,
+   0.037656
+  ],
+  "calf_ext_share": [
+   0.344564,
+   0.390568,
+   0.55857,
+   0.588532,
+   0.51178
+  ],
+  "wheel_ripple": [
+   2.674631,
+   2.971533,
+   2.554433,
+   2.736854,
+   3.053387
+  ],
+  "thigh_rms": [
+   3.908764,
+   5.162008,
+   5.891397,
+   5.973571,
+   7.827609
+  ],
+  "calf_rms": [
+   3.412346,
+   4.396774,
+   4.7323,
+   5.051719,
+   6.40522
+  ],
+  "grav_x": [
+   0.05401,
+   0.046908,
+   0.041068,
+   0.039933,
+   0.003268
+  ],
+  "gyro_y_rms": [
+   1.631147,
+   1.162999,
+   0.961757,
+   0.824879,
+   2.155526
+  ]
+ },
+ "sd": {
+  "thigh_pos_share": [
+   0.022822,
+   0.028913,
+   0.023905,
+   0.02011,
+   0.030251
+  ],
+  "calf_mean": [
+   0.009724,
+   0.031433,
+   0.029694,
+   0.036251,
+   0.021573
+  ],
+  "calf_ext_share": [
+   0.010458,
+   0.028559,
+   0.037133,
+   0.047729,
+   0.021486
+  ],
+  "wheel_ripple": [
+   0.29575,
+   0.412978,
+   0.750274,
+   0.808841,
+   0.722253
+  ],
+  "thigh_rms": [
+   0.941184,
+   0.618264,
+   0.809896,
+   1.015272,
+   0.51975
+  ],
+  "calf_rms": [
+   0.618865,
+   0.310306,
+   0.366824,
+   0.521793,
+   0.506735
+  ],
+  "grav_x": [
+   0.009502,
+   0.01384,
+   0.008763,
+   0.007943,
+   0.012678
+  ],
+  "gyro_y_rms": [
+   0.390321,
+   0.104082,
+   0.100114,
+   0.171497,
+   0.612297
+  ]
+ },
+ "weights": {
+  "thigh_pos_share": 1.306507,
+  "calf_mean": -0.660001,
+  "calf_ext_share": -0.819444,
+  "wheel_ripple": -0.016759,
+  "thigh_rms": 1.771904,
+  "calf_rms": -0.928853,
+  "grav_x": -0.403455,
+  "gyro_y_rms": -1.250881
+ },
+ "bias": -3.492313,
+ "threshold_max_train_negative": 5.2624,
+ "threshold": 5.7624,
+ "threshold_strict": 6.2624,
+ "validation_buildstyle": {
+  "note": "loadgate_buildstyle.py with LG_GX=build on LG seeds 42 (train) / 43 (held out); per run",
+  "thr+0.5": {
+   "unloaded_flagged": "1/152 (steps6, 7.2 s) / 0/152",
+   "10kg_flagged": "149/160 / 146/160",
+   "10kg_by_cmd_4_5_6_7_8.5_s43": "30/20/32/32/32 of 32",
+   "5kg_flagged": "14/40 / 12/40",
+   "first_flag_median_s": 3.22
+  },
+  "thr+1.0": {
+   "unloaded_flagged": "0/152 / 0/152",
+   "10kg_flagged": "143/160 / 139/160",
+   "10kg_by_cmd_4_5_6_7_8.5_s43": "30/14/32/32/31 of 32",
+   "5kg_flagged": "11/40 / 9/40",
+   "first_flag_median_s": 3.22
+  },
+  "v1_shipped_same_method": {
+   "unloaded_flagged": "1/152 / 1/152",
+   "10kg_flagged": "117/160 / 121/160",
+   "first_flag_median_s": 3.72
+  }
+ }
+}

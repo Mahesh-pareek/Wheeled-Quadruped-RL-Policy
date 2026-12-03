@@ -1,4 +1,4 @@
-import glob, json, sys, numpy as np
+import glob, json, os, sys, numpy as np
 C = sys.argv[1]; W = int(sys.argv[2]) if len(sys.argv) > 2 else 100
 TH, CA, WH = [26, 30, 34, 38], [11, 15, 19, 23], [28, 32, 36, 40]
 FEATS = ["thigh_pos_share", "calf_mean", "calf_ext_share", "wheel_ripple", "thigh_rms", "calf_rms", "grav_x", "gyro_y_rms"]
@@ -11,12 +11,17 @@ rows = []
 for seed, lab in ((42, "lg_v6"), (43, "lg_v6@s43")):
     for f in glob.glob(f"{C}/{lab}/LG_loadgate/cases/*/analysis/obs50.npz"):
         z = np.load(f); names = list(z["names"]); o = z["obs"][:, [names.index(f"obs_{i}") for i in range(60)]]
+        if os.environ.get("LG_GX") == "build":   # the build feeds grav_x from its tilt estimator, not obs[6]
+            g = f.replace("obs50.npz", "gx_build.npy")
+            if not os.path.exists(g): continue
+            gx = np.load(g); o = o.copy(); n_ = min(len(o), len(gx)); o = o[:n_]; o[:, 6] = gx[:n_]
         cmd = z["obs"][:, names.index("cmd_vx")]; t = z["t"]; sid = str(z["scenario"]); L = json.loads(str(z["label"]))
         kg = L["payload_kg"]; grp = "B" if sid.startswith("B_") else "A"
         for e in range(W, len(o), 10):
             if t[e] < 3.0: continue
             c = cmd[e - W:e]
             if c.max() - c.min() > 1e-6 or c[0] < 3.99: continue
+            if np.isnan(o[e - W:e, 6]).any(): continue
             rows.append((seed, grp, sid, kg, float(c[0]), feats(o[e - W:e])))
 seed = np.array([r[0] for r in rows]); grp = np.array([r[1] for r in rows]); sid = np.array([r[2] for r in rows])
 kg = np.array([r[3] for r in rows]); cmd = np.array([r[4] for r in rows]); X = np.array([r[5] for r in rows])
