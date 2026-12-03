@@ -13,3 +13,4 @@ To get only this branch: `git clone --branch iteration_report --single-branch --
 | [pr17_b61dcc2_02dec](pr17_b61dcc2_02dec/README.md) | PR #17, commit `b61dcc2`, tested 2 December 2026 (same 5,820 cases as PR #44) |
 | [pr52_018d824_03dec](pr52_018d824_03dec/README.md) | PR #52, commit `018d824`, tested 2 December 2026 (same 5,820 cases as PR #44) |
 | [pr50_c4f56cd_03dec](pr50_c4f56cd_03dec/README.md) | PR #50, commit `c4f56cd`, tested 2 December 2026 (same 5,820 cases as PR #44) |
+| [pr52_c5c7ec5_03dec](pr52_c5c7ec5_03dec/README.md) | PR #52, commit `c5c7ec5`, tested 3 December 2026, protocol v6 (12,423 cases: every world at every speed); also stands for 83f1658 (actions identical) |
