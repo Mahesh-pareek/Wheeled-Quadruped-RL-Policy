@@ -1,6 +1,6 @@
 # 19_gallop_band_recovery_exported_gallop_lo (run name: GR_a)
 
-A recovery version of stage 18's gallop for the 4-7 m/s band. The tree had a recovery network only above 7 m/s (Stride's),
+A recovery version of stage 18's gallop for the 4-7 m/s band. The tree had a recovery network only above 7 m/s (Stride v3's recovery expert),
 and on the hardware-strength leg motors most falls in the stress tests came from forward commands between 5 and 7 m/s.
 This stage keeps stage 18's rewards and conditions and adds:
 
@@ -16,7 +16,7 @@ This stage keeps stage 18's rewards and conditions and adds:
 - An anchor to the parent's actions (weight 1.0, falling to 0.3 over 400 iterations), action std capped at 0.28, entropy 0.0005,
   adaptive learning rate from 1e-4.
 
-Exported as `policy/nets/gallop_lo.pt`. In the tree it drives the gallop band up to a forward command of 5.75 m/s, and
+Exported as `policy/nets/gallop_recovery.pt` (named `gallop_lo.pt` before 3 Dec; this folder keeps the old name). In the tree it drives the gallop band up to a forward command of 5.75 m/s, and
 stage 18's gallop (`policy/nets/gallop.pt`) drives from 6.25 m/s, with a smoothstep blend between (`CmdSplit` in
 `policy/blocks.py`). Alone, this net cut falls at commands of 5-6 m/s from 63 to 15 in the stress tests (seed 42,
 hardware-strength motors), but runs about 0.7 m/s under a 7 m/s command (6.05 vs 6.72 m/s on flat ground), so it hands
@@ -31,14 +31,14 @@ over to the gallop before 6.25 m/s. Its motor usage on the flat-ground speed tes
 - **Checkpoint:** `model_600.pt`, sha256 `7d5e72a761776674b1ac77fe404398bb5449ae362bfbc0b4c2607de73cbf4760`
 - **Params:** `params/` (the run's own yaml)
 - **Training log:** `training_log.csv` (iteration, mean action std (0.28 throughout), mean reward, episode length, velocity errors)
-- **Export** (`policy/nets/gallop_lo.pt`): stage 18's commands with this stage's checkpoint and params:
+- **Export** (`policy/nets/gallop_recovery.pt`): stage 18's commands with this stage's checkpoint and params:
 
 ```bash
 python iterations/it10_heading/make_submission.py gallop_chain/stages/19_gallop_band_recovery_exported_gallop_lo/model_600.pt \
-  gallop_chain/stages/19_gallop_band_recovery_exported_gallop_lo/params gallop_lo --sym 0 --vx 8.5
-python policy/hip_clamp.py submissions/final/gallop_lo <hc dir> 25
+  gallop_chain/stages/19_gallop_band_recovery_exported_gallop_lo/params gallop_recovery --sym 0 --vx 8.5
+python policy/hip_clamp.py submissions/final/gallop_recovery <hc dir> 25
 python policy/euler_gallop.py <hc dir> <eu dir> 1.0 1.5
-python iterations/it10_heading/strip_debug.py <eu dir>/policy.pt policy/nets/gallop_lo.pt
+python iterations/it10_heading/strip_debug.py <eu dir>/policy.pt policy/nets/gallop_recovery.pt
 ```
   The same commands on stage 18's `model_200` give `policy/nets/gallop.pt` exactly (max action difference 0), which checks the recipe.
 - **Exact knobs** (as printed by the driver stage, last value wins):

@@ -1,7 +1,7 @@
 # Lineage
 
 The training stages behind the Stride networks that `submission/final.pt` still uses, the grip classifiers
-(`policy/nets/stride_grip_*.pt`), and behind speed bands v3's robust actor (speed bands v4's `policy/nets/stride_robust.pt`
+(`policy/nets/grip_classifier_*.pt`, named `stride_grip_*.pt` before 3 Dec), and behind speed bands v3's robust actor (speed bands v4's `policy/nets/stride_robust.pt`
 was trained in `../../gallop_robust/`).
 
 1. **Prior control** (`prior_control/`): from the it21 model 1400 and it11 model 600 checkpoints, a mixed-command

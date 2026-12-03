@@ -32,12 +32,12 @@ bash $R/scripts/restore_copies.sh --clean gallop_chain/stages/13_ outer_policy_t
 python export.py checkpoints/round1_e0.pt $N/tilt_est_round1.pt > /dev/null
 python export.py checkpoints/round2_e1.pt $N/tilt_est_round2.pt > /dev/null
 V4="--net gallop=$N/gallop/policy.pt --net slow_calm=$N/slow_calm/policy.pt --net slow_shove=$N/slow_shove/policy.pt"
-V4="$V4 --net stride_robust=$N/robust/policy.pt --net stride_sprint=$N/sprint/policy.pt"
+V4="$V4 --net fast_robust=$N/robust/policy.pt --net fast_sprint=$N/sprint/policy.pt"
 # version 4's tree settings where the current defaults changed since (slow band, hand-overs, rise ramp, heading hold, clamp)
-T4='"slow_net": {"on_lo": 1.4, "on_hi": 2.2}, "slow_or_stride": {"sw_lo": 2.5, "sw_hi": 3.0}, "speed_bands": {"lo_up": 2.5, "lo_dn": 2.2, "decel": 3.0, "turn_wz": 99.0}, "rise_ramp_on": false, "head_hold_on": false, "clamp_on": false'
+T4='"slow_net": {"on_lo": 1.4, "on_hi": 2.2}, "slow_or_fast": {"sw_lo": 2.5, "sw_hi": 3.0}, "speed_bands": {"lo_up": 2.5, "lo_dn": 2.2, "decel": 3.0, "turn_wz": 99.0}, "rise_ramp_on": false, "head_hold_on": false, "clamp_on": false'
 ALL='"tilt_fix": {"gate_lo": -99.0, "gate_hi": -98.0}'     # estimator at every speed (no command band)
 python -I $R/policy/build.py data_policies/v4_nofix --variant "{$T4, \"tilt_fix_on\": false, \"gyro_cal_on\": false}" $V4
 python -I $R/policy/build.py data_policies/v4_attitude_sprint --variant "{$T4, \"tilt_fix_on\": false, \"gyro_cal_on\": false}" \
-    $V4 --net stride_sprint=checkpoints/stride_sprint_attitude_filter.pt
+    $V4 --net fast_sprint=checkpoints/stride_sprint_attitude_filter.pt
 python -I $R/policy/build.py data_policies/v4_e0 --variant "{$T4, \"gyro_cal_on\": false, $ALL}" $V4 --net tilt_est=$N/tilt_est_round1.pt
 python -I $R/policy/build.py data_policies/v4_e1 --variant "{$T4, \"gyro_cal_on\": false, $ALL}" $V4 --net tilt_est=$N/tilt_est_round2.pt

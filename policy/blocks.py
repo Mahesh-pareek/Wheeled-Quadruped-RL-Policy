@@ -8,9 +8,10 @@ Every child net advances its heading filter on every call; a net whose output is
 reset() resets the block and its children.
 
     SlowNet      calm net, plus a shove net that drives only while the gyro reports a shove
-    StrideV3     Stride v3's arbitration over its own nets (pose control + robust/sprint/recovery experts)
-    StrideRetry  Stride v3 with a 75-step warm-up and a 1.5 s sprint retry
-    SlowOrStride slow net at or below 3.05 m/s, Stride from 3.5 m/s (tree.py settings); Stride always for reverse < -0.5 and pose commands
+    FastMixer    high-speed expert mixer: nominal / robust / sprint / recovery experts and grip classifiers, arbitrated
+                 with Stride v3's switching logic (only recovery and grip are Stride v3's own nets; the others are ours)
+    FastMixerRetry  FastMixer with a 75-step warm-up and a 1.5 s sprint retry
+    SlowOrFast   slow nets at or below 3.05 m/s, FastMixer from 3.5 m/s (tree.py settings); FastMixer always for reverse < -0.5 and pose commands
     InputClip    clips every input to the deploy ranges
     BrakeRamp    a brake that starts above 2.5 m/s lowers the forward command at <= decel m/s^2 (6 in this build)
     SpeedBands   gallop between 3.05 and 6.5 m/s (tree.py settings), the rest (the "outer" policy) elsewhere; on a steep
@@ -166,7 +167,7 @@ class LazyHW(nn.Module):
 
 
 class LazyHA(nn.Module):
-    """A Stride net (stride_control's HeadingActor, no clamp wrapper); as LazyEuler."""
+    """A net in Stride v3's HeadingActor format (stride_control code, no clamp wrapper), as used by FastMixer; as LazyEuler."""
 
     def __init__(self, net):
         super().__init__()
@@ -224,7 +225,7 @@ class LazyHA(nn.Module):
 
 
 class LazyHAW(nn.Module):
-    """A Stride net (stride_control's HeadingActor, no clamp wrapper); as LazyEuler."""
+    """A net in Stride v3's HeadingActor format (stride_control code, no clamp wrapper), as used by FastMixer; as LazyEuler."""
 
     def __init__(self, net):
         super().__init__()
@@ -376,8 +377,10 @@ class SlowNet(nn.Module):
         self.calm.reset(); self.shove.reset()
 
 
-class StrideV3(nn.Module):
-    """Stride v3's arbitration (its own TractionPolicy, with the options it was released with, unused ones removed).
+class FastMixer(nn.Module):
+    """High-speed expert mixer. The arbitration is Stride v3's (its TractionPolicy, with the options it was released with,
+    unused ones removed); the experts it mixes are the gallop (nominal), our robust and sprint nets and Stride v3's own
+    recovery expert and grip classifiers.
       base   = the nominal net (the gallop), forward command capped at 7 (3 while guarded above 7 m/s, 5.5 while noisy)
       fast   = robust, blended into sprint from 7 to 7.5 m/s once sprint confidence (min of the sprint classifiers,
                filtered) has stayed > threshold for 25 ticks with the tilt / gyro / gravity-innovation guard quiet
@@ -528,11 +531,11 @@ class StrideV3(nn.Module):
         return result
 
 
-class StrideRetry(nn.Module):
-    """Stride with a warm-up: when the command rises past recovery_min_speed, the recovery trigger is held off for
+class FastMixerRetry(nn.Module):
+    """FastMixer with a warm-up: when the command rises past recovery_min_speed, the recovery trigger is held off for
     warmup ticks; after retry_s calmly locked in recovery, the sprint is retried."""
 
-    def __init__(self, m: StrideV3, warmup: int = 75, retry_s: float = 1.5):
+    def __init__(self, m: FastMixer, warmup: int = 75, retry_s: float = 1.5):
         super().__init__()
         self.m = m
         self.vmin = float(m.recovery_min_speed)
@@ -570,10 +573,10 @@ class StrideRetry(nn.Module):
         self.prev_cmd.zero_(); self.supp.zero_(); self.calm_lock.zero_(); self.retries.zero_()
 
 
-class SlowOrStride(nn.Module):
-    """Hard switch on a speed memory: Stride at >= sw_hi, slow at <= sw_lo, 0.2 s crossfade.
+class SlowOrFast(nn.Module):
+    """Hard switch on a speed memory: FastMixer at >= sw_hi, slow nets at <= sw_lo, 0.2 s crossfade.
     Memory = max(command, decaying memory), held up by the wheel speed. Reverse below rev_min and any pose command
-    force Stride (the slow net never trained on them)."""
+    force FastMixer (the slow nets never trained on them)."""
 
     def __init__(self, slow, fast, sw_lo: float = 2.0, sw_hi: float = 2.5, fade_s: float = 0.2,
                  wheel_gain: float = 2.0, decay: float = 3.0, rev_min: float = -0.5):
@@ -1139,21 +1142,22 @@ class SpeedBands(nn.Module):
 
 
 class CmdSplit(nn.Module):
-    """Version 6: lo (the gallop-band recovery net) and hi (the gallop) share the gallop slot by forward command.
+    """Version 6: recovery (the gallop-band recovery net, nets/gallop_recovery.pt) and gallop (nets/gallop.pt) share the
+    gallop slot by forward command.
 
     switch=False (first v6 build): smoothstep blend of the two over c_lo..c_hi on the newest forward command, so between
       them both nets run every step.
-    switch=True: one net drives at a time. hi is selected when the command reaches c_hi, lo when it falls to c_lo; in
-      between the current choice is kept (hysteresis). With g_hi > 0 the gallop also drives at low band speeds: hi below
-      g_lo, lo again from g_hi. With brake_drop > 0, a command below its six-frame maximum by more than brake_drop (a brake)
-      selects hi for brake_hold_s after the last such step (at once with brake_instant). A change of choice cross-fades over fade_s; only then do both
+    switch=True: one net drives at a time. The gallop is selected when the command reaches c_hi, the recovery net when it falls to c_lo; in
+      between the current choice is kept (hysteresis). With g_hi > 0 the gallop also drives at low band speeds: gallop below
+      g_lo, recovery again from g_hi. With brake_drop > 0, a command below its six-frame maximum by more than brake_drop (a brake)
+      selects the gallop for brake_hold_s after the last such step (at once with brake_instant). A change of choice cross-fades over fade_s; only then do both
       nets run. The net whose output is unused only ticks its heading filter."""
 
-    def __init__(self, lo, hi, c_lo: float = 5.75, c_hi: float = 6.25, g_lo: float = 0.0, g_hi: float = 0.0,
+    def __init__(self, recovery, gallop, c_lo: float = 5.75, c_hi: float = 6.25, g_lo: float = 0.0, g_hi: float = 0.0,
                  brake_drop: float = 0.0, brake_hold_s: float = 1.5, switch: bool = False, fade_s: float = 0.2,
                  brake_instant: bool = False):
         super().__init__()
-        self.lo, self.hi = lo, hi
+        self.recovery, self.gallop = recovery, gallop
         self.c0, self.c1 = float(c_lo), float(c_hi)
         self.ci = CMD
         self.g0, self.g1 = float(g_lo), float(g_hi)
@@ -1212,23 +1216,23 @@ class CmdSplit(nn.Module):
     def forward(self, obs: torch.Tensor) -> torch.Tensor:
         w = self.weight(obs)
         if w <= 0.0:
-            self.hi.tick(obs)
-            return self.lo(obs)
+            self.gallop.tick(obs)
+            return self.recovery(obs)
         if w >= 1.0:
-            self.lo.tick(obs)
-            return self.hi(obs)
-        return (1.0 - w) * self.lo(obs) + w * self.hi(obs)
+            self.recovery.tick(obs)
+            return self.gallop(obs)
+        return (1.0 - w) * self.recovery(obs) + w * self.gallop(obs)
 
     @torch.jit.export
     def tick(self, obs: torch.Tensor):
         if self.sw:
             self.weight(obs)
-        self.lo.tick(obs); self.hi.tick(obs)
+        self.recovery.tick(obs); self.gallop.tick(obs)
 
     @torch.jit.export
     def reset(self):
         self.bcnt.fill_(0.0); self.sel.fill_(0.0); self.w.fill_(0.0); self.started.fill_(0.0)
-        self.lo.reset(); self.hi.reset()
+        self.recovery.reset(); self.gallop.reset()
 
 
 class Unstick(nn.Module):
@@ -1504,7 +1508,7 @@ class HeadHold(nn.Module):
     """Heading and lateral hold (1 Dec). While driving forward (command above v_on) with no sideways or turn command, the
     block integrates the heading error psi = integral of (Euler yaw rate - 0) and a lateral estimate y = integral of
     v_cmd sin(psi), and adds u = -k_psi psi - k_y y (clipped to +-u_max rad/s) to the turn command in all six frames.
-    The gallop and Stride nets carry their own heading filters, but those leak (a 20 s or shorter time constant), so a
+    The gallop and FastMixer's nets carry their own heading filters, but those leak (a 20 s or shorter time constant), so a
     slow heading wander is forgotten and the robot keeps the new heading; this loop has no leak. A sideways or turn
     command, a stop or an episode start resets it. Euler yaw rate (sin(roll) w_y + cos(roll) w_z) / cos(pitch) from the
     newest gyro and gravity frames, because the gait rocks in pitch and roll together."""
@@ -1531,8 +1535,8 @@ class HeadHold(nn.Module):
         # interpolated in (slip_v, slip_deg). The loop aims the heading at -slip and integrates the sideways estimate along
         # the course (heading + slip), so a systematic slide is steered out instead of accumulating.
         self.slip_v = [float(v) for v in slip_v]; self.slip_r = [float(d) * 0.0174533 for d in slip_deg]
-        self.hi_scale = float(hi_scale)   # gain multiplier above hi_v (Stride band; its nets hold heading themselves); 0 = off there
-        self.euler_hi, self.hi_v = float(euler_hi), float(hi_v)   # euler_hi >= 0: that blend above hi_v (Stride band)
+        self.hi_scale = float(hi_scale)   # gain multiplier above hi_v (FastMixer band; its nets hold heading themselves); 0 = off there
+        self.euler_hi, self.hi_v = float(euler_hi), float(hi_v)   # euler_hi >= 0: that blend above hi_v (FastMixer band)
         self.euler = float(euler)   # 1: Euler yaw rate; 0: body-z gyro (1 Dec replay: body z follows the true yaw better at 9 m/s)
         self.v_on, self.k_psi, self.k_y, self.u_max, self.cmd_eps = float(v_on), float(k_psi), float(k_y), float(u_max), float(cmd_eps)
         self.register_buffer("psi", torch.zeros(1))

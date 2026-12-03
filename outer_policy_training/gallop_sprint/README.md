@@ -1,6 +1,6 @@
 # gallop_sprint: how the sprint net in `submission/final.pt` was trained
 
-`policy/nets/stride_sprint.pt` drives from 7.5 m/s. It is Stride v3's sprint recipe started from the sideways gallop
+`policy/nets/fast_sprint.pt` (named `stride_sprint.pt` before 3 Dec) drives from 7.5 m/s. It is Stride v3's sprint recipe started from the sideways gallop
 (`gallop_chain/stages/13_pushes_1p6_exported_gallop/`) instead of Stride's own control actor.
 
 | folder | run name | what the stage did |

@@ -3,10 +3,15 @@
 Speed bands v5 with a recovery network for the gallop's band, two switching changes and a gentler brake under a heavy load. Everything not listed here is
 v5's, described in the v5 section below.
 
+**Names (3 Dec):** the high-speed branch is `FastMixer` (previously `StrideV3`): it switches between the gallop, our robust and
+sprint nets and Stride v3's recovery expert with Stride v3's arbitration logic. Its files are `fast_robust.pt`, `fast_sprint.pt`,
+`fast_recovery.pt` and `grip_classifier_*.pt` (previously `stride_*.pt`); the gallop-band recovery net is `gallop_recovery.pt`
+(previously `gallop_lo.pt`). Older text below may still say "Stride" for that branch.
+
 ## Changes relative to v5
 
-1. **Gallop-band recovery network** (`policy/nets/gallop_lo.pt`, gallop chain stage 19). v5 had a recovery network only
-   above 7 m/s (Stride's), and on the measured motor curve most falls under shoves came from forward commands of 5-7 m/s.
+1. **Gallop-band recovery network** (`policy/nets/gallop_recovery.pt`, gallop chain stage 19). v5 had a recovery network only
+   above 7 m/s (Stride v3's recovery expert in FastMixer), and on the measured motor curve most falls under shoves came from forward commands of 5-7 m/s.
    Stage 19 trains v5's gallop on from disturbed starts at 4-7 m/s (body tilted up to 20°, angular kicks up to 2.5 rad/s,
    sideways slide up to 1 m/s, half of the episode resets) and 150-300 N shoves with a rise time of 0-0.08 s, with a tilt
    penalty from 12°, a body floor of 0.30 m and the measured leg-actuator curve in training. It falls far less at 5-6 m/s
@@ -33,7 +38,7 @@ v5's, described in the v5 section below.
    load flag is set and kept until `reset()`. With the flag set, a brake lowers the band speed at 2 m/s² at every speed,
    starting from the wheels' rolling speed + 1 m/s when that is below the command (a loaded robot runs well below it),
    and the gallop slot sees that ramp instead of the step to the new command; once the band speed is below 3.05 m/s (the
-   hand-back to the slow nets) the outer policy sees it too. Above that the outer policy (Stride's nets) keeps its own
+   hand-back to the slow nets) the outer policy sees it too. Above that the outer policy (FastMixer's high-speed nets) keeps its own
    brake: a shoved, loaded brake from 7-8.5 m/s did worse with the ramp. Without the flag nothing changes. The detector
    was fitted on one seed of cruises with and without 5-10 kg and checked on another; replayed through this file on
    both seeds (304 unloaded runs, 320 with 10 kg) it flagged 10 kg at 6-7 m/s in every run and 2 unloaded runs, mid-run
@@ -50,7 +55,7 @@ back (max action difference 0 against v5's `final.pt`).
 | 4.75 to 5.5 m/s | **gallop-band recovery network** |
 | 5.75 to 6.5 m/s | **gallop** |
 | any band speed, for 1.5 s after a brake | **gallop** |
-| above 6.5 m/s | **outer**: as in v5 (gallop up to 7 in Stride's nominal slot, then robust and sprint nets) |
+| above 6.5 m/s | **outer**: as in v5 (gallop up to 7 in FastMixer's nominal slot, then robust and sprint nets) |
 
 ## Evaluation of v6
 
@@ -181,7 +186,7 @@ slow nets. Changes relative to v4:
    on its own, legs still). `slow_shove.pt` (`.../11_force_shoves_exported_slow_shove/`, then stage 13) is that net trained under
    100-300 N force shoves; it drives during shoves and in the hole escape, replacing v4's shove net
    (`policy/training/slow_shove_02_final/`). The shove switch reacts earlier (`slow_net` on_lo/on_hi 1.0/1.8, v4 1.4/2.2).
-3. **Bands moved up:** slow nets below 3.05 m/s (v4: 2.5), the gallop from 3.05 to 6.5 (hand-back 2.8 / 6.0), Stride's
+3. **Bands moved up:** slow nets below 3.05 m/s (v4: 2.5), the gallop from 3.05 to 6.5 (hand-back 2.8 / 6.0), FastMixer's
    switch at 3.05 / 3.5 (v4: 2.5 / 3.0). In the gallop's band a falling command lowers the band speed at 2 m/s² (v4: 3).
 4. **Speed-up ramp** (`RiseRamp`): a rising command climbs at 2.5 m/s² to 3 m/s and holds there 0.5 s, so the slow net
    settles before the gallop takes over; above 3 m/s the command passes straight on.
@@ -198,13 +203,13 @@ slow nets. Changes relative to v4:
 8. **Torque backstop** (`Clamp`; v4 had none): each leg PD target is held inside the measured actuator curve widened by
    one plateau, so only large excursions are cut; the inner policy sees its own unclamped actions.
 9. **Faster.** A network whose output is unused this step only updates its heading filter, and a network used twice
-   shares its weights. The scalar bookkeeping around the networks (heading filters, Stride's guards, gyro calibration,
+   shares its weights. The scalar bookkeeping around the networks (heading filters, FastMixer's guards, gyro calibration,
    the episode-start test and the band and steep-climb logic) reads each step's observation and state once into plain
    numbers instead of running thousands of one-element tensor operations: about 1,700 operations per step instead of
    3,800. One step takes about 0.85 ms instead of 1.45 ms (idle laptop, one thread, the default `torch.no_grad()`;
    0.71 against 1.17 ms with `torch.inference_mode()`), all inside `final.pt`, so the robot's runner needs no change.
    The scalar logic runs in double precision where the tensors were single, so actions differ from running every net
-   in single precision by at most 1.35e-3 (3,072 stateful steps). `final.pt` is 10.7 MB instead of 13.5 MB (Stride's
+   in single precision by at most 1.35e-3 (3,072 stateful steps). `final.pt` is 10.7 MB instead of 13.5 MB (FastMixer's
    unused control actor and sprint-confidence classifiers are left out).
 10. **Steep climbs** (`SpeedBands`). The networks learned on flat ground to keep gravity straight down in the body frame,
     so on a ramp they held the body closer to level with the world than to the ramp: on 20° at 1-3 m/s the body ran 7-10°
@@ -232,16 +237,16 @@ slow nets. Changes relative to v4:
     and a fixed learning rate of 1e-7, same rewards and conditions, warm-started with every std clamped to 0.28, so their
     logs read 0.28 at every iteration (gallop chain stage 18, slow-net stages 12 and 13, each with its `training_log.csv`).
     The largest change of any weight is 0.0001-0.0002 (a 1e-6 version moved them
-    0.0010-0.0014 and lost about 0.4 m/s at a 7 m/s command). Stride's retrained robust and sprint nets ended their training at
-    a mean std of 0.29 and 0.21 (their checkpoints' `std_param`); the recovery net and the classifiers are Stride's
+    0.0010-0.0014 and lost about 0.4 m/s at a 7 m/s command). FastMixer's retrained robust and sprint nets ended their training at
+    a mean std of 0.29 and 0.21 (their checkpoints' `std_param`); the recovery net and the classifiers are Stride v3's
     released files. `final.pt` holds the mean networks only, so it adds no noise at deployment.
 
-Unchanged from v4: the weights of Stride's robust, sprint, recovery and classifier networks (robust and sprint
+Unchanged from v4: the weights of FastMixer's robust, sprint, recovery and classifier networks (robust and sprint
 re-exported with their trained heading filter, item 7), the brake ramp (6 m/s²) and the hole escape's logic (it now
 charges with the new shove net).
 
-Removed: Stride's pose net (crouch / pitch / roll commands). It only ran on a non-zero pose command, which no test
-sends; without one the tree's actions are unchanged (max difference 0). Stride's nominal slot now calls the gallop directly.
+Removed: Stride v3's pose net (crouch / pitch / roll commands). It only ran on a non-zero pose command, which no test
+sends; without one the tree's actions are unchanged (max difference 0). FastMixer's nominal slot now calls the gallop directly.
 
 | commanded speed | policy that drives |
 |---|---|
@@ -249,7 +254,7 @@ sends; without one the tree's actions are unchanged (max difference 0). Stride's
 | 3.05 to 6.5 m/s | **gallop** |
 | below 3.05 m/s on an uphill steeper than 12° (not on stairs) | **gallop**, forward command at least 4 m/s |
 | above 5 m/s on an uphill steeper than 12° (not on stairs) | **gallop**, forward command capped at 5 m/s |
-| above 6.5 m/s | **outer**: the gallop up to 7 (in Stride's nominal slot), blended through the robust net into the sprint net from 7 to 7.5, the sprint net above; the tilt estimate blends in over the same 7 to 7.5 |
+| above 6.5 m/s | **outer**: the gallop up to 7 (in FastMixer's nominal slot), blended through the robust net into the sprint net from 7 to 7.5, the sprint net above; the tilt estimate blends in over the same 7 to 7.5 |
 
 `policy/README.md` has the full tree.
 
@@ -397,7 +402,7 @@ Downhill is unchanged: the block acts only uphill.
 - **Stairs are not climbed:** the robot stops at the first steps of 10 cm stairs, as before.
 - **Drift at 8-9 m/s.** Under realistic sensor noise the gyro's z-bias random walk is not observable at speed; over
   five seeds cmd 8 ends 10.4 m off the line on average at 100 m (largest 13.1 m; before 7.7 / 11.7 m). The heading hold
-  is off above 7.25 m/s, where Stride's nets hold heading themselves.
+  is off above 7.25 m/s, where FastMixer's nets hold heading themselves.
 - **Roll at a sprint:** 17-20° at commands 8-9 on the gate, with heading errors up to 20°.
 - **Speed tracking:** commands 6-7 give 5.94 / 6.73 m/s at friction 1.0 and 6.64 / 7.43 m/s at friction 0.5.
 - **Brakes from 6 m/s** dip deeper than before on some seeds: 9.6° nose-down on average over five seeds, at most
@@ -417,7 +422,7 @@ Downhill is unchanged: the block acts only uphill.
 - **Sim only.** Nothing here has run on the real robot.
 
 ## Checksums (sha256)
-- `final.pt` (v6): `69bc8b2b5cfb52f19cb40d94f80b9722427b736b4afd57666a14d8ac2fe2909b`, made by
+- `final.pt` (v6): `7099dbe03a8a761c27ba5a20df83cef75078bfa56b91760a56908f1b8c432913`, made by
   `python -I policy/build.py <out>` then `python policy/optimize_pi.py <out>/final.pt submission/final.pt` (these bytes
   with torch 2.13; other torch versions give other bytes and the same actions, e.g. torch 2.11 gave the file timed on the
   Pi above). `python -I policy/build.py <out> --check submission/final.pt` rebuilds the plain tree from `policy/nets/` and
