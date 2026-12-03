@@ -1,8 +1,8 @@
 diff --git a/policy/blocks.py bb/policy/blocks.py
-index f385cd9..656d468 100644
+index 85e918c..1d8d9a7 100644
 --- a/policy/blocks.py
 +++ bb/policy/blocks.py
-@@ -579,9 +579,11 @@ class SlowOrFast(nn.Module):
+@@ -592,9 +592,11 @@ class SlowOrFast(nn.Module):
      force FastMixer (the slow nets never trained on them)."""
  
      def __init__(self, slow, fast, sw_lo: float = 2.0, sw_hi: float = 2.5, fade_s: float = 0.2,
@@ -15,7 +15,7 @@ index f385cd9..656d468 100644
          self.wg = wheel_gain * 0.086 / JV_SCALE
          self.dec = decay * DT
          self.cmd = CMD
-@@ -626,6 +628,9 @@ class SlowOrFast(nn.Module):
+@@ -639,6 +641,9 @@ class SlowOrFast(nn.Module):
          self.slow.need.fill_(1.0 if need and wf < 1.0 else 0.0)   # both branches run; each only ticks the filters of
          self.fast.need.fill_(1.0 if need and wf > 0.0 else 0.0)   # nets whose output is unused
          a_s = self.slow(obs)
@@ -25,7 +25,7 @@ index f385cd9..656d468 100644
          a_f = self.fast(obs)
          return (1.0 - w) * a_s + w * a_f
  
-@@ -1509,7 +1514,8 @@ class Clamp(nn.Module):
+@@ -1522,7 +1527,8 @@ class Clamp(nn.Module):
          braking side            the driving curve mirrored     wheels: wheel_cap x the simulator's straight-line law
      margin = (1 - cap) x plateau."""
  
@@ -35,7 +35,7 @@ index f385cd9..656d468 100644
          super().__init__()
          assert c["history_layout"] == "term_major_oldest_first" and c["num_obs_history"] == 360
          assert c["action_to_joint"] == list(range(16))
-@@ -1534,6 +1540,14 @@ class Clamp(nn.Module):
+@@ -1547,6 +1553,14 @@ class Clamp(nn.Module):
          # the newest two frames (5 ms action delay + 20 ms step = 1.25). Clamping at the newest observed speed starved an
          # accelerating wheel: the bound kd (t - dq) shrinks as dq rises over the step, so it sat below the limit most of the step.
          self.predict = float(predict)
@@ -50,7 +50,7 @@ index f385cd9..656d468 100644
  
      def window(self, dq: torch.Tensor):
          v = torch.maximum(torch.minimum(dq, self.vcorner), -self.vcorner)
-@@ -1562,11 +1576,20 @@ class Clamp(nn.Module):
+@@ -1575,11 +1589,20 @@ class Clamp(nn.Module):
          lo, hi = self.window(dq)
          t = torch.where(self.is_pos, self.default + a * self.scale, a * self.scale)
          t = torch.maximum(torch.minimum(t, self.thi), self.tlo)

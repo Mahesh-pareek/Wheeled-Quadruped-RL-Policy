@@ -2,7 +2,7 @@
 
 Build any sprint arm into pc-d's V8 layout (sprint from 4.0) behind the wheel cap, like for like.
 
-**Base:** the speed-bands v6 head `a258687` (renamed tree, both load detectors). `blocks.py` here is that file plus three
+**Base:** the speed-bands v6 head `c0d22fb` (renamed tree, both load detectors, eased FastMixer tilt guard; the kit for `a258687` is commit `7e4daf1` of this folder). `blocks.py` here is that file plus three
 off-by-default options (`blocks.patch` is the diff):
 - `Clamp(wheel_vmax)`: wheel velocity targets clipped to ±wheel_vmax rad/s (pc-d's clip, same place in the chain);
 - `Clamp(wheel_gov_lo, wheel_gov_hi)`: governor; drive torque fades from full at |dq| = lo to 0 at hi (predicted wheel
@@ -13,7 +13,7 @@ off-by-default options (`blocks.patch` is the diff):
 
 ## Use
 ```
-# in a checkout of a258687
+# in a checkout of c0d22fb
 cp arena_comms/build/capped/blocks.py policy/blocks.py
 python -I policy/build.py <out> --variant "$(cat arena_comms/build/capped/v8_gov.json)"  --net fast_sprint=<arm.pt>
 python -I policy/build.py <out> --variant "$(cat arena_comms/build/capped/v8_clip_lg9.json)" --net fast_sprint=<arm.pt>
@@ -43,3 +43,7 @@ shipped 7.0 / 7.5), so the robust → sprint blend and its sprint-mode settings 
 | `th_gov.json` | governor 33/35 + slow clip 34 | = `v6_gov_sprint45_tilthold` (eqcheck diff **0** vs its policy.pt) |
 | `th_clip.json` | clip ±34 | same layout behind the clip |
 | `v8t_gov.json` / `v8t_clip.json` | governor / clip | V8 hand-over (4.0 / 3.6, TiltFix 4.0–4.5, HeadHold 4.0) with the FastMixer band at 3.75 / 4.0 |
+
+## Update for `c0d22fb`
+`blocks.py` now carries the eased tilt guard too (no variant: diff **0** vs the shipped `c0d22fb` `final.pt`). Builds from it
+differ from the `a258687` kit's only by that guard (`v8t_gov`: 1.62 at the 7.5 m/s step of the eqcheck stream).
