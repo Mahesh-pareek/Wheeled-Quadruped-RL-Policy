@@ -26,8 +26,8 @@ v5's, described in the v5 section below.
    copied into `SpeedBands`), so the slow nets and their shove net take the turn instead of the gallop; for 0.5 s after
    the turn command reverses, the detector ignores its yaw term.
 4. **Faster on a Raspberry Pi 4B** (`policy/optimize_pi.py`, same actions): see "Latency" below.
-5. **Heavy-load brake** (`SpeedBands`, `load_gate`). A fixed detector watches 2 s (100 steps), starting 1 s after the
-   forward command last changed, while it is constant and at least 4 m/s: thigh-velocity sign share, calf mean and extension share, wheel-speed ripple,
+5. **Heavy-load brake** (`SpeedBands`, `load_gate`). A fixed detector watches the last 2 s (100 steps) while the forward
+   command it receives is constant and at least 4 m/s (from rest the speed-up ramp delays this by about 1.7 s): thigh-velocity sign share, calf mean and extension share, wheel-speed ripple,
    thigh and calf speed RMS, gravity x and pitch-rate RMS, all from the newest observation frame. Each is z-scored against
    an unloaded baseline per command (4 / 5 / 6 / 7 / 8.5 m/s, interpolated), weighted and summed; above the threshold the
    load flag is set and kept until `reset()`. With the flag set, a brake lowers the band speed at 2 m/s² at every speed,
@@ -58,39 +58,41 @@ All on the measured leg-actuator curve, against v5 and against v5 with items 2 a
 
 **Stress levels** (the back-tester's default physics, true tilt, no sensor noise): 14 levels of shoves, payloads (most
 runs carry 5-10 kg off-centre), low grip, weak motors, terrain and brakes, plus the same shoves capped at 300 N as an
-instant step, 0.04 s and 0.08 s force ramps and equal-impulse ramps; seeds 42 and 43; 16,671 runs every policy finished
-("v6, 3 m/s² everywhere" is v6 without item 2's split; 40 of the v6 runs ended in a runner error and are not counted):
+instant step, 0.04 s and 0.08 s force ramps and equal-impulse ramps; seeds 42 and 43. Only scenarios whose shoves are at
+most 300 N are counted (scenarios with a stronger shove are left out): 15,984 runs every policy finished. "v6, 3 m/s²
+everywhere" is v6 without item 2's split and item 5; falls are grouped by the highest forward command of the run:
 
 | policy | falls | unsafe runs | self-collisions | runs with the body below 0.30 m | falls at 5-5.75 / 5.75-6.5 / above 7 m/s |
 |---|---|---|---|---|---|
-| **v6** | **413** | 2,264 | 1,821 | 4,446 | **77** / 91 / **114** |
-| v6, 3 m/s² everywhere | 438 | **2,235** | 1,805 | **4,430** | 77 / 91 / 139 |
-| v5 + 2, 3 | 643 | 2,425 | **1,791** | 4,506 | 275 / **88** / 147 |
-| v5 | 815 | 2,832 | 2,042 | 4,540 | 275 / 239 / 129 |
+| **v6** | **362** | 2,135 | 1,782 | **4,279** | **72** / 113 / **27** |
+| v6 without item 5 | 384 | **2,129** | 1,750 | 4,295 | **72** / 113 / 28 |
+| v6, 3 m/s² everywhere | 409 | 2,138 | 1,734 | **4,279** | **72** / 113 / 39 |
+| v5 + 2, 3 | 601 | 2,324 | **1,730** | 4,371 | 256 / 113 / 49 |
+| v5 | 746 | 2,676 | 1,953 | 4,389 | 256 / 263 / 44 |
 
 **Heavy-load brake (item 5)**, payload suites (falls / unsafe runs):
 
 | | 4-7 m/s cruise then brake, 10 kg at 0.24 m centred or 7 cm forward and sideways, 5 kg (56) | brakes from 8.5 m/s with payloads (54) | team protocol payload block (480) |
 |---|---|---|---|
-| **v6** | 2 / 2 | 6 / 8 | 7 / 9 |
-| v6 with the outer ramp at every speed, no settle or margin | **1 / 1** | **5 / 7** | **6 / 8** |
+| **v6** | **1 / 1** | **5 / 7** | **6 / 8** |
+| v6 with the outer ramp at every speed | **1 / 1** | **5 / 7** | **6 / 8** |
+| v6 with a 1 s settle and a higher threshold | 2 / 2 | 6 / 8 | 7 / 9 |
 | v6, ramp in the gallop slot only | 22 / 22 | 11 / 13 | 12 / 14 |
 | v6 without item 5 | 32 / 39 | 14 / 17 | 15 / 18 |
 | v5 | 36 / 38 | 17 / 20 | 18 / 21 |
 
-Stress levels, the 16,326 runs every variant finished (falls / unsafe runs / mean progress):
+Stress levels, shoves of at most 300 N (scenarios with a stronger shove left out), the 15,655 runs every variant finished:
 
-| | falls | unsafe | progress |
-|---|---|---|---|
-| **v6** | 413 | **2,201** | 0.725 |
-| v6 with the outer ramp at every speed | 434 | 2,251 | 0.729 |
-| v6, ramp in the gallop slot only | **397** | 2,206 | 0.728 |
-| v6 without item 5 | 413 | **2,201** | 0.725 |
+| | falls | unsafe | self-collisions | progress |
+|---|---|---|---|---|
+| **v6** | **362** | 2,108 | 1,755 | 0.730 |
+| v6 with the outer ramp at every speed | 405 | 2,152 | 1,753 | 0.732 |
+| v6 with a 1 s settle and a higher threshold | 384 | **2,102** | **1,723** | 0.729 |
+| v6, ramp in the gallop slot only | 368 | 2,107 | 1,744 | 0.731 |
+| v6 without item 5 | 384 | **2,102** | **1,723** | 0.729 |
 
-The stress levels' loaded brakes mostly come about 4 s after the command step, before the detector's first full window,
-so v6 acts exactly as v6 without item 5 in all but 38 of 16,492 stress runs; the payload suites cruise long enough to be
-flagged. The gate below
-is unchanged (no payload, never flagged).
+Most stress runs carry a 5-10 kg payload; flagged brakes fall less (falls -22) but run longer in contact (self-collisions
++32). The gate below is unchanged (no payload, never flagged).
 
 **Brakes with a top-heavy payload** (10 kg at 0.14-0.24 m up, centred or 7 cm forward / back; brakes from 6.5-8.5 m/s to
 0 or 3, some shoved; 12 cases x 8 trials x 3 seeds = 288 runs per policy, on the second test bench below):
@@ -415,7 +417,7 @@ Downhill is unchanged: the block acts only uphill.
 - **Sim only.** Nothing here has run on the real robot.
 
 ## Checksums (sha256)
-- `final.pt` (v6): `53028f7493adf62919b715fbd4f3fb23da810a8311c18b8150f221c1f76f6c70`, made by
+- `final.pt` (v6): `69bc8b2b5cfb52f19cb40d94f80b9722427b736b4afd57666a14d8ac2fe2909b`, made by
   `python -I policy/build.py <out>` then `python policy/optimize_pi.py <out>/final.pt submission/final.pt` (these bytes
   with torch 2.13; other torch versions give other bytes and the same actions, e.g. torch 2.11 gave the file timed on the
   Pi above). `python -I policy/build.py <out> --check submission/final.pt` rebuilds the plain tree from `policy/nets/` and
