@@ -1,0 +1,1 @@
+{"pr": 51, "label": "PR #51 three-band capped build B3h_r41_tnh800_sGhh (3c31eef5)", "commit": "B3h_r41_tnh800_sGhh", "bands": [{"below": 3.3, "name": "r41"}, {"below": 5.75, "name": "trot tnh800"}, {"name": "sG_cr_hh sprint"}]}
