@@ -16,3 +16,4 @@ To get only this branch: `git clone --branch iteration_report --single-branch --
 | [pr52_c5c7ec5_03dec](pr52_c5c7ec5_03dec/README.md) | PR #52, commit `c5c7ec5`, tested 3 December 2026, protocol v6 (12,423 cases: every world at every speed); also stands for 83f1658 (actions identical) |
 | [pr52_4847926_03dec](pr52_4847926_03dec/README.md) | PR #52, commit `4847926`, tested 3 December 2026, protocol v6 (12,423 cases: every world at every speed) |
 | [pr52_a258687_03dec](pr52_a258687_03dec/README.md) | PR #52, commit `a258687`, tested 3-4 December 2026, protocol v6 (12,423 cases); second load detector; compared with c5c7ec5 |
+| [pr52_c0d22fb_04dec](pr52_c0d22fb_04dec/README.md) | PR #52, commit `c0d22fb`, tested 4 December 2026, protocol v6 (12,423 cases), mirrored braking; wheel-cap, hip-tuck and tracking tables; section 11 also by speed band (shipped speed-bands v6 head, uncapped reference) |
