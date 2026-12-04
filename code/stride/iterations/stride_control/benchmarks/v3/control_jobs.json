@@ -1,0 +1,155 @@
+[
+  {
+    "name": "control_regression_cmd0.5",
+    "kind": "dash",
+    "cmd_vx": 0.5,
+    "duration": 16.0,
+    "terrain": "flat",
+    "payload_kg": 0.0,
+    "payload_pos": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "mu": 0.8,
+    "score_included": true,
+    "stand": 0.0,
+    "ramp": 0.0,
+    "steer": false,
+    "stop_at_x": 1000.0
+  },
+  {
+    "name": "control_regression_cmd1.5",
+    "kind": "dash",
+    "cmd_vx": 1.5,
+    "duration": 16.0,
+    "terrain": "flat",
+    "payload_kg": 0.0,
+    "payload_pos": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "mu": 0.8,
+    "score_included": true,
+    "stand": 0.0,
+    "ramp": 0.0,
+    "steer": false,
+    "stop_at_x": 1000.0
+  },
+  {
+    "name": "control_regression_cmd3.0",
+    "kind": "dash",
+    "cmd_vx": 3.0,
+    "duration": 16.0,
+    "terrain": "flat",
+    "payload_kg": 0.0,
+    "payload_pos": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "mu": 0.8,
+    "score_included": true,
+    "stand": 0.0,
+    "ramp": 0.0,
+    "steer": false,
+    "stop_at_x": 1000.0
+  },
+  {
+    "name": "control_regression_cmd4.0",
+    "kind": "dash",
+    "cmd_vx": 4.0,
+    "duration": 16.0,
+    "terrain": "flat",
+    "payload_kg": 0.0,
+    "payload_pos": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "mu": 0.8,
+    "score_included": true,
+    "stand": 0.0,
+    "ramp": 0.0,
+    "steer": false,
+    "stop_at_x": 1000.0
+  },
+  {
+    "name": "control_regression_cmd5.5",
+    "kind": "dash",
+    "cmd_vx": 5.5,
+    "duration": 16.0,
+    "terrain": "flat",
+    "payload_kg": 0.0,
+    "payload_pos": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "mu": 0.8,
+    "score_included": true,
+    "stand": 0.0,
+    "ramp": 0.0,
+    "steer": false,
+    "stop_at_x": 1000.0
+  },
+  {
+    "name": "control_regression_cmd6.5",
+    "kind": "dash",
+    "cmd_vx": 6.5,
+    "duration": 16.0,
+    "terrain": "flat",
+    "payload_kg": 0.0,
+    "payload_pos": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "mu": 0.8,
+    "score_included": true,
+    "stand": 0.0,
+    "ramp": 0.0,
+    "steer": false,
+    "stop_at_x": 1000.0
+  },
+  {
+    "name": "control_regression_cmd7.0",
+    "kind": "dash",
+    "cmd_vx": 7.0,
+    "duration": 16.0,
+    "terrain": "flat",
+    "payload_kg": 0.0,
+    "payload_pos": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "mu": 0.8,
+    "score_included": true,
+    "stand": 0.0,
+    "ramp": 0.0,
+    "steer": false,
+    "stop_at_x": 1000.0
+  },
+  {
+    "name": "v2_shared_rough_failure_regression_0.12_within_cmd8",
+    "kind": "dash",
+    "cmd_vx": 8.0,
+    "duration": 45.0,
+    "terrain": "lane:0.12",
+    "payload_kg": 0.0,
+    "payload_pos": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "mu": 0.8,
+    "score_included": true,
+    "stand": 0.5,
+    "ramp": 1.0,
+    "steer": true,
+    "stop_at_x": 100.0,
+    "guard_diagnostics": true
+  }
+]

@@ -1,0 +1,15 @@
+{
+  "purpose": "Freeze a reasonably good v3 after a bounded final qualification, as requested by the user.",
+  "safety": "No detected self-contact, falls, or lane exits in the final physics regression and terrain/surface suites.",
+  "speed": "At least8.5m/s final4s world mean in fine nominal100m; all three fresh team-derived5ms command8.5 dashes at least8.5m/s and safe.",
+  "fixed_suites": {
+    "fine_regression": "peak_candidate_04_qualification_jobs.json (49cases, now development regression)",
+    "fresh_final_starts": 6,
+    "team_final_dashes": 9,
+    "current_terrain_holdout": 27,
+    "surface_endurance": 14
+  },
+  "mission": "Report tracking, progress, stalls and safe-but-failed missions explicitly; safety passes are not mission passes.",
+  "publication": "Freeze and report for discussion first. No v3 release before user review.",
+  "stopping": "Once a candidate passes these gates, stop additional model searches and unnecessary training. Preserve all checkpoints and failures."
+}
