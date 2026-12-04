@@ -9,7 +9,7 @@ Where everything is, what it is for, and which folder to open for a given questi
 | use the policy | `submission/final.pt` (TorchScript) with `submission/deploy.yaml`; what it is and cannot do: `submission/MODEL_CARD.md` |
 | see how the policy is put together | `policy/README.md` (the tree of networks and switches), `policy/tree.py` (every number in `SETTINGS`) |
 | rebuild `final.pt` and check it | `python -I policy/build.py /tmp/out --check submission/final.pt` (prints the largest action difference, 0) |
-| see how the wheels were limited to 35 rad/s (version 7) | [`TRANSITIONING.md`](TRANSITIONING.md) (what was tried and why), then [`wheel_limit_chain/README.md`](wheel_limit_chain/README.md) (rounds, checkpoints, training code) |
+| see how the wheels were limited to 35 rad/s (versions 7-8) | [`TRANSITIONING.md`](TRANSITIONING.md) (what was tried and why), then [`wheel_limit_chain/README.md`](wheel_limit_chain/README.md) (rounds, checkpoints, training code) |
 | know where a network was trained | the table in `policy/README.md`, then the training folder it names (below) |
 | retrain a stage | its folder's `README.md` or `STAGE.md`: parent checkpoint, exact settings, code patch, command |
 | look up an experiment name (`it10_heading`, `it17_a`, `v6w5`, …) | [Names](#names) below |
@@ -51,14 +51,14 @@ files carry names that say what they drive (old names in [Names](#names)).
 | path | what it is |
 |---|---|
 | `submission/` | what is evaluated: `final.pt`, `final_weights.pt` (the gallop's raw checkpoint), `deploy.yaml`, `agent.yaml`, `MODEL_CARD.md` |
-| `policy/` | the policy's source: `nets/` (each network once), `blocks.py` (switching), `tree.py` (layout and settings), `build.py` (rebuild and check), `clamp_consts.py` / `.json` (the measured actuator curve), `euler_gallop.py` (the gallop export's heading step), `eqcheck.py` (same-actions check and latency), `training/` (the previous shove net, hh400, no longer in `final.pt`; kept because the tilt estimator's data was collected with speed bands v4, which used it) |
+| `policy/` | the policy's source: `nets/` (each network once), `blocks.py` (switching), `tree.py` (layout and settings), `build.py` (rebuild and check), `clamp_consts.py` / `.json` (the measured actuator curve), `euler_gallop.py` (the gallop export's heading step), `eqcheck.py` (same-actions check and latency), `training/` (the previous shove net, hh400, no longer in `final.pt`; kept because the tilt estimator's data was collected with speed bands v4, which used it), `alternatives/round4_2_gallops_part_trained/` (version 8's other build, with part-trained round 4.2 gallops) |
 | `gallop_chain/` | how the gallop was trained: `stages/01_…` to `17_…` (04-17 with sideways tracking, whose code is in `sideways_retrain/`), one folder per stage with its checkpoint, `params/`, `STAGE.md` and, where the code differed, `code.patch`; `legs_only_trainer/` (the legs-only trainer of stages 01-03, wheels held still) |
 | `outer_policy_training/` | how the outer policy (slow net + Stride v3) was trained and chosen; treat it as its own repo root for the commands in its documents (see below) |
 | `iterations/` | training code of the gallop chain, one folder per experiment ([`iterations/README.md`](iterations/README.md)) |
 | `realism_backtest/` | the back-tester with the robot's real sensing and motors (Mahony filter, delays, hardware noise, measured leg curve), the 21-case safety suite and the 13-case yaw and lateral suite, a run script and the results per policy ([`README.md`](realism_backtest/README.md)) |
 | `scripts/` | starter scripts (training, evaluation, `sim2sim_mujoco_dhav1w.py`, `export_final.py`), `chain/chain_stage.sh` (the driver of every chain stage), `restore_copies.sh` |
 | `xterra_loco/` | the starter code: robot model (`mjlab/assets/dhav1w/`), runner, task configs, rewards, terrains |
-| `wheel_limit_chain/` | version 7: the networks fine-tuned so on-ground wheel speed stays at or below 35 rad/s; `stages/<network>/` (configs once, `history.yaml`, one folder per round with its checkpoint and training log), `code/` (only the files each training tree changed, with a manifest; `build_tree.py` rebuilds the trees) ([`README.md`](wheel_limit_chain/README.md)) |
+| `wheel_limit_chain/` | versions 7-8: the networks fine-tuned so on-ground wheel speed stays at or below 35 rad/s; `stages/<network>/` (configs once, `history.yaml`, one folder per round with its checkpoint and training log), `code/` (only the files each training tree changed, with a manifest; `build_tree.py` rebuilds the trees) ([`README.md`](wheel_limit_chain/README.md)) |
 | `TRANSITIONING.md` | the move from 45 rad/s to 33-35 rad/s wheel speed: the constraint, why it is hard, every attempt in order and its result |
 | `COPIES.tsv` | files stored once: each removed copy, its sha256 and the file it equals |
 | `README.md`, `xTerra Robotics.pdf`, `docs/`, `TEST.md`, `licenses/` | the organisers' starter material: problem statement, reading list, contract |
@@ -131,6 +131,7 @@ version 6 / 5 parents -> round3_first_wheel_limit_clip34 (all six networks, clip
 -> round4_wheel_clip33 (both gallops and both Stride networks; clip 33)
 -> round4_1_self_collision_x1p5 (the same four, self-collision and clearance x1.5; version 7's networks)
 the two slow networks stop at round 3.
+version 6 parents -> round4_2_limit_stepped_45_40_35 (Stride stages A-D, F, G; gallop stages A-C so far; version 8)
 ```
 
 ## Names
@@ -186,6 +187,7 @@ Folders are named for what they hold. Older documents, logs and saved configs us
 | wc34mr3_*, wc34r3_* | `wheel_limit_chain/stages/<network>/round3_first_wheel_limit_clip34/` |
 | wc34mr40_*, wc34r40_* | `wheel_limit_chain/stages/<network>/round4_wheel_clip33/` |
 | wc34mr41_*, wc34r41_*, r41 | `wheel_limit_chain/stages/<network>/round4_1_self_collision_x1p5/` (version 7) |
+| wc34an_* (Stride A-D), wc34r42_* (Stride F, G and the gallops), r42s, r42c | `wheel_limit_chain/stages/<network>/round4_2_limit_stepped_45_40_35/` (version 8; r42c = `policy/alternatives/round4_2_gallops_part_trained`) |
 | **Other** | |
 | F2 router | the outer policy: slow net + Stride v3, trained in `outer_policy_training/` |
 | outer_router | `outer_policy_training/` |

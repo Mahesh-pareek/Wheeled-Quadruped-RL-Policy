@@ -10,6 +10,7 @@ v6 / v5 parents (already in this repository)
   -> round4_wheel_clip33               gallop_3_to_6p5_ms, gallop_recovery_4p75_to_5p5_ms, stride_robust_above_7_ms, stride_sprint_above_7p5_ms
   -> round4_1_self_collision_x1p5      the same four, self-collision and clearance penalties x1.5
 slow_rolling_below_3_ms and slow_shove_recovery_below_3_ms stop at round 3.
+version 6 parents -> round4_2_limit_stepped_45_40_35 (Stride stages A-D, F, G; gallop stages A-C so far)
 ```
 
 ## Parents of round 3
@@ -55,6 +56,30 @@ The exact knobs are in the stage scripts: `code/gallop_training/scripts/chain/wh
   the policy tree beside it (`params/`, `repo/`), which are not here.
 - Some modules hold further options that are off unless their variable is set.
 
+## Round 4.2 (version 8): `stages/<network>/round4_2_limit_stepped_45_40_35/`
+
+`params/` (the exported stage), `history.yaml` (every stage with its run name, iterations, checkpoint, sha256 and exact
+config changes against `params/`), and one folder per stage with its checkpoint and `training_log.csv`.
+
+| stage | Stride networks | gallop networks |
+|---|---|---|
+| A | `A_limit45_clip43`: limit 45, from the version 6 parent, self-collision and clearance x1.5 | `A_limit45_clip43`: limit 45, from the version 5 / 6 parent |
+| B | `B_limit40_clip38` | `B_limit40_clip38_anchor_off`: the hold to the parent's actions is off |
+| C | `C_limit35_clip33` | `C_limit35_clip33_all_disturbances`: stairs, ledges, battery sag, low grip, heavy loads, IMU errors, shoves; part-trained |
+| D | `D_self_collision_x2_force_shoves` | still training |
+| E | (none: E is the gallops' settle stage) | still training |
+| F | `F_payload_delay_shoves_kicks`: 3001 iterations, progress x1.6, no anchor, action delay, rigid payload, shoves and side kicks | |
+| G | `G_settle`: exported (version 8) | |
+
+- **Wheel limit and clip:** each stage penalises wheel speed above a limit and clips the velocity targets 2 rad/s below it.
+- The part-trained gallops are used only by `policy/alternatives/round4_2_gallops_part_trained`. Stage H (a consolidation stage) is not in version 8.
+- **How the stages were run:** each network's stages one after another in one GPU job, from its rebuilt tree, 4096
+  environments for the gallops and 1024 for the Stride networks:
+  `ANNEAL=<A..D> bash scripts/wheelcap_anneal.sh <robust|sprint> 1024 cuda:0 <iterations>` and
+  `ANNEAL=<F|G> bash scripts/wheelcap_r42.sh <robust|sprint> 1024 cuda:0 <iterations>` (in `code/stride_training`),
+  `ANNEAL=<A|B|C> bash scripts/chain/wheelcap_r42.sh <gallop|gallop_lo> 4096 cuda:0 <iterations>` (in `code/gallop_training`).
+  The scripts know the stages by their letters.
+
 ## Names
 
 **Network files.** From version 7 the networks carry names that say what they drive:
@@ -76,7 +101,8 @@ Stride networks. `XTWC_*` variables set the wheel-speed limit ("wheel cap").
 
 **Run names** (recorded in `history.yaml` and the training logs, unchanged): `wc34mr3_*` and `wc34r3_*` are round 3
 (`round3_first_wheel_limit_clip34`), `wc34mr40_*` and `wc34r40_*` round 4 (`round4_wheel_clip33`), `wc34mr41_*` and
-`wc34r41_*` round 4.1 (`round4_1_self_collision_x1p5`). "wc34" is a historical label; the limit is 35 rad/s.
+`wc34r41_*` round 4.1 (`round4_1_self_collision_x1p5`). `wc34an_*` (Stride stages A-D) and `wc34r42_*` are round 4.2 (`round4_2_limit_stepped_45_40_35`); `r42s` was this version's build and
+`r42c` the alternative (`policy/alternatives/round4_2_gallops_part_trained`). "wc34" is a historical label; the limit is 35 rad/s.
 
 ## Checkpoints (sha256)
 
