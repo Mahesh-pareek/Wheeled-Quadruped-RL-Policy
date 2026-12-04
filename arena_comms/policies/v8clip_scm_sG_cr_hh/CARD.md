@@ -1,0 +1,1 @@
+# v8clip_scm_sG_cr_hh: v8clip_scm_sG_cr (clip V8 + slow-command cap 2.6 + sG behind pc-a's remap) with HeadHold kept up to 7.25 m/s (head_hold.hi_v 7.25, as PR 52) instead of 4.0. Kit with the final wheel-clip fix. Gate drift (seed 42): mean |side@100m| 8.3 -> 6.9 m, worst 16 -> 14 m, no falls.
