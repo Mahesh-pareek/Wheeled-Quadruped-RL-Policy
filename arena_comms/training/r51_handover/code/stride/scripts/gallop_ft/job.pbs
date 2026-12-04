@@ -1,0 +1,25 @@
+#!/bin/bash
+#PBS -S /bin/bash
+#PBS -l select=1:ncpus=16:ngpus=1
+# 30 Nov: fine-tune PR #40's robust gallop (stride_robust model_599) with knee-speed and braking-pitch penalties.
+# qsub -v ITER, XT_BUNDLE, SMOKE (0|1)
+set -uo pipefail
+module load Apptainer/1.4.5 2>/dev/null || true
+echo "[job] $(hostname) $(date -Is) gallop-ft smoke=${SMOKE:-0}"
+cd "$ITER"
+# PR #40 RB_gal_warm knobs (STAGE.md), unchanged:
+export STRIDE_DECIMATION=8 STRIDE_HEADING_TAU=20 STRIDE_LR=0.0001 STRIDE_NOMINAL_FRACTION=0.65 STRIDE_PROGRESS=3.0 \
+  STRIDE_SIM_DT=0.0025 STRIDE_SURFACES=mixed STRIDE_SYMMETRY=0.1 STRIDE_TRAIN_DELAY=8 STRIDE_YAW_RATE=1 STRIDE_ANCHOR=0.02 \
+  STRIDE_SAVE_INTERVAL=50 STRIDE_SPEED_CAP=8.5 GATE_HIPBAND_DEG=20 GATE_HEADING_VMIN=6 GATE_W_HIPBAND=-1.0 \
+  GATE_W_HEADING_HI=-40 GATE_W_HFLOOR=-2.0 STRIDE_PROFILE=fast GATE_VY_SCALE=1.0:7.0:0.1
+# ours: every world on the measured motor; knee/hip speed margin, torque near limit, nose-down while braking/accelerating
+export STRIDE_BENCH_MOTOR=1 STRIDE_W_SPEED_MARGIN=-2.0 STRIDE_W_TRQ90=-1.0 STRIDE_W_NOSE_DOWN=-3.0 STRIDE_W_NOSE_RATE=-0.5
+ENVS=2048; ITERS=800; NAME=gallop_ft
+if [ "${SMOKE:-0}" = 1 ]; then ENVS=256; ITERS=4; NAME=smoke_gallop_ft; export STRIDE_SAVE_INTERVAL=2; fi
+echo "[job] warm warm/pr40_robust_model_599.pt sha256 $(sha256sum warm/pr40_robust_model_599.pt | cut -c1-16)"
+for v in $(compgen -e | grep -E '^(STRIDE_|GATE_)'); do export "APPTAINERENV_$v=${!v}"; done
+env | grep -E '^(STRIDE_|GATE_)' | sort
+scripts/gallop_ft/run.sh python -u scripts/stride_control/train.py --task xTerra-StrideControl-Dhav1w-v1 \
+  --warm_start warm/pr40_robust_model_599.pt --num_envs "$ENVS" --max_iterations "$ITERS" --run_name "$NAME" \
+  --sim_dt 0.0025 --decimation 8 --headless --logger tensorboard
+rc=$?; echo "[job] $(date -Is) exit $rc"; exit $rc

@@ -1,0 +1,31 @@
+#!/bin/bash
+#PBS -S /bin/bash
+#PBS -l select=1:ncpus=16:ngpus=1
+# Round 5.1 (hand-over training) of one r41 net, in its own copy of the r41 code tree.
+#   qsub -v ITER,SRC,XT_BUNDLE,NET,MODE (time|full),ITERS
+#   ITER = this iteration folder; SRC = wheelcap34_v1_2143_03dec (r41's code and checkpoints, read only)
+#   MODE=time: real env count, ITERS iterations, run name *_time (the full run never resumes from it)
+set -uo pipefail
+module load Apptainer/1.4.5 2>/dev/null || true
+case "$NET" in gallop|gallop_lo) TREE=gallop; E=4096 ;; robust|sprint) TREE=stride; E=1024 ;; *) echo "unknown NET $NET"; exit 1 ;; esac
+echo "[job] $(hostname) $(date -Is) r51 net=$NET tree=$TREE mode=$MODE envs=$E iters=$ITERS"
+T="$ITER/trees/$NET"
+mkdir -p "$T"
+for d in "$SRC/trees/$TREE"/*; do b=$(basename "$d"); case "$b" in logs|run) ;; *) cp -r -n "$d" "$T"/ ;; esac; done
+mkdir -p "$T/warm_r51" "$T/handover_nets"
+cp "$ITER/handover/handover.py" "$T/iterations/handover.py"
+cp "$ITER/handover/sitecustomize.py" "$T/sitecustomize.py"
+cp "$ITER"/handover_nets/*.pt "$T/handover_nets/"
+case "$NET" in
+  gallop|gallop_lo) cp -n "$SRC/trees/gallop/logs/chain/wc34mr41_gallop_$NET/it17_a.pt" "$T/warm_r51/r41_$NET.pt"
+                    cp "$ITER/scripts/r51_gallop.sh" "$T/scripts/r51.sh" ;;
+  robust) cp -n "$SRC/trees/stride/logs/him_rsl_rl/mjlab/stride_control/2026-12-04_07-29-04_wc34r41_robust/model_600.pt" "$T/warm_r51/r41_robust.pt"
+          cp "$ITER/scripts/r51_stride.sh" "$T/scripts/r51.sh" ;;
+  sprint) cp -n "$SRC/trees/stride/logs/him_rsl_rl/mjlab/stride_control/2026-12-04_07-58-31_wc34r41_sprint/model_800.pt" "$T/warm_r51/r41_sprint.pt"
+          cp "$ITER/scripts/r51_stride.sh" "$T/scripts/r51.sh" ;;
+esac
+sha256sum "$T/warm_r51/r41_$NET.pt" "$T/iterations/handover.py" | cut -c1-16,65-
+if [ "$MODE" = time ]; then export APPTAINERENV_CHAIN_TAG="r51_${NET}_time" APPTAINERENV_RUN="r51_${NET}_time"; fi
+export DHAV_REPO="$T"; cd "$T"
+bash "$ITER/scripts/run.sh" bash scripts/r51.sh "$NET" "$E" cuda:0 "$ITERS"; rc=$?
+echo "[job] $(date -Is) exit $rc"; exit $rc
