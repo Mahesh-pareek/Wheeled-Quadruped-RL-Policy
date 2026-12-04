@@ -1,0 +1,1 @@
+# g4A_598_alone: pc-b capped gallop retrain g4A at 598 it (light recipe, clip 34), exported alone (make_submission + hip clamp 25 + euler_gallop), deploy wheel limits +-34. Diagnostic for the train-vs-eval speed gap.
