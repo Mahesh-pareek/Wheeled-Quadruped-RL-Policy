@@ -109,7 +109,12 @@ class Handover:
 
     @staticmethod
     def _policy(obs):
-        return obs["policy"] if "policy" in obs.keys() else obs
+        keys = list(obs.keys()) if hasattr(obs, "keys") else []
+        for k in ("actor", "policy"):  # the wheelcap trees name the actor's group "actor"
+            if k in keys:
+                return obs[k]
+        assert not keys, f"[handover] no actor/policy group in obs {keys}"
+        return obs
 
     def _sample(self, ids):
         if ids.numel() == 0:
