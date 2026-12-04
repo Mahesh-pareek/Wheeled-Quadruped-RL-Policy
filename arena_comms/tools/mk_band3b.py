@@ -50,4 +50,11 @@ class Band3(nn.Module):
         return xa * wa + xb * wb + xc * wc
 
 m = torch.jit.script(Band3(*(torch.jit.load(p, map_location="cpu") for p in (A, B, C))))
-m.save(OUT); print("ok", tuple(m(torch.zeros(1, 360)).shape))
+m.save(OUT + ".dbg")
+import os, zipfile   # strip TorchScript debug info (it records local file paths) before sharing
+with zipfile.ZipFile(OUT + ".dbg") as zi, zipfile.ZipFile(OUT, "w", zipfile.ZIP_STORED) as zo:
+    for info in zi.infolist():
+        if not info.filename.endswith(".debug_pkl"):
+            zo.writestr(info, zi.read(info.filename), compress_type=zipfile.ZIP_STORED)
+os.remove(OUT + ".dbg")
+m2 = torch.jit.load(OUT); print("ok", tuple(m2(torch.zeros(1, 360)).shape))
