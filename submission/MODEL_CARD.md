@@ -1,3 +1,67 @@
+# Model card: speed bands v8, round 4.2 interim (`final.pt`)
+
+Version 7 (round 4.1) with the two Stride networks replaced by their round 4.2 versions. The tree, the gallop networks,
+the slow networks and `deploy.yaml` are version 7's. Everything not listed here is as in the version 7 section below.
+
+## Changes from version 7
+
+| net in `policy/nets` | now | training |
+|---|---|---|
+| `stride_robust_above_7_ms.pt`, `stride_sprint_above_7p5_ms.pt` | round 4.2, stage `G_settle` | `wheel_limit_chain/stages/stride_*/round4_2_limit_stepped_45_40_35` |
+| `gallop_3_to_6p5_ms.pt`, `gallop_recovery_4p75_to_5p5_ms.pt` | round 4.1 (unchanged) | |
+| `slow_rolling_below_3_ms.pt`, `slow_shove_recovery_below_3_ms.pt` | round 3 (unchanged) | |
+
+Round 4.2 for the Stride nets, from the original v6 parents, with the wheel limit lowered in steps:
+
+| stage | wheel limit / target clip (rad/s) | iterations | added |
+|---|---|---|---|
+| A | 45 / 43 | 501 | round 4 knobs, self-collision and clearance penalties x1.5 |
+| B | 40 / 38 | 501 | |
+| C | 35 / 33 | 801 | |
+| D | 35 / 33 | 501 | self-collision penalties x2, force shoves 150-300 N |
+| F | 35 / 33 | 3001 | penalties x1.5, progress reward x1.6, no anchor, 8-step action delay, rigid payload, force shoves 150-300 N and side kicks |
+| G | 35 / 33 | 801 | settle, self-collision penalties x2 |
+
+Scripts: `wheel_limit_chain/code/stride_training/scripts/wheelcap_anneal.sh` (A-D) and `wheelcap_r42.sh` (F, G); how they were run, and
+why there is no Stride stage E, in `wheel_limit_chain/README.md`. Limits are 45 / 40 / 35 rad/s with the target clip 2 rad/s
+below (43 / 38 / 33). Stage H nets are not in version 8.
+
+## Alternative: `policy/alternatives/round4_2_gallops_part_trained/`
+
+The same build with **part-trained** round 4.2 gallop networks: stage `C_limit35_clip33_all_disturbances` at iteration 800 (`gallop_3_to_6p5_ms`) and 700 (`gallop_recovery_4p75_to_5p5_ms`) of 2001.
+`python -I policy/build.py <out> --net gallop_3_to_6p5_ms=policy/alternatives/round4_2_gallops_part_trained/nets/gallop_3_to_6p5_ms.pt --net gallop_recovery_4p75_to_5p5_ms=policy/alternatives/round4_2_gallops_part_trained/nets/gallop_recovery_4p75_to_5p5_ms.pt --check policy/alternatives/round4_2_gallops_part_trained/final.pt` prints 0.
+Its gallop stages A-C (A: limit 45, B: 40, C: 35 with stairs, ledges, battery sag, low grip, heavy loads, IMU errors and
+100-200 N shoves; from the original v5/v6 gallop parents) are in `wheel_limit_chain/stages/gallop*/round4_2_limit_stepped_45_40_35` and
+`wheel_limit_chain/code/gallop_training/scripts/chain/wheelcap_r42.sh`.
+
+## Results
+
+Simulation only. 21-scenario back-test, 84 runs per floor (realistic and hard sensing x seeds 42 and 7), mirrored braking.
+
+| plain floor | round 3.2 | version 7 (round 4.1) | **this build** | part-trained gallops (alternative) |
+|---|---|---|---|---|
+| safe runs | 79 / 84 | 76 / 84 | **84 / 84** | 84 / 84 |
+| falls | 1 | 1 | **0** | 0 |
+| full-command flat dash, mean speed | **7.03 m/s** | 6.71 m/s | 5.62 m/s | 5.59 m/s |
+| 10 cm curb at a 5 m/s command | | 2.50 m/s | 2.50 m/s | 2.20 m/s |
+
+On the gate floor both round 4.2 builds were also 84 / 84 (round 4.1: 79).
+
+## Known limitations
+
+- **Slower than version 7** at full command: the round 4.2 Stride nets traded speed for safety.
+- **The 4-6.5 m/s stall is not fixed:** it settles near 2.5-3 m/s there, as version 7 does.
+- The full 11,799-case protocol was not run on this build. Raspberry Pi latency was not measured.
+- Built, like version 7, on version 6 at `727794e`, without the later version 6 commits.
+
+## Checksums
+
+- `submission/final.pt`: `b1110f487786603cc16ab63ee0036fe737cf6986ea43c6c7a22c7e124b594b6f`
+- `policy/alternatives/round4_2_gallops_part_trained/final.pt`: `54de67b53db05e086d98c2c6ecfe97124ebf6922d565934e787f6430f8598540`
+- `submission/final_weights.pt` (round 4.1 gallop, unchanged): `006baf6f84f17357998dc589c8616a5c38338251c69542015af16d60e5bdc1b7`
+
+---
+
 # Model card: speed bands v7, wheel speed under load limited (`final.pt`)
 
 Speed bands v6 with the same tree and network shapes, with six of its networks fine-tuned so that the wheels stay at or

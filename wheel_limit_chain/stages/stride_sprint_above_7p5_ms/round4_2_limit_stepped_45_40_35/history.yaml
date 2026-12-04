@@ -1,0 +1,446 @@
+# stride_sprint_above_7p5_ms/round4_2_limit_stepped_45_40_35: configs of every stage. Base files (the exported one, "G_settle"), paths relative to the stages folder:
+#   agent.yaml: stride_sprint_above_7p5_ms/round4_2_limit_stepped_45_40_35/params/agent.yaml
+#   deploy.yaml: stride_sprint_above_7p5_ms/round4_2_limit_stepped_45_40_35/params/deploy.yaml
+#   env.yaml: stride_sprint_above_7p5_ms/round4_2_limit_stepped_45_40_35/params/env.yaml
+# For every entry, each file is the base or the base with "diff" applied (unified diff, no context); sha256 is of the result.
+# Rebuild any entry: python wheel_limit_chain/restore_params.py <this file> <entry> <out_dir>
+base:
+  agent.yaml: stride_sprint_above_7p5_ms/round4_2_limit_stepped_45_40_35/params/agent.yaml
+  deploy.yaml: stride_sprint_above_7p5_ms/round4_2_limit_stepped_45_40_35/params/deploy.yaml
+  env.yaml: stride_sprint_above_7p5_ms/round4_2_limit_stepped_45_40_35/params/env.yaml
+entries:
+  - name: A_limit45_clip43
+    note: "limit 45 / clip 43, from the v6 parent, self-collision and clearance x1.5"
+    run_name: wc34an_sprint_A
+    max_iterations: 501
+    checkpoint: stride_sprint_above_7p5_ms/round4_2_limit_stepped_45_40_35/A_limit45_clip43/model_500.pt
+    checkpoint_sha256: 44217cdad524ba92493d91a892120caaecc246b83d496a8f3bb5e109565edc48
+    training_log: stride_sprint_above_7p5_ms/round4_2_limit_stepped_45_40_35/A_limit45_clip43/training_log.csv (795 rows)
+    files:
+      agent.yaml:
+        sha256: 1627aa3ef1e87d59a1ca5528cd86874ec7d833dfe5de7cf4767c28f9895b922c
+        diff: |
+          --- base
+          +++ this
+          @@ -3 +3 @@
+          -max_iterations: 801
+          +max_iterations: 501
+          @@ -11 +11 @@
+          -run_name: wc34r42_sprint_G
+          +run_name: wc34an_sprint_A
+      deploy.yaml:
+        sha256: ca2eee7df58632e8b55ec8ff2b65f7caac0145a124fa2447e6cf02955f94b035
+        diff: |
+          --- base
+          +++ this
+          @@ -57,2 +57,2 @@
+          -      - -33.0
+          -      - 33.0
+          +      - -43.0
+          +      - 43.0
+          @@ -79,2 +79,2 @@
+          -      - -33.0
+          -      - 33.0
+          +      - -43.0
+          +      - 43.0
+          @@ -101,2 +101,2 @@
+          -      - -33.0
+          -      - 33.0
+          +      - -43.0
+          +      - 43.0
+          @@ -123,2 +123,2 @@
+          -      - -33.0
+          -      - 33.0
+          +      - -43.0
+          +      - 43.0
+      env.yaml:
+        sha256: 5dd43b95a471831bf8b4f11968a62f8f7d9b1d2c1f248e9f83c906aee1b2404d
+        diff: |
+          --- base
+          +++ this
+          @@ -227,2 +227,2 @@
+          -          delay_min_lag: 0
+          -          delay_max_lag: 8
+          +          delay_min_lag: 1
+          +          delay_max_lag: 4
+          @@ -247,2 +247,2 @@
+          -          delay_min_lag: 0
+          -          delay_max_lag: 8
+          +          delay_min_lag: 1
+          +          delay_max_lag: 4
+          @@ -268 +268 @@
+          -          delay_max_lag: 8
+          +          delay_max_lag: 0
+          @@ -1135,2 +1135,2 @@
+          -      - -33.0
+          -      - 33.0
+          +      - -43.0
+          +      - 43.0
+          @@ -1166,2 +1166,2 @@
+          -      - -33.0
+          -      - 33.0
+          +      - -43.0
+          +      - 43.0
+          @@ -1197,2 +1197,2 @@
+          -      - -33.0
+          -      - 33.0
+          +      - -43.0
+          +      - 43.0
+          @@ -1228,2 +1228,2 @@
+          -      - -33.0
+          -      - 33.0
+          +      - -43.0
+          +      - 43.0
+          @@ -1329,7 +1329,12 @@
+          -    func: !!python/name:iterations.stride_control.shove.ramped_push ''
+          -    params:
+          -      ramp_iters: 600.0
+          -      final:
+          -        x: 0.6
+          -        y: 1.2
+          -        yaw: 1.0
+          +    func: !!python/name:mjlab.envs.mdp.events.push_by_setting_velocity ''
+          +    params:
+          +      velocity_range:
+          +        x: !!python/tuple
+          +        - -0.4
+          +        - 0.4
+          +        y: !!python/tuple
+          +        - -0.6
+          +        - 0.6
+          +        yaw: !!python/tuple
+          +        - -0.25
+          +        - 0.25
+          @@ -1338 +1342,0 @@
+          -    - 4.0
+          @@ -1339,0 +1344 @@
+          +    - 14.0
+          @@ -1475,7 +1479,0 @@
+          -    interval_range_s: null
+          -    is_global_time: false
+          -    min_step_count_between_reset: 0
+          -  force_shove:
+          -    func: !!python/name:iterations.stride_control.shove.force_shove ''
+          -    params: {}
+          -    mode: step
+          @@ -2036 +2034 @@
+          -    weight: 16.0
+          +    weight: 10.0
+          @@ -2058 +2056 @@
+          -    weight: -500.0
+          +    weight: -375.0
+          @@ -2121 +2119 @@
+          -    weight: -400.0
+          +    weight: -300.0
+  - name: B_limit40_clip38
+    note: "limit 40 / clip 38"
+    run_name: wc34an_sprint_B
+    max_iterations: 501
+    checkpoint: stride_sprint_above_7p5_ms/round4_2_limit_stepped_45_40_35/B_limit40_clip38/model_500.pt
+    checkpoint_sha256: 42ec30d2d0fe068a5b9db190f324879787706742a5154f7355b001a3df35e288
+    training_log: stride_sprint_above_7p5_ms/round4_2_limit_stepped_45_40_35/B_limit40_clip38/training_log.csv (788 rows)
+    files:
+      agent.yaml:
+        sha256: d9c40ef3ab04ac9128fd7572f063111f52d4cb8f8e23a4d5daf441df8e763f77
+        diff: |
+          --- base
+          +++ this
+          @@ -3 +3 @@
+          -max_iterations: 801
+          +max_iterations: 501
+          @@ -11 +11 @@
+          -run_name: wc34r42_sprint_G
+          +run_name: wc34an_sprint_B
+      deploy.yaml:
+        sha256: 676174650e6e65d1ef2821f9ea8cbdef421c832d8bd1d12c743e4b5db3802ca7
+        diff: |
+          --- base
+          +++ this
+          @@ -57,2 +57,2 @@
+          -      - -33.0
+          -      - 33.0
+          +      - -38.0
+          +      - 38.0
+          @@ -79,2 +79,2 @@
+          -      - -33.0
+          -      - 33.0
+          +      - -38.0
+          +      - 38.0
+          @@ -101,2 +101,2 @@
+          -      - -33.0
+          -      - 33.0
+          +      - -38.0
+          +      - 38.0
+          @@ -123,2 +123,2 @@
+          -      - -33.0
+          -      - 33.0
+          +      - -38.0
+          +      - 38.0
+      env.yaml:
+        sha256: b3184bbf8c85541681a10ec1a4cc1e7e81b79f24b5458dd3816db3e15dc51ece
+        diff: |
+          --- base
+          +++ this
+          @@ -227,2 +227,2 @@
+          -          delay_min_lag: 0
+          -          delay_max_lag: 8
+          +          delay_min_lag: 1
+          +          delay_max_lag: 4
+          @@ -247,2 +247,2 @@
+          -          delay_min_lag: 0
+          -          delay_max_lag: 8
+          +          delay_min_lag: 1
+          +          delay_max_lag: 4
+          @@ -268 +268 @@
+          -          delay_max_lag: 8
+          +          delay_max_lag: 0
+          @@ -1135,2 +1135,2 @@
+          -      - -33.0
+          -      - 33.0
+          +      - -38.0
+          +      - 38.0
+          @@ -1166,2 +1166,2 @@
+          -      - -33.0
+          -      - 33.0
+          +      - -38.0
+          +      - 38.0
+          @@ -1197,2 +1197,2 @@
+          -      - -33.0
+          -      - 33.0
+          +      - -38.0
+          +      - 38.0
+          @@ -1228,2 +1228,2 @@
+          -      - -33.0
+          -      - 33.0
+          +      - -38.0
+          +      - 38.0
+          @@ -1329,7 +1329,12 @@
+          -    func: !!python/name:iterations.stride_control.shove.ramped_push ''
+          -    params:
+          -      ramp_iters: 600.0
+          -      final:
+          -        x: 0.6
+          -        y: 1.2
+          -        yaw: 1.0
+          +    func: !!python/name:mjlab.envs.mdp.events.push_by_setting_velocity ''
+          +    params:
+          +      velocity_range:
+          +        x: !!python/tuple
+          +        - -0.4
+          +        - 0.4
+          +        y: !!python/tuple
+          +        - -0.6
+          +        - 0.6
+          +        yaw: !!python/tuple
+          +        - -0.25
+          +        - 0.25
+          @@ -1338 +1342,0 @@
+          -    - 4.0
+          @@ -1339,0 +1344 @@
+          +    - 14.0
+          @@ -1475,7 +1479,0 @@
+          -    interval_range_s: null
+          -    is_global_time: false
+          -    min_step_count_between_reset: 0
+          -  force_shove:
+          -    func: !!python/name:iterations.stride_control.shove.force_shove ''
+          -    params: {}
+          -    mode: step
+          @@ -2036 +2034 @@
+          -    weight: 16.0
+          +    weight: 10.0
+          @@ -2058 +2056 @@
+          -    weight: -500.0
+          +    weight: -375.0
+          @@ -2121 +2119 @@
+          -    weight: -400.0
+          +    weight: -300.0
+  - name: C_limit35_clip33
+    note: "limit 35 / clip 33"
+    run_name: wc34an_sprint_C
+    max_iterations: 801
+    checkpoint: stride_sprint_above_7p5_ms/round4_2_limit_stepped_45_40_35/C_limit35_clip33/model_800.pt
+    checkpoint_sha256: 158d96bbb94d239cccd4ba1ece3f7c53d90a9708c57f201c94088659dac0c3c8
+    training_log: stride_sprint_above_7p5_ms/round4_2_limit_stepped_45_40_35/C_limit35_clip33/training_log.csv (1255 rows)
+    files:
+      agent.yaml:
+        sha256: edc9965bf43978d356d235ff1eafc8dab28ccd310ac3df440446797ef5370fbc
+        diff: |
+          --- base
+          +++ this
+          @@ -11 +11 @@
+          -run_name: wc34r42_sprint_G
+          +run_name: wc34an_sprint_C
+      deploy.yaml:
+        sha256: 970c9c06079640edcec8e5280a95c9504c37e5bc04ae9203892dd9709f903ca0
+      env.yaml:
+        sha256: 40311555d031f7b1c675bd1b2f017385fc02b6e1318f4985df4bbc0ee1b27779
+        diff: |
+          --- base
+          +++ this
+          @@ -227,2 +227,2 @@
+          -          delay_min_lag: 0
+          -          delay_max_lag: 8
+          +          delay_min_lag: 1
+          +          delay_max_lag: 4
+          @@ -247,2 +247,2 @@
+          -          delay_min_lag: 0
+          -          delay_max_lag: 8
+          +          delay_min_lag: 1
+          +          delay_max_lag: 4
+          @@ -268 +268 @@
+          -          delay_max_lag: 8
+          +          delay_max_lag: 0
+          @@ -1329,7 +1329,12 @@
+          -    func: !!python/name:iterations.stride_control.shove.ramped_push ''
+          -    params:
+          -      ramp_iters: 600.0
+          -      final:
+          -        x: 0.6
+          -        y: 1.2
+          -        yaw: 1.0
+          +    func: !!python/name:mjlab.envs.mdp.events.push_by_setting_velocity ''
+          +    params:
+          +      velocity_range:
+          +        x: !!python/tuple
+          +        - -0.4
+          +        - 0.4
+          +        y: !!python/tuple
+          +        - -0.6
+          +        - 0.6
+          +        yaw: !!python/tuple
+          +        - -0.25
+          +        - 0.25
+          @@ -1338 +1342,0 @@
+          -    - 4.0
+          @@ -1339,0 +1344 @@
+          +    - 14.0
+          @@ -1475,7 +1479,0 @@
+          -    interval_range_s: null
+          -    is_global_time: false
+          -    min_step_count_between_reset: 0
+          -  force_shove:
+          -    func: !!python/name:iterations.stride_control.shove.force_shove ''
+          -    params: {}
+          -    mode: step
+          @@ -2036 +2034 @@
+          -    weight: 16.0
+          +    weight: 10.0
+          @@ -2058 +2056 @@
+          -    weight: -500.0
+          +    weight: -375.0
+          @@ -2121 +2119 @@
+          -    weight: -400.0
+          +    weight: -300.0
+  - name: D_self_collision_x2_force_shoves
+    note: "self-collision x2, force shoves 150-300 N"
+    run_name: wc34an_sprint_D
+    max_iterations: 501
+    checkpoint: stride_sprint_above_7p5_ms/round4_2_limit_stepped_45_40_35/D_self_collision_x2_force_shoves/model_500.pt
+    checkpoint_sha256: 99b97f43216bf2254259b1868db7bf84491691b1647a09c1cce93a873be0b868
+    training_log: stride_sprint_above_7p5_ms/round4_2_limit_stepped_45_40_35/D_self_collision_x2_force_shoves/training_log.csv (811 rows)
+    files:
+      agent.yaml:
+        sha256: 124e46a917b07062bcaca355121c9c06b63e80acc2c4856c5969777eacb6c47e
+        diff: |
+          --- base
+          +++ this
+          @@ -3 +3 @@
+          -max_iterations: 801
+          +max_iterations: 501
+          @@ -11 +11 @@
+          -run_name: wc34r42_sprint_G
+          +run_name: wc34an_sprint_D
+      deploy.yaml:
+        sha256: 970c9c06079640edcec8e5280a95c9504c37e5bc04ae9203892dd9709f903ca0
+      env.yaml:
+        sha256: 91504b6a9f9ce05fa9df93c9f99b362fffe351a670567ac48322e4ca26556367
+        diff: |
+          --- base
+          +++ this
+          @@ -227,2 +227,2 @@
+          -          delay_min_lag: 0
+          -          delay_max_lag: 8
+          +          delay_min_lag: 1
+          +          delay_max_lag: 4
+          @@ -247,2 +247,2 @@
+          -          delay_min_lag: 0
+          -          delay_max_lag: 8
+          +          delay_min_lag: 1
+          +          delay_max_lag: 4
+          @@ -268 +268 @@
+          -          delay_max_lag: 8
+          +          delay_max_lag: 0
+          @@ -1329,7 +1329,12 @@
+          -    func: !!python/name:iterations.stride_control.shove.ramped_push ''
+          -    params:
+          -      ramp_iters: 600.0
+          -      final:
+          -        x: 0.6
+          -        y: 1.2
+          -        yaw: 1.0
+          +    func: !!python/name:mjlab.envs.mdp.events.push_by_setting_velocity ''
+          +    params:
+          +      velocity_range:
+          +        x: !!python/tuple
+          +        - -0.4
+          +        - 0.4
+          +        y: !!python/tuple
+          +        - -0.6
+          +        - 0.6
+          +        yaw: !!python/tuple
+          +        - -0.25
+          +        - 0.25
+          @@ -1338 +1342,0 @@
+          -    - 4.0
+          @@ -1339,0 +1344 @@
+          +    - 14.0
+          @@ -2036 +2041 @@
+          -    weight: 16.0
+          +    weight: 10.0
+  - name: F_payload_delay_shoves_kicks
+    note: "progress x1.6, no anchor, action delay, rigid payload, shoves and side kicks"
+    run_name: wc34r42_sprint_F
+    max_iterations: 3001
+    checkpoint: stride_sprint_above_7p5_ms/round4_2_limit_stepped_45_40_35/F_payload_delay_shoves_kicks/model_3000.pt
+    checkpoint_sha256: 278e04d8fdcf1b7857a7aa7a2a4d1a0843c56c4d03ddad3db354d9ce7bab06e3
+    training_log: stride_sprint_above_7p5_ms/round4_2_limit_stepped_45_40_35/F_payload_delay_shoves_kicks/training_log.csv (4906 rows)
+    files:
+      agent.yaml:
+        sha256: a11fb90fa2c85165e656c13efeba886f5b6604692e28782b18304b75eb4e1427
+        diff: |
+          --- base
+          +++ this
+          @@ -3 +3 @@
+          -max_iterations: 801
+          +max_iterations: 3001
+          @@ -11 +11 @@
+          -run_name: wc34r42_sprint_G
+          +run_name: wc34r42_sprint_F
+      deploy.yaml:
+        sha256: 970c9c06079640edcec8e5280a95c9504c37e5bc04ae9203892dd9709f903ca0
+      env.yaml:
+        sha256: 5fbb064091c8c2b7652651dcec1c75810060dab52d1d5abb609b9c154de32042
+        diff: |
+          --- base
+          +++ this
+          @@ -2058 +2058 @@
+          -    weight: -500.0
+          +    weight: -375.0
+          @@ -2121 +2121 @@
+          -    weight: -400.0
+          +    weight: -300.0
+  - name: G_settle
+    note: "settle, self-collision x2"
+    run_name: wc34r42_sprint_G
+    max_iterations: 801
+    checkpoint: stride_sprint_above_7p5_ms/round4_2_limit_stepped_45_40_35/G_settle/model_800.pt
+    checkpoint_sha256: ef37b08784b15a7c0abfa3b441266b2c4de54ecc549d1f6ac46c020e7b948e40
+    training_log: stride_sprint_above_7p5_ms/round4_2_limit_stepped_45_40_35/G_settle/training_log.csv (1287 rows)
+    files:
+      agent.yaml:
+        sha256: 540b705790409ee7c0fca27fb5b7fdc76d80a080ec4c2e5054bcecf6f539bae0
+      deploy.yaml:
+        sha256: 970c9c06079640edcec8e5280a95c9504c37e5bc04ae9203892dd9709f903ca0
+      env.yaml:
+        sha256: b7b6fdd1cc5a6c25de4ad9f5116e15c11518620d51eed77bbbd5afe96b3bd75a

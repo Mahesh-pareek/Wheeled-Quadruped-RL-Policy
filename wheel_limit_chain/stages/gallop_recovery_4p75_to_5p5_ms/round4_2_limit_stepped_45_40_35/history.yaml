@@ -1,0 +1,435 @@
+# gallop_recovery_4p75_to_5p5_ms/round4_2_limit_stepped_45_40_35: configs of every stage. Base files (the exported one, "C_limit35_clip33_all_disturbances"), paths relative to the stages folder:
+#   agent.yaml: gallop_recovery_4p75_to_5p5_ms/round4_2_limit_stepped_45_40_35/params/agent.yaml
+#   deploy.yaml: common/deploy_gallop_3_to_6p5_ms_round4_2_limit_stepped_45_40_35.yaml
+#   env.yaml: gallop_recovery_4p75_to_5p5_ms/round4_2_limit_stepped_45_40_35/params/env.yaml
+# For every entry, each file is the base or the base with "diff" applied (unified diff, no context); sha256 is of the result.
+# Rebuild any entry: python wheel_limit_chain/restore_params.py <this file> <entry> <out_dir>
+base:
+  agent.yaml: gallop_recovery_4p75_to_5p5_ms/round4_2_limit_stepped_45_40_35/params/agent.yaml
+  deploy.yaml: common/deploy_gallop_3_to_6p5_ms_round4_2_limit_stepped_45_40_35.yaml
+  env.yaml: gallop_recovery_4p75_to_5p5_ms/round4_2_limit_stepped_45_40_35/params/env.yaml
+entries:
+  - name: A_limit45_clip43
+    note: "limit 45 / clip 43, from the v5/v6 parent"
+    run_name: wc34r42_gallop_lo_A_it17_a
+    max_iterations: 1001
+    checkpoint: gallop_recovery_4p75_to_5p5_ms/round4_2_limit_stepped_45_40_35/A_limit45_clip43/model_1000.pt
+    checkpoint_sha256: aff4a965c2b86c024257c9eacbd71fb39e4ae5aeea0fd77fec5bd70e73514f2a
+    training_log: gallop_recovery_4p75_to_5p5_ms/round4_2_limit_stepped_45_40_35/A_limit45_clip43/training_log.csv (1761 rows)
+    files:
+      agent.yaml:
+        sha256: 860b367abaea1debf89180b54e336109bea308dae8982b31c94372b87f3df26b
+        diff: |
+          --- base
+          +++ this
+          @@ -3 +3 @@
+          -max_iterations: 2001
+          +max_iterations: 1001
+          @@ -11 +11 @@
+          -run_name: wc34r42_gallop_lo_C_it17_a
+          +run_name: wc34r42_gallop_lo_A_it17_a
+      deploy.yaml:
+        sha256: 08ad735a396bcffc4540605a44fc2095f96dcf39f6af1d99f3deff58ff7a3b2d
+        diff: |
+          --- base
+          +++ this
+          @@ -57,2 +57,2 @@
+          -      - -33.0
+          -      - 33.0
+          +      - -43.0
+          +      - 43.0
+          @@ -79,2 +79,2 @@
+          -      - -33.0
+          -      - 33.0
+          +      - -43.0
+          +      - 43.0
+          @@ -101,2 +101,2 @@
+          -      - -33.0
+          -      - 33.0
+          +      - -43.0
+          +      - 43.0
+          @@ -123,2 +123,2 @@
+          -      - -33.0
+          -      - 33.0
+          +      - -43.0
+          +      - 43.0
+      env.yaml:
+        sha256: 95cc32b57f33bb46b5be97de6f0ec6cda0ef428d67db71fae25260d7fe48012a
+        diff: |
+          --- base
+          +++ this
+          @@ -99 +99 @@
+          -          proportion: 0.2975
+          +          proportion: 0.35
+          @@ -105 +105 @@
+          -          proportion: 0.1275
+          +          proportion: 0.15
+          @@ -121 +121 @@
+          -          proportion: 0.1275
+          +          proportion: 0.15
+          @@ -137 +137 @@
+          -          proportion: 0.17
+          +          proportion: 0.2
+          @@ -158 +158 @@
+          -          proportion: 0.1275
+          +          proportion: 0.15
+          @@ -172,39 +171,0 @@
+          -        stairs_up:
+          -          proportion: 0.05
+          -          size: !!python/tuple
+          -          - 24.0
+          -          - 24.0
+          -          flat_patch_sampling: null
+          -          border_width: 1.0
+          -          step_height_range: !!python/tuple
+          -          - 0.02
+          -          - 0.1
+          -          step_width: 0.2
+          -          platform_width: 3.0
+          -          holes: false
+          -        stairs_down:
+          -          proportion: 0.05
+          -          size: !!python/tuple
+          -          - 24.0
+          -          - 24.0
+          -          flat_patch_sampling: null
+          -          border_width: 1.0
+          -          step_height_range: !!python/tuple
+          -          - 0.02
+          -          - 0.1
+          -          step_width: 0.2
+          -          platform_width: 3.0
+          -          holes: false
+          -        deck_drop:
+          -          proportion: 0.05
+          -          size: !!python/tuple
+          -          - 24.0
+          -          - 24.0
+          -          flat_patch_sampling: null
+          -          border_width: 1.0
+          -          step_height_range: !!python/tuple
+          -          - 0.05
+          -          - 0.3
+          -          step_width: 3.0
+          -          platform_width: 4.0
+          -          holes: false
+          @@ -626,46 +586,0 @@
+          -  - name: base_height_scan
+          -    frame:
+          -      type: body
+          -      name: base
+          -      entity: robot
+          -    pattern:
+          -      size: !!python/tuple
+          -      - 0.4
+          -      - 0.3
+          -      resolution: 0.1
+          -      direction: !!python/tuple
+          -      - 0.0
+          -      - 0.0
+          -      - -1.0
+          -    ray_alignment: yaw
+          -    max_distance: 5.0
+          -    exclude_parent_body: true
+          -    include_geom_groups: !!python/tuple
+          -    - 0
+          -    debug_vis: false
+          -    viz:
+          -      hit_color: !!python/tuple
+          -      - 0.0
+          -      - 1.0
+          -      - 0.0
+          -      - 0.8
+          -      miss_color: !!python/tuple
+          -      - 1.0
+          -      - 0.0
+          -      - 0.0
+          -      - 0.4
+          -      hit_sphere_color: !!python/tuple
+          -      - 0.0
+          -      - 1.0
+          -      - 1.0
+          -      - 1.0
+          -      hit_sphere_radius: 0.5
+          -      show_rays: false
+          -      show_normals: false
+          -      normal_color: !!python/tuple
+          -      - 1.0
+          -      - 1.0
+          -      - 0.0
+          -      - 1.0
+          -      normal_length: 5.0
+          -    reduction: mean
+          @@ -752 +667 @@
+          -        delay_max_lag: 2
+          +        delay_max_lag: 0
+          @@ -754 +669 @@
+          -        delay_hold_prob: 0.9
+          +        delay_hold_prob: 0.0
+          @@ -772 +687 @@
+          -        delay_max_lag: 2
+          +        delay_max_lag: 0
+          @@ -774 +689 @@
+          -        delay_hold_prob: 0.9
+          +        delay_hold_prob: 0.0
+          @@ -1312,2 +1227,2 @@
+          -      - -33.0
+          -      - 33.0
+          +      - -43.0
+          +      - 43.0
+          @@ -1343,2 +1258,2 @@
+          -      - -33.0
+          -      - 33.0
+          +      - -43.0
+          +      - 43.0
+          @@ -1374,2 +1289,2 @@
+          -      - -33.0
+          -      - 33.0
+          +      - -43.0
+          +      - 43.0
+          @@ -1405,2 +1320,2 @@
+          -      - -33.0
+          -      - 33.0
+          +      - -43.0
+          +      - 43.0
+          @@ -1667 +1582 @@
+          -      heavy_share: 0.25
+          +      heavy_share: 0.2
+          @@ -1697,2 +1612,2 @@
+          -      ggain: 0.02
+          -      pbias: 0.02
+          +      ggain: 0.0
+          +      pbias: 0.0
+          @@ -1853 +1768 @@
+          -    func: !!python/name:iterations.hard_conditions.motor_supply ''
+          +    func: !!python/name:iterations.it22_track.rewards.motor_strength ''
+          @@ -1857,3 +1771,0 @@
+          -      - 1.0
+          -      volt_range: !!python/tuple
+          -      - 0.9
+          @@ -1875 +1787 @@
+          -      share: 0.3
+          +      share: 0.25
+          @@ -1985,2 +1897 @@
+          -      height_sensor_name: base_height_scan
+          -      max_error: 0.3
+          +      height_sensor_name: null
+  - name: B_limit40_clip38_anchor_off
+    note: "limit 40 / clip 38, anchor off"
+    run_name: wc34r42_gallop_lo_B_it17_a
+    max_iterations: 1001
+    checkpoint: gallop_recovery_4p75_to_5p5_ms/round4_2_limit_stepped_45_40_35/B_limit40_clip38_anchor_off/model_1000.pt
+    checkpoint_sha256: 9cf5c81b539945967d61238a84a4a74329a49965592c93b7d1491e5aca42964f
+    training_log: gallop_recovery_4p75_to_5p5_ms/round4_2_limit_stepped_45_40_35/B_limit40_clip38_anchor_off/training_log.csv (1762 rows)
+    files:
+      agent.yaml:
+        sha256: a4d931c11a30d8ad22ad7e9fc1a79bac843d4d8cf54db41e2f41481df4ff9886
+        diff: |
+          --- base
+          +++ this
+          @@ -3 +3 @@
+          -max_iterations: 2001
+          +max_iterations: 1001
+          @@ -11 +11 @@
+          -run_name: wc34r42_gallop_lo_C_it17_a
+          +run_name: wc34r42_gallop_lo_B_it17_a
+      deploy.yaml:
+        sha256: ca64c94640fe7e53b08041f682565fd4d61c2982dd4a4a75260f6cfccbd1a7bb
+        diff: |
+          --- base
+          +++ this
+          @@ -57,2 +57,2 @@
+          -      - -33.0
+          -      - 33.0
+          +      - -38.0
+          +      - 38.0
+          @@ -79,2 +79,2 @@
+          -      - -33.0
+          -      - 33.0
+          +      - -38.0
+          +      - 38.0
+          @@ -101,2 +101,2 @@
+          -      - -33.0
+          -      - 33.0
+          +      - -38.0
+          +      - 38.0
+          @@ -123,2 +123,2 @@
+          -      - -33.0
+          -      - 33.0
+          +      - -38.0
+          +      - 38.0
+      env.yaml:
+        sha256: 4c7eb819adc43f2dcd4378fdebe96adddfda0a7e079398227be298fa4a0aa52b
+        diff: |
+          --- base
+          +++ this
+          @@ -99 +99 @@
+          -          proportion: 0.2975
+          +          proportion: 0.35
+          @@ -105 +105 @@
+          -          proportion: 0.1275
+          +          proportion: 0.15
+          @@ -121 +121 @@
+          -          proportion: 0.1275
+          +          proportion: 0.15
+          @@ -137 +137 @@
+          -          proportion: 0.17
+          +          proportion: 0.2
+          @@ -158 +158 @@
+          -          proportion: 0.1275
+          +          proportion: 0.15
+          @@ -172,39 +171,0 @@
+          -        stairs_up:
+          -          proportion: 0.05
+          -          size: !!python/tuple
+          -          - 24.0
+          -          - 24.0
+          -          flat_patch_sampling: null
+          -          border_width: 1.0
+          -          step_height_range: !!python/tuple
+          -          - 0.02
+          -          - 0.1
+          -          step_width: 0.2
+          -          platform_width: 3.0
+          -          holes: false
+          -        stairs_down:
+          -          proportion: 0.05
+          -          size: !!python/tuple
+          -          - 24.0
+          -          - 24.0
+          -          flat_patch_sampling: null
+          -          border_width: 1.0
+          -          step_height_range: !!python/tuple
+          -          - 0.02
+          -          - 0.1
+          -          step_width: 0.2
+          -          platform_width: 3.0
+          -          holes: false
+          -        deck_drop:
+          -          proportion: 0.05
+          -          size: !!python/tuple
+          -          - 24.0
+          -          - 24.0
+          -          flat_patch_sampling: null
+          -          border_width: 1.0
+          -          step_height_range: !!python/tuple
+          -          - 0.05
+          -          - 0.3
+          -          step_width: 3.0
+          -          platform_width: 4.0
+          -          holes: false
+          @@ -626,46 +586,0 @@
+          -  - name: base_height_scan
+          -    frame:
+          -      type: body
+          -      name: base
+          -      entity: robot
+          -    pattern:
+          -      size: !!python/tuple
+          -      - 0.4
+          -      - 0.3
+          -      resolution: 0.1
+          -      direction: !!python/tuple
+          -      - 0.0
+          -      - 0.0
+          -      - -1.0
+          -    ray_alignment: yaw
+          -    max_distance: 5.0
+          -    exclude_parent_body: true
+          -    include_geom_groups: !!python/tuple
+          -    - 0
+          -    debug_vis: false
+          -    viz:
+          -      hit_color: !!python/tuple
+          -      - 0.0
+          -      - 1.0
+          -      - 0.0
+          -      - 0.8
+          -      miss_color: !!python/tuple
+          -      - 1.0
+          -      - 0.0
+          -      - 0.0
+          -      - 0.4
+          -      hit_sphere_color: !!python/tuple
+          -      - 0.0
+          -      - 1.0
+          -      - 1.0
+          -      - 1.0
+          -      hit_sphere_radius: 0.5
+          -      show_rays: false
+          -      show_normals: false
+          -      normal_color: !!python/tuple
+          -      - 1.0
+          -      - 1.0
+          -      - 0.0
+          -      - 1.0
+          -      normal_length: 5.0
+          -    reduction: mean
+          @@ -752 +667 @@
+          -        delay_max_lag: 2
+          +        delay_max_lag: 0
+          @@ -754 +669 @@
+          -        delay_hold_prob: 0.9
+          +        delay_hold_prob: 0.0
+          @@ -772 +687 @@
+          -        delay_max_lag: 2
+          +        delay_max_lag: 0
+          @@ -774 +689 @@
+          -        delay_hold_prob: 0.9
+          +        delay_hold_prob: 0.0
+          @@ -1312,2 +1227,2 @@
+          -      - -33.0
+          -      - 33.0
+          +      - -38.0
+          +      - 38.0
+          @@ -1343,2 +1258,2 @@
+          -      - -33.0
+          -      - 33.0
+          +      - -38.0
+          +      - 38.0
+          @@ -1374,2 +1289,2 @@
+          -      - -33.0
+          -      - 33.0
+          +      - -38.0
+          +      - 38.0
+          @@ -1405,2 +1320,2 @@
+          -      - -33.0
+          -      - 33.0
+          +      - -38.0
+          +      - 38.0
+          @@ -1667 +1582 @@
+          -      heavy_share: 0.25
+          +      heavy_share: 0.2
+          @@ -1697,2 +1612,2 @@
+          -      ggain: 0.02
+          -      pbias: 0.02
+          +      ggain: 0.0
+          +      pbias: 0.0
+          @@ -1853 +1768 @@
+          -    func: !!python/name:iterations.hard_conditions.motor_supply ''
+          +    func: !!python/name:iterations.it22_track.rewards.motor_strength ''
+          @@ -1857,3 +1771,0 @@
+          -      - 1.0
+          -      volt_range: !!python/tuple
+          -      - 0.9
+          @@ -1875 +1787 @@
+          -      share: 0.3
+          +      share: 0.25
+          @@ -1985,2 +1897 @@
+          -      height_sensor_name: base_height_scan
+          -      max_error: 0.3
+          +      height_sensor_name: null
+  - name: C_limit35_clip33_all_disturbances
+    note: "limit 35 / clip 33, all disturbances; part-trained"
+    run_name: wc34r42_gallop_lo_C_it17_a
+    max_iterations: 2001
+    checkpoint: gallop_recovery_4p75_to_5p5_ms/round4_2_limit_stepped_45_40_35/C_limit35_clip33_all_disturbances/model_700.pt
+    checkpoint_sha256: c40033ba6fbfb6aae5eb131e629a1f6e4a3b8e0b0c2dad9d6925531c1f7e4be3
+    training_log: gallop_recovery_4p75_to_5p5_ms/round4_2_limit_stepped_45_40_35/C_limit35_clip33_all_disturbances/training_log.csv (2074 rows)
+    files:
+      agent.yaml:
+        sha256: 8e20f226cc6058513a7cf2206ad7a133175d39aea236c9321f8cff620c9e6475
+      deploy.yaml:
+        sha256: 391f6cace479e392af0200b8343a3c134fa34abe57d57a34073653af6de526f8
+      env.yaml:
+        sha256: 95b090f8d289ec3dc9f0d7db873cf0ace3d883525c441464eb725a063b11e310
