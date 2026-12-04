@@ -5,6 +5,11 @@
 set -euo pipefail
 PKG="$(cd "$(dirname "$0")/.." && pwd)"
 PY=${PYTHON:-python3}
+# MuJoCo renders through EGL (MUJOCO_GL=egl); minimal CUDA images lack the library
+if ! ldconfig -p 2>/dev/null | grep -q "libEGL.so.1"; then
+  if [ "$(id -u)" = 0 ]; then apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq libegl1 libgl1 libopengl0
+  else echo "[setup] libEGL.so.1 missing: install libegl1 libgl1 libopengl0 (sudo apt-get install ...)"; exit 1; fi
+fi
 "$PY" -m venv "$PKG/.venv"
 . "$PKG/.venv/bin/activate"
 pip install -U pip wheel

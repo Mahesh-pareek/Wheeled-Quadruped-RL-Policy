@@ -5,7 +5,11 @@
 import os
 import sys
 
-if os.environ.get("XTHO_NET"):
+# XTHO_HOOK_PID marks the process that installed the hook. Python processes it starts (glfw, imported by mjlab, runs
+# `python -c` to probe its library version) inherit the marker and skip the install; without it each child would import
+# mjlab again and start another child, without end. The trainer is started from bash, so it never inherits the marker.
+if os.environ.get("XTHO_NET") and not os.environ.get("XTHO_HOOK_PID"):
+    os.environ["XTHO_HOOK_PID"] = str(os.getpid())
     try:
         from iterations import handover as _handover
         _handover.install()
