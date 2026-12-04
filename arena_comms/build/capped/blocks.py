@@ -1620,6 +1620,9 @@ class Clamp(nn.Module):
             t_gov = torch.where(push > 0.0, dq + sgn * f * push, t)   # drive torque scaled by f; braking untouched
             t_gov = sgn * torch.minimum(sgn * t_gov, torch.full_like(t_gov, self.gov_hi))   # never a target beyond the limit
             t = torch.where(self.legs, t, t_gov)
+        if self.wheel_vmax > 0.0:   # final wheel bound: the torque window above can raise a clipped target again when the
+            # predicted wheel speed is beyond ~62 rad/s (tmin = dq - 14 / 0.5); found by Astra, 4 Dec
+            t = torch.where(self.legs, t, torch.clamp(t, -self.wheel_vmax, self.wheel_vmax))
         b = torch.where(self.is_pos, (t - self.default) / self.scale, t / self.scale)
         return a + 1.0 * (b - a)
 
