@@ -1,3 +1,7 @@
+> **Version 7:** `gallop_3_to_6p5_ms.pt`, `gallop_recovery_4p75_to_5p5_ms.pt`, `slow_rolling_below_3_ms.pt`, `slow_shove_recovery_below_3_ms.pt`, `stride_robust_above_7_ms.pt` and `stride_sprint_above_7p5_ms.pt` are wheel-limited
+> fine-tunes, and the wheel clip in `clamp_consts.json` and `deploy.yaml` is +-33 rad/s. See `../wheel_limit_chain/README.md`.
+> The rest of this file describes version 6, whose tree is unchanged.
+
 # policy: everything that makes `submission/final.pt`
 
 `final.pt` is 12 trained networks (`nets/`) joined by switching rules that hold no trained weights (`blocks.py`). `tree.py` shows the whole tree in one place and holds every number it uses (`SETTINGS`). Each network is stored once, in `nets/` and inside `final.pt`; where the tree uses a network twice (the gallop also fills Stride's nominal slot, the shove net also drives the hole escape) the second copy shares the first one's weights.
@@ -9,23 +13,23 @@ final.pt
  └─ RiseRamp: a rising forward command climbs at 2.5 m/s^2 to 3 m/s, holds 0.5 s, then goes straight on ... off: {"rise_ramp_on": false}
   └─ TiltFix: learned tilt estimate in place of the IMU filter's, blended in from 7 to 7.5 m/s ... nets/tilt_est.pt; off: {"tilt_fix_on": false}
    └─ GyroCal: standstill gyro-bias calibration, Mahony tilt correction (tilt_kp), wheel-odometry bias tracking below 3.05 m/s ... off: {"gyro_cal_on": false}
-    └─ Unstick: hole escape (wheels stalled 2 s, body still -> back up 0.8 s, charge with nets/slow_shove.pt) ... off: {"unstick_on": false}
+    └─ Unstick: hole escape (wheels stalled 2 s, body still -> back up 0.8 s, charge with nets/slow_shove_recovery_below_3_ms.pt) ... off: {"unstick_on": false}
      └─ HeadHold: no-leak heading + lateral hold on the turn command up to 7.25 m/s, released after a shove ... off: {"head_hold_on": false}
       └─ SpeedBands: gallop for 3.05-6.5 m/s (hand-back 2.8 / 6.0), outer elsewhere and for reverse / pose; turn in place on the gallop
          steep uphill (ground slope from body pitch + wheel positions): gallop from 12 deg with a forward command of at least
          4 m/s, body held parallel to the ramp while it climbs; above 5 m/s the gallop keeps driving there, command capped at 5
          (slope_cmd_max); not started on stairs ... off: {"speed_bands": {"slope_on_deg": 99}}
        ├─ gallop slot = CmdSplit: recovery net up to 5.75 m/s, gallop from 6.25 m/s, smoothstep between ... off: {"gallop_split_on": false}
-       │  ├─ lo ................................................. nets/gallop_lo.pt (gallop chain stage 19, gallop-band recovery)
-       │  └─ hi ................................................. nets/gallop.pt (gallop chain stage 18)
+       │  ├─ lo ................................................. nets/gallop_recovery_4p75_to_5p5_ms.pt (gallop chain stage 19, gallop-band recovery)
+       │  └─ hi ................................................. nets/gallop_3_to_6p5_ms.pt (gallop chain stage 18)
        └─ outer = BrakeRamp (6 m/s^2, no span limit) > InputClip > SlowOrStride (slow below 3.05, Stride above 3.5, reverse < -0.5, pose)
           ├─ SlowNet
-          │  ├─ calm .............................................. nets/slow_calm.pt  (rolling slow net to 4 m/s)
-          │  └─ shove, only while the gyro reports a shove ......... nets/slow_shove.pt (the same, trained under force shoves)
+          │  ├─ calm .............................................. nets/slow_rolling_below_3_ms.pt  (rolling slow net to 4 m/s)
+          │  └─ shove, only while the gyro reports a shove ......... nets/slow_shove_recovery_below_3_ms.pt (the same, trained under force shoves)
           └─ StrideRetry > StrideV3
-             ├─ base = nominal (below terrain_low, reverse, pose) .. nets/gallop.pt (stride_nominal_net; weights shared)
-             ├─ robust (terrain_low .. terrain_high and up) ........ nets/stride_robust.pt (robust recipe from the gallop)
-             ├─ sprint (blended in from 7 to 7.5 m/s; gate off) .... nets/stride_sprint.pt (gallop sprint, calf free)
+             ├─ base = nominal (below terrain_low, reverse, pose) .. nets/gallop_3_to_6p5_ms.pt (stride_nominal_net; weights shared)
+             ├─ robust (terrain_low .. terrain_high and up) ........ nets/stride_robust_above_7_ms.pt (robust recipe from the gallop)
+             ├─ sprint (blended in from 7 to 7.5 m/s; gate off) .... nets/stride_sprint_above_7p5_ms.pt (gallop sprint, calf free)
              ├─ recovery (above 7 m/s while the sprint guard trips) . nets/stride_recovery.pt
              └─ grip (min of these; low grip caps robust's speed) .. nets/stride_grip_*.pt
 ```
@@ -97,7 +101,7 @@ reverse, pose, gyro and tilt spikes; prints the largest action difference, which
 
 **Gallop-band recovery net (version 6).** Between 4 and 7 m/s the gallop drove alone, with no recovery net (Stride's
 works only above 7 m/s), and most falls under shoves on the measured motor curve came from forward commands of 5-7 m/s.
-`nets/gallop_lo.pt` is the gallop trained on from disturbed starts at 4-7 m/s and 150-300 N shoves (gallop chain stage 19).
+`nets/gallop_recovery_4p75_to_5p5_ms.pt` is the gallop trained on from disturbed starts at 4-7 m/s and 150-300 N shoves (gallop chain stage 19).
 It falls far less at 5-6 m/s but runs about 0.7 m/s under a 7 m/s command. `CmdSplit` lets one of the two drive at a
 time, chosen by the newest forward command with hysteresis: the recovery net from 4.75 to 5.5 m/s, the gallop at 5.75 m/s
 and above and below 4.25 m/s (so a curb at 4 m/s is taken as in version 5), the current choice kept in between. A brake
@@ -141,12 +145,12 @@ steps over 20 ms instead of about 23 % (`submission/MODEL_CARD.md`). The bytes d
 ## The networks
 | file | parameters | what it is | trained in |
 |---|---|---|---|
-| `gallop.pt` | 357k | transverse gallop on the legs with driven wheels, sideways tracking; gallop chain stage 18 (`submission/final_weights.pt`): heading feature on the Euler yaw rate, trained on the Mahony filter's tilt, two-sided speed tracking to 9 m/s, knee floor, then 200 iterations with the training action std at 0.28; hips held to ±25° | `gallop_chain/stages/` (stages 01-18) |
-| `gallop_lo.pt` | 357k | gallop-band recovery net: stage 18's gallop trained 600 iterations from disturbed starts at 4-7 m/s (tilt up to 20°, angular kicks, sideways slide), 150-300 N shoves with 0-0.08 s rise, tilt penalty from 12°, body floor 0.30 m, on the measured motor curve; action std 0.28; hips held to ±25° | `gallop_chain/stages/19_gallop_band_recovery_exported_gallop_lo/` |
-| `slow_calm.pt` | 357k | the sideways slow net taught to roll on its wheels, with a posture guard (knees, pitch, body height) and a hip tuck-in penalty, its rolling band raised to 4 m/s so it rolls at a 3 m/s command, then 200 iterations with the training action std at 0.28; hips held to ±25° | `outer_policy_training/slow_net_sideways/` (stages 08-10, 12) |
-| `slow_shove.pt` | 357k | the calm net's stage-10 checkpoint trained 600 more iterations under 100-300 N force shoves on the trunk, then 200 with the training action std at 0.28; drives during shoves and in the hole escape | `outer_policy_training/slow_net_sideways/` (stages 11, 13) |
-| `stride_robust.pt` | 357k | Stride v3's robust recipe started from the sideways gallop; hips held to ±25°; heading filter as trained (20 s, Euler yaw rate) | `outer_policy_training/gallop_robust/` |
-| `stride_sprint.pt` | 357k | Stride v3's sprint recipe from the sideways gallop, calf free; hips held to ±25°; speed bands v3's net, heading filter as trained (20 s, Euler yaw rate) | `outer_policy_training/gallop_sprint/` |
+| `gallop_3_to_6p5_ms.pt` | 357k | transverse gallop on the legs with driven wheels, sideways tracking; gallop chain stage 18 (`submission/final_weights.pt`): heading feature on the Euler yaw rate, trained on the Mahony filter's tilt, two-sided speed tracking to 9 m/s, knee floor, then 200 iterations with the training action std at 0.28; hips held to ±25° | `gallop_chain/stages/` (stages 01-18) |
+| `gallop_recovery_4p75_to_5p5_ms.pt` | 357k | gallop-band recovery net: stage 18's gallop trained 600 iterations from disturbed starts at 4-7 m/s (tilt up to 20°, angular kicks, sideways slide), 150-300 N shoves with 0-0.08 s rise, tilt penalty from 12°, body floor 0.30 m, on the measured motor curve; action std 0.28; hips held to ±25° | `gallop_chain/stages/19_gallop_band_recovery_exported_gallop_lo/` |
+| `slow_rolling_below_3_ms.pt` | 357k | the sideways slow net taught to roll on its wheels, with a posture guard (knees, pitch, body height) and a hip tuck-in penalty, its rolling band raised to 4 m/s so it rolls at a 3 m/s command, then 200 iterations with the training action std at 0.28; hips held to ±25° | `outer_policy_training/slow_net_sideways/` (stages 08-10, 12) |
+| `slow_shove_recovery_below_3_ms.pt` | 357k | the calm net's stage-10 checkpoint trained 600 more iterations under 100-300 N force shoves on the trunk, then 200 with the training action std at 0.28; drives during shoves and in the hole escape | `outer_policy_training/slow_net_sideways/` (stages 11, 13) |
+| `stride_robust_above_7_ms.pt` | 357k | Stride v3's robust recipe started from the sideways gallop; hips held to ±25°; heading filter as trained (20 s, Euler yaw rate) | `outer_policy_training/gallop_robust/` |
+| `stride_sprint_above_7p5_ms.pt` | 357k | Stride v3's sprint recipe from the sideways gallop, calf free; hips held to ±25°; speed bands v3's net, heading filter as trained (20 s, Euler yaw rate) | `outer_policy_training/gallop_sprint/` |
 | `stride_recovery.pt` | 357k | Stride's recovery expert: blended in above 7 m/s while the sprint guard (tilt, gyro or attitude-filter innovation) trips; its confidence trigger is off | `outer_policy_training/stride_v3/` |
 | `stride_grip_{0,1,2}.pt` | 17k each | grip classifiers | same |
 | `tilt_est.pt` | 32k | tilt estimator: 64-unit GRU + correction head on the IMU filter's gravity (round 3) | `outer_policy_training/tilt_estimator/` |
@@ -167,7 +171,7 @@ python iterations/it10_heading/make_submission.py $D/13_low_action_std_exported_
 # stride_robust: outer_policy_training/gallop_robust/01_robust_from_sideways_gallop_exported_stride_robust/STAGE.md, "Export"
 # stride_sprint: outer_policy_training/gallop_sprint/02_sprint_longer_calf_free_exported_stride_sprint/STAGE.md, "Export"
 ```
-Each writes `submissions/final/<name>/policy.pt` (the Stride exports write `<dir>/final.pt`). For gallop, gallop_lo, slow, shove, stride_robust and stride_sprint, `python policy/hip_clamp.py <export dir> <out> 25` follows; the gallop and gallop_lo then go through `python policy/euler_gallop.py <hip-clamped dir> <out> 1.0 1.5` (its heading feature fed the Euler yaw rate, as trained from stage 14 on), and the gallop, gallop_lo and slow nets through `iterations/it10_heading/strip_debug.py` (TorchScript debug members removed; outputs unchanged) to give the files in `nets/` (each checked: max action difference 0). The `slow_shove_02_final` export of the previous shove net (hh400) is in that folder's README. `stride_robust.pt`, `stride_sprint.pt` and `tilt_est.pt` (`python outer_policy_training/tilt_estimator/export.py outer_policy_training/tilt_estimator/checkpoints/round3_e2.pt <file>`) were then copied without their TorchScript debug members and with every `.pkl` member rewritten by `pickletools.optimize` (unused memo entries dropped, because a memo byte pair can match a term of the identity scan); outputs identical over 2,048 stateful steps. Rebuild difference 0.0 for all six.
+Each writes `submissions/final/<name>/policy.pt` (the Stride exports write `<dir>/final.pt`). For gallop, gallop_lo, slow, shove, stride_robust and stride_sprint, `python policy/hip_clamp.py <export dir> <out> 25` follows; the gallop and gallop_lo then go through `python policy/euler_gallop.py <hip-clamped dir> <out> 1.0 1.5` (its heading feature fed the Euler yaw rate, as trained from stage 14 on), and the gallop, gallop_lo and slow nets through `iterations/it10_heading/strip_debug.py` (TorchScript debug members removed; outputs unchanged) to give the files in `nets/` (each checked: max action difference 0). The `slow_shove_02_final` export of the previous shove net (hh400) is in that folder's README. `stride_robust_above_7_ms.pt`, `stride_sprint_above_7p5_ms.pt` and `tilt_est.pt` (`python outer_policy_training/tilt_estimator/export.py outer_policy_training/tilt_estimator/checkpoints/round3_e2.pt <file>`) were then copied without their TorchScript debug members and with every `.pkl` member rewritten by `pickletools.optimize` (unused memo entries dropped, because a memo byte pair can match a term of the identity scan); outputs identical over 2,048 stateful steps. Rebuild difference 0.0 for all six.
 
 **Heading-filter settings.** The robust and sprint nets trained with a heading feature that integrates the Euler yaw rate (from the gyro and the projected gravity) with a 20 s time constant. Version 4 exported both with the export defaults (body-z gyro, 4 s), so their heading input missed the turn their gait's coupled pitch and roll cause: on flat ground at a steady 8.5 m/s command, the heading drifted -9.8° in 15 s on the simulator motors and -26.4° on the measured curve. With the trained settings: +2.6° and +2.4°.
 

@@ -54,8 +54,8 @@ actions:
     use_default_offset: true
     clip:
       FL_wheel_joint:
-      - -45.0
-      - 45.0
+      - -33.0
+      - 33.0
   Pos_FR:
     kind: position
     joint_names:
@@ -76,8 +76,8 @@ actions:
     use_default_offset: true
     clip:
       FR_wheel_joint:
-      - -45.0
-      - 45.0
+      - -33.0
+      - 33.0
   Pos_RL:
     kind: position
     joint_names:
@@ -98,8 +98,8 @@ actions:
     use_default_offset: true
     clip:
       RL_wheel_joint:
-      - -45.0
-      - 45.0
+      - -33.0
+      - 33.0
   Pos_RR:
     kind: position
     joint_names:
@@ -120,8 +120,8 @@ actions:
     use_default_offset: true
     clip:
       RR_wheel_joint:
-      - -45.0
-      - 45.0
+      - -33.0
+      - 33.0
 default_joint_pos:
 - 0.0
 - 0.6499999761581421

@@ -1,3 +1,72 @@
+# Model card: speed bands v7, wheel speed under load limited (`final.pt`)
+
+Speed bands v6 with the same tree and network shapes, with six of its networks fine-tuned so that the wheels stay at or
+below 35 rad/s under load. The 45 rad/s figure remains the motor's no-load speed. Everything not listed here is as in the
+v6 section below.
+
+**Base:** this build uses version 6 at commit `727794e`. It does **not** contain the later version 6 commits (changes to
+the heavy-load detectors, the tilt guard at the sprint hand-over, the network renames, and the back-tester braking fix).
+
+## Changes
+
+| net in `policy/nets` | rounds | checkpoint |
+|---|---|---|
+| `gallop_3_to_6p5_ms.pt` | 3, 4, 4.1 | `wheel_limit_chain/stages/gallop_3_to_6p5_ms/round4_1_self_collision_x1p5` (also `submission/final_weights.pt`) |
+| `gallop_recovery_4p75_to_5p5_ms.pt` | 3, 4, 4.1 | `wheel_limit_chain/stages/gallop_recovery_4p75_to_5p5_ms/round4_1_self_collision_x1p5` |
+| `stride_robust_above_7_ms.pt` | 3, 4, 4.1 | `wheel_limit_chain/stages/stride_robust_above_7_ms/round4_1_self_collision_x1p5` |
+| `stride_sprint_above_7p5_ms.pt` | 3, 4, 4.1 | `wheel_limit_chain/stages/stride_sprint_above_7p5_ms/round4_1_self_collision_x1p5` |
+| `slow_rolling_below_3_ms.pt`, `slow_shove_recovery_below_3_ms.pt` | 3 | `wheel_limit_chain/stages/{slow_rolling_below_3_ms,slow_shove_recovery_below_3_ms}/round3_first_wheel_limit_clip34` |
+
+The network files were renamed in version 7 (actions unchanged; `policy/build.py --check` prints 0):
+
+| until version 6 | from version 7 | drives |
+|---|---|---|
+| `gallop.pt` | `gallop_3_to_6p5_ms.pt` | the gallop band, 3.05-6.5 m/s (and Stride's nominal slot) |
+| `gallop_lo.pt` | `gallop_recovery_4p75_to_5p5_ms.pt` | the gallop band's recovery net, 4.75-5.5 m/s |
+| `slow_calm.pt` | `slow_rolling_below_3_ms.pt` | below 3.05 m/s |
+| `slow_shove.pt` | `slow_shove_recovery_below_3_ms.pt` | below 3.05 m/s while the gyro reports a shove |
+| `stride_robust.pt` | `stride_robust_above_7_ms.pt` | Stride's robust expert, blended in from 7 m/s and at the start of a dash |
+| `stride_sprint.pt` | `stride_sprint_above_7p5_ms.pt` | Stride's sprint expert, blended in from 7 to 7.5 m/s |
+
+- `deploy.yaml`: the four wheel velocity targets are clipped to +-33 rad/s (was +-45). `policy/clamp_consts.json` matches.
+- `agent.yaml`: the round 4.1 gallop run's. The tree is a composite, so each network's own training parameters are in
+  `wheel_limit_chain/stages/<network>/` (`params/` and `history.yaml`).
+- Training method, rewards and parents: `wheel_limit_chain/README.md`.
+- The debug members of `stride_robust_above_7_ms.pt` and `stride_sprint_above_7p5_ms.pt` were removed (they recorded local file paths); a
+  rebuild from `policy/nets` still gives `submission/final.pt`'s actions exactly (difference 0).
+
+## Results
+
+Simulation only. 11,799 runs per build (shoves up to 300 N), one run per case, mirrored motor braking. The reference is
+version 6 at its later commit `c0d22fb`, which is newer than this build's base.
+
+| | reference | this build |
+|---|---|---|
+| runs that tipped over | 878 | **716** |
+| runs with any fall event | 1,831 | **1,504** |
+| runs with a self-collision | 1,217 | **765** |
+| on-ground time above 35 rad/s, forward commands, pooled / worst wheel | 8.46 / 9.29 % | **0.11 / 0.16 %** |
+| the same above 6 m/s | 12.49 / 13.43 % | **0.23 / 0.34 %** |
+| median settled speed error at a 4 m/s command (4-7 m/s block) | **0.14 m/s** | 0.88 m/s |
+| the same at 5 m/s | **0.36 m/s** | 2.11 m/s |
+| the same at 7 m/s | **2.04 m/s** | 3.84 m/s |
+
+## Known limitations
+
+- **It does not reach commanded speeds from about 4 m/s up.** It settles near 3 m/s for commands of 4 to 7 m/s. Part of
+  its lower fall and power figures comes from moving more slowly.
+- Shoves of 250 N while cruising tipped 4.7 % of runs; the reference tipped in none of them.
+- 25 degree slopes, the 100 m dash and heavy payloads remain frequent failure cases.
+- Not run on the real robot. Latency on the Raspberry Pi 4B was not measured for this build.
+- It lacks the later version 6 changes listed under **Base**.
+
+## Checksums
+
+- `submission/final.pt`: `59c136ea9ea1a590d4717792b8fa9caf020e6a281186bad57f86eda01fd38544`
+- `submission/final_weights.pt`: `006baf6f84f17357998dc589c8616a5c38338251c69542015af16d60e5bdc1b7`
+
+---
+
 # Model card: speed bands v6 (`final.pt`)
 
 Speed bands v5 with a recovery network for the gallop's band, two switching changes and a gentler brake under a heavy load. Everything not listed here is
@@ -252,7 +321,7 @@ sends; without one the tree's actions are unchanged (max difference 0). Stride's
 `policy/README.md` has the full tree.
 
 ## Interface
-- **Input:** the stock 360-value deploy observation (`deploy.yaml`), 50 Hz. `deploy.yaml` is byte-identical to v4's.
+- **Input:** the stock 360-value deploy observation (`deploy.yaml`), 50 Hz. `deploy.yaml` is identical to v6's except the wheel clip (±33 rad/s).
 - **Output:** 16 actions (12 leg joints, 4 wheels).
 - **Commands:** vx -1..8.5 m/s, vy ±0.5 m/s, wz ±1 rad/s, the pose commands are read but there is no pose net (see above). Larger commands are clipped to these ranges.
 - **Internal state:** heading filters in every actor, the tilt estimator's GRU state, the gyro bias, the heading hold's

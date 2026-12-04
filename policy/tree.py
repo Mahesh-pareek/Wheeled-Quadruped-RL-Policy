@@ -6,7 +6,7 @@ final.pt
  └─ RiseRamp: a rising forward command climbs at 2.5 m/s^2 to 3 m/s, holds 0.5 s, then goes straight on ... off: {"rise_ramp_on": false}
   └─ TiltFix: learned tilt estimate in place of the IMU filter's, blended in from 7 to 7.5 m/s ... nets/tilt_est.pt; off: {"tilt_fix_on": false}
    └─ GyroCal: standstill gyro-bias calibration, Mahony tilt correction (tilt_kp), wheel-odometry bias tracking below 3.05 m/s ... off: {"gyro_cal_on": false}
-    └─ Unstick: hole escape (wheels stalled 2 s, body still -> back up 0.8 s, charge with nets/slow_shove.pt) ... off: {"unstick_on": false}
+    └─ Unstick: hole escape (wheels stalled 2 s, body still -> back up 0.8 s, charge with nets/slow_shove_recovery_below_3_ms.pt) ... off: {"unstick_on": false}
      └─ HeadHold: no-leak heading + lateral hold on the turn command up to 7.25 m/s, released after a shove ... off: {"head_hold_on": false}
       └─ SpeedBands: gallop for 3.05-6.5 m/s (hand-back 2.8 / 6.0), outer elsewhere and for reverse / pose; turn in place on the gallop
          steep uphill (ground slope from body pitch + wheel positions): gallop from 12 deg with a forward command of at least
@@ -14,16 +14,16 @@ final.pt
          heavy load (detected after 2 s of steady running at >= 4 m/s): brakes along a 2 m/s^2 ramp ... off: {"speed_bands": {"load_gate": false}}
        ├─ gallop slot = CmdSplit: one net at a time, hysteresis switch: recovery net from 4.75 up to 5.5 m/s, gallop from 5.75
        │  and below 4.25 and for 1.5 s after a brake (at once); 0.2 s cross-fade on other changes ... off: {"gallop_split_on": false}
-       │  ├─ lo ................................................. nets/gallop_lo.pt (gallop chain stage 19, gallop-band recovery)
-       │  └─ hi ................................................. nets/gallop.pt
+       │  ├─ lo ................................................. nets/gallop_recovery_4p75_to_5p5_ms.pt (gallop chain stage 19, gallop-band recovery)
+       │  └─ hi ................................................. nets/gallop_3_to_6p5_ms.pt
        └─ outer = BrakeRamp (6 m/s^2, no span limit) > InputClip > SlowOrStride (slow below 3.05, Stride above 3.5, reverse < -0.5, pose)
           ├─ SlowNet
-          │  ├─ calm .............................................. nets/slow_calm.pt  (rolling slow net to 4 m/s)
-          │  └─ shove, only while the gyro reports a shove ......... nets/slow_shove.pt (the same, trained under force shoves)
+          │  ├─ calm .............................................. nets/slow_rolling_below_3_ms.pt  (rolling slow net to 4 m/s)
+          │  └─ shove, only while the gyro reports a shove ......... nets/slow_shove_recovery_below_3_ms.pt (the same, trained under force shoves)
           └─ StrideRetry > StrideV3
-             ├─ base = nominal (below terrain_low, reverse, pose) .. nets/gallop.pt (stride_nominal_net; weights shared)
-             ├─ robust (terrain_low .. terrain_high and up) ........ nets/stride_robust.pt (robust recipe from the gallop)
-             ├─ sprint (blended in from 7 to 7.5 m/s; gate off) .... nets/stride_sprint.pt (gallop sprint, calf free)
+             ├─ base = nominal (below terrain_low, reverse, pose) .. nets/gallop_3_to_6p5_ms.pt (stride_nominal_net; weights shared)
+             ├─ robust (terrain_low .. terrain_high and up) ........ nets/stride_robust_above_7_ms.pt (robust recipe from the gallop)
+             ├─ sprint (blended in from 7 to 7.5 m/s; gate off) .... nets/stride_sprint_above_7p5_ms.pt (gallop sprint, calf free)
              ├─ recovery (above 7 m/s while the sprint guard trips) nets/stride_recovery.pt
              ├─ (sprint confidence: Stride v3's gate classifiers; only read when a threshold is >= 0, not shipped)
              └─ grip (min of these; low grip caps robust's speed) .. nets/stride_grip_*.pt
@@ -79,7 +79,7 @@ SETTINGS = {
                     # every speed and the gallop slot brakes along it instead of seeing the raw step to the new command
                     "load_gate": True, "load_decel": 2.0, "load_outer": True, "load_outer_below": 3.05,
                     "load_settle": 50, "load_thr_add": 0.5, "load_wheel_margin": 1.0},
-    "stride_nominal_net": "gallop",      # the net in Stride's nominal slot (Stride v2's control actor is not shipped)
+    "stride_nominal_net": "gallop_3_to_6p5_ms",      # the net in Stride's nominal slot (Stride v2's control actor is not shipped)
     "unstick_on": True,                  # False: no hole escape (version 3)
     "unstick": {"stuck_s": 2.0, "calm_w": 0.5},
     "tilt_fix_on": True,                 # False: the policy sees the IMU filter's tilt directly (version 4)
@@ -93,7 +93,7 @@ SETTINGS = {
     "head_hold": {"v_on": 0.5, "k_psi": 3.0, "k_y": 0.12, "u_max": 0.8, "euler_hi": 0.0, "hi_scale": 0.0, "hi_v": 7.25,
                   "slip_v": [4.0, 5.0, 6.0, 7.0], "slip_deg": [0.0, -0.4, -1.1, -2.4],   # sideslip compensation
                   "dist_on": True},  # released for a while after a shove / large roll / unexpected yaw rate
-    "gallop_split_on": True,             # version 6: nets/gallop_lo.pt drives the gallop band up to c_lo, nets/gallop.pt from c_hi
+    "gallop_split_on": True,             # version 6: nets/gallop_recovery_4p75_to_5p5_ms.pt drives the gallop band up to c_lo, nets/gallop_3_to_6p5_ms.pt from c_hi
     "gallop_split": {"switch": True, "c_lo": 5.5, "c_hi": 5.75, "g_lo": 4.25, "g_hi": 4.75, "fade_s": 0.2,
                      "brake_drop": 1.0, "brake_hold_s": 1.5, "brake_instant": True},
     "clamp_on": True,                    # wrap the tree in Clamp
@@ -130,22 +130,22 @@ def build(nets: Path, deploy: Dict, consts: Dict, over: Dict = None) -> torch.nn
 
     if (s["stride"]["threshold"] >= 0 or s["stride"]["recovery_confidence_threshold"] >= 0) and not s["stride_sprint_conf"]:
         raise ValueError("a sprint-confidence threshold >= 0 needs the sprint-confidence classifiers (\"stride_sprint_conf\")")
-    slow = SlowNet(lazy(L("slow_calm")), lazy(L("slow_shove")), **s["slow_net"])
+    slow = SlowNet(lazy(L("slow_rolling_below_3_ms")), lazy(L("slow_shove_recovery_below_3_ms")), **s["slow_net"])
     base = lazy(L(s["stride_nominal_net"]))
-    stride = StrideV3(base, lazy(L("stride_robust")), lazy(L("stride_sprint")), lazy(L("stride_recovery")),
+    stride = StrideV3(base, lazy(L("stride_robust_above_7_ms")), lazy(L("stride_sprint_above_7p5_ms")), lazy(L("stride_recovery")),
                       [L(f"stride_sprint_conf_{i}") for i in s["stride_sprint_conf"]],
                       [L(f"stride_grip_{i}") for i in s["stride_grip"]], **s["stride"])
     router = SlowOrStride(slow, StrideRetry(stride, **s["stride_retry"]), **s["slow_or_stride"])
     vx = deploy["twist_command"]["lin_vel_x"]
     outer = BrakeRamp(InputClip(router, **input_clip_ranges(deploy)), float(vx[0]), float(vx[1]), **s["brake_ramp"])
-    mid = lazy(L("gallop"))
+    mid = lazy(L("gallop_3_to_6p5_ms"))
     if s["gallop_split_on"]:
-        mid = CmdSplit(lazy(L("gallop_lo")), mid, **s["gallop_split"])
+        mid = CmdSplit(lazy(L("gallop_recovery_4p75_to_5p5_ms")), mid, **s["gallop_split"])
     bands = SpeedBands(outer, mid, **s["speed_bands"])
     if s["head_hold_on"]:   # inside Unstick: its back-up command resets the hold, and its escape net is never steered
         bands = HeadHold(bands, **s["head_hold"])
     if s["unstick_on"]:
-        bands = Unstick(bands, lazy(L("slow_shove")), **s["unstick"])
+        bands = Unstick(bands, lazy(L("slow_shove_recovery_below_3_ms")), **s["unstick"])
     if s["gyro_cal_on"]:
         gc = dict(s["gyro_cal"])
         if s["tilt_fix_on"]:   # no Mahony tilt correction where TiltFix's learned estimate replaces the filter's tilt

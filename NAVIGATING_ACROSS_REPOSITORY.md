@@ -9,6 +9,7 @@ Where everything is, what it is for, and which folder to open for a given questi
 | use the policy | `submission/final.pt` (TorchScript) with `submission/deploy.yaml`; what it is and cannot do: `submission/MODEL_CARD.md` |
 | see how the policy is put together | `policy/README.md` (the tree of networks and switches), `policy/tree.py` (every number in `SETTINGS`) |
 | rebuild `final.pt` and check it | `python -I policy/build.py /tmp/out --check submission/final.pt` (prints the largest action difference, 0) |
+| see how the wheels were limited to 35 rad/s (version 7) | [`TRANSITIONING.md`](TRANSITIONING.md) (what was tried and why), then [`wheel_limit_chain/README.md`](wheel_limit_chain/README.md) (rounds, checkpoints, training code) |
 | know where a network was trained | the table in `policy/README.md`, then the training folder it names (below) |
 | retrain a stage | its folder's `README.md` or `STAGE.md`: parent checkpoint, exact settings, code patch, command |
 | look up an experiment name (`it10_heading`, `it17_a`, `v6w5`, …) | [Names](#names) below |
@@ -27,12 +28,12 @@ final.pt
             └─ Unstick (hole escape, charges with the shove net) ......................... policy/blocks.py
                └─ HeadHold: heading + sideways hold on the turn command, 0.5-7.25 m/s ...... policy/blocks.py
                   └─ SpeedBands: the gallop drives 3.05-6.5 m/s and turns in place, the outer policy elsewhere
-                     ├─ gallop ................................................... policy/nets/gallop.pt
+                     ├─ gallop ................................................... policy/nets/gallop_3_to_6p5_ms.pt
                      │     trained in gallop_chain/stages/ (01-17)
                      └─ outer policy: slow net below 3.05 m/s, Stride v3 above 3.5 m/s, and for reverse and pose
-                        ├─ slow net, calm ........................................ policy/nets/slow_calm.pt
+                        ├─ slow net, calm ........................................ policy/nets/slow_rolling_below_3_ms.pt
                         │     trained in outer_policy_training/slow_net_sideways/ (stages 01-10)
-                        ├─ slow net, shove (drives only while the gyro reports a shove) policy/nets/slow_shove.pt
+                        ├─ slow net, shove (drives only while the gyro reports a shove) policy/nets/slow_shove_recovery_below_3_ms.pt
                         │     trained in outer_policy_training/slow_net_sideways/ (stage 11)
                         └─ Stride v3 (7 networks) ................................ policy/nets/stride_*.pt
                               trained with outer_policy_training/stride_v3/; the sprint net in outer_policy_training/gallop_sprint/,
@@ -40,6 +41,10 @@ final.pt
 ```
 The switching rules hold no trained weights; they are all in `policy/blocks.py`. A network whose output is unused in a
 step only updates its heading filter; `policy/eqcheck.py` checks that a rebuilt tree gives the same actions.
+
+From version 7 the Clamp also clips the four wheel velocity targets to +-33 rad/s, the gallop, slow and Stride robust /
+sprint networks are the wheel-limit fine-tunes from `wheel_limit_chain/` (see [Lineages](#lineages)), and the network
+files carry names that say what they drive (old names in [Names](#names)).
 
 ## Top-level folders
 
@@ -53,6 +58,8 @@ step only updates its heading filter; `policy/eqcheck.py` checks that a rebuilt 
 | `realism_backtest/` | the back-tester with the robot's real sensing and motors (Mahony filter, delays, hardware noise, measured leg curve), the 21-case safety suite and the 13-case yaw and lateral suite, a run script and the results per policy ([`README.md`](realism_backtest/README.md)) |
 | `scripts/` | starter scripts (training, evaluation, `sim2sim_mujoco_dhav1w.py`, `export_final.py`), `chain/chain_stage.sh` (the driver of every chain stage), `restore_copies.sh` |
 | `xterra_loco/` | the starter code: robot model (`mjlab/assets/dhav1w/`), runner, task configs, rewards, terrains |
+| `wheel_limit_chain/` | version 7: the networks fine-tuned so on-ground wheel speed stays at or below 35 rad/s; `stages/<network>/` (configs once, `history.yaml`, one folder per round with its checkpoint and training log), `code/` (only the files each training tree changed, with a manifest; `build_tree.py` rebuilds the trees) ([`README.md`](wheel_limit_chain/README.md)) |
+| `TRANSITIONING.md` | the move from 45 rad/s to 33-35 rad/s wheel speed: the constraint, why it is hard, every attempt in order and its result |
 | `COPIES.tsv` | files stored once: each removed copy, its sha256 and the file it equals |
 | `README.md`, `xTerra Robotics.pdf`, `docs/`, `TEST.md`, `licenses/` | the organisers' starter material: problem statement, reading list, contract |
 
@@ -82,7 +89,7 @@ Its own copy of the code the outer policy trained with, because it and the gallo
 → 09_calf_limits_and_anchor_removed → 10_physics_2p5ms → 11_physics_2p5ms_continued → 12_commands_up_to_8p5
 → 13_pushes_1p6_exported_gallop (speed bands v3-v4's gallop) → 14_euler_yaw_rate_heading → 15_speed_terms
 → 16_mahony_tilt → 17_tracking_knee_floor_exported_gallop → 18_low_action_std_exported_gallop
-  (= submission/final_weights.pt, exported as policy/nets/gallop.pt)
+  (= submission/final_weights.pt, exported as policy/nets/gallop_3_to_6p5_ms.pt)
 ```
 
 Stages 04-18 ran with sideways tracking (`gallop_chain/sideways_retrain/`).
@@ -99,15 +106,15 @@ Stages 04-18 ran with sideways tracking (`gallop_chain/sideways_retrain/`).
 → 04_sprint_tilt_calf_limits_stock_rewards → 05_fast_cap_and_cheetah_stages → 06_spike_thigh_clearance
 → 07_pushes_1p6_exported_slow_calm (speed bands v3's slow net) → 08_wheel_rolling_up_to_3
 → 09_hip_tuck_exported_slow_calm (speed bands v4's slow net) → 10_rolling_up_to_4_exported_slow_calm
-   ├→ 11_force_shoves_exported_slow_shove → 13_low_action_std_exported_slow_shove (policy/nets/slow_shove.pt)
-   └→ 12_low_action_std_exported_slow_calm (policy/nets/slow_calm.pt)
+   ├→ 11_force_shoves_exported_slow_shove → 13_low_action_std_exported_slow_shove (policy/nets/slow_shove_recovery_below_3_ms.pt)
+   └→ 12_low_action_std_exported_slow_calm (policy/nets/slow_rolling_below_3_ms.pt)
 ```
 
 **Sprint net in `final.pt`** (`outer_policy_training/gallop_sprint/`): gallop stage 13 → `01_sprint_from_sideways_gallop`
-→ `02_sprint_longer_calf_free_exported_stride_sprint` (exported as policy/nets/stride_sprint.pt).
+→ `02_sprint_longer_calf_free_exported_stride_sprint` (exported as policy/nets/stride_sprint_above_7p5_ms.pt).
 
 **Robust net in `final.pt`** (`outer_policy_training/gallop_robust/`): a gain-12 export of gallop stage 13 →
-`01_robust_from_sideways_gallop_exported_stride_robust` (exported as policy/nets/stride_robust.pt).
+`01_robust_from_sideways_gallop_exported_stride_robust` (exported as policy/nets/stride_robust_above_7_ms.pt).
 
 **Previous shove net** (`policy/training/`, speed bands v4's, no longer in `final.pt`): the slow-net lineage retrained
 on the current robot model (`slow_shove_01_retrained_current_robot/`), then `slow_shove_02_final/`. The shove net in
@@ -117,6 +124,14 @@ on the current robot model (`slow_shove_01_retrained_current_robot/`), then `slo
 actor started from the earlier it21 checkpoint, then prior control and terrain stages (`lineage/`); the grip
 classifiers are in the same folder; pose is an export of it11 model 600. The sprint net is in `gallop_sprint/`, the
 robust net now in `gallop_robust/`.
+
+**Wheel-speed limit, version 7** (`wheel_limit_chain/stages/<network>/`; [`TRANSITIONING.md`](TRANSITIONING.md) has the background):
+```
+version 6 / 5 parents -> round3_first_wheel_limit_clip34 (all six networks, clip 34)
+-> round4_wheel_clip33 (both gallops and both Stride networks; clip 33)
+-> round4_1_self_collision_x1p5 (the same four, self-collision and clearance x1.5; version 7's networks)
+the two slow networks stop at round 3.
+```
 
 ## Names
 
@@ -160,6 +175,17 @@ Folders are named for what they hold. Older documents, logs and saved configs us
 | lsS_v1 | `outer_policy_training/slow_net_sideways/13_low_action_std_exported_slow_shove/` |
 | AT_sprint_skp16_s1, AT_sprint2_skp16_s2 | `outer_policy_training/gallop_sprint/01_…`, `02_…` |
 | RB_gal | `outer_policy_training/gallop_robust/01_…` |
+| **Network files, from version 7** | |
+| gallop_lo.pt (until version 6) | `policy/nets/gallop_recovery_4p75_to_5p5_ms.pt` |
+| slow_shove.pt (until version 6) | `policy/nets/slow_shove_recovery_below_3_ms.pt` |
+| slow_calm.pt (until version 6) | `policy/nets/slow_rolling_below_3_ms.pt` |
+| stride_robust.pt (until version 6) | `policy/nets/stride_robust_above_7_ms.pt` |
+| stride_sprint.pt (until version 6) | `policy/nets/stride_sprint_above_7p5_ms.pt` |
+| gallop.pt (until version 6) | `policy/nets/gallop_3_to_6p5_ms.pt` |
+| **Wheel-speed limit** | |
+| wc34mr3_*, wc34r3_* | `wheel_limit_chain/stages/<network>/round3_first_wheel_limit_clip34/` |
+| wc34mr40_*, wc34r40_* | `wheel_limit_chain/stages/<network>/round4_wheel_clip33/` |
+| wc34mr41_*, wc34r41_*, r41 | `wheel_limit_chain/stages/<network>/round4_1_self_collision_x1p5/` (version 7) |
 | **Other** | |
 | F2 router | the outer policy: slow net + Stride v3, trained in `outer_policy_training/` |
 | outer_router | `outer_policy_training/` |
