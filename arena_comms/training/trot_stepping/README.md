@@ -6,8 +6,8 @@ Problem it targets: given a sudden forward command (no ramp), the net locks into
 and never starts trotting; the deploy builds hide this with a command ramp. This run pays the net for stepping.
 
 Change against its parent stage (all other terms kept):
-- new `feet_air_time` reward, weight 1.0: each wheel touchdown after more than 0.1 s in the air scores
-  (air time − 0.1 s), **only while the commanded speed is above 2.8 m/s** (`STRIDE_STEP_W/AIR/VMIN`, in
+- new `feet_air_time` reward, weight 5.0: each wheel touchdown after more than 0.05 s in the air scores
+  (air time − 0.05 s), **only while the commanded speed is above 2.8 m/s** (`STRIDE_STEP_W/AIR/VMIN`, in
   `code/iterations/stride_control/env_cfg.py`)
 Kept from the parent: forward tracking weight 4.0, directional progress 3.0, speed cap 7.5, top command band 3-7.5 with
 ±1.5 m/s offsets, 40 % rolling starts at 2-7 m/s, payload up to 12 kg in 35 % of resets (CoM ±8.4 cm x/y, 0.10-0.268 m up),
@@ -24,7 +24,7 @@ bash scripts/run.sh time                    # 30 iterations, check the knob line
 bash scripts/run.sh full                    # 400 iterations, 2048 envs; re-running it resumes from the newest checkpoint
 ```
 
-Checks: the log has `[stride] step reward 1.0 for air time > 0.1 s above 2.8 m/s command` and `[stride] rigid payload`
+Checks: the log has `[stride] step reward 5.0 for air time > 0.05 s above 2.8 m/s command` and `[stride] rigid payload`
 with `max_mass 12.0`. `Episode_Reward/feet_air_time` should turn positive within the first 100-200 iterations
 (it starts near -0.02: the term subtracts 0.1 s per short touchdown).
 
