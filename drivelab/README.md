@@ -13,12 +13,14 @@ It runs on your laptop. You open it in a browser on the laptop or on a phone on 
 | I want to... | Use |
 |---|---|
 | drive a policy and see how it behaves | the sticks, keys or gamepad ([Screen](#screen)) |
-| catch tilts and self-collisions | [Events](#events) |
+| catch tilts, self-collisions and wheel overspeed | [Events](#events) |
+| push the robot as in the problem statement (250 N for 0.1 s), at a chosen point and direction | Push, in [Screen](#screen) |
 | see which joints hit a limit, and how hard the motors work | [Joint monitor](#joint-monitor) and [Joint-limit log](#joint-limit-log) |
 | keep a short recording of something that just happened | [Clips](#clips-short-recordings) |
 | measure a standard 100 m sprint and stop | [100 m dash](#100-m-dash) |
 | test on sand, mud, water, ice, a stream, loose objects | [World library](#world-library-w05w18) |
 | test with a load on the robot | [Payloads](#payloads) |
+| run short evaluations on a policy, one by one or all together, and get a report | [Evaluation](#evaluation) |
 
 ## Quick start
 
@@ -70,7 +72,8 @@ python drivelab/make_worlds.py          # writes drivelab/worlds/
 | `--world NAME` | starting world | `flat (organisers)` |
 | `--payload KG` | starting payload (more under [Payloads](#payloads)) | none |
 | `--port N` | server port | `8770` |
-| `--roll-thr DEG`, `--pitch-thr DEG`, `--pitch-events` | tilt event settings ([Events](#events)) | 20, 18, pitch events off |
+| `--roll-thr DEG`, `--pitch-thr DEG`, `--no-pitch-events` | tilt event settings ([Events](#events)) | 17, 17, pitch events on |
+| `--wheel-cap RAD_S` | wheel overspeed event limit ([Events](#events)) | 33 |
 | `--mesh-cell M` | mesh simplification for the browser; `0` = full detail | `0.004` |
 
 ### Troubleshooting
@@ -110,7 +113,8 @@ Controls:
 | Constant command | holds exact typed values until you press Stop |
 | Pose | sliders within the trained ranges |
 | Payload | respawns the robot with the new payload |
-| Kicks | velocity impulse to the base, in the robot's heading frame |
+| Push (Disturbance tab) | a **force** on the body, as in the problem statement: lateral push of **250 N for 0.1 s** (the defaults; **PS values** sets them back). Choose the side hit (left, right, front, back), the place along it and the height (bottom, centre, top, payload): the same 48 points and the same method as the protocol's push cases (`evaluation/cases.py` `placements()`, applied as in `evaluation/run.py`). **Turn arrow** (±80°, seen from above) and **Tilt arrow** (±80°, + pushes down) change the direction; 0 / 0 (**Straight in**) is the protocol's horizontal push into the side. The direction is fixed at the robot's heading when the push starts. A yellow arrow shows the aim before you press **Push**; a red arrow and dot show the push while it acts (kept 1.5 s, dimmed). The panel gives the impulse (N·s) and the horizontal and vertical parts of the force. Each push is printed as a `[PUSH]` line in the terminal |
+| Velocity kick | the older control: adds a velocity (m/s) to the base directly, in the robot's heading frame; not a force |
 
 ## Events
 
@@ -119,17 +123,18 @@ After **every physics substep (0.5 ms)**, DriveLab checks for these events, so o
 | Event | Fires when | Colour |
 |---|---|---|
 | **SELF-COLLISION** | two parts of the robot touch each other (MuJoCo already ignores neighbouring links, so anything flagged is real) | red |
-| **TILT LEFT / TILT RIGHT** | roll moves more than ±20° away from the robot's own **standing** roll | amber |
-| **PITCH NOSE-DOWN / NOSE-UP** | pitch moves more than ±18° away from its standing pitch. **Off by default** | purple |
+| **TILT LEFT / TILT RIGHT** | roll moves more than ±17° away from the robot's own **standing** roll | amber |
+| **PITCH NOSE-DOWN / NOSE-UP** | pitch moves more than ±17° away from its standing pitch. **On by default** | purple |
+| **WHEEL OVERSPEED** | any wheel turns faster than **33 rad/s** (organiser rule: wheels at or below 33-35 rad/s; `--wheel-cap`). One event per stretch over the limit, closed after 1 s below it; per wheel the peak, the time over the limit and whether the wheel was on the ground | blue |
 
 - **Standing reference:** DriveLab measures the robot's standing roll and pitch 0.5–1.0 s after every spawn; events are off until then. **Set standing reference** (Events tab) makes the current attitude the reference, e.g. when you start on a slope.
 - **Sign convention:** roll > 0 = right side down (TILT RIGHT); pitch > 0 = nose down.
-- **Thresholds:** change them or switch each event type on or off in the Events box. They also exist as `--roll-thr` (default 20), `--pitch-thr` and `--pitch-events` (pitch events are off unless you pass it).
+- **Thresholds:** change them or switch each event type on or off in the Events box. They also exist as `--roll-thr` and `--pitch-thr` (default 17 each) and `--no-pitch-events` (pitch events are on unless you pass it).
 - **Ending:** a tilt event ends once the robot has been back within 2° inside the threshold for 0.1 s; a self-collision ends after 0.1 s without contact. Each event records its peak deviation and duration.
 
 When an event fires:
 - **On screen:** a pulsing glow around the 3D view (red for self-collision, amber for tilt/pitch), an alert card with the event name, exact time, details, command and full state, a beep, the counter in the top bar, a coloured band on every graph, and the threshold lines on the roll/pitch graph.
-- **In the terminal:** a line such as `[TILT RIGHT] #3 t=12.3455s roll +21.4° = +21.1° from standing +0.3° (limit ±20°) …`.
+- **In the terminal:** a line such as `[TILT RIGHT] #3 t=12.3455s roll +18.4° = +18.1° from standing +0.3° (limit ±17°) …`.
 - **Saved to `logs/<session>/events/evNNN_<kind>_t<time>/`:** MuJoCo photos of the onset moment (chase plus two close-ups; for self-collisions the touching parts are drawn red), `browser_view.png` (what your browser showed), `event.json`, and `report.html` (photos, command, pose command, all base states, wheel contacts, event details, and per joint q, target, ω, τ, the motor's torque window and the policy action).
 - **Summary:** `events.csv` has one row per event with its kind and label.
 - **Pause option:** tick "pause on event" to freeze within one policy step (≤ 20 ms).
@@ -157,9 +162,9 @@ Open **Joint monitor** in the top bar, or `http://127.0.0.1:8770/joints`. It's a
 | driving torque limit | `min(38.71, 53.34 − 0.9759ω − 0.04997ω²)` | twice the torque at half the speed |
 | flat up to (corner speed) | 9.94 rad/s | 4.97 rad/s |
 | no driving torque from | 24.3 rad/s | 12.15 rad/s |
-| braking limit (**assumed**, not measured) | 38.71 N·m at every speed | 77.42 N·m at every speed |
+| braking limit (**assumed**, not measured) | the driving curve mirrored (team rule, 4 Dec): nothing above 24.3 rad/s | the same, nothing above 12.15 rad/s |
 
-Driving at negative speed is the mirror image (also assumed). Compared with the simulator law, the bench curve gives a little less torque at standstill and much more at speed. The wheels are not covered by the fit.
+Driving at negative speed is the mirror image (also assumed). Until 4 Dec braking was flat at the plateau (38.71 N·m, calf 77.42 N·m) at every speed. Compared with the simulator law, the bench curve gives a little less torque at standstill and much more at speed. The wheels are not covered by the fit.
 
 **Wheels always, and every joint with `--motor sim`:** exactly the organisers' law (`scripts/_actuator.py`, from `dc_actuator.py`, values from deploy.yaml):
 - `τmax(ω) = min(τsat·(1 − ω/ωnl), τeffort)` and `τmin(ω) = max(τsat·(−1 − ω/ωnl), −τeffort)`, with ω clamped to ±ωcorner = ±ωnl·(1 + τeffort/τsat).
@@ -200,6 +205,10 @@ Each clip is a folder `logs/<session>/clips/clipNNN_<label>_t<start>/`:
 | `clip.json` | label, note, span, world, payload, policy; a summary (max and mean speed, roll and pitch range, closest self-gap, % of time each wheel was off the ground, % of time each joint's torque request was clipped); every event and every joint-limit episode that overlaps the span |
 
 `substeps.csv.gz` is large: up to about 5 MB per 15 s clip and about 20 MB per minute of REC.
+
+**Viewing a clip later** (from its 50 Hz telemetry, no re-simulation):
+- `python drivelab/tools/clip_page.py <clip folder>` writes `clip_view.html`: model, build hash, world and time, the clip summary, its events and plots.
+- `MUJOCO_GL=egl python drivelab/tools/clip_video.py <clip folder>` writes `clip_video.mp4` and `clip_video_side.mp4` (50 fps, following camera, text overlay), posing the robot frame by frame from the logged base pose and joint angles on the organisers' flat scene.
 
 ## Wheel contact
 
@@ -406,10 +415,62 @@ MuJoCo can't simulate sand grains, snow, mud or water, so DriveLab adds them as 
 
 **Limits:** these are models, not grains or fluid. There's no slip-sinkage, no splash or bow wave, and no ruts left behind. Worlds marked "physics" above only work in DriveLab: in the organisers' own driver the soft ground is only a picture (the robot drops to the hard layer under it) and water does nothing.
 
+## Evaluation
+
+The **Evaluation** page (header button, or `http://127.0.0.1:8770/eval`) runs short tests on any policy, one at a time or
+all together, and writes a one-page report for each. Each test is a fixed slice of the full protocol behind the PR reports,
+with the same cases and seeds for every policy, so its numbers compare across policies and with the cluster reports. The
+full protocol runs only on the cluster.
+
+Pick the policy (the one being driven is filled in) and the number of workers, then press **Run**. One evaluation runs at a
+time and the rest wait in a queue. Evaluations run at low CPU priority so driving stays real-time; **Pause** freezes one
+without losing anything. **Open report** shows the result; reports stay in `drivelab/eval_runs/`.
+
+| Test | What it runs (all on flat ground unless stated) | Runs | Time (5 workers) |
+|---|---|---|---|
+| Braking | from every speed (−1 to 8.5 m/s) to zero and into −1 m/s; again after a 14 s run-up at 6–8.5 m/s | 25 | ~4 min |
+| Command combinations | −1 to 8.5 m/s, straight and turning; straight runs on grass and gravel; 15° and 25° ramps up and down | 123 | ~17 min |
+| Payloads | none; 10 kg rigid in the middle, 14 cm up and at a corner; 10 kg of water, a loose box and a sandbag | 105 | ~5 min |
+| Latency | 0, 10 and 40 ms on the motor commands; 5, 10 and 20 ms on the sensor readings | 90 | ~5 min |
+| Pushes | 250 N for 0.1 s at mid-height from 12 points around the body, standing and cruising at 4 m/s | 24 | ~2 min |
+| Noise build-up | 30 s of random driving, three seeds, with and without the training sensor noise | 6 | ~2 min |
+| 100 m dashes | a scripted 100 m dash on flat, grass and gravel: time, top speed, path | 3 | ~2 min |
+| Filtered tilt | gravity read from a simple attitude filter instead of the true tilt | 15 | ~2 min |
+| **Run all short tests** | everything above in one report | 391 | ~40 min |
+
+Payloads, latency and filtered tilt use the same 15 commands: −1, 0, 1.5, 4 and 8.5 m/s, each straight, with 0.5 m/s
+sideways and with a 1 rad/s turn. Times were measured on one laptop on 2 Dec; they grow if you drive at the same time.
+
+From a terminal:
+
+```bash
+python drivelab/evaluation/evaluate.py --list                              # tests, run counts, time estimates
+python drivelab/evaluation/evaluate.py braking                             # submission/final.pt
+python drivelab/evaluation/evaluate.py full --policy path/to/final.pt      # all short tests in one report
+```
+
+**The report** (`REPORT.html`) opens with the findings, then events, stability, erraticness (with the method drawn step
+by step), vibration and noise build-up, jerk, gait, path, payloads, latency, pushes, motors and torque, DriveLab pictures
+and clips, and the method. Section 0.3 explains how to read the graphs: scales, units, command signs, terrain names and
+frames. Every axis carries its name and unit, and the report lists any figure that does not.
+
+**Gait shapes in two frames.** Each gait shape is drawn in the robot's frame, with the hip as the origin, and in the
+ground frame, with the hip held still only in the forward direction and the ground at height 0. The second shows how
+high each wheel really lifts and where it touches.
+
+**Disk.** Raw per-run data takes about 0.45 MB per run (about 170 MB for all short tests) while the report is built. It
+is deleted afterwards unless *Keep raw data* is ticked; the report, the per-run numbers (`metrics_all.json`) and the
+clips stay. **Delete** on the page removes a whole evaluation folder. With the disk full the report stops part-way, and
+`run.log` in the evaluation folder ends with `No space left on device`.
+
+Extra packages for the evaluation: `matplotlib`, `scipy`, `pillow`, `imageio` and `imageio-ffmpeg` (see `teammate/requirements.txt`).
+
 ## Full test case list (cluster only)
 
 `drivelab/evaluation/protocol_cases.csv` lists every test case of the PR test protocol, the same list for every policy so the
 reports compare: **11,119** cases. New cases are always added after the existing ones, so ids never change.
+Since v7 (5 Dec 2026) no case goes beyond the problem statement + 20 % (pushes at most 300 N, payload at most 12 kg): the
+old 350 N pushes of blocks D and Q became 200 and 300 N, and payload P12 went from 15 to 12 kg, in place, so ids and counts are unchanged.
 
 | Ids | Protocol | Block | Cases | What |
 |---|---|---|---|---|
@@ -422,7 +483,7 @@ reports compare: **11,119** cases. New cases are always added after the existing
 | 6062-9991 | v4 | N | 546 | the full 273-command grid on grass and gravel |
 | | v4 | O | 2,184 | the full command grid on 8 pothole and bump worlds (6 and 10 cm), 110 x 80 m |
 | | v4 | P | 432 | turns and sideways on all step waves and shallow holes |
-| | v4 | Q | 768 | pushes of 250 and 350 N at 48 points on grass, gravel and 15° ramps |
+| | v4 | Q | 768 | pushes of 250 N at 48 points, and 200 and 300 N at 24 centre and top points, on grass, gravel and 15° ramps |
 | 9992-11118 | v5 | R | 1,127 | the 4-7 m/s regime: every command from 4 to 7 m/s in 0.5 steps, held 12 s, with turns, sideways, 8 payloads, pushes up to 300 N, delays, brakes, holes, bumps, step waves and loose objects on the floor (all features at most 10 cm) |
 
 One row per case: id, protocol, test block, terrain (kind, description, world size, slope, robot heading, feature height,

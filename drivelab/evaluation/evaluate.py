@@ -48,7 +48,7 @@ TESTS = {
                  "standard": lambda c: c["block"] in ("E", "El") and c["rep"] == 0,
                  "full": lambda c: c["block"] in ("E", "El")}),
     "payload": ("16 payload settings",
-                "No load, 5 to 15 kg rigid loads at the corners and up high, water, a loose box and a sandbag.",
+                "No load, 5 to 12 kg rigid loads at the corners and up high, water, a loose box and a sandbag.",
                 {"quick": lambda c: c["block"] == "B" and c["terrain"] == "flat" and c["payload"] in ("P0", "P2", "P3", "P4", "P13", "P14", "P15"),
                  "standard": lambda c: c["block"] == "B" and c["terrain"] in ("flat", "grass"),
                  "full": lambda c: c["block"] == "B"}),
@@ -58,7 +58,7 @@ TESTS = {
                  "standard": lambda c: c["block"] in ("C", "Cs") and c["terrain"] in ("flat", "grass"),
                  "full": lambda c: c["block"] in ("C", "Cs")}),
     "pushes": ("Pushes",
-               "0.1 s shoves of 150, 250 and 350 N at 48 points on the body, while accelerating, cruising and braking.",
+               "0.1 s shoves of 150, 200, 250 and 300 N at 48 points on the body, while accelerating, cruising and braking.",
                {"quick": lambda c: c["block"] == "D" and c["terrain"] == "flat" and c["push"]["phase"] == "cruising" and c["push"]["height"] == "centre"
                          and c["cmd"][0] in (0, 4) and c["push"]["force"] == 250,
                 "standard": lambda c: c["block"] == "D" and c["terrain"] == "flat" and c["push"]["height"] == "centre",

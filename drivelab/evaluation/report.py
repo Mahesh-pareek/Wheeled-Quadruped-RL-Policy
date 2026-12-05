@@ -800,7 +800,7 @@ if __name__ == "__main__":
     errors = len({f.name.split(".")[0] for f in (RES / "errors").glob("[0-9]*.txt")} - {f.name for f in (RES / "done").iterdir()})
     foot = (f"Policy: {common.LABEL}, commit {common.COMMIT}, final.pt sha256 {sha}. Protocol {common.PROTOCOL}. {len(ms)} of {len(allc)} planned runs finished; "
             f"{errors} cases failed with a script error and have no result. Simulation only (MuJoCo with DriveLab's stepping of the organisers' evaluator loop, "
-            "policy at 50 Hz; 21 Nov bench torque limit on the leg joints, braking side assumed flat; wheels on the simulator law). True gravity and no sensor noise unless a block says so. "
+            "policy at 50 Hz; 21 Nov bench torque limit on the leg joints, braking side = driving curve mirrored (team rule 4 Dec; before: flat); wheels on the simulator law). True gravity and no sensor noise unless a block says so. "
             "Thresholds: low body 0.30 m, tip 70 deg, roll and pitch 17 deg relative to the ground. 25 deg ramps may be steeper than the motors can climb. "
             "Not covered: the real robot, the organisers' own motor law, rough terrain beyond gravel, retraining. "
             "Additions to the protocol: block El (brakes after a 14 s run-up); block H feeds the policy a gravity estimate from a simple Mahony-type filter written for this test "

@@ -13,7 +13,7 @@ CMD_BC = [c for vx in (-1, 0, 1.5, 4, 8.5) for c in ((vx, 0, 0), (vx, 0.5, 0), (
 PAYLOADS = {"P0": dict(type="none")}
 for _i, (_m, _x, _y, _z) in enumerate([(5, 0, 0, 0), (10, 0, 0, 0), (10, 0, 0, 14), (10, 7, 7, 0), (10, 7, -7, 0),
                                        (10, -7, 7, 0), (10, -7, -7, 0), (10, 7, 7, 14), (10, 7, -7, 14),
-                                       (10, -7, 7, 14), (10, -7, -7, 14), (15, 0, 0, 0)], 1):
+                                       (10, -7, 7, 14), (10, -7, -7, 14), (12, 0, 0, 0)], 1):
     PAYLOADS[f"P{_i}"] = dict(type="rigid", mass=_m, x=_x / 100, y=_y / 100, z=_z / 100)
 PAYLOADS.update(P13=dict(type="water", mass=10), P14=dict(type="loose_box", mass=10), P15=dict(type="sandbag", mass=10))
 LATENCY = (0, 2.5, 5, 10, 15, 20, 30, 40)
@@ -74,9 +74,15 @@ def make():
         for vx in (-1, 0, 1.5, 4, 8.5):
             for p in P:
                 add("D", "flat", (vx, 0, 0), name=f"push 250N {phase} vx {vx:g}", push=dict(p, force=250, t=t0, phase=phase))
-    for f in (150, 350):
-        for vx in (-1, 0, 1.5, 4, 8.5):
-            for p in P:
+    # protocol v7 (5 Dec 2026): pushes at most 300 N (250 N + 20 %). The old 350 N slots hold 200 and 300 N at the
+    # 24 centre and top points (12 points x 2 heights), so the push grid is 150 / 200 / 250 / 300 N at the same case count.
+    PCT = [p for p in P if p["height"] in ("centre", "top")]
+    for vx in (-1, 0, 1.5, 4, 8.5):
+        for p in P:
+            add("D", "flat", (vx, 0, 0), name=f"push 150N cruising vx {vx:g}", push=dict(p, force=150, t=4.0, phase="cruising"))
+    for vx in (-1, 0, 1.5, 4, 8.5):                                              # each old 350 N id keeps its speed
+        for f in (200, 300):
+            for p in PCT:
                 add("D", "flat", (vx, 0, 0), name=f"push {f}N cruising vx {vx:g}", push=dict(p, force=f, t=4.0, phase="cruising"))
     for t in ("grass", "gravel", "r15_h090"):
         for vx in (0, 4):
@@ -141,9 +147,12 @@ def make():
         for cm in turns:                                                         # P: turns and sideways on rough ground
             add("P", t, cm)
     for t in ("grass", "gravel", "r15_h000", "r15_h180"):                        # Q: pushes on more ground
-        for f in (250, 350):
-            for vx in (0, 4):
-                for p in P:
+        for vx in (0, 4):
+            for p in P:
+                add("Q", t, (vx, 0, 0), name=f"push 250N cruising vx {vx:g}", push=dict(p, force=250, t=4.0, phase="cruising"))
+        for vx in (0, 4):                                                        # v7: no push above 300 N; old 350 N ids keep their speed
+            for f in (200, 300):
+                for p in PCT:
                     add("Q", t, (vx, 0, 0), name=f"push {f}N cruising vx {vx:g}", push=dict(p, force=f, t=4.0, phase="cruising"))
     # ---- protocol v5 (added 3 Dec 2026, after every v4 case): the 4-7 m/s regime, block R. 12 s holds so the
     # robot is really at speed for the settled stretch; pushes at most 300 N; terrain at most 10 cm.

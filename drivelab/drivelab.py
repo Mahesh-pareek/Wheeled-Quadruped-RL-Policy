@@ -39,7 +39,8 @@ import urllib.request
 from datetime import datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import parse_qs, urlparse
+from html import escape as html_escape
+from urllib.parse import parse_qs, quote, unquote, urlparse
 
 import numpy as np
 
@@ -51,7 +52,7 @@ if sys.platform == "darwin":
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parent
 sys.path.insert(0, str(HERE))
-from events import KINDS, EventLog, SelfCollisionDetector, TiltDetector  # noqa: E402
+from events import KINDS, EventLog, SelfCollisionDetector, TiltDetector, WheelOverspeedDetector  # noqa: E402
 from jointlog import JointLimitLog, TorqueHold  # noqa: E402
 from clips import ClipRecorder  # noqa: E402
 from dash import Dash  # noqa: E402
@@ -64,6 +65,67 @@ import payload as plmod  # noqa: E402
 
 WEB = HERE / "web"
 LOGS = HERE / "logs"
+
+# ---------------------------------------------------------------- recordings browser (4 Dec 2026)
+WHEEL_ARMATURE = None       # --wheel-armature: wheel joint armature (e.g. 20 = wheels effectively locked, as in pc-b's locked-wheel trot training)
+REC_JOBS: dict = {}          # "<session>/<clip>" -> "rendering" | "done" | "error: ..."
+REC_EXT = {".html": "text/html; charset=utf-8", ".png": "image/png", ".mp4": "video/mp4", ".json": "application/json",
+           ".csv": "text/csv; charset=utf-8"}
+
+
+def rec_dir(session: str, clip: str):
+    """The clip folder, or None if the names don't resolve to a clip inside LOGS (no path tricks)."""
+    if not session or not clip or "/" in session or "/" in clip or session.startswith(".") or clip.startswith("."):
+        return None
+    d = (LOGS / session / "clips" / clip).resolve()
+    return d if d.is_dir() and LOGS.resolve() in d.parents and (d / "clip.json").is_file() else None
+
+
+def rec_list(limit: int = 200) -> list:
+    out = []
+    for cj in sorted(LOGS.glob("*/clips/*/clip.json"), key=lambda p: p.stat().st_mtime, reverse=True)[:limit]:
+        try:
+            J = json.loads(cj.read_text())
+        except Exception:  # noqa: BLE001
+            continue
+        d = cj.parent; pol = Path(J.get("policy") or "")
+        model = pol.parent.parent.name if pol.parent.name == "submission" else (pol.stem or "?")
+        key = f"{d.parent.parent.name}/{d.name}"
+        out.append({"session": d.parent.parent.name, "clip": d.name, "kind": J.get("kind"), "label": J.get("label") or "",
+                    "note": J.get("note") or "", "model": model, "world": J.get("world"), "motor": J.get("motor"),
+                    "when": (J.get("wall_start") or "").replace("T", " "), "duration_s": J.get("duration_s"),
+                    "events": len(J.get("events") or []),
+                    "ready": (d / "clip_view.html").is_file() and (d / "clip_video.mp4").is_file(),
+                    "job": REC_JOBS.get(key, "")})
+    return out
+
+
+def rec_render(session: str, clip: str) -> str:
+    """Start rendering a clip's video + page in the background (once); returns the job state."""
+    d = rec_dir(session, clip)
+    if d is None:
+        return "error: no such clip"
+    key = f"{session}/{clip}"
+    if REC_JOBS.get(key) == "rendering":
+        return "rendering"
+
+    def work():
+        import subprocess
+        env = dict(os.environ, MUJOCO_GL=os.environ.get("MUJOCO_GL", "egl"))
+        try:
+            for tool in ("clip_video.py", "clip_page.py"):
+                r = subprocess.run([sys.executable, "-I", str(HERE / "tools" / tool), str(d)], env=env,
+                                   capture_output=True, text=True, timeout=900)
+                if r.returncode:
+                    REC_JOBS[key] = f"error: {tool}: {(r.stderr or r.stdout).strip().splitlines()[-1:]}"
+                    return
+            REC_JOBS[key] = "done"
+        except Exception as exc:  # noqa: BLE001
+            REC_JOBS[key] = f"error: {exc!r}"
+
+    REC_JOBS[key] = "rendering"
+    threading.Thread(target=work, daemon=True).start()
+    return "rendering"
 VENDOR = Path.home() / ".cache" / "drivelab" / "vendor"
 THREE_VER = "0.160.0"
 VENDOR_FILES = {
@@ -215,6 +277,10 @@ class Sim:
         import mujoco
 
         m = self.model
+        if WHEEL_ARMATURE is not None:   # locked-wheel mode (training-only setting of some policies; not the organisers' physics)
+            for j in range(m.njnt):
+                if "wheel" in (mujoco.mj_id2name(m, mujoco.mjtObj.mjOBJ_JOINT, j) or ""):
+                    m.dof_armature[m.jnt_dofadr[j]] = float(WHEEL_ARMATURE)
         root = m.body_rootid
         robot_root = root[self.base_id]
         self.robot_geom = np.array([root[m.geom_bodyid[g]] == robot_root for g in range(m.ngeom)])
@@ -339,6 +405,14 @@ class Sim:
             self.targets[j] = float(np.clip(tgt, c.target_lo[j], c.target_hi[j]))
         if kick is not None:
             d.qvel[self.base_dof:self.base_dof + 3] += kick
+        ps = getattr(self, "push_state", None)        # force push (problem statement: 250 N for 0.1 s)
+        if ps is not None and ps.get("t0") is None:   # direction fixed at the start, from the heading then
+            R0 = d.xmat[self.base_id].reshape(3, 3)
+            yw = math.atan2(R0[1, 0], R0[0, 0])
+            dx, dy, dz = (list(ps["dir"]) + [0.0])[:3]     # heading frame: x forward, y left, z up
+            u = np.array([math.cos(yw) * dx - math.sin(yw) * dy, math.sin(yw) * dx + math.cos(yw) * dy, dz])
+            ps["F"] = ps["force"] * u / max(float(np.linalg.norm(u)), 1e-9)
+            ps["t0"] = float(d.time)
         for _ in range(self.decimation):
             q, dq = d.qpos[self.qpos_idx], d.qvel[self.dof_idx]
             tau_des = np.where(self.is_pos, self.kp * (self.targets - q) + self.kd * (-dq),
@@ -352,7 +426,16 @@ class Sim:
                 self.media.apply()    # sand / water forces for this substep (xfrc_applied)
             if self.payload_rt is not None:
                 self.payload_rt.apply()   # sloshing / shifting payload random forcing
+            wrench = None
+            if ps is not None and float(d.time) < ps["t0"] + ps["dur"]:
+                R = d.xmat[self.base_id].reshape(3, 3)
+                pw = d.xpos[self.base_id] + R @ np.array(ps["point"])
+                wrench = np.concatenate([ps["F"], np.cross(pw - d.xipos[self.base_id], ps["F"])])
+                d.xfrc_applied[self.base_id] += wrench
+                ps["pw"] = pw
             mujoco.mj_step(self.model, d)
+            if wrench is not None:
+                d.xfrc_applied[self.base_id] -= wrench   # leave sand / water forcing untouched
             if on_substep is not None:
                 on_substep()          # event detectors (self-collision, tilt), every 0.5 ms substep
         self.tau_app = tau
@@ -559,6 +642,7 @@ class Lab:
         self.cmd_from = "-"
         self.deadman = False
         self.kick = None
+        self.push_req = None
         self.requests: list[dict] = []
         self.paused = False
         self.frame = b""
@@ -578,7 +662,8 @@ class Lab:
         self.clip_sub_on = True
         self.ev_pause = False
         self.ev_cfg = {"roll_thr": float(a.roll_thr), "pitch_thr": float(a.pitch_thr),
-                       "roll_on": True, "pitch_on": bool(a.pitch_events) and not a.no_pitch_events, "selfcol_on": True}
+                       "roll_on": True, "pitch_on": not a.no_pitch_events, "selfcol_on": True,
+                       "wheel_on": True, "wheel_thr": float(a.wheel_cap)}
         self.limits_cache = None
         self.dash: Dash | None = None      # the 100 m dash that is running now
         self.dash_n = 0
@@ -643,6 +728,8 @@ class Lab:
         self.det_sc.enabled = self.ev_cfg["selfcol_on"]
         cfg = self.ev_cfg
         self.det_tilt = TiltDetector(self.evlog, cfg["roll_thr"], cfg["pitch_thr"], cfg["roll_on"], cfg["pitch_on"])
+        self.det_wheel = WheelOverspeedDetector(self.evlog, cfg["wheel_thr"])
+        self.det_wheel.enabled = bool(cfg["wheel_on"])
         self.limits_cache = None
         self.jlog = JointLimitLog(self.sim, self.session,
                                   {"world": self.world_key, "payload": dict(self.payload_cfg), "policy": self.policy,
@@ -802,6 +889,18 @@ class Lab:
         self.contact_threads = [t for t in self.contact_threads if t.is_alive()] + [th]
         self.contact_saved = (self.contact_saved + [entry])[-30:]
 
+    def _push_state(self, sim):
+        """The current or last force push, for the arrow in the 3-D view (shown for 1.5 s after it ends)."""
+        ps = getattr(sim, "push_state", None)
+        if ps is None or ps.get("t0") is None or "pw" not in ps:
+            return None
+        t = float(sim.data.time)
+        if t > ps["t0"] + ps["dur"] + 1.5:
+            return None
+        return {"p": [round(float(x), 4) for x in ps["pw"]], "F": [round(float(x), 2) for x in ps["F"]],
+                "force": ps["force"], "dur": ps["dur"], "label": ps["label"],
+                "on": t < ps["t0"] + ps["dur"], "t": round(t - ps["t0"], 3)}
+
     def _contact_state(self):
         return {"writing": sum(1 for t in self.contact_threads if t.is_alive()),
                 "saved": [{k: e[k] for k in ("id", "name", "session", "t_end", "length_s", "contact_pct",
@@ -814,6 +913,11 @@ class Lab:
     def _substep(self):
         self.det_sc.check()
         self.det_tilt.check()
+        try:
+            self.det_wheel.check()
+        except Exception as exc:  # noqa: BLE001   never let the wheel-cap event stop the sim
+            self.det_wheel.enabled = False
+            print(f"[drivelab] wheel overspeed detector disabled: {exc!r}", flush=True)
         self.thold.add(self.sim.tau_sub, self.sim.tau_des)
         if self.dash is not None:
             self.dash.on_sub()
@@ -899,12 +1003,14 @@ class Lab:
                 elif r["op"] == "ev_pause":
                     self.ev_pause = bool(r.get("on", not self.ev_pause))
                 elif r["op"] == "ev_cfg":
-                    for k in ("roll_thr", "pitch_thr", "roll_on", "pitch_on", "selfcol_on"):
+                    for k in ("roll_thr", "pitch_thr", "roll_on", "pitch_on", "selfcol_on", "wheel_on", "wheel_thr"):
                         if k in r:
                             self.ev_cfg[k] = r[k]
                     self.det_tilt.config(self.ev_cfg["roll_thr"], self.ev_cfg["pitch_thr"],
                                          self.ev_cfg["roll_on"], self.ev_cfg["pitch_on"])
                     self.det_sc.enabled = bool(self.ev_cfg["selfcol_on"])
+                    self.det_wheel.cap = max(1.0, float(self.ev_cfg["wheel_thr"]))
+                    self.det_wheel.enabled = bool(self.ev_cfg["wheel_on"])
                 elif r["op"] == "rehome":
                     self.det_tilt.rehome()
                     self.sim.fp_rehome()
@@ -947,6 +1053,11 @@ class Lab:
                     self.deadman = True
                 cmd, pose = self.cmd.copy(), self.pose.copy()
                 kick, self.kick = self.kick, None
+                push, self.push_req = self.push_req, None
+            if push is not None:
+                sim.push_state = push
+                print(f"[PUSH] t={float(sim.data.time):.3f}s {push['force']:.0f} N for {push['dur']:.2f} s "
+                      f"at {push['label']} (body point {push['point']}), direction {push['dir']}", flush=True)
             if self.dash is not None:
                 cmd = self.dash.command()          # manual inputs are ignored during a dash
             self.evlog.cmd, self.evlog.pose = cmd, pose
@@ -1019,6 +1130,8 @@ class Lab:
             "dash": self._dash_state(),
             "gait": self._gait_state(),
             "contact": self._contact_state(),
+            "bq": [round(float(x), 5) for x in d.xquat[sim.base_id]],
+            "push": self._push_state(sim),
         }
         data = ("data: " + json.dumps(msg, separators=(",", ":")) + "\n\n").encode()
         with self.frame_cv:
@@ -1118,6 +1231,58 @@ def make_handler(lab: Lab, vendor_local: bool):
                 orbit = "/vendor/OrbitControls.js" if vendor_local else VENDOR_FILES["OrbitControls.js"]
                 html = html.replace("__THREE__", three).replace("__ORBIT__", orbit)
                 return self._send(200, html.encode(), "text/html; charset=utf-8")
+            if path == "/recordings":
+                return self._json({"recordings": rec_list()})
+            if path == "/recview":
+                q = parse_qs(u.query); se, cl = q.get("s", [""])[0], q.get("c", [""])[0]
+                d = rec_dir(se, cl)
+                if d is None:
+                    return self._send(404, b"no such recording", "text/plain")
+                if q.get("redo", ["0"])[0] == "1" and REC_JOBS.get(f"{se}/{cl}") != "rendering":
+                    for fn in ("clip_video.mp4", "clip_video_side.mp4", "clip_view.html"):
+                        (d / fn).unlink(missing_ok=True)
+                    REC_JOBS.pop(f"{se}/{cl}", None)
+                if (d / "clip_view.html").is_file() and (d / "clip_video.mp4").is_file():
+                    self.send_response(302)
+                    self.send_header("Location", f"/rec/{quote(se)}/{quote(cl)}/clip_view.html")
+                    self.end_headers()
+                    return
+                st = REC_JOBS.get(f"{se}/{cl}") or rec_render(se, cl)
+                if st == "done":
+                    st = rec_render(se, cl)     # files were removed meanwhile: render again
+                try:
+                    CJ = json.loads((d / "clip.json").read_text()); pol = Path(CJ.get("policy") or "")
+                    model = pol.parent.parent.name if pol.parent.name == "submission" else pol.stem
+                    ttl = f"Rendering {cl.split('_')[0]} · {model} · {CJ.get('world')} · {(CJ.get('wall_start') or '').replace('T', ' ')}"
+                except Exception:  # noqa: BLE001
+                    ttl = f"Rendering {cl}"
+                err = st.startswith("error")
+                body = (f"<!doctype html><meta charset='utf-8'>{'' if err else '<meta http-equiv=refresh content=2>'}"
+                        f"<title>{html_escape(ttl)}</title><body style='font-family:sans-serif;margin:40px'>"
+                        f"<h2>{html_escape(ttl)}</h2><p>{html_escape(st)}</p>"
+                        + ("" if err else "<p>Rendering the video (kinematic replay of the recording) and its page; this tab switches "
+                                          "to it when ready (about 10–40 s).</p>") + "</body>")
+                return self._send(500 if err else 200, body.encode(), "text/html; charset=utf-8")
+            if path.startswith("/rec/"):
+                parts = [unquote(x) for x in path.split("/")[2:]]
+                if len(parts) == 3:
+                    d = rec_dir(parts[0], parts[1]); fn = parts[2]
+                    ext = Path(fn).suffix.lower()
+                    if d is not None and "/" not in fn and not fn.startswith(".") and ext in REC_EXT and (d / fn).is_file():
+                        data = (d / fn).read_bytes()
+                        rng = self.headers.get("Range")
+                        if ext == ".mp4" and rng and rng.startswith("bytes="):
+                            a0, _, b0 = rng[6:].partition("-")
+                            a1 = int(a0) if a0 else 0; b1 = min(int(b0) if b0 else len(data) - 1, len(data) - 1)
+                            part = data[a1:b1 + 1]
+                            self.send_response(206)
+                            self.send_header("Content-Type", REC_EXT[ext]); self.send_header("Accept-Ranges", "bytes")
+                            self.send_header("Content-Range", f"bytes {a1}-{b1}/{len(data)}")
+                            self.send_header("Content-Length", str(len(part))); self.end_headers()
+                            self.wfile.write(part)
+                            return
+                        return self._send(200, data, REC_EXT[ext])
+                return self._send(404, b"not found", "text/plain")
             if path in ("/joints", "/joints.html"):
                 html_j = (WEB / "joints.html").read_text()
                 return self._send(200, html_j.encode(), "text/html; charset=utf-8")
@@ -1139,7 +1304,7 @@ def make_handler(lab: Lab, vendor_local: bool):
                                    "scene": lab.scene_ver, "deadman_s": DEADMAN_S, "joints": J,
                                    "pose_now": [float(x) for x in lab.pose],
                                    "log": str(lab.session), "limits": lab.joint_limits(),
-                                   "motor": lab.a.motor, "motor_text": motorlim.TEXT[lab.a.motor],
+                                   "motor": lab.a.motor, "motor_text": motorlim.TEXT[lab.a.motor], "wheel_armature": WHEEL_ARMATURE,
                                    "soft_factor": (lab.limits_cache or {}).get("soft_factor"),
                                    "kinds": KINDS, "ev_cfg": lab.ev_cfg,
                                    "payload_cfg": lab.payload_cfg, "payload_types": plmod.TYPES,
@@ -1251,6 +1416,14 @@ def make_handler(lab: Lab, vendor_local: bool):
                 if op == "kick":
                     with lab.lock:
                         lab.kick = np.array(body.get("v", [0, 0, 0]), float)
+                elif op == "push":
+                    req = dict(force=min(max(float(body.get("force", 250)), 0.0), 1000.0),
+                               dur=min(max(float(body.get("dur", 0.1)), 0.005), 2.0),
+                               point=[float(x) for x in body.get("point", [0, 0, 0])][:3],
+                               dir=[float(x) for x in body.get("dir", [0, -1])][:3],
+                               label=str(body.get("label", ""))[:60])
+                    with lab.lock:
+                        lab.push_req = req
                 else:
                     with lab.lock:
                         lab.requests.append(body)
@@ -1278,17 +1451,23 @@ def main():
     ap.add_argument("--payload-fill", type=float, default=0.5, help="water: fill fraction 0.1..0.9")
     ap.add_argument("--payload-cans", type=int, default=1, help="water: number of cans 1..3")
     ap.add_argument("--payload-chaos", type=float, default=0.3, help="water/sandbag: irregular forcing 0..1")
+    ap.add_argument("--wheel-armature", type=float, default=None,
+                    help="set the wheel joints' armature (e.g. 20 locks the wheels, as in locked-wheel training); NOT the organisers' physics")
     ap.add_argument("--motor", default=motorlim.DEFAULT, choices=motorlim.LAWS,
                     help="leg torque limit: bench = 21 Nov bench curve (default), sim = the evaluator's law; see motor.py")
     ap.add_argument("--port", type=int, default=8770)
-    ap.add_argument("--roll-thr", type=float, default=20.0, help="TILT LEFT/RIGHT event: |roll - standing roll| [deg]")
-    ap.add_argument("--pitch-thr", type=float, default=18.0, help="PITCH event: |pitch - standing pitch| [deg]")
-    ap.add_argument("--pitch-events", action="store_true", help="start with pitch events switched ON (default off)")
-    ap.add_argument("--no-pitch-events", action="store_true", help=argparse.SUPPRESS)   # old flag, now the default
+    ap.add_argument("--roll-thr", type=float, default=17.0, help="TILT LEFT/RIGHT event: |roll - standing roll| [deg]")
+    ap.add_argument("--pitch-thr", type=float, default=17.0, help="PITCH event: |pitch - standing pitch| [deg]")
+    ap.add_argument("--wheel-cap", type=float, default=33.0, help="WHEEL OVERSPEED event: any wheel faster than this [rad/s] "
+                    "(organiser rule 33-35; also settable in the events tab)")
+    ap.add_argument("--pitch-events", action="store_true", help="old flag: pitch events are now on by default")
+    ap.add_argument("--no-pitch-events", action="store_true", help="start with pitch events switched off")
     ap.add_argument("--mesh-cell", type=float, default=0.004,
                     help="mesh simplification grid for the browser [m]; 0 = full detail")
     a = ap.parse_args()
     a.policy = a.policy or str(Path(a.repo).expanduser() / "submission" / "final.pt")
+    global WHEEL_ARMATURE
+    WHEEL_ARMATURE = a.wheel_armature
 
     vendor_local = fetch_vendor()
     lab = Lab(a)

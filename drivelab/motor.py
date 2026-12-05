@@ -3,9 +3,10 @@
 --motor bench   joint side, driving (the fit to the torque-sensor sweep of the leg actuator):
                     hip, thigh   tau_max(w) = min(38.71, 53.34 - 0.9759 w - 0.04997 w^2),  zero from w = 24.3 rad/s
                     calf         2:1 knee linkage: twice the torque at half the speed
-                ASSUMED, not measured: driving in the negative direction is the mirror image, and braking stays flat
-                at the plateau (38.71, calf 77.42 N·m) at every speed. The wheels are not covered by the fit and keep
-                the simulator law.
+                ASSUMED, not measured: driving in the negative direction is the mirror image, and (team rule from
+                4 Dec 2026) braking uses the same curve mirrored, so above 24.3 rad/s (calf 12.15) a leg joint can't
+                brake either. Until 4 Dec braking was flat at the plateau (38.71, calf 77.42 N·m). The wheels are not
+                covered by the fit and keep the simulator law.
 --motor sim     the organisers' linear DC-motor law from deploy.yaml on all 16 joints. This is what their evaluator
                 (the scorer) runs, so use it to reproduce scorer results.
 """
@@ -21,7 +22,7 @@ NO_LOAD = 24.3                                   # rad/s, hip / thigh: no drivin
 C0, C1, C2 = 53.34, 0.9759, 0.04997              # tau = C0 - C1 w - C2 w^2
 # speed where the quadratic leaves the plateau (hip / thigh), "corner speed" of this law
 CORNER = (-C1 + (C1 * C1 + 4 * C2 * (C0 - PLATEAU)) ** 0.5) / (2 * C2)
-TEXT = {"bench": "21 Nov bench curve on the 12 leg joints (braking flat, assumed); wheels: simulator law",
+TEXT = {"bench": "21 Nov bench curve on the 12 leg joints (braking = driving curve mirrored, 4 Dec rule); wheels: simulator law",
         "sim": "organisers' simulator law on all joints"}
 
 
@@ -33,11 +34,10 @@ def drive_limit(speed, reduction=1.0):
 
 
 def bench_limits(dq, reduction=1.0):
-    """(tau_min, tau_max) at the signed joint speed dq: driving side from the curve, braking side flat."""
-    dq = np.asarray(dq, float)
-    drive = drive_limit(dq, reduction)
-    brake = np.ones_like(drive) * PLATEAU * reduction
-    return np.where(dq >= 0.0, -brake, -drive), np.where(dq >= 0.0, drive, brake)
+    """(tau_min, tau_max) at the signed joint speed dq: the driving curve on both sides (braking = driving mirrored,
+    team rule 4 Dec 2026)."""
+    drive = drive_limit(np.asarray(dq, float), reduction)
+    return -drive, drive
 
 
 def apply(actuator, joint_names, law=DEFAULT):

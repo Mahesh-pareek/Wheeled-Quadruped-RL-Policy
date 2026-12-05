@@ -65,7 +65,8 @@ def measure(mujoco, model, data, wheel_gids, robot_geom, R_body) -> list:
         b, h = R_body.T @ v, Rz.T @ v
         deg = lambda a, z: round(math.degrees(math.atan2(a, -z)), 2)  # noqa: E731
         out.append({"fore": deg(b[0], b[2]), "side": deg(b[1], b[2]), "fore_grav": deg(h[0], h[2]),
-                    "side_grav": deg(h[1], h[2]), "vec_cm": [round(100 * float(x), 3) for x in b]})
+                    "side_grav": deg(h[1], h[2]), "vec_cm": [round(100 * float(x), 3) for x in b],
+                    "force": round(float(wsum[k]), 2)})   # normal force [N], summed over this wheel's contacts (4 Dec)
     return out
 
 

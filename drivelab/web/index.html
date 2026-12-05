@@ -339,7 +339,7 @@ input.thr{width:72px}
       <div class="tabrow">
         <button data-gtab="ov" class="on">Overview</button><button data-gtab="mo">Motion</button><button data-gtab="lg">Legs</button>
         <button data-gtab="ct">Contacts</button><button data-gtab="mt">Motors</button><button data-gtab="ev" id="gtabEv">Events</button>
-        <button data-gtab="cp">Capture</button>
+        <button data-gtab="cp">Capture</button><button data-gtab="rc" id="gtabRc">Recordings</button>
       </div>
       <span class="gwin" id="gwin">Time window <select id="win"><option>5</option><option selected>10</option><option>20</option><option>30</option></select> s</span>
     </div>
@@ -414,8 +414,9 @@ input.thr{width:72px}
       <h3><span>Event detection</span><span id="evHome"></span></h3>
       <div class="scopts">
         <label><input type="checkbox" id="evSC" checked>Self-collision</label>
-        <label><input type="checkbox" id="evRoll" checked>Left or right tilt beyond ± <input type="number" id="evRollThr" value="20" step="1" min="1" class="thr">°</label>
-        <label><input type="checkbox" id="evPitch">Pitch beyond ± <input type="number" id="evPitchThr" value="18" step="1" min="1" class="thr">°</label>
+        <label><input type="checkbox" id="evRoll" checked>Left or right tilt beyond ± <input type="number" id="evRollThr" value="17" step="1" min="1" class="thr">°</label>
+        <label><input type="checkbox" id="evPitch" checked>Pitch beyond ± <input type="number" id="evPitchThr" value="17" step="1" min="1" class="thr">°</label>
+        <label title="Organiser rule: wheels at or below 33-35 rad/s. One event per stretch over the limit (closes after 1 s below it); peak, time over and time on the ground per wheel."><input type="checkbox" id="evWheel" checked>Wheel speed beyond <input type="number" id="evWheelThr" value="33" step="0.5" min="1" class="thr"> rad/s</label>
         <label><input type="checkbox" id="evPause">Pause on event</label>
         <label><input type="checkbox" id="scBeep" checked>Audible alert</label>
       </div>
@@ -423,6 +424,17 @@ input.thr{width:72px}
     </div>
     <h3><span>Event log</span><span id="evInfo"></span></h3>
     <table id="evlist" class="tbl"><tr><th>#</th><th>Event</th><th>t [s]</th><th>Duration</th><th>Detail</th><th>Command</th><th></th></tr></table>
+    </section>
+    <section class="gtab" data-gtab="rc">
+    <div class="card">
+      <h3><span>Recordings and clips</span><span><button id="recRefresh">Refresh</button></span></h3>
+      <p style="margin:4px 0 8px;opacity:.8">Every saved clip / recording, newest first. <b>Open</b> renders its video (a replay of the
+      recorded motion) and a page with the model, world, time, summary, events and plots, in its own tab named after the clip;
+      opening it again reuses that tab. <b>Re-render</b> makes the video again.</p>
+      <div style="overflow:auto;max-height:60vh"><table id="recTable" style="width:100%;border-collapse:collapse;font-size:13px">
+        <thead><tr><th>When</th><th>Model</th><th>World</th><th>Length</th><th>Kind / label</th><th>Events</th><th>Video</th><th></th></tr></thead>
+        <tbody></tbody></table></div>
+    </div>
     </section>
     <section class="gtab" data-gtab="cp">
     <div class="card">
@@ -499,7 +511,7 @@ input.thr{width:72px}
         <label for="mVy">Lateral vy</label><input type="number" id="mVy" step="0.05">
         <label for="mWz">Turn wz</label><input type="number" id="mWz" step="0.05">
       </div>
-      <div class="row"><label><input type="checkbox" id="unlock" checked>Allow commands outside the trained envelope</label></div>
+      <div class="row"><label><input type="checkbox" id="unlock">Allow commands outside the trained envelope</label></div>
       <div class="small">Keys: W/S vx, A/D vy, Q/E wz, Space stop</div>
     </div>
 
@@ -534,6 +546,18 @@ input.thr{width:72px}
 
     <div class="box desk" data-ctab="ot">
       <div class="h">Disturbance</div>
+      <div class="small">Problem statement: lateral push of 250 N for 0.1 s.</div>
+      <div class="row"><label for="pushF">Force</label><input type="number" id="pushF" min="0" max="1000" step="10" value="250"><span class="small">N</span></div>
+      <div class="row"><label for="pushT">Duration</label><input type="number" id="pushT" min="0.005" max="2" step="0.01" value="0.1"><span class="small">s</span><span class="kbd" id="pushImp"></span></div>
+      <div class="row"><label for="pushFace">Side hit</label><select id="pushFace"><option value="left">left</option><option value="right">right</option><option value="front">front</option><option value="back">back</option></select></div>
+      <div class="row"><label for="pushAlong">Along side</label><select id="pushAlong"></select></div>
+      <div class="row"><label for="pushHeight">Height</label><select id="pushHeight"><option value="0">bottom (-5.7 cm)</option><option value="1" selected>centre (0)</option><option value="2">top (+5.7 cm)</option><option value="3">payload (+15 cm)</option></select></div>
+      <div class="row" title="Turns the arrow in the horizontal plane, seen from above. + anticlockwise, - clockwise. 0 = straight into the side, as the protocol."><label for="pushYaw">Turn arrow</label><input type="range" id="pushYaw" min="-80" max="80" step="5" value="0"><span class="kbd" id="pushYawV"></span></div>
+      <div class="row" title="Tilts the arrow up or down. + pushes downward (arrow comes from above), - pushes upward (from below). 0 = horizontal, as the protocol."><label for="pushTilt">Tilt arrow</label><input type="range" id="pushTilt" min="-80" max="80" step="5" value="0"><span class="kbd" id="pushTiltV"></span><button id="pushStraight" title="Turn 0, tilt 0">Straight in</button></div>
+      <div class="row"><label><input type="checkbox" id="pushShow" checked> Show aim arrow</label><button id="pushPS" title="Set 250 N for 0.1 s">PS values</button><button id="pushGo" class="primary">Push</button></div>
+      <div class="small" id="pushDesc"></div>
+      <div class="small" id="pushLive" style="color:#ff6b6b"></div>
+      <div class="small">Velocity kick (adds speed to the body directly, not a force):</div>
       <div class="row"><label for="kickV">Impulse</label><input type="number" id="kickV" step="0.25" value="1.0"><span class="small">m/s</span></div>
       <div class="row"><button data-kick="L">Left</button><button data-kick="R">Right</button><button data-kick="F">Forward</button><button data-kick="B">Back</button><button data-kick="U">Up</button></div>
     </div>

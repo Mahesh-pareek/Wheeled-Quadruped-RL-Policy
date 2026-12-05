@@ -570,8 +570,8 @@ def build(ms, S, clips, foot, errors):
             f"Flat ground, all {sum(m['block'] == 'A1' for m in ms)} command runs: tipped <b>{cnt(lambda m: m['block'] == 'A1')}</b>. Grass and gravel combinations: {cnt(lambda m: m['block'] == 'A2')}.",
             f"Ramps, command runs: 15° <b>{cnt(lambda m: m['block'] == 'A3' and m['terrain'] in R15)}</b>, 25° <b>{cnt(lambda m: m['block'] == 'A3' and m['terrain'] in R25)}</b>.",
             f"Standing still (zero command) on ramps: {cnt(lambda m: m['block'] == 'A3' and cmd_of(m) == (0.0, 0.0, 0.0))} tipped.",
-            f"10 kg mounted forward and high (P8, P9) on flat and grass: <b>{cnt(lambda m: m['block'] == 'B' and m['payload'] in ('P8', 'P9') and m['terrain'] in LEVEL)}</b>; centred 10 kg and 15 kg (P2, P12): {cnt(lambda m: m['block'] == 'B' and m['payload'] in ('P2', 'P12') and m['terrain'] in LEVEL)}.",
-            f"Pushes on flat, grass and gravel: 150 N {cnt(lambda m: m['block'] == 'D' and m['push']['force'] == 150 and m['terrain'] in LEVEL)}, 250 N {cnt(lambda m: m['block'] == 'D' and m['push']['force'] == 250 and m['terrain'] in LEVEL)}, 350 N {cnt(lambda m: m['block'] == 'D' and m['push']['force'] == 350 and m['terrain'] in LEVEL)}.",
+            f"10 kg mounted forward and high (P8, P9) on flat and grass: <b>{cnt(lambda m: m['block'] == 'B' and m['payload'] in ('P8', 'P9') and m['terrain'] in LEVEL)}</b>; centred 10 kg and 12 kg (P2, P12): {cnt(lambda m: m['block'] == 'B' and m['payload'] in ('P2', 'P12') and m['terrain'] in LEVEL)}.",
+            f"Pushes on flat, grass and gravel: 150 N {cnt(lambda m: m['block'] == 'D' and m['push']['force'] == 150 and m['terrain'] in LEVEL)}, 250 N {cnt(lambda m: m['block'] == 'D' and m['push']['force'] == 250 and m['terrain'] in LEVEL)}, 200 N {cnt(lambda m: m['block'] == 'D' and m['push']['force'] == 200 and m['terrain'] in LEVEL)}, 300 N {cnt(lambda m: m['block'] == 'D' and m['push']['force'] == 300 and m['terrain'] in LEVEL)}.",
             f"Motor delay on flat and grass: up to 20 ms {cnt(lambda m: m['block'] == 'C' and m['latency'] <= 20 and m['terrain'] in LEVEL)}, 30 and 40 ms {cnt(lambda m: m['block'] == 'C' and m['latency'] >= 30 and m['terrain'] in LEVEL)}.",
             f"After the 6 s hold, flat straight command 8.5 had reached {mean([m['stability']['reach']['achieved'][0] for m in ms if m['block'] == 'A1' and cmd_of(m) == (8.5, 0.0, 0.0) and 'reach' in m['stability']]):.2f} m/s: where this is far below the command, settled values at high commands include acceleration."])
         D.h2("score", "0.1 Stability scorecard (one number per parameter)")
@@ -1204,14 +1204,14 @@ def build(ms, S, clips, foot, errors):
         rows = [f"{s} | {a}" for s in ("left", "right") for a in ("front end", "middle", "rear end")] + [f"{s} | {a}" for s in ("front", "behind") for a in ("left edge", "middle", "right edge")]
         hs = ["bottom", "centre", "top", "payload"]
         for key, label in (("roll", "largest roll (°)"), ("pitch", "largest pitch (°)"), ("dv", "largest velocity change (m/s)"), ("recover", "recovery time (s), runs that recovered")):
-            for force in (150, 250, 350):
+            for force in (150, 200, 250, 300):
                 sel = [m for m in g if m["push"]["force"] == force]
                 D.add(R.heat(f"pu_{key}_{force}.png", rows, hs, R.grid_of(sel, lambda m: f"{m['push']['side']} | {m['push']['along']}", lambda m: m["push"]["height"], rows, hs, lambda m, key=key: S[m["id"]]["push"][key]), f"{force} N: {label}, point × height", "{:.2g}", cell=0.8, xl=R.PUSH_X, yl=R.PUSH_Y))
         for eid, name, _ in R.EV:
             D.add(R.heat(f"pu_{eid}.png", rows, hs, R.grid_of(g, lambda m: f"{m['push']['side']} | {m['push']['along']}", lambda m: m["push"]["height"], rows, hs, lambda m, eid=eid: 100.0 * R.has(m, eid)), f"{name}: % of push runs (all strengths)", "{:.0f}", cell=0.8, xl=R.PUSH_X, yl=R.PUSH_Y))
         fig, axes = plt.subplots(2, 4, figsize=(17, 8))
         for c, (key, label) in enumerate((("roll", "roll °"), ("pitch", "pitch °"), ("dv", "velocity change m/s"), ("recover", "recovery s"))):
-            for r, (fld, vals) in enumerate((("force", [150, 250, 350]), ("phase", ["accelerating", "cruising", "braking"]))):
+            for r, (fld, vals) in enumerate((("force", [150, 200, 250, 300]), ("phase", ["accelerating", "cruising", "braking"]))):
                 ax = axes[r, c]
                 for v in (-1.0, 0.0, 1.5, 4.0, 8.5):
                     ax.plot([str(x) for x in vals], [mean([S[m["id"]]["push"][key] for m in g if m["terrain"] == "flat" and m["push"][fld] == x and m["cmd"][0] == v and (fld == "force" and m["push"]["phase"] == "cruising" or fld == "phase" and m["push"]["force"] == 250)]) for x in vals], marker="o", label=f"vx {v:g}")
@@ -1231,7 +1231,7 @@ def build(ms, S, clips, foot, errors):
     # ------------------------------------------------------------------ 11, 12
     def torque():
         D.h1("torque", "11. Motors and torque")
-        D.what("Command, braking and dash runs. Torque and speed at 50 Hz, taken at slightly different instants within a step, so a few points can sit just outside the limit line. Legs use the 21 November bench curve (braking side assumed flat); wheels use the simulator law.")
+        D.what("Command, braking and dash runs. Torque and speed at 50 Hz, taken at slightly different instants within a step, so a few points can sit just outside the limit line. Legs use the 21 November bench curve (braking side = driving curve mirrored, team rule 4 Dec; earlier reports: flat); wheels use the simulator law.")
         fig, axes = plt.subplots(1, 4, figsize=(17, 4))
         for ax, p in zip(axes, ("hip", "thigh", "calf", "wheel")):
             red = 2.0 if p == "calf" else 1.0

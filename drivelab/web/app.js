@@ -322,6 +322,8 @@ function syncEvControls(E) {
   $("evSC").checked = !!c.selfcol_on; $("evRoll").checked = !!c.roll_on; $("evPitch").checked = !!c.pitch_on;
   if (a !== $("evRollThr")) $("evRollThr").value = c.roll_thr;
   if (a !== $("evPitchThr")) $("evPitchThr").value = c.pitch_thr;
+  if ("wheel_on" in c) $("evWheel").checked = !!c.wheel_on;
+  if (a !== $("evWheelThr") && "wheel_thr" in c) $("evWheelThr").value = c.wheel_thr;
   const t = E.tilt;
   $("evHome").textContent = t.home ? `Standing: roll ${fmt(t.home[0], 1)}°, pitch ${fmt(t.home[1], 1)}°` : "Measuring standing pose…";
 }
@@ -365,6 +367,8 @@ $("evRoll").onchange = (e) => control({ op: "ev_cfg", roll_on: e.target.checked 
 $("evPitch").onchange = (e) => control({ op: "ev_cfg", pitch_on: e.target.checked });
 $("evRollThr").onchange = (e) => control({ op: "ev_cfg", roll_thr: parseFloat(e.target.value) || 18 });
 $("evPitchThr").onchange = (e) => control({ op: "ev_cfg", pitch_thr: parseFloat(e.target.value) || 18 });
+$("evWheel").onchange = (e) => control({ op: "ev_cfg", wheel_on: e.target.checked });
+$("evWheelThr").onchange = (e) => control({ op: "ev_cfg", wheel_thr: parseFloat(e.target.value) || 33 });
 $("evRehome").onclick = () => control({ op: "rehome" });
 function unlockAudio() { if (!audio) { try { audio = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { audio = null; } } }
 addEventListener("pointerdown", unlockAudio, { once: true });
@@ -848,6 +852,7 @@ function frame(now) {
       camera.position.set(p.x, p.y - 4.5, p.z + 0.6); camera.lookAt(p.x, p.y, p.z);
     }
     prevBase.copy(p);
+    updatePushArrows(p, yaw);
     if (render3d && $("view").offsetParent !== null) { renderer.render(scene, camera); captureView(); }
     else captureId = null;
     renderMini(p, yaw);
@@ -868,6 +873,90 @@ function renderMini(p, yaw) {
   arrowUp.setDirection(new THREE.Vector3(0, 0, 1).applyQuaternion(qh));
   mRenderer.render(mScene, mCam);
 }
+// ------------------------------------------------------------------ force push (problem statement: lateral 250 N for 0.1 s)
+// 48 points on the body box (35.6 x 20 x 11.4 cm), the same grid as the evaluation protocol (cases.py placements()).
+// "face" is the side that is hit; the force points into the body, horizontal, fixed at the heading when the push starts.
+const PUSH_FACES = {
+  left:  { dir: [0, -1], fixed: ["y", 0.10],  along: [["front end", 0.178], ["middle", 0], ["rear end", -0.178]] },
+  right: { dir: [0, 1],  fixed: ["y", -0.10], along: [["front end", 0.178], ["middle", 0], ["rear end", -0.178]] },
+  front: { dir: [-1, 0], fixed: ["x", 0.178], along: [["left edge", 0.10], ["middle", 0], ["right edge", -0.10]] },
+  back:  { dir: [1, 0],  fixed: ["x", -0.178], along: [["left edge", 0.10], ["middle", 0], ["right edge", -0.10]] },
+};
+const PUSH_HEIGHTS = [["bottom", -0.057], ["centre", 0], ["top", 0.057], ["payload", 0.15]];
+function pushSpec() {
+  const f = PUSH_FACES[$("pushFace").value], a = f.along[+$("pushAlong").value], h = PUSH_HEIGHTS[+$("pushHeight").value];
+  const point = f.fixed[0] === "y" ? [a[1], f.fixed[1], h[1]] : [f.fixed[1], a[1], h[1]];
+  const yawD = parseFloat($("pushYaw").value) || 0, tiltD = parseFloat($("pushTilt").value) || 0;
+  const cy = Math.cos(yawD / R2D), sy = Math.sin(yawD / R2D), cv = Math.cos(tiltD / R2D);
+  const hx = cy * f.dir[0] - sy * f.dir[1], hy = sy * f.dir[0] + cy * f.dir[1];   // + turns it anticlockwise, seen from above
+  const dir = [cv * hx, cv * hy, -Math.sin(tiltD / R2D)];                         // + tilts it down (push from above)
+  const ang = (yawD || tiltD) ? `, turned ${yawD}°, tilted ${tiltD}°` : "";
+  return { force: parseFloat($("pushF").value) || 0, dur: parseFloat($("pushT").value) || 0.1, point, dir,
+           yaw: yawD, tilt: tiltD, label: `${$("pushFace").value} side, ${a[0]}, ${h[0]}${ang}` };
+}
+function pushAlongOpts() {
+  const f = PUSH_FACES[$("pushFace").value], keep = $("pushAlong").value || "1";
+  $("pushAlong").innerHTML = f.along.map(([n], i) => `<option value="${i}">${n}</option>`).join("");
+  $("pushAlong").value = keep;
+}
+function pushDesc() {
+  const s = pushSpec();
+  $("pushImp").textContent = `${(s.force * s.dur).toFixed(1)} N·s`;
+  $("pushYawV").textContent = `${s.yaw > 0 ? "+" : ""}${s.yaw}°`; $("pushTiltV").textContent = `${s.tilt > 0 ? "+" : ""}${s.tilt}°`;
+  const lat = Math.abs(s.yaw) < 1e-9 && Math.abs(s.tilt) < 1e-9 ? "straight in (as the protocol)" :
+    `${Math.abs(s.yaw)}° ${s.yaw > 0 ? "anticlockwise" : "clockwise"} seen from above, ${Math.abs(s.tilt)}° ${s.tilt > 0 ? "downward" : "upward"}`;
+  $("pushDesc").textContent = `Hits the ${s.label} at (${s.point.map((x) => (100 * x).toFixed(1)).join(", ")}) cm from the ` +
+    `body centre (x forward, y left, z up), pushing ${({ left: "to the right", right: "to the left", front: "backwards", back: "forwards" })[$("pushFace").value]}, ${lat}. ` +
+    `Horizontal part ${(s.force * Math.hypot(s.dir[0], s.dir[1])).toFixed(0)} N, vertical part ${(s.force * -s.dir[2]).toFixed(0)} N (+ is down).`;
+}
+function solidArrow(color, r) {                       // shaft + head along +y, unit length (scaled in placeArrow)
+  const mat = new THREE.MeshBasicMaterial({ color, depthTest: false, transparent: true });
+  const g = new THREE.Group();
+  const shaft = new THREE.Mesh(new THREE.CylinderGeometry(r, r, 1, 16), mat);
+  const head = new THREE.Mesh(new THREE.ConeGeometry(2.6 * r, 1, 20), mat);
+  g.add(shaft, head); g.userData = { shaft, head, mat, r }; g.renderOrder = 10;
+  shaft.renderOrder = head.renderOrder = 10;
+  return g;
+}
+const pushAim = solidArrow(0xffd166, 0.012), pushHit = solidArrow(0xff4d4d, 0.016);
+const pushAimM = solidArrow(0xffd166, 0.012), pushHitM = solidArrow(0xff4d4d, 0.015);
+const pushDot = new THREE.Mesh(new THREE.SphereGeometry(0.022, 16, 12), new THREE.MeshBasicMaterial({ color: 0xff4d4d, depthTest: false }));
+const pushDotM = pushDot.clone();
+pushDot.renderOrder = pushDotM.renderOrder = 11;
+scene.add(pushAim, pushHit, pushDot); mScene.add(pushAimM, pushHitM, pushDotM);
+const _yAxis = new THREE.Vector3(0, 1, 0);
+function placeArrow(a, dot, tip, dirv, len) {           // arrow ends at the hit point, pointing into the body
+  a.visible = true; dot.visible = true;
+  const { shaft, head, r } = a.userData, hl = Math.min(0.1, 0.3 * len);
+  a.position.copy(tip.clone().addScaledVector(dirv, -len));
+  a.quaternion.setFromUnitVectors(_yAxis, dirv);
+  shaft.scale.set(1, len - hl, 1); shaft.position.set(0, (len - hl) / 2, 0);
+  head.scale.set(1, hl, 1); head.position.set(0, len - hl / 2, 0);
+  dot.position.copy(tip);
+}
+function updatePushArrows(p, yaw) {
+  for (const o of [pushAim, pushHit, pushAimM, pushHitM, pushDot, pushDotM]) o.visible = false;
+  if (!last) return;
+  const toMini = (v) => v.clone().sub(p).applyAxisAngle(new THREE.Vector3(0, 0, 1), -yaw);
+  const ps = last.push;
+  if (ps) {                                             // the live push (red), kept 1.5 s after it ends (dimmer)
+    const tip = new THREE.Vector3(...ps.p), F = new THREE.Vector3(...ps.F);
+    const dirv = F.clone().normalize(), len = Math.min(0.6, 0.12 + 0.25 * ps.force / 250);
+    for (const a of [pushHit, pushHitM]) a.userData.mat.opacity = ps.on ? 1 : 0.45;
+    placeArrow(pushHit, pushDot, tip, dirv, len);
+    placeArrow(pushHitM, pushDotM, toMini(tip), dirv.clone().applyAxisAngle(new THREE.Vector3(0, 0, 1), -yaw), len);
+    $("pushLive").textContent = ps.on ? `PUSHING: ${ps.force} N, ${ps.label}` : `Last push: ${ps.force} N for ${ps.dur} s, ${ps.label}`;
+    return;
+  }
+  $("pushLive").textContent = "";
+  if (!$("pushShow").checked || !last.bq) return;        // aim preview (yellow) at the chosen point
+  const s = pushSpec(), q = new THREE.Quaternion(last.bq[1], last.bq[2], last.bq[3], last.bq[0]);
+  const tip = new THREE.Vector3(...s.point).applyQuaternion(q).add(new THREE.Vector3(...last.pos));
+  const dirv = new THREE.Vector3(...s.dir).applyAxisAngle(new THREE.Vector3(0, 0, 1), yaw);
+  const len = Math.min(0.6, 0.12 + 0.25 * s.force / 250);
+  placeArrow(pushAim, pushDot, tip, dirv, len);
+  placeArrow(pushAimM, pushDotM, toMini(tip), new THREE.Vector3(...s.dir), len);
+}
 function setArrow(a, v) {
   const n = v.length();
   if (n < 1e-3) { a.visible = false; return; }
@@ -878,7 +967,7 @@ function setArrow(a, v) {
 
 // ------------------------------------------------------------------ command input (no ramp, no filter)
 const env = { vxF: 7, vxB: 0.5, vy: 0.5, wz: 1.0 };
-const DEFAULT_FS = 10;            // stick / key full-scale on every axis at start-up
+const DEFAULT_FS = { vxF: 8.5, vxB: 1, vy: 0.5, wz: 1 };   // stick / key full-scale at start-up: the protocol's command limits (4 Dec)
 const maxes = { vxF: $("mVxF"), vxB: $("mVxB"), vy: $("mVy"), wz: $("mWz") };
 const src = { stick: [0, 0, 0], stickOn: false, keys: new Set(), pad: [0, 0, 0], padOn: false, hold: null };
 const sendState = { cur: [0, 0, 0], sent: null, inflight: false, lastSend: 0 };
@@ -1201,6 +1290,12 @@ function plInit() {
   $("plZ").value = 100 * c.z; $("plFill").value = Math.round(100 * c.fill); $("plCans").value = c.cans; $("plChaos").value = c.chaos;
   plShow();
 }
+pushAlongOpts(); pushDesc();
+$("pushFace").onchange = () => { pushAlongOpts(); pushDesc(); };
+for (const id of ["pushAlong", "pushHeight", "pushF", "pushT", "pushYaw", "pushTilt"]) $(id).oninput = $(id).onchange = pushDesc;
+$("pushStraight").onclick = () => { $("pushYaw").value = 0; $("pushTilt").value = 0; pushDesc(); };
+$("pushPS").onclick = () => { $("pushF").value = 250; $("pushT").value = 0.1; pushDesc(); };
+$("pushGo").onclick = (e) => { control({ op: "push", ...pushSpec() }); e.target.blur(); };
 document.querySelectorAll("[data-kick]").forEach((b) => (b.onclick = () => {
   if (!last) return;
   const k = parseFloat($("kickV").value) || 0, y = last.rpy[2] / R2D, c = Math.cos(y), s = Math.sin(y);
@@ -1231,6 +1326,34 @@ function gtab(name) {
   setTimeout(resize, 30);
 }
 document.querySelectorAll("#gtabs button[data-gtab]").forEach((b) => (b.onclick = () => gtab(b.dataset.gtab)));
+// ---------------------------------------------------------------- recordings browser (4 Dec 2026)
+const recEsc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+function recOpen(r, redo) {
+  // a tab named after the clip: opening the same recording again reuses its tab instead of adding one
+  const url = `/recview?s=${encodeURIComponent(r.session)}&c=${encodeURIComponent(r.clip)}${redo ? "&redo=1" : ""}`;
+  window.open(url, "rec_" + (r.session + "_" + r.clip).replace(/[^A-Za-z0-9_]/g, "_"));
+  setTimeout(recLoad, 1500);
+}
+async function recLoad() {
+  let L = [];
+  try { L = (await (await fetch("/recordings")).json()).recordings || []; } catch (e) { return; }
+  const tb = $("recTable").querySelector("tbody");
+  tb.innerHTML = L.length ? "" : "<tr><td colspan=8>No clips or recordings saved yet (Capture tab: Save clip or REC).</td></tr>";
+  L.forEach((r) => {
+    const tr = document.createElement("tr");
+    const vid = r.job === "rendering" ? "rendering…" : r.job.startsWith("error") ? "error" : r.ready ? "ready" : "not yet";
+    tr.innerHTML = `<td>${recEsc(r.when)}</td><td><b>${recEsc(r.model)}</b></td><td>${recEsc(r.world)}</td>` +
+      `<td>${r.duration_s != null ? Number(r.duration_s).toFixed(1) + " s" : "-"}</td>` +
+      `<td>${recEsc(r.kind)}${r.label ? " · " + recEsc(r.label) : ""}</td><td>${r.events}</td><td title="${recEsc(r.job)}">${vid}</td>` +
+      `<td style="white-space:nowrap"><button class="ro">Open</button> <button class="rr" title="Render the video again">Re-render</button></td>`;
+    tr.querySelector(".ro").onclick = () => recOpen(r, false);
+    tr.querySelector(".rr").onclick = () => recOpen(r, true);
+    tb.appendChild(tr);
+  });
+}
+$("recRefresh").onclick = recLoad;
+$("gtabRc").addEventListener("click", recLoad);
+setInterval(() => { if (document.querySelector('#graphs section.gtab[data-gtab="rc"].on')) recLoad(); }, 3000);
 function ctab(name) {
   document.querySelectorAll("#ctabs button").forEach((b) => b.classList.toggle("on", b.dataset.ctab === name));
   document.querySelectorAll("#ctl .box.desk[data-ctab]").forEach((x) => x.classList.toggle("act", x.dataset.ctab === name));
@@ -1327,11 +1450,17 @@ tauButtons();
 // ------------------------------------------------------------------ boot
 (async function boot() {
   info = await (await fetch("/info")).json();
+  {  // tab title names the model and port, so several DriveLab tabs stay recognisable (4 Dec)
+    const pp = String(info.policy || "").split("/"), i = pp.lastIndexOf("submission");
+    const model = i > 0 ? pp[i - 1] : (pp.pop() || "policy").replace(/\.pt$/, "");
+    document.title = `DriveLab · ${model} · ${info.world || ""}${info.wheel_armature != null ? ` · wheels locked (armature ${info.wheel_armature})` : ""} · :${location.port || 80}`;
+  }
   const tw = info.twist;
   (info.limits || []).slice(0, 4).forEach((J, k) => (TAU_LIM[k] = J.effort));   // peak torque of the motor law in use
   if (tw) { env.vxF = tw.lin_vel_x[1]; env.vxB = -tw.lin_vel_x[0]; env.vy = Math.max(...tw.lin_vel_y.map(Math.abs)); env.wz = Math.max(...tw.ang_vel_z.map(Math.abs)); }
-  // default full-scale 10 on every axis (outside the trained envelope is allowed by default; untick to clamp to it)
-  maxes.vxF.value = DEFAULT_FS; maxes.vxB.value = DEFAULT_FS; maxes.vy.value = DEFAULT_FS; maxes.wz.value = DEFAULT_FS;
+  // default full-scale = the protocol's command limits: vx -1..8.5 m/s, |vy| 0.5 m/s, |wz| 1 rad/s, clamped to the trained envelope
+  // (deploy.yaml) unless 'Allow commands outside the trained envelope' is ticked (off by default since 4 Dec)
+  maxes.vxF.value = DEFAULT_FS.vxF; maxes.vxB.value = DEFAULT_FS.vxB; maxes.vy.value = DEFAULT_FS.vy; maxes.wz.value = DEFAULT_FS.wz;
   $("unlock").title = `Trained envelope (deploy.yaml): vx ${-env.vxB}…${env.vxF} m/s, |vy| ${env.vy} m/s, |wz| ${env.wz} rad/s`;
   const sel = $("world");
   sel.innerHTML = info.worlds.map((w) => `<option>${w}</option>`).join("");

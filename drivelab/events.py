@@ -46,7 +46,9 @@ KINDS = {
     "tilt_right":      {"title": "TILT RIGHT",      "color": "#ffb347"},
     "pitch_nose_down": {"title": "PITCH NOSE-DOWN", "color": "#c084fc"},
     "pitch_nose_up":   {"title": "PITCH NOSE-UP",   "color": "#c084fc"},
+    "wheel_overspeed": {"title": "WHEEL OVERSPEED", "color": "#38bdf8"},   # the limit (rad/s) is in each event's detail
 }
+WHEEL_CAP = 33.0        # rad/s, default event limit (organiser rule 33-35 rad/s; user default 33, 4 Dec)
 
 
 def write_png(path: Path, img: np.ndarray) -> None:
@@ -301,6 +303,52 @@ class SelfCollisionDetector:
         return pairs
 
 
+class WheelOverspeedDetector:
+    """Organiser wheel-speed cap (4 Dec): an event while any wheel turns faster than WHEEL_CAP; per wheel the peak speed,
+    the time above the cap, and whether it happened with the wheel on the ground (normal force > 1 N) or in the air."""
+
+    def __init__(self, log: EventLog, cap=WHEEL_CAP):
+        import mujoco
+
+        self.log, self.sim, self.cap, self.ev, self.enabled = log, log.sim, float(cap), None, True
+        m = self.sim.model
+        self.wheels = []
+        for jid in range(m.njnt):
+            name = mujoco.mj_id2name(m, mujoco.mjtObj.mjOBJ_JOINT, jid) or ""
+            if "wheel" in name:
+                self.wheels.append((short(name.replace("_joint", "")), int(m.jnt_dofadr[jid])))
+        self.last_t = 0.0
+        self.quiet_s = 1.0      # one event per stretch of overspeed: closes after 1 s below the cap (not every stride)
+
+    def check(self):
+        d = self.sim.data
+        t = float(d.time)
+        over = [(n, abs(float(d.qvel[a]))) for n, a in self.wheels if abs(float(d.qvel[a])) > self.cap]
+        if over and self.enabled:
+            try:
+                wc = self.sim.wheel_contact()
+                ground = [x is not None and x.get("force", 1.0) > 1.0 for x in wc]
+            except Exception:  # noqa: BLE001
+                ground = [None] * len(self.wheels)
+            gmap = {n: ground[k] if k < len(ground) else None for k, (n, _) in enumerate(self.wheels)}
+            if self.ev is None:
+                det = {"cap_rad_s": self.cap, "wheels": {}}
+                self.ev = self.log.open_event("wheel_overspeed", "", det)
+            W = self.ev["detail"]["wheels"]
+            for n, w in over:
+                e = W.setdefault(n, {"peak_rad_s": 0.0, "time_over_s": 0.0, "on_ground_s": 0.0, "first_t": round(t, 4)})
+                e["peak_rad_s"] = round(max(e["peak_rad_s"], w), 2)
+                e["time_over_s"] = round(e["time_over_s"] + self.sim.model.opt.timestep, 4)
+                if gmap.get(n):
+                    e["on_ground_s"] = round(e["on_ground_s"] + self.sim.model.opt.timestep, 4)
+            self.last_t = t
+        elif self.ev is not None and t - self.last_t > self.quiet_s:
+            W = self.ev["detail"]["wheels"]
+            self.log.close_event(self.ev, f"> {self.ev['detail']['cap_rad_s']:g} rad/s: " +
+                                 " · ".join(f"{n} {v['peak_rad_s']:.1f}" for n, v in W.items()))
+            self.ev = None
+
+
 class TiltDetector:
     """Roll / pitch excursions beyond a threshold from the robot's own standing attitude."""
 
@@ -398,6 +446,15 @@ def detail_card(ev) -> str:
         return ("<div class=card><div class=dim>touching pairs (over the whole event)</div><table>"
                 "<tr><th>pair</th><th>first t [s]</th><th>substeps</th><th>max penetration [mm]</th>"
                 f"<th>max normal force [N]</th></tr>{rows}</table></div>")
+    if ev["kind"] == "wheel_overspeed":
+        rows = "".join(f"<tr><td>{e(k)}</td><td>{w['first_t']:.4f}</td><td>{w['peak_rad_s']:.2f}</td><td>{w['time_over_s']:.4f}</td>"
+                       f"<td>{w['on_ground_s']:.4f}</td></tr>" for k, w in det.get("wheels", {}).items())
+        return (f"<div class=card><div class=dim>wheels above the organiser cap of {det.get('cap_rad_s', 35.0):.0f} rad/s "
+                "(over the whole event; on ground = normal force &gt; 1 N)</div><table>"
+                "<tr><th>wheel</th><th>first t [s]</th><th>peak [rad/s]</th><th>time over [s]</th><th>of it on ground [s]</th></tr>"
+                f"{rows}</table></div>")
+    if "axis" not in det:
+        return f"<div class=card><pre>{e(json.dumps(det, indent=1))}</pre></div>"
     ax = det["axis"]
     return (f"<div class=card><div class=dim>{ax} excursion</div><table>"
             f"<tr><th>standing ({ax} at rest)</th><td>{det['home_deg']:+.2f}°</td></tr>"
