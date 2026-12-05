@@ -9,7 +9,7 @@
 #   v4_e1               round-2 estimator (checkpoints/round2_e1.pt)   round 3 (DAgger)
 set -e
 H=$(pwd); R=$(cd ../.. && pwd); SV=$R/multi_net_policy_training/stride_v3
-RB=$R/multi_net_policy_training/gallop_robust/01_robust_from_sideways_gallop_exported_stride_robust
+RB=$R/multi_net_policy_training/gallop_robust
 SP=$R/multi_net_policy_training/gallop_sprint/02_sprint_longer_calf_free_exported_stride_sprint
 N=$H/data_policies/nets_v4; mkdir -p $N/sprint_params
 python $R/gallop_chain/restore_params.py 13 > /dev/null   # gallop stage 13's params

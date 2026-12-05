@@ -116,7 +116,7 @@ Stages 04-18 ran with sideways tracking (`gallop_chain/sideways_retrain/`).
 → `02_sprint_longer_calf_free_exported_stride_sprint` (exported as policy/nets/stride_sprint_above_6p25_ms.pt from version 9).
 
 **Robust net in `final.pt`** (`multi_net_policy_training/gallop_robust/`): a gain-12 export of gallop stage 13 →
-`01_robust_from_sideways_gallop_exported_stride_robust` (exported as policy/nets/stride_robust_6_to_6p25_ms.pt from version 9).
+the robust stage, `model_599.pt` (exported as policy/nets/stride_robust_6_to_6p25_ms.pt from version 9).
 
 **Previous shove net** (`policy/training/`, speed bands v4's, no longer in `final.pt`): the slow-net lineage retrained
 on the current robot model (`slow_shove_01_retrained_current_robot/`), then `slow_shove_02_final/`. The shove net in

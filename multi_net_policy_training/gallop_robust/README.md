@@ -1,12 +1,11 @@
 # gallop_robust: how the robust net in `submission/final.pt` was trained
 
-`policy/nets/stride_robust.pt` is Stride's robust expert. Stride blends it in from its terrain_low (7 m/s) and it drives
-the first ~1.5 s of a dash from standstill (the sprint warm-up). Speed bands v3 used Stride v3's own robust expert; this
-one is Stride v3's robust recipe started from the sideways gallop instead.
-
-| folder | run name | what the stage did |
-|---|---|---|
-| `01_robust_from_sideways_gallop_exported_stride_robust/` | RB_gal_warm | v3 robust recipe (mixed surfaces, 8-step action delay, speed cap 8.5), 600 iterations from a gain-12 export of the gallop; half the worlds on the measured leg-actuator curve, the gate terms of the sprint stages, and a stronger heading penalty above 6 m/s; exported with the ±25° hip clamp |
+Stride's robust expert, the net Stride blends in from its terrain_low (7 m/s) and that drives the first ~1.5 s of a dash
+from standstill (the sprint warm-up). It is Stride v3's robust recipe (mixed surfaces, 8-step action delay, speed cap 8.5)
+started from the sideways gallop instead of Stride v3's own robust actor: 600 iterations from a gain-12 export of the
+gallop, half the worlds on the measured leg-actuator curve, the gate terms of the sprint stages and a stronger heading
+penalty above 6 m/s; exported with the ±25° hip clamp. Run name RB_gal_warm; `STAGE.md` has the run's details.
+`wheel_limit_chain/` retrains `model_599.pt` under the wheel-speed cap into `policy/nets/stride_robust_6_to_6p25_ms.pt`.
 
 ## Warm start
 Gallop stage 13's raw checkpoint (`gallop_chain/stages/13_pushes_1p6_exported_gallop/model_2400.pt`) exported to Stride's 372-wide actor

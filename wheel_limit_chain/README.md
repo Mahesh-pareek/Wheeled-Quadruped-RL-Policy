@@ -21,7 +21,7 @@ round4_1_self_collision_x1p5 -> round5_1_handover_from_round4_1 (hand-over train
 | gallop_recovery_4p75_to_5p5_ms | `gallop_chain/stages/19_gallop_band_recovery_exported_gallop_lo/model_600.pt` |
 | slow_rolling_below_3_ms | `multi_net_policy_training/slow_net_sideways/12_low_action_std_exported_slow_calm/model_200.pt` |
 | slow_shove_recovery_below_3_ms | `multi_net_policy_training/slow_net_sideways/13_low_action_std_exported_slow_shove/model_200.pt` |
-| stride_robust_above_7_ms | `multi_net_policy_training/gallop_robust/01_robust_from_sideways_gallop_exported_stride_robust/model_599.pt` |
+| stride_robust_above_7_ms | `multi_net_policy_training/gallop_robust/model_599.pt` |
 | stride_sprint_above_7p5_ms | `multi_net_policy_training/gallop_sprint/02_sprint_longer_calf_free_exported_stride_sprint/model_1999.pt` |
 
 Rounds 4 and 4.1 each start from the previous round's checkpoint of the same net.
