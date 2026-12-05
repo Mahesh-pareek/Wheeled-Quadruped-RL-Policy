@@ -1,0 +1,8 @@
+{
+  "seed": 0,
+  "notes": "5 Dec loop: sensors_hardware.json with the IMU (gyro) noise, bias and bias walk removed; encoder noise kept.",
+  "channels": {
+    "joint_pos_rel": {"std": 0.002, "bias": 0.0},
+    "joint_vel_rel": {"std": 0.08}
+  }
+}
