@@ -1,6 +1,6 @@
 diff -ruN '--exclude=__pycache__' brtree/iterations/hard_conditions.py br14/iterations/hard_conditions.py
---- a/iterations/hard_conditions.py	2026-11-30 04:24:09.000000000 +0530
-+++ b/iterations/hard_conditions.py	2026-11-30 06:25:13.501326919 +0530
+--- a/initial_iterations/hard_conditions.py	2026-11-30 04:24:09.000000000 +0530
++++ b/initial_iterations/hard_conditions.py	2026-11-30 06:25:13.501326919 +0530
 @@ -128,6 +128,8 @@
      stiff_knee.apply(cfg, play)
      from iterations import self_clearance  # 1.5 cm self-clearance penalty, XTC_* knobs
@@ -11,8 +11,8 @@ diff -ruN '--exclude=__pycache__' brtree/iterations/hard_conditions.py br14/iter
      return sim_dt.apply(_hard_body(cfg, play), play)
  
 diff -ruN '--exclude=__pycache__' brtree/iterations/imu_robust.py br14/iterations/imu_robust.py
---- a/iterations/imu_robust.py	1970-01-01 05:30:00.000000000 +0530
-+++ b/iterations/imu_robust.py	2026-11-30 06:25:13.501478167 +0530
+--- a/initial_iterations/imu_robust.py	1970-01-01 05:30:00.000000000 +0530
++++ b/initial_iterations/imu_robust.py	2026-11-30 06:25:13.501478167 +0530
 @@ -0,0 +1,101 @@
 +"""IMU corruption for training (XTI_* knobs). Off unless a knob is set; never applied to play/eval.
 +
@@ -116,8 +116,8 @@ diff -ruN '--exclude=__pycache__' brtree/iterations/imu_robust.py br14/iteration
 +          flush=True)
 +    return cfg
 diff -ruN '--exclude=__pycache__' brtree/iterations/it10_heading/features.py br14/iterations/it10_heading/features.py
---- a/iterations/it10_heading/features.py	2026-11-30 04:24:09.000000000 +0530
-+++ b/iterations/it10_heading/features.py	2026-11-30 06:25:13.512521366 +0530
+--- a/initial_iterations/it10_heading/features.py	2026-11-30 04:24:09.000000000 +0530
++++ b/initial_iterations/it10_heading/features.py	2026-11-30 06:25:13.512521366 +0530
 @@ -20,6 +20,8 @@
  one update rule both paths use.
  """

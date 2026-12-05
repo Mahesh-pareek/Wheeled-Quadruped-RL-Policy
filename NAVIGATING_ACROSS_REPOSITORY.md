@@ -54,7 +54,7 @@ files carry names that say what they drive (old names in [Names](#names)).
 | `policy/` | the policy's source: `nets/` (each network once), `blocks.py` (switching), `tree.py` (layout and settings), `build.py` (rebuild and check), `clamp_consts.py` / `.json` (the measured actuator curve), `euler_gallop.py` (the gallop export's heading step), `eqcheck.py` (same-actions check and latency), `training/` (the previous shove net, hh400, no longer in `final.pt`; kept because the tilt estimator's data was collected with speed bands v4, which used it) |
 | `gallop_chain/` | how the gallop was trained: `stages/01_…` to `17_…` (04-17 with sideways tracking, whose code is in `sideways_retrain/`), one folder per stage with its checkpoint, `params/`, `STAGE.md` and, where the code differed, `code.patch`; `legs_only_trainer/` (the legs-only trainer of stages 01-03, wheels held still) |
 | `outer_policy_training/` | how the outer policy (slow net + Stride v3) was trained and chosen; treat it as its own repo root for the commands in its documents (see below) |
-| `iterations/` | training code of the gallop chain, one folder per experiment ([`iterations/README.md`](iterations/README.md)) |
+| `initial_iterations/` | the first training experiments, one folder per iteration; later stages still train with their code ([`initial_iterations/README.md`](initial_iterations/README.md)) |
 | `realism_backtest/` | the back-tester with the robot's real sensing and motors (Mahony filter, delays, hardware noise, measured leg curve), the 21-case safety suite and the 13-case yaw and lateral suite, a run script and the results per policy ([`README.md`](realism_backtest/README.md)) |
 | `scripts/` | starter scripts (training, evaluation, `sim2sim_mujoco_dhav1w.py`, `export_final.py`), `chain/chain_stage.sh` (the driver of every chain stage), `restore_copies.sh` |
 | `xterra_loco/` | the starter code: robot model (`mjlab/assets/dhav1w/`), runner, task configs, rewards, terrains |
@@ -197,14 +197,15 @@ Folders are named for what they hold. Older documents, logs and saved configs us
 | legs_only (repo root) | `gallop_chain/legs_only_trainer/` |
 | 03_wheels_chain_end, 05_stronger_pushes, shove_net, shove_net_parent_new_robot_xml, 02_gallop_gap, 03_yaw_terms, 08_speed_cap_7_lateral_term | names used for one day before the current ones; same folders as above |
 
-Code folders keep their experiment names (`iterations/it10_heading/`, `it16_sprint/`, …) because every saved
-`params/env.yaml` imports them by path; [`iterations/README.md`](iterations/README.md) says what each one is.
+Code folders keep their experiment names (`initial_iterations/it10_heading/`, `it16_sprint/`, …). Saved `params/env.yaml`
+files name this code by its old name, `iterations.<folder>.<module>`; `iterations.py` at the repo root maps that name to
+`initial_iterations/`. [`initial_iterations/README.md`](initial_iterations/README.md) says what each folder is.
 The stage names inside `stride_v3/lineage/` are also kept, because its saved run records use them.
 
 ## Files that seem to be missing
 
 Byte-identical copies are stored once and listed in `COPIES.tsv`. Near-copies (per-stage source snapshots, per-trainer
-copies of `iterations/` and of the back-tester / simulator scripts, stage `params/` that differ in a few lines) are stored
+copies of `initial_iterations/` and of the back-tester / simulator scripts, stage `params/` that differ in a few lines) are stored
 as a patch against the shared file, kept next to it as `<file>.patch` and listed in `NEAR_COPIES.tsv`; a `params/` folder held wholly that way has a
 `SAME_AS.txt` naming its source. Some folders therefore hold only an empty
 `__init__.py`, and a few documents name a file that is not on disk:

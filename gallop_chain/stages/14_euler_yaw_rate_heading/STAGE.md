@@ -8,7 +8,7 @@ use). Nothing else changed. Heading after 15 s at 4/5/6/7 m/s (perfect sensors, 
 (stage 13: -19.9/-8.9/-13.0/-10.3°).
 
 - **Parent:** 13_pushes_1p6_exported_gallop/model_2400.pt
-- **Code:** this repository's code + `code.patch` (apply with `git apply gallop_chain/stages/14_euler_yaw_rate_heading/code.patch` from the repo root, reverse it afterwards): the `XT10_YAW_RATE` blend in `iterations/it10_heading/features.py`, and the `XTI_*` IMU knobs of stage 13 (off unless set). Sideways tracking as stage 13 (`gallop_chain/sideways_retrain/`).
+- **Code:** this repository's code + `code.patch` (apply with `git apply gallop_chain/stages/14_euler_yaw_rate_heading/code.patch` from the repo root, reverse it afterwards): the `XT10_YAW_RATE` blend in `initial_iterations/it10_heading/features.py`, and the `XTI_*` IMU knobs of stage 13 (off unless set). Sideways tracking as stage 13 (`gallop_chain/sideways_retrain/`).
 - **Driver stage:** `it17_a`, 1201 iterations, picked `model_1200`
 - **Run folder:** `2026-11-30_03-11-34_GE_a_it17_a`
 - **Checkpoint:** `model_1200.pt`, sha256 `030ceaf023569792a748030ad4d7a5a9884237c796a619569b04fafc37ac645e`

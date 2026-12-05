@@ -1,7 +1,7 @@
-diff --git a/iterations/it10_heading/rl.py b/iterations/it10_heading/rl.py
+diff --git a/initial_iterations/it10_heading/rl.py b/initial_iterations/it10_heading/rl.py
 index 98b12c7..5c87225 100644
---- a/iterations/it10_heading/rl.py
-+++ b/iterations/it10_heading/rl.py
+--- a/initial_iterations/it10_heading/rl.py
++++ b/initial_iterations/it10_heading/rl.py
 @@ -17,6 +17,10 @@ def heading_runner_cfg(experiment_name="mjlab/dhav1w/it10_heading"):
      if std_max is not None:
          dist = cfg.actor.distribution_cfg

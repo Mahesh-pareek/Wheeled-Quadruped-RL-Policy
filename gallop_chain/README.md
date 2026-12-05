@@ -63,10 +63,10 @@ The rebuilt files are byte-identical to the ones each run wrote; git ignores the
 ## Code
 - **Stages 01-03** ran the legs-only trainer in `legs_only_trainer/` (the code of stage 03); `stages/01_*/code.patch` and
   `stages/02_*/code.patch` turn it into the code of those stages.
-- **Stages 04-19** ran `scripts/chain/chain_stage.sh` with the modules in `iterations/`. This repository has the code of
+- **Stages 04-19** ran `scripts/chain/chain_stage.sh` with the modules in `initial_iterations/`. This repository has the code of
   stages 10-12; each other stage's `code.patch` turns it into that stage's code. Stage 14's applies on its own; stage 15's
   includes it, and the patches of 16, 17 and 18 apply on top of 15's in that order (`STAGE.md` says which). New knobs are off unless set, so a later tree runs an earlier stage unchanged.
-- **Sideways tracking**, stages 04-19: `sideways_retrain/side_track.py` copied into `iterations/` and
+- **Sideways tracking**, stages 04-19: `sideways_retrain/side_track.py` copied into `initial_iterations/` and
   `sideways_retrain/side_track.patch` applied (`side_track_04.patch` for stage 04), with the `XTY_*` knobs from the
   stage's `STAGE.md` (`sideways_retrain/README.md`).
 - Apply a patch from the repo root with `git apply <patch>`; undo it with `git apply -R` before applying another.
@@ -77,7 +77,7 @@ From the repo root, in the project venv. Stage 13, for example:
 ```bash
 python gallop_chain/restore_params.py 13
 git apply gallop_chain/stages/13_pushes_1p6_exported_gallop/code.patch
-cp gallop_chain/sideways_retrain/side_track.py iterations/
+cp gallop_chain/sideways_retrain/side_track.py initial_iterations/
 git apply gallop_chain/sideways_retrain/side_track.patch
 export PYTHONPATH=$PWD CHAIN_TAG=<tag> HARD=1 ZERO_WHEELS=1 GALLOP=1 MOTOR=1 CLEAR_KNOBS=XTC_W=-1.0
 export XTY_W=1.5 XTY_ENVS=0.2 XTY_W_HIP=-1.0 XTY_VSCALE=1.0:7.0:0.1 XTY_STOCK_STRAIGHT=1
@@ -88,6 +88,6 @@ The driver prints its full settings line (`[stage] knobs:`); each `STAGE.md` has
 `params/` the run writes can be compared with the restored files.
 
 ## Export
-`iterations/it10_heading/make_submission.py <model.pt> <params dir> <name> --sym 0 --vx 8.5` builds the gallop's
+`initial_iterations/it10_heading/make_submission.py <model.pt> <params dir> <name> --sym 0 --vx 8.5` builds the gallop's
 TorchScript policy and its deploy contract (restore the stage's params first). `stages/18_*/STAGE.md` and
 `stages/19_*/STAGE.md` have the full export commands, which reproduce their exported nets exactly.

@@ -6,10 +6,10 @@
 #   bash scripts/chain/chain_stage.sh <stage> <prev_ckpt> <num_envs> <device> [iters]
 #
 # Recipes are copied from the original chain's records, per stage:
-#   it9_e    iterations/it10_heading/warm/it9_e_model_1499/params/env.yaml (seed 73) and the
+#   it9_e    initial_iterations/it10_heading/warm/it9_e_model_1499/params/env.yaml (seed 73) and the
 #            it9 README's "next run" knobs
-#   it10_sfw iterations/it10_heading/README.md (pad_ckpt + knobs, model_500)
-#   it11_b   iterations/it10_heading/README.md (seed_feat gI 6 + knobs, seed 1201, model_600)
+#   it10_sfw initial_iterations/README.md, it10 row (pad_ckpt + knobs, model_500)
+#   it11_b   initial_iterations/README.md, it10 row (seed_feat gI 6 + knobs, seed 1201, model_600)
 #   it16_c   it16 variant c (below) (model_1500)
 #   it17_a   scripts/chain/recipe it17 variant a (below) (model_2400)
 #   it18_f   scripts/chain/recipe it18 variant f (below) (model_300)
@@ -36,13 +36,13 @@ case "$STAGE" in
     KN="$B LEGS_WHEEL_ARMATURE=0.01 XT_W_HEADING=-1.5 XT_ENTROPY=0.003 XT_STD_MAX=1.0 XT10_FEAT=1 XT10_WHEEL_SCALE=10"
     WARM=logs/chain/$TAG/warm_sfw.pt
     ZW=""; [ "${ZERO_WHEELS:-1}" = 1 ] && ZW="--zero_wheel_out"   # gallop chain: 0 for an already free-wheel parent
-    python iterations/it10_heading/pad_ckpt.py "$PREV" "$WARM" --leg_std 0.6 --wheel_std 0.3 \
+    python initial_iterations/it10_heading/pad_ckpt.py "$PREV" "$WARM" --leg_std 0.6 --wheel_std 0.3 \
       $ZW --actor_pad 12 --critic_pad 2 ;;
   it11_b)
     MOD=it10_heading TASK=xTerra-Mjlab-Velocity-Heading-Dhav1w-Phase1 PICK=600 SEED="--seed 1201"
     KN="$B LEGS_WHEEL_ARMATURE=0.01 XT_W_HEADING=-2.5 XT_ENTROPY=0.003 XT_STD_MAX=1.0 XT10_FEAT=1 XT10_WHEEL_SCALE=10 XT10_GATE_V0=0.3 XT10_COM_XY=0.04 XT10_W_LATCOLL=-5.0 XT10_W_LATCLEAR=-1.0 XT_MIRROR_COEF=0.5 XT10_PROG_REL=1.15"
     WARM=logs/chain/$TAG/sfw_I6.pt
-    python iterations/it10_heading/seed_feat.py "$PREV" "$WARM" --gI 6 ;;
+    python initial_iterations/it10_heading/seed_feat.py "$PREV" "$WARM" --gI 6 ;;
   it16_c)
     MOD=it16_sprint TASK=xTerra-Mjlab-Velocity-Sprint-Dhav1w-Phase1 PICK=1500 WARM=$PREV
     KN="$B LEGS_WHEEL_ARMATURE=0.01 XT_W_HEADING=-2.5 XT10_FEAT=1 XT10_WHEEL_SCALE=10 XT10_GATE_V0=0.3 XT10_COM_XY=0.04 XT10_W_LATCOLL=-5.0 XT10_W_LATCLEAR=-1.0 XT_MIRROR_COEF=0.5 XT10_PROG_REL=1.15 XT_ENTROPY=0.002 XT_STD_MAX=0.9 XT14_W_STANCE=-2 XT10_X_MAX=6.5 XT16_SPRINT=0.3 XT16_SPRINT_BAND=1.0 XT16_EPISODE_S=20 XT16_W_SPIN=-0.1 XT16_LR=1e-4 XT16_ANCHOR_CKPT=$PREV XT16_ANCHOR_W=1.0 XT15_ENABLED=0" ;;
@@ -59,8 +59,8 @@ case "$STAGE" in
     esac ;;
   *) echo "unknown stage $STAGE"; exit 1 ;;
 esac
-# Extreme conditions it21 failed on (iterations/hard_conditions.py) + 1.5 cm self-clearance
-# (iterations/self_clearance.py) + heavy corner payloads, from it11_b on. HARD=0 gives the original chain.
+# Extreme conditions it21 failed on (initial_iterations/hard_conditions.py) + 1.5 cm self-clearance
+# (initial_iterations/self_clearance.py) + heavy corner payloads, from it11_b on. HARD=0 gives the original chain.
 # 11 Nov 14:00 (user): no stairs and no 2 m drop (the rough tiles' bumps already reach 10 cm); conditions
 # start at it11_b (re-trained from it10_sfw), not it16_c.
 HARD_KNOBS=${HARD_KNOBS:-"XTH_MOTOR_MIN=0.85 XTH_LOWGRIP=0.25 XTH_W_SIDECOLL=-5 XTH_W_SIDECLEAR=-1 XTH_HEAVY=0.2"}
@@ -91,7 +91,7 @@ if [ -n "$last" ]; then
   else START="--resume true --load_run $(basename "$(dirname "$last")") --checkpoint $(basename "$last")"; ITERS=$((PICK + 1 - n)); fi
 fi
 if [ "$ITERS" -gt 0 ]; then
-  env $KN python -u iterations/train.py "$MOD" --task "$TASK" --num_envs "$ENVS" --device "$DEV" \
+  env $KN python -u initial_iterations/train.py "$MOD" --task "$TASK" --num_envs "$ENVS" --device "$DEV" \
     --max_iterations "$ITERS" --experiment_name "mjlab/dhav1w/$MOD" --run_name "$RUN" $START $SEED \
     --logger tensorboard --headless
 fi

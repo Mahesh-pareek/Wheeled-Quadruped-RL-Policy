@@ -6,7 +6,7 @@ here, with the sideways-velocity reward raised. This folder holds that addition;
 (`outer_policy_training/slow_net_sideways/`).
 
 ## The sideways knobs
-`side_track.py` (it goes in `iterations/`) reads them from the environment. With none set it does nothing.
+`side_track.py` (it goes in `initial_iterations/`) reads them from the environment. With none set it does nothing.
 
 | knob | stages | what it does |
 |---|---|---|
@@ -17,8 +17,8 @@ here, with the sideways-velocity reward raised. This folder holds that addition;
 | `XTY_STOCK_STRAIGHT=1` | 12-13 | the raised weight applies only in envs with a sideways command (|vy| >= 0.1); the others keep the stock weight |
 
 ## Code
-`side_track.py` goes in `iterations/`; `side_track.patch` adds the two lines at the start of `hard_conditions.apply`
+`side_track.py` goes in `initial_iterations/`; `side_track.patch` adds the two lines at the start of `hard_conditions.apply`
 that call it. For a stage, apply the stage's `code.patch` (if it has one), copy `side_track.py` in, then apply this
 patch; stage 04 uses `side_track_04.patch` instead, because its `hard_conditions.py` differs.
 `gallop_chain/README.md` has the full commands for a stage. Undo with `git apply -R` in reverse order and remove
-`iterations/side_track.py`.
+`initial_iterations/side_track.py`.
