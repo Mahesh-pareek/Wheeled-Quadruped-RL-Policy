@@ -75,7 +75,9 @@ run's checkpoint and `training_log.csv`; `gallop_recovery_4p75_to_5p5_ms` has tw
 | `stride_robust.pt` | `stride_robust_above_7_ms.pt` | Stride's robust expert, blended in from 7 m/s and at the start of a dash |
 | `stride_sprint.pt` | `stride_sprint_above_7p5_ms.pt` | Stride's sprint expert, blended in from 7 to 7.5 m/s |
 
-Documents of earlier versions (`gallop_chain/`, `outer_policy_training/`) keep the old names.
+Documents of earlier versions (`gallop_chain/`, `outer_policy_training/`) keep the old names. In version 9 the two Stride
+files are named for their new band, `stride_robust_6_to_6p25_ms.pt` and `stride_sprint_6p25_to_6p5_ms.pt`; their training folders here keep the names
+`stride_robust_above_7_ms` and `stride_sprint_above_7p5_ms`, the bands they were trained for.
 
 **Inside the training scripts** (recorded as they ran, so unchanged): the script argument `gallop` / `gallop_lo` is
 `gallop_3_to_6p5_ms` / `gallop_recovery_4p75_to_5p5_ms`, `calm` / `shove` are the slow networks, `robust` / `sprint` the
