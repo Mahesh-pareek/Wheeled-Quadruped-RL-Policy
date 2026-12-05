@@ -166,7 +166,7 @@ The six actors keep a heading filter and have `reset()`, and so does the tilt es
 
 **Where the Stride files come from.** Stride v3 was released as one TorchScript mixture of 11 networks; `blocks.StrideV3` re-implements its arbitration with the options it was released with (joined back, the 11 networks gave the release's actions exactly, 4,800 stateful steps, max difference 0). This tree keeps the four it runs: recovery and the three grip classifiers, as released, plus robust and sprint, which were retrained (`gallop_robust/`, `gallop_sprint/`). The control actor (the gallop takes its slot) and the three sprint-confidence classifiers (never read with both thresholds at -1) are not shipped.
 
-**Exports.** Each actor file is an export of a training checkpoint:
+**Exports.** Each actor file is an export of a training checkpoint (gallop stage params: run `python gallop_chain/restore_params.py` first):
 ```bash
 # gallop: gallop_chain/stages/18_low_action_std_exported_gallop/STAGE.md, "Export" (stage 13's params, then hip_clamp, euler_gallop.py, strip_debug)
 python iterations/it10_heading/make_submission.py submission/final_weights.pt gallop_chain/stages/13_pushes_1p6_exported_gallop/params gallop --sym 0 --vx 8.5

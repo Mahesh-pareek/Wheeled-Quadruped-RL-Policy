@@ -1,1 +1,0 @@
-Stored as small patches against ../../06_sprint_tilt_calf_limits/params/, ../../16_mahony_tilt/params/, ../../18_low_action_std_exported_gallop/params/ (they differ only in a few lines, e.g. run length); `bash scripts/restore_copies.sh gallop_chain/stages/17_tracking_knee_floor_exported_gallop/params/` puts them back here and checks each sha256.

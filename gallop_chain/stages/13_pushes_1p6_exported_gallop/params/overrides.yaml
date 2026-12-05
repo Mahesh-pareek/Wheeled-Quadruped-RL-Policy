@@ -1,0 +1,37 @@
+# 13_pushes_1p6_exported_gallop: the settings this stage was trained with, stored as differences.
+# Each file is rebuilt from `from` (a params_base/ file or an earlier stage's file) with `diff` applied
+# (unified diff without context); sha256 is of the result. `changed` lists the settings that differ.
+# Write the full files next to this one: python gallop_chain/restore_params.py 13
+
+agent.yaml:
+  from: stages/12_commands_up_to_8p5/params/agent.yaml
+  sha256: 244ac102ec598e0a7dd329a175c71ce18fa1eae98f34a48b175767e6b112ee2c
+  changed:
+    - run_name
+  diff: |
+    @@ -11 +11 @@
+    -run_name: skcap85_it17_a
+    +run_name: skp16_it17_a
+env.yaml:
+  from: stages/12_commands_up_to_8p5/params/env.yaml
+  sha256: 1ca10bafcc15dad764d3b9fca287ad6dd5b8d631baffc70b154d5323e4538769
+  changed:
+    - events.push_robot.params.velocity_range.y
+    - events.push_robot.params.velocity_range.y[]
+    - events.push_robot.params.velocity_range.x
+    - events.push_robot.params.velocity_range.x[]
+  diff: |
+    @@ -1369,2 +1369,2 @@
+    -        - -1.1
+    -        - 1.1
+    +        - -1.6
+    +        - 1.6
+    @@ -1372,2 +1372,2 @@
+    -        - -1.1
+    -        - 1.1
+    +        - -1.6
+    +        - 1.6
+deploy.yaml:
+  from: stages/12_commands_up_to_8p5/params/deploy.yaml
+  sha256: 4d6e49808453c36ac924a5b333389252754189acc7da0c85de0e226ebedb3ad4
+  # identical to `from`

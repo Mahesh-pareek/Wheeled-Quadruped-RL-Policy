@@ -558,7 +558,7 @@ sends; without one the tree's actions are unchanged (max difference 0). Stride's
 **Why `deploy.yaml` differs from the gallop run's.** `final.pt` is a tree of 12 networks behind one contract (v6; v5: 11), the
 stock deploy observation, as in v3 and v4; `policy/build.py` copies `submission/deploy.yaml` unchanged. v4 was in the
 same position: its `deploy.yaml` also differed from its gallop run's (stage 13). The gallop run's own `deploy.yaml`
-(`gallop_chain/stages/18_low_action_std_exported_gallop/params/deploy.yaml`, stored once as stage 16's)
+(`gallop_chain/stages/18_low_action_std_exported_gallop/params/deploy.yaml`, written by `python gallop_chain/restore_params.py 18`)
 describes its training setup. Every difference from `submission/deploy.yaml`:
 - an extra `heading_feat` observation term (62 values per frame instead of 60);
 - 2.5 ms physics with decimation 8 (the contract: 5 ms with decimation 4; both 50 Hz);

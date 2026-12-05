@@ -7,7 +7,7 @@ Same settings, trained at 2.5 ms physics with decimation 8 (`XT_DT=0.0025`; poli
 - **Driver stage:** `it17_a`, 1201 iterations, picked `model_1200`
 - **Run folder:** `2026-11-28_09-45-53_skdt25_it17_a`
 - **Checkpoint:** `model_1200.pt`, sha256 `f3da087b1005ec6a8b294505609fb12280bc7ae3b85bc6cecd8093afa1e2675d`
-- **Params:** `params/` (the run's own agent/env/deploy yaml)
+- **Params:** `params/overrides.yaml` (the run's own agent/env/deploy yaml, stored as differences; `python gallop_chain/restore_params.py 10` writes the full files here)
 - **Exact knobs** (as printed by `scripts/chain/chain_stage.sh`, last value wins):
 
 ```

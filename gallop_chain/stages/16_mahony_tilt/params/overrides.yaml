@@ -1,0 +1,151 @@
+# 16_mahony_tilt: the settings this stage was trained with, stored as differences.
+# Each file is rebuilt from `from` (a params_base/ file or an earlier stage's file) with `diff` applied
+# (unified diff without context); sha256 is of the result. `changed` lists the settings that differ.
+# Write the full files next to this one: python gallop_chain/restore_params.py 16
+
+agent.yaml:
+  from: stages/15_speed_terms/params/agent.yaml
+  sha256: aef017c9bf34567e3b1e992d4b0a835d08d77d6d44dfe688dd7efbe4713bcdb7
+  changed:
+    - run_name
+  diff: |
+    @@ -11 +11 @@
+    -run_name: SP_b_it17_a
+    +run_name: SM_a_it17_a
+env.yaml:
+  from: stages/15_speed_terms/params/env.yaml
+  sha256: 46804cf80c7d987eeb7c3ea4209c4771ba27d7ce92e87924c1c7e83aad722a64
+  changed:
+    - observations.actor.terms.base_ang_vel.func
+    - observations.actor.terms.projected_gravity.func
+    - observations.actor.terms.joint_pos.func
+    - observations.actor.terms.joint_vel.func
+    - observations.actor.terms.actions.func
+    - observations.actor.terms.heading_feat.func
+    - observations.critic.terms.base_ang_vel.func
+    - observations.critic.terms.projected_gravity.func
+    - observations.critic.terms.joint_pos.func
+    - observations.critic.terms.joint_vel.func
+    - observations.critic.terms.actions.func
+    - observations.critic.terms.base_lin_vel.func
+    - observations.critic.terms.heading_feat.func
+    - events.mahony_reset
+    - events.mahony_reset.func
+    - events.mahony_reset.params
+    - events.mahony_reset.mode
+    - events.mahony_reset.interval_range_s
+    - events.mahony_reset.is_global_time
+    - events.mahony_reset.min_step_count_between_reset
+    - events.imu_resample
+    - events.imu_resample.func
+    - events.imu_resample.params
+    - events.imu_resample.params.gbias
+    - events.imu_resample.params.ggain
+    # ... and 17 more, see the diff
+  diff: |
+    @@ -598 +598 @@
+    -        func: &id002 !!python/name:mjlab.envs.mdp.observations.builtin_sensor ''
+    +        func: !!python/name:iterations.imu_robust.imu_ang_vel ''
+    @@ -619 +619 @@
+    -        func: &id003 !!python/name:mjlab.envs.mdp.observations.projected_gravity ''
+    +        func: !!python/name:iterations.imu_robust.mahony_projected_gravity ''
+    @@ -639 +639 @@
+    -        func: &id004 !!python/name:xterra_loco.mjlab.tasks.velocity.mdp.observations.joint_pos_rel_without_wheel ''
+    +        func: &id002 !!python/name:xterra_loco.mjlab.tasks.velocity.mdp.observations.joint_pos_rel_without_wheel ''
+    @@ -713 +713 @@
+    -        func: &id005 !!python/name:mjlab.envs.mdp.observations.joint_vel_rel ''
+    +        func: &id003 !!python/name:mjlab.envs.mdp.observations.joint_vel_rel ''
+    @@ -733 +733 @@
+    -        func: &id006 !!python/name:mjlab.envs.mdp.observations.last_action ''
+    +        func: &id004 !!python/name:mjlab.envs.mdp.observations.last_action ''
+    @@ -766 +766 @@
+    -        func: &id007 !!python/name:iterations.it10_heading.features.heading_feat ''
+    +        func: &id006 !!python/name:iterations.it10_heading.features.heading_feat ''
+    @@ -812 +812 @@
+    -        func: *id002
+    +        func: &id005 !!python/name:mjlab.envs.mdp.observations.builtin_sensor ''
+    @@ -829 +829 @@
+    -        func: *id003
+    +        func: !!python/name:mjlab.envs.mdp.observations.projected_gravity ''
+    @@ -845 +845 @@
+    -        func: *id004
+    +        func: *id002
+    @@ -914 +914 @@
+    -        func: *id005
+    +        func: *id003
+    @@ -930 +930 @@
+    -        func: *id006
+    +        func: *id004
+    @@ -963 +963 @@
+    -        func: *id002
+    +        func: *id005
+    @@ -1124 +1124 @@
+    -        func: *id007
+    +        func: *id006
+    @@ -1613,0 +1614,17 @@
+    +  mahony_reset:
+    +    func: !!python/name:iterations.imu_robust.mahony_reset ''
+    +    params: {}
+    +    mode: reset
+    +    interval_range_s: null
+    +    is_global_time: false
+    +    min_step_count_between_reset: 0
+    +  imu_resample:
+    +    func: !!python/name:iterations.imu_robust.imu_resample ''
+    +    params:
+    +      gbias: 0.01
+    +      ggain: 0.0
+    +      pbias: 0.0
+    +    mode: reset
+    +    interval_range_s: null
+    +    is_global_time: false
+    +    min_step_count_between_reset: 0
+    @@ -1800 +1817 @@
+    -    func: &id008 !!python/name:xterra_loco.mjlab.tasks.velocity.mdp.rewards.action_rate_l2_term ''
+    +    func: &id007 !!python/name:xterra_loco.mjlab.tasks.velocity.mdp.rewards.action_rate_l2_term ''
+    @@ -1809 +1826 @@
+    -    func: &id009 !!python/name:xterra_loco.mjlab.tasks.velocity.mdp.rewards.smoothness_term ''
+    +    func: &id008 !!python/name:xterra_loco.mjlab.tasks.velocity.mdp.rewards.smoothness_term ''
+    @@ -1818 +1835 @@
+    -    func: *id008
+    +    func: *id007
+    @@ -1827 +1844 @@
+    -    func: *id009
+    +    func: *id008
+    @@ -2049 +2066 @@
+    -    func: &id010 !!python/name:xterra_loco.mjlab.tasks.velocity.mdp.go2_parity_rewards.undesired_contacts ''
+    +    func: &id009 !!python/name:xterra_loco.mjlab.tasks.velocity.mdp.go2_parity_rewards.undesired_contacts ''
+    @@ -2055 +2072 @@
+    -    func: *id010
+    +    func: *id009
+    @@ -2061 +2078 @@
+    -    func: *id010
+    +    func: *id009
+    @@ -2067 +2084 @@
+    -    func: *id010
+    +    func: *id009
+    @@ -2338 +2355 @@
+    -    func: *id010
+    +    func: *id009
+    @@ -2344 +2361 @@
+    -    func: *id010
+    +    func: *id009
+    @@ -2487 +2504 @@
+    -    func: *id010
+    +    func: *id009
+    @@ -2493 +2510 @@
+    -    func: *id010
+    +    func: *id009
+deploy.yaml:
+  from: stages/15_speed_terms/params/deploy.yaml
+  sha256: 262de2c36fd85a861f1ca0c2bfda4ec22716e124788b0e8669970b1ea682cb7d
+  changed:
+    - observations[base_ang_vel].func
+    - observations[projected_gravity].func
+  diff: |
+    @@ -255 +255 @@
+    -  func: builtin_sensor
+    +  func: imu_ang_vel
+    @@ -267 +267 @@
+    -  func: projected_gravity
+    +  func: mahony_projected_gravity

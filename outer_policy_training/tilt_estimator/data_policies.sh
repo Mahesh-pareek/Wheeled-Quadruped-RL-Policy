@@ -12,7 +12,8 @@ H=$(pwd); R=$(cd ../.. && pwd); SV=$R/outer_policy_training/stride_v3
 RB=$R/outer_policy_training/gallop_robust/01_robust_from_sideways_gallop_exported_stride_robust
 SP=$R/outer_policy_training/gallop_sprint/02_sprint_longer_calf_free_exported_stride_sprint
 N=$H/data_policies/nets_v4; mkdir -p $N/sprint_params
-bash $R/scripts/restore_copies.sh gallop_chain/stages/13_ outer_policy_training/slow_net_sideways/09_ > /dev/null   # their deploy.yaml
+python $R/gallop_chain/restore_params.py 13 > /dev/null   # gallop stage 13's params
+bash $R/scripts/restore_copies.sh outer_policy_training/slow_net_sideways/09_ > /dev/null   # its deploy.yaml
 cp $SP/params/*.yaml $N/sprint_params/
 [ -f $N/sprint_params/deploy.yaml ] || cp $R/outer_policy_training/gallop_sprint/01_sprint_from_sideways_gallop/params/deploy.yaml $N/sprint_params/
 (cd $SV && python scripts/stride_control/export.py $RB/model_599.pt $RB/params $N/robust_raw --symmetry 0 --tau-i 4 > /dev/null)
@@ -28,7 +29,8 @@ python $R/policy/hip_clamp.py $R/submissions/final/v4data_gallop $N/gallop 25 > 
 python $R/policy/hip_clamp.py $R/submissions/final/v4data_slow_calm $N/slow_calm 25 > /dev/null
 mkdir -p $N/slow_shove; python $R/iterations/it10_heading/strip_debug.py $R/submissions/final/v4data_hh400/policy.pt $N/slow_shove/policy.pt
 rm -rf $R/submissions/final/v4data_{gallop,slow_calm,hh400}{,.zip}; rmdir -p $R/submissions/final 2>/dev/null || true
-bash $R/scripts/restore_copies.sh --clean gallop_chain/stages/13_ outer_policy_training/slow_net_sideways/09_ > /dev/null
+python $R/gallop_chain/restore_params.py --clean 13 > /dev/null
+bash $R/scripts/restore_copies.sh --clean outer_policy_training/slow_net_sideways/09_ > /dev/null
 python export.py checkpoints/round1_e0.pt $N/tilt_est_round1.pt > /dev/null
 python export.py checkpoints/round2_e1.pt $N/tilt_est_round2.pt > /dev/null
 V4="--net gallop_3_to_6p5_ms=$N/gallop/policy.pt --net slow_rolling_below_3_ms=$N/slow_calm/policy.pt --net slow_shove_recovery_below_3_ms=$N/slow_shove/policy.pt"

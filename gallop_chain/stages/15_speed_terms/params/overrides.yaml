@@ -1,0 +1,45 @@
+# 15_speed_terms: the settings this stage was trained with, stored as differences.
+# Each file is rebuilt from `from` (a params_base/ file or an earlier stage's file) with `diff` applied
+# (unified diff without context); sha256 is of the result. `changed` lists the settings that differ.
+# Write the full files next to this one: python gallop_chain/restore_params.py 15
+
+agent.yaml:
+  from: stages/14_euler_yaw_rate_heading/params/agent.yaml
+  sha256: 29bf8d9b631483a4222ceee45be87deaec8b8ccc69e2838ab6f40089a5b335a1
+  changed:
+    - max_iterations
+    - run_name
+  diff: |
+    @@ -3 +3 @@
+    -max_iterations: 1201
+    +max_iterations: 601
+    @@ -11 +11 @@
+    -run_name: GE_a_it17_a
+    +run_name: SP_b_it17_a
+env.yaml:
+  from: stages/14_euler_yaw_rate_heading/params/env.yaml
+  sha256: 249258a519778b2a89ff78b15ad77c768fe7ae3d7bb84389119b9a6fcfe20252
+  changed:
+    - rewards.track_lin_vel_x.params.std_max
+    - rewards.track_lin_vel_x.weight
+    - rewards.track_avg_lin_vel_xy.params.std_max
+    - rewards.directional_progress.params.max_progress_rate
+    - rewards.directional_progress.weight
+  diff: |
+    @@ -1694,2 +1694,2 @@
+    -      std_max: 2.8000000000000003
+    -    weight: 1.0
+    +      std_max: 3.0
+    +    weight: 1.5
+    @@ -1722 +1722 @@
+    -      std_max: 1.8900000000000001
+    +      std_max: 2.0250000000000004
+    @@ -2028,2 +2028,2 @@
+    -      max_progress_rate: 7.0
+    -    weight: 1.0
+    +      max_progress_rate: 7.5
+    +    weight: 2.0
+deploy.yaml:
+  from: stages/14_euler_yaw_rate_heading/params/deploy.yaml
+  sha256: 4d6e49808453c36ac924a5b333389252754189acc7da0c85de0e226ebedb3ad4
+  # identical to `from`

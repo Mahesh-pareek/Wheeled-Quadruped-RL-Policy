@@ -1,1 +1,0 @@
-Stored as small patches against ../../06_sprint_tilt_calf_limits/params/, ../../10_physics_2p5ms/params/ (they differ only in a few lines, e.g. run length); `bash scripts/restore_copies.sh gallop_chain/stages/11_physics_2p5ms_continued/params/` puts them back here and checks each sha256.

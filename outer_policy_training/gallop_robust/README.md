@@ -10,7 +10,7 @@ one is Stride v3's robust recipe started from the sideways gallop instead.
 
 ## Warm start
 Gallop stage 13's raw checkpoint (`gallop_chain/stages/13_pushes_1p6_exported_gallop/model_2400.pt`) exported to Stride's 372-wide actor
-with heading gain 12. From `outer_policy_training/stride_v3/`, with stage 13's `params/` restored (`bash scripts/restore_copies.sh`):
+with heading gain 12. From `outer_policy_training/stride_v3/`, with stage 13's `params/` restored (`python gallop_chain/restore_params.py 13` from the repo root):
 
 ```bash
 python scripts/stride_control/export.py ../../gallop_chain/stages/13_pushes_1p6_exported_gallop/model_2400.pt \

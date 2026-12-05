@@ -1,0 +1,83 @@
+# 10_physics_2p5ms: the settings this stage was trained with, stored as differences.
+# Each file is rebuilt from `from` (a params_base/ file or an earlier stage's file) with `diff` applied
+# (unified diff without context); sha256 is of the result. `changed` lists the settings that differ.
+# Write the full files next to this one: python gallop_chain/restore_params.py 10
+
+agent.yaml:
+  from: stages/09_calf_limits_and_anchor_removed/params/agent.yaml
+  sha256: 3164268fe3a7dca62834ff64c52784d4d7e27000e8e5ab0d8830776c09c6d4c8
+  changed:
+    - max_iterations
+    - run_name
+  diff: |
+    @@ -3 +3 @@
+    -max_iterations: 2401
+    +max_iterations: 1201
+    @@ -11 +11 @@
+    -run_name: skspeed_it17_a
+    +run_name: skdt25_it17_a
+env.yaml:
+  from: stages/09_calf_limits_and_anchor_removed/params/env.yaml
+  sha256: 7b3476faa016e3b924cf0bd3e16da62e42b9b037d1a4dbee393f713b4f60af41
+  changed:
+    - decimation
+    - scene.sensors[wheels_ground_contact].history_length
+    - scene.sensors[trunk_ground_touch].history_length
+    - scene.sensors[selfcoll_0].history_length
+    - scene.sensors[selfcoll_1].history_length
+    - scene.sensors[selfcoll_2].history_length
+    - scene.sensors[selfcoll_3].history_length
+    - scene.sensors[latcoll_0].history_length
+    - scene.sensors[latcoll_1].history_length
+    - scene.sensors[hard_sidecoll_0].history_length
+    - scene.sensors[hard_sidecoll_1].history_length
+    - sim.mujoco.timestep
+  diff: |
+    @@ -1 +1 @@
+    -decimation: 4
+    +decimation: 8
+    @@ -273 +273 @@
+    -    history_length: 4
+    +    history_length: 8
+    @@ -397 +397 @@
+    -    history_length: 4
+    +    history_length: 8
+    @@ -419 +419 @@
+    -    history_length: 4
+    +    history_length: 8
+    @@ -441 +441 @@
+    -    history_length: 4
+    +    history_length: 8
+    @@ -463 +463 @@
+    -    history_length: 4
+    +    history_length: 8
+    @@ -485 +485 @@
+    -    history_length: 4
+    +    history_length: 8
+    @@ -507 +507 @@
+    -    history_length: 4
+    +    history_length: 8
+    @@ -529 +529 @@
+    -    history_length: 4
+    +    history_length: 8
+    @@ -551 +551 @@
+    -    history_length: 4
+    +    history_length: 8
+    @@ -573 +573 @@
+    -    history_length: 4
+    +    history_length: 8
+    @@ -1644 +1644 @@
+    -    timestep: 0.005
+    +    timestep: 0.0025
+deploy.yaml:
+  from: stages/09_calf_limits_and_anchor_removed/params/deploy.yaml
+  sha256: ee480eb2f6d25a93b774dbf64f696013edc00f9e521b0f466cc519cac5936ff1
+  changed:
+    - decimation
+    - sim_dt
+  diff: |
+    @@ -319,2 +319,2 @@
+    -decimation: 4
+    -sim_dt: 0.005
+    +decimation: 8
+    +sim_dt: 0.0025

@@ -1,0 +1,176 @@
+# 06_sprint_tilt_calf_limits: the settings this stage was trained with, stored as differences.
+# Each file is rebuilt from `from` (a params_base/ file or an earlier stage's file) with `diff` applied
+# (unified diff without context); sha256 is of the result. `changed` lists the settings that differ.
+# Write the full files next to this one: python gallop_chain/restore_params.py 06
+
+agent.yaml:
+  from: stages/04_wheels_freed_heading_features/params/agent.yaml
+  sha256: db3b9b1fb3b82fb0417d2ebe4d96ebc2e7cebdd0c4dc59b6f6c42de16f825c6c
+  changed:
+    - max_iterations
+    - experiment_name
+    - run_name
+    - actor.distribution_cfg.std_range[]
+    - algorithm.learning_rate
+    - algorithm.entropy_coef
+  diff: |
+    @@ -3 +3 @@
+    -max_iterations: 501
+    +max_iterations: 1501
+    @@ -10,2 +10,2 @@
+    -experiment_name: mjlab/dhav1w/it10_heading
+    -run_name: gallopchain_it10_sfw
+    +experiment_name: mjlab/dhav1w/it16_sprint
+    +run_name: gallopchain_it16_c
+    @@ -35 +35 @@
+    -    - 1.0
+    +    - 0.9
+    @@ -56 +56 @@
+    -  learning_rate: 0.001
+    +  learning_rate: 0.0001
+    @@ -60 +60 @@
+    -  entropy_coef: 0.003
+    +  entropy_coef: 0.002
+env.yaml:
+  from: stages/05_hard_conditions_motor_limits/params/env.yaml
+  sha256: 248aead0d57ed5a96e7e2db43519dca3d47cd42da2d0cd7b165d1b12962bf14d
+  changed:
+    - seed
+    - episode_length_s
+    - rewards.zero_cmd_stance
+    - rewards.zero_cmd_stance.func
+    - rewards.zero_cmd_stance.params
+    - rewards.zero_cmd_stance.params.asset_cfg
+    - rewards.zero_cmd_stance.params.asset_cfg.name
+    - rewards.zero_cmd_stance.params.asset_cfg.joint_names
+    - rewards.zero_cmd_stance.params.asset_cfg.joint_names[]
+    - rewards.zero_cmd_stance.params.asset_cfg.joint_ids
+    - rewards.zero_cmd_stance.params.asset_cfg.joint_ids[]
+    - rewards.zero_cmd_stance.params.asset_cfg.body_names
+    - rewards.zero_cmd_stance.params.asset_cfg.body_ids
+    - rewards.zero_cmd_stance.params.asset_cfg.body_ids[]
+    - rewards.zero_cmd_stance.params.asset_cfg.geom_names
+    - rewards.zero_cmd_stance.params.asset_cfg.geom_ids
+    - rewards.zero_cmd_stance.params.asset_cfg.geom_ids[]
+    - rewards.zero_cmd_stance.params.asset_cfg.site_names
+    - rewards.zero_cmd_stance.params.asset_cfg.site_ids
+    - rewards.zero_cmd_stance.params.asset_cfg.site_ids[]
+    - rewards.zero_cmd_stance.params.asset_cfg.actuator_names
+    - rewards.zero_cmd_stance.params.asset_cfg.actuator_ids
+    - rewards.zero_cmd_stance.params.asset_cfg.actuator_ids[]
+    - rewards.zero_cmd_stance.params.asset_cfg.tendon_names
+    - rewards.zero_cmd_stance.params.asset_cfg.tendon_ids
+    # ... and 38 more, see the diff
+  diff: |
+    @@ -1635 +1635 @@
+    -seed: 1201
+    +seed: 42
+    @@ -1686 +1686 @@
+    -episode_length_s: 14.0
+    +episode_length_s: 20.0
+    @@ -2353,0 +2354,64 @@
+    +  zero_cmd_stance:
+    +    func: !!python/name:iterations.it14_hwlimits.rewards.zero_cmd_stance ''
+    +    params:
+    +      asset_cfg:
+    +        name: robot
+    +        joint_names: !!python/tuple
+    +        - .*_hip_joint
+    +        - .*_thigh_joint
+    +        - .*_calf_joint
+    +        joint_ids: !!python/object/apply:builtins.slice
+    +        - null
+    +        - null
+    +        - null
+    +        body_names: null
+    +        body_ids: !!python/object/apply:builtins.slice
+    +        - null
+    +        - null
+    +        - null
+    +        geom_names: null
+    +        geom_ids: !!python/object/apply:builtins.slice
+    +        - null
+    +        - null
+    +        - null
+    +        site_names: null
+    +        site_ids: !!python/object/apply:builtins.slice
+    +        - null
+    +        - null
+    +        - null
+    +        actuator_names: null
+    +        actuator_ids: !!python/object/apply:builtins.slice
+    +        - null
+    +        - null
+    +        - null
+    +        tendon_names: null
+    +        tendon_ids: !!python/object/apply:builtins.slice
+    +        - null
+    +        - null
+    +        - null
+    +        camera_names: null
+    +        camera_ids: !!python/object/apply:builtins.slice
+    +        - null
+    +        - null
+    +        - null
+    +        light_names: null
+    +        light_ids: !!python/object/apply:builtins.slice
+    +        - null
+    +        - null
+    +        - null
+    +        material_names: null
+    +        material_ids: !!python/object/apply:builtins.slice
+    +        - null
+    +        - null
+    +        - null
+    +        pair_names: null
+    +        pair_ids: !!python/object/apply:builtins.slice
+    +        - null
+    +        - null
+    +        - null
+    +        preserve_order: false
+    +    weight: -2.0
+    +  wheel_touchdown_spin:
+    +    func: !!python/name:iterations.it16_sprint.rewards.wheel_touchdown_spin ''
+    +    params: {}
+    +    weight: -0.1
+    @@ -2377,0 +2442,5 @@
+    +  tilt_over:
+    +    func: !!python/name:iterations.gallop_terms.tilt_over ''
+    +    params:
+    +      limit_deg: 20.0
+    +    weight: -5.0
+    @@ -2382 +2451 @@
+    -    weight: -1.0
+    +    weight: -2.0
+    @@ -2391,0 +2461,8 @@
+    +  calf_speed:
+    +    func: !!python/name:iterations.motor_limits.calf_speed ''
+    +    params: {}
+    +    weight: -2.0
+    +  motor_sat:
+    +    func: !!python/name:iterations.motor_limits.motor_sat ''
+    +    params: {}
+    +    weight: -0.3
+    @@ -2450 +2527 @@
+    -      - 4.5
+    +      - 5.0
+    @@ -2476,0 +2554,2 @@
+    +    rel_sprint_envs: 0.3
+    +    sprint_band: 1.0
+    @@ -2506,2 +2585,2 @@
+    -      x_min: 4.5
+    -      x_max: 6.0
+    +      x_min: 5.0
+    +      x_max: 6.5
+deploy.yaml:
+  from: stages/05_hard_conditions_motor_limits/params/deploy.yaml
+  sha256: f47c471bba5048dd975c4340d5b97a49c982cb3ddb1e14a3a697198381a91e7b
+  changed:
+    - twist_command.lin_vel_x
+    - twist_command.lin_vel_x[]
+  diff: |
+    @@ -340,2 +340,2 @@
+    -  - -6.0
+    -  - 6.0
+    +  - -6.5
+    +  - 6.5

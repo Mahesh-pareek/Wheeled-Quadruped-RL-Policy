@@ -1,0 +1,272 @@
+# 05_hard_conditions_motor_limits: the settings this stage was trained with, stored as differences.
+# Each file is rebuilt from `from` (a params_base/ file or an earlier stage's file) with `diff` applied
+# (unified diff without context); sha256 is of the result. `changed` lists the settings that differ.
+# Write the full files next to this one: python gallop_chain/restore_params.py 05
+
+agent.yaml:
+  from: stages/04_wheels_freed_heading_features/params/agent.yaml
+  sha256: 7d0435ec25981269d8d2013b8589c9ab01d6d9f9095016f1e4348b0dad6aa251
+  changed:
+    - seed
+    - max_iterations
+    - run_name
+  diff: |
+    @@ -1 +1 @@
+    -seed: 42
+    +seed: 1201
+    @@ -3 +3 @@
+    -max_iterations: 501
+    +max_iterations: 601
+    @@ -11 +11 @@
+    -run_name: gallopchain_it10_sfw
+    +run_name: gallopchain_it11_b
+env.yaml:
+  from: stages/04_wheels_freed_heading_features/params/env.yaml
+  sha256: 85beed4431f0e3c2601ee7b8830ea8963ac85887ccfd52ab55c983f1537c8ee6
+  changed:
+    - scene.sensors[latcoll_0].name
+    - scene.sensors[latcoll_0].primary
+    - scene.sensors[latcoll_0].primary.mode
+    - scene.sensors[latcoll_0].primary.pattern
+    - scene.sensors[latcoll_0].primary.entity
+    - scene.sensors[latcoll_0].primary.exclude
+    - scene.sensors[latcoll_0].secondary
+    - scene.sensors[latcoll_0].secondary.mode
+    - scene.sensors[latcoll_0].secondary.pattern
+    - scene.sensors[latcoll_0].secondary.entity
+    - scene.sensors[latcoll_0].secondary.exclude
+    - scene.sensors[latcoll_0].fields
+    - scene.sensors[latcoll_0].fields[]
+    - scene.sensors[latcoll_0].reduce
+    - scene.sensors[latcoll_0].num_slots
+    - scene.sensors[latcoll_0].secondary_policy
+    - scene.sensors[latcoll_0].track_air_time
+    - scene.sensors[latcoll_0].global_frame
+    - scene.sensors[latcoll_0].history_length
+    - scene.sensors[latcoll_0].debug
+    - scene.sensors[latcoll_1].name
+    - scene.sensors[latcoll_1].primary
+    - scene.sensors[latcoll_1].primary.mode
+    - scene.sensors[latcoll_1].primary.pattern
+    - scene.sensors[latcoll_1].primary.entity
+    # ... and 146 more, see the diff
+  diff: |
+    @@ -486,0 +487,88 @@
+    +  - name: latcoll_0
+    +    primary:
+    +      mode: geom
+    +      pattern: !!python/tuple
+    +      - FL_wheel_collision
+    +      entity: robot
+    +      exclude: !!python/tuple []
+    +    secondary:
+    +      mode: geom
+    +      pattern: FR_wheel_collision
+    +      entity: robot
+    +      exclude: !!python/tuple []
+    +    fields: !!python/tuple
+    +    - found
+    +    - force
+    +    reduce: none
+    +    num_slots: 1
+    +    secondary_policy: first
+    +    track_air_time: false
+    +    global_frame: false
+    +    history_length: 4
+    +    debug: false
+    +  - name: latcoll_1
+    +    primary:
+    +      mode: geom
+    +      pattern: !!python/tuple
+    +      - RL_wheel_collision
+    +      entity: robot
+    +      exclude: !!python/tuple []
+    +    secondary:
+    +      mode: geom
+    +      pattern: RR_wheel_collision
+    +      entity: robot
+    +      exclude: !!python/tuple []
+    +    fields: !!python/tuple
+    +    - found
+    +    - force
+    +    reduce: none
+    +    num_slots: 1
+    +    secondary_policy: first
+    +    track_air_time: false
+    +    global_frame: false
+    +    history_length: 4
+    +    debug: false
+    +  - name: hard_sidecoll_0
+    +    primary:
+    +      mode: geom
+    +      pattern: !!python/tuple
+    +      - FL_wheel_collision
+    +      entity: robot
+    +      exclude: !!python/tuple []
+    +    secondary:
+    +      mode: geom
+    +      pattern: RL_wheel_collision
+    +      entity: robot
+    +      exclude: !!python/tuple []
+    +    fields: !!python/tuple
+    +    - found
+    +    - force
+    +    reduce: none
+    +    num_slots: 1
+    +    secondary_policy: first
+    +    track_air_time: false
+    +    global_frame: false
+    +    history_length: 4
+    +    debug: false
+    +  - name: hard_sidecoll_1
+    +    primary:
+    +      mode: geom
+    +      pattern: !!python/tuple
+    +      - FR_wheel_collision
+    +      entity: robot
+    +      exclude: !!python/tuple []
+    +    secondary:
+    +      mode: geom
+    +      pattern: RR_wheel_collision
+    +      entity: robot
+    +      exclude: !!python/tuple []
+    +    fields: !!python/tuple
+    +    - found
+    +    - force
+    +    reduce: none
+    +    num_slots: 1
+    +    secondary_policy: first
+    +    track_air_time: false
+    +    global_frame: false
+    +    history_length: 4
+    +    debug: false
+    @@ -683 +771 @@
+    -          gate_v0: 0.0
+    +          gate_v0: 0.3
+    @@ -1041 +1129 @@
+    -          gate_v0: 0.0
+    +          gate_v0: 0.3
+    @@ -1437 +1525 @@
+    -    func: !!python/name:xterra_loco.mjlab.tasks.velocity.mdp.domain_randomization.pseudo_inertia_with_zero_frac ''
+    +    func: !!python/name:iterations.hard_conditions.payload_heavy_corner ''
+    @@ -1497,2 +1585,2 @@
+    -      - -0.025
+    -      - 0.025
+    +      - -0.04
+    +      - 0.04
+    @@ -1500,2 +1588,2 @@
+    -      - -0.025
+    -      - 0.025
+    +      - -0.04
+    +      - 0.04
+    @@ -1506,0 +1595,13 @@
+    +      heavy_share: 0.2
+    +      heavy_kg: !!python/tuple
+    +      - 5.0
+    +      - 6.25
+    +      - 7.5
+    +      - 8.75
+    +      - 10.0
+    +      heavy_xy: !!python/tuple
+    +      - 0.05
+    +      - 0.07
+    +      heavy_z: !!python/tuple
+    +      - 0.1
+    +      - 0.24
+    @@ -1513 +1614,22 @@
+    -seed: 42
+    +  motor_strength:
+    +    func: !!python/name:iterations.it22_track.rewards.motor_strength ''
+    +    params:
+    +      scale_range: !!python/tuple
+    +      - 0.85
+    +      - 1.0
+    +    mode: reset
+    +    interval_range_s: null
+    +    is_global_time: false
+    +    min_step_count_between_reset: 0
+    +  low_grip:
+    +    func: !!python/name:iterations.hard_conditions.low_grip ''
+    +    params:
+    +      share: 0.25
+    +      low_range: !!python/tuple
+    +      - 0.05
+    +      - 0.3
+    +    mode: reset
+    +    interval_range_s: null
+    +    is_global_time: false
+    +    min_step_count_between_reset: 0
+    +seed: 1201
+    @@ -1902 +2024 @@
+    -    func: !!python/name:xterra_loco.mjlab.tasks.velocity.mdp.go2_parity_rewards.directional_progress ''
+    +    func: !!python/name:iterations.it10_heading.rewards.capped_directional_progress ''
+    @@ -1906,0 +2029 @@
+    +      rel_cap: 1.15
+    @@ -2205 +2328 @@
+    -    weight: -1.5
+    +    weight: -2.5
+    @@ -2214,0 +2338,16 @@
+    +  lat_collision_0:
+    +    func: *id010
+    +    params:
+    +      sensor_name: latcoll_0
+    +      threshold: 1.0
+    +    weight: -5.0
+    +  lat_collision_1:
+    +    func: *id010
+    +    params:
+    +      sensor_name: latcoll_1
+    +      threshold: 1.0
+    +    weight: -5.0
+    +  lateral_wheel_clearance:
+    +    func: !!python/name:iterations.it10_heading.rewards.lateral_wheel_clearance ''
+    +    params: {}
+    +    weight: -1.0
+    @@ -2238,0 +2378,38 @@
+    +  motor_excess:
+    +    func: !!python/name:iterations.motor_limits.motor_excess ''
+    +    params:
+    +      frac: 0.95
+    +    weight: -1.0
+    +  joint_stop:
+    +    func: !!python/name:iterations.motor_limits.joint_stop ''
+    +    params:
+    +      margin: 0.1
+    +    weight: -5.0
+    +  joint_speed:
+    +    func: !!python/name:iterations.motor_limits.joint_speed ''
+    +    params: {}
+    +    weight: -0.5
+    +  self_clearance:
+    +    func: !!python/name:iterations.self_clearance.self_clearance ''
+    +    params: {}
+    +    weight: -1.0
+    +  self_gap_violation:
+    +    func: !!python/name:iterations.self_clearance.self_gap_violation ''
+    +    params: {}
+    +    weight: -0.1
+    +  hard_side_collision_0:
+    +    func: *id010
+    +    params:
+    +      sensor_name: hard_sidecoll_0
+    +      threshold: 1.0
+    +    weight: -5.0
+    +  hard_side_collision_1:
+    +    func: *id010
+    +    params:
+    +      sensor_name: hard_sidecoll_1
+    +      threshold: 1.0
+    +    weight: -5.0
+    +  hard_side_wheel_clearance:
+    +    func: !!python/name:iterations.it22_track.rewards.side_wheel_clearance ''
+    +    params: {}
+    +    weight: -1.0
+deploy.yaml:
+  from: stages/04_wheels_freed_heading_features/params/deploy.yaml
+  sha256: b2bb47ba2fc1844cc5c9a1ab3a914d3b7cd59b98faca763c6267b49ebf17fbf1
+  changed:
+    - observations[heading_feat].params.gate_v0
+  diff: |
+    @@ -317 +317 @@
+    -    gate_v0: 0.0
+    +    gate_v0: 0.3

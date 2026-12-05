@@ -1,0 +1,22 @@
+# 14_euler_yaw_rate_heading: the settings this stage was trained with, stored as differences.
+# Each file is rebuilt from `from` (a params_base/ file or an earlier stage's file) with `diff` applied
+# (unified diff without context); sha256 is of the result. `changed` lists the settings that differ.
+# Write the full files next to this one: python gallop_chain/restore_params.py 14
+
+agent.yaml:
+  from: stages/10_physics_2p5ms/params/agent.yaml
+  sha256: b855075856c014eefb1abea1b1160d9f7ee5b498e2a70b3d08f951b454093f19
+  changed:
+    - run_name
+  diff: |
+    @@ -11 +11 @@
+    -run_name: skdt25_it17_a
+    +run_name: GE_a_it17_a
+env.yaml:
+  from: stages/13_pushes_1p6_exported_gallop/params/env.yaml
+  sha256: 1ca10bafcc15dad764d3b9fca287ad6dd5b8d631baffc70b154d5323e4538769
+  # identical to `from`
+deploy.yaml:
+  from: stages/13_pushes_1p6_exported_gallop/params/deploy.yaml
+  sha256: 4d6e49808453c36ac924a5b333389252754189acc7da0c85de0e226ebedb3ad4
+  # identical to `from`

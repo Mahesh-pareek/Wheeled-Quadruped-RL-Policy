@@ -7,7 +7,7 @@ Stiff-knee fine-tune in the it16 env, 800 iterations: knee_band -1 outside +-0.2
 - **Driver stage:** `it16_c`, 800 iterations, picked `model_799`
 - **Run folder:** `2026-11-28_05-34-18_stiffknee_it16_c`
 - **Checkpoint:** `model_799.pt`, sha256 `ac628d7198289e424b86f66cf563192272e2dbf5148e59c8d78a57bbb990e56b`
-- **Params:** `params/` (the run's own agent/env/deploy yaml)
+- **Params:** `params/overrides.yaml` (the run's own agent/env/deploy yaml, stored as differences; `python gallop_chain/restore_params.py 07` writes the full files here)
 - **Exact knobs** (as printed by `scripts/chain/chain_stage.sh`, last value wins):
 
 ```

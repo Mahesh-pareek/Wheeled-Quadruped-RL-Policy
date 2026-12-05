@@ -1,0 +1,126 @@
+# 08_speed_cap_7_sideways_tracking: the settings this stage was trained with, stored as differences.
+# Each file is rebuilt from `from` (a params_base/ file or an earlier stage's file) with `diff` applied
+# (unified diff without context); sha256 is of the result. `changed` lists the settings that differ.
+# Write the full files next to this one: python gallop_chain/restore_params.py 08
+
+agent.yaml:
+  from: stages/07_stiff_knee/params/agent.yaml
+  sha256: 1cd9cf3d8554c0822a01d1059edcda9384506986654fde7b16217b90cfaa1ee0
+  changed:
+    - max_iterations
+    - experiment_name
+    - run_name
+  diff: |
+    @@ -3 +3 @@
+    -max_iterations: 800
+    +max_iterations: 2401
+    @@ -10,2 +10,2 @@
+    -experiment_name: mjlab/dhav1w/it16_sprint
+    -run_name: stiffknee_it16_c
+    +experiment_name: mjlab/dhav1w/it17_fastcap
+    +run_name: stiffknee17_it17_a
+env.yaml:
+  from: stages/07_stiff_knee/params/env.yaml
+  sha256: 8a9106a12b1ee202fe3466f2dbfac8350535324d54f719601c5b422ec72b835a
+  changed:
+    - scene.terrain.terrain_generator.sub_terrains.flat.proportion
+    - scene.terrain.terrain_generator.sub_terrains.random_rough.proportion
+    - rewards.track_lin_vel_x.func
+    - rewards.track_lin_vel_x.params.std_max
+    - rewards.track_lin_vel_x_lin.func
+    - rewards.track_avg_lin_vel_xy.func
+    - rewards.track_avg_lin_vel_xy.params.std_max
+    - rewards.base_height.func
+    - rewards.directional_progress.func
+    - rewards.directional_progress.params.max_progress_rate
+    - rewards.heading_hold.weight
+    - rewards.zero_cmd_stance.weight
+    - rewards.lat_vel
+    - rewards.lat_vel.func
+    - rewards.lat_vel.params
+    - rewards.lat_vel.params.command_name
+    - rewards.lat_vel.weight
+    - rewards.calf_speed.weight
+    - rewards.motor_sat.weight
+    - commands.twist.ranges.lin_vel_x[]
+    - commands.twist.rel_sprint_envs
+    - commands.twist.flat_column
+    - curriculum.speed_levels.params.x_min
+    - curriculum.speed_levels.params.x_max
+  diff: |
+    @@ -99 +99 @@
+    -          proportion: 0.35
+    +          proportion: 0.5
+    @@ -105 +105 @@
+    -          proportion: 0.65
+    +          proportion: 0.5
+    @@ -1689 +1689 @@
+    -    func: !!python/name:xterra_loco.mjlab.tasks.velocity.mdp.rewards.track_lin_vel_x_percmd_exp ''
+    +    func: !!python/name:iterations.it17_fastcap.rewards.one_sided_track_lin_vel_x_percmd_exp ''
+    @@ -1694 +1694 @@
+    -      std_max: 2.4000000000000004
+    +      std_max: 2.8000000000000003
+    @@ -1697 +1697 @@
+    -    func: !!python/name:xterra_loco.mjlab.tasks.velocity.mdp.rewards.track_lin_vel_x_lin ''
+    +    func: !!python/name:iterations.it17_fastcap.rewards.one_sided_track_lin_vel_x_lin ''
+    @@ -1717 +1717 @@
+    -    func: !!python/name:xterra_loco.mjlab.tasks.velocity.mdp.rewards.track_avg_lin_vel_xy_percmd_exp ''
+    +    func: !!python/name:iterations.it17_fastcap.rewards.one_sided_track_avg_lin_vel_xy_percmd_exp ''
+    @@ -1722 +1722 @@
+    -      std_max: 1.62
+    +      std_max: 1.8900000000000001
+    @@ -1734 +1734 @@
+    -    func: !!python/name:xterra_loco.mjlab.tasks.velocity.mdp.rewards.base_height_command ''
+    +    func: !!python/name:iterations.it17_fastcap.rewards.fast_scaled_base_height_command ''
+    @@ -2024 +2024 @@
+    -    func: !!python/name:iterations.it10_heading.rewards.capped_directional_progress ''
+    +    func: !!python/name:iterations.it17_fastcap.rewards.two_regime_progress ''
+    @@ -2028,2 +2028 @@
+    -      max_progress_rate: 6.0
+    -      rel_cap: 1.15
+    +      max_progress_rate: 7.0
+    @@ -2328 +2327 @@
+    -    weight: -2.5
+    +    weight: -4.0
+    @@ -2414,4 +2412,0 @@
+    -  wheel_touchdown_spin:
+    -    func: !!python/name:iterations.it16_sprint.rewards.wheel_touchdown_spin ''
+    -    params: {}
+    -    weight: -0.1
+    @@ -2441,0 +2437,5 @@
+    +  lat_vel:
+    +    func: !!python/name:iterations.gallop_terms.lat_vel ''
+    +    params:
+    +      command_name: twist
+    +    weight: -1.0
+    @@ -2464 +2464 @@
+    -    weight: -2.0
+    +    weight: -1.0
+    @@ -2468 +2468 @@
+    -    weight: -0.3
+    +    weight: -0.15
+    @@ -2536 +2536 @@
+    -      - 5.0
+    +      - 5.5
+    @@ -2563 +2563 @@
+    -    rel_sprint_envs: 0.3
+    +    rel_sprint_envs: 0.9
+    @@ -2564,0 +2565 @@
+    +    flat_column: 0
+    @@ -2594,2 +2595,2 @@
+    -      x_min: 5.0
+    -      x_max: 6.5
+    +      x_min: 5.5
+    +      x_max: 7.0
+deploy.yaml:
+  from: stages/07_stiff_knee/params/deploy.yaml
+  sha256: 369b9eef9989d88d59bfbe3c1950a3c79a66701cda2e78aab13433a813f859a2
+  changed:
+    - twist_command.lin_vel_x
+    - twist_command.lin_vel_x[]
+  diff: |
+    @@ -340,2 +340,2 @@
+    -  - -6.5
+    -  - 6.5
+    +  - -7.0
+    +  - 7.0

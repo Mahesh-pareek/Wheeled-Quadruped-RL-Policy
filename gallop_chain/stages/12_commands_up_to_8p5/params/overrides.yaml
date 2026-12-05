@@ -1,0 +1,50 @@
+# 12_commands_up_to_8p5: the settings this stage was trained with, stored as differences.
+# Each file is rebuilt from `from` (a params_base/ file or an earlier stage's file) with `diff` applied
+# (unified diff without context); sha256 is of the result. `changed` lists the settings that differ.
+# Write the full files next to this one: python gallop_chain/restore_params.py 12
+
+agent.yaml:
+  from: stages/11_physics_2p5ms_continued/params/agent.yaml
+  sha256: e5e146f136c46466eb6528a0cb272689ae019d9faaa9a7adf28078cfef6d87c4
+  changed:
+    - run_name
+  diff: |
+    @@ -11 +11 @@
+    -run_name: skdt25b_it17_a
+    +run_name: skcap85_it17_a
+env.yaml:
+  from: stages/11_physics_2p5ms_continued/params/env.yaml
+  sha256: 861388e32f28836543c01ccea93aafb2c21225c34462b72914a5d29d945f379b
+  changed:
+    - rewards.track_lin_vel_y_lin.func
+    - rewards.track_lin_vel_y.func
+    - commands.twist.ranges.lin_vel_x[]
+    - curriculum.speed_levels.params.x_min
+    - curriculum.speed_levels.params.x_max
+  diff: |
+    @@ -1703 +1703 @@
+    -    func: !!python/name:iterations.side_track.track_lin_vel_y_lin_vscaled ''
+    +    func: !!python/name:iterations.side_track.track_lin_vel_y_lin_straightstock_vscaled ''
+    @@ -1709 +1709 @@
+    -    func: !!python/name:iterations.side_track.track_lin_vel_y_percmd_exp_vscaled ''
+    +    func: !!python/name:iterations.side_track.track_lin_vel_y_percmd_exp_straightstock_vscaled ''
+    @@ -2536 +2536 @@
+    -      - 7.0
+    +      - 8.5
+    @@ -2595,2 +2595,2 @@
+    -      x_min: 7.0
+    -      x_max: 7.0
+    +      x_min: 8.5
+    +      x_max: 8.5
+deploy.yaml:
+  from: stages/11_physics_2p5ms_continued/params/deploy.yaml
+  sha256: 4d6e49808453c36ac924a5b333389252754189acc7da0c85de0e226ebedb3ad4
+  changed:
+    - twist_command.lin_vel_x
+    - twist_command.lin_vel_x[]
+  diff: |
+    @@ -340,2 +340,2 @@
+    -  - -7.0
+    -  - 7.0
+    +  - -8.5
+    +  - 8.5

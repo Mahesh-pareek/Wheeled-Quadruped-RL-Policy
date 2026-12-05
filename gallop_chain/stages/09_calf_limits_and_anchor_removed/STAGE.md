@@ -7,7 +7,7 @@ Speed run: knee_band, calf_speed, motor_sat count and the parent anchor removed;
 - **Driver stage:** `it17_a`, 2401 iterations, picked `model_2400`
 - **Run folder:** `2026-11-28_08-01-09_skspeed_it17_a`
 - **Checkpoint:** `model_2400.pt`, sha256 `15adafbb5c9119e721dcabc29431ec5d7c7b9837ed30bbc146b150dcb073a66b`
-- **Params:** `params/` (the run's own agent/env/deploy yaml)
+- **Params:** `params/overrides.yaml` (the run's own agent/env/deploy yaml, stored as differences; `python gallop_chain/restore_params.py 09` writes the full files here)
 - **Exact knobs** (as printed by `scripts/chain/chain_stage.sh`, last value wins):
 
 ```

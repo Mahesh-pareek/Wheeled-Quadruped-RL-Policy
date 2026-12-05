@@ -7,7 +7,7 @@ Sprint stage (it16) with a 20 deg tilt penalty and stronger calf limits (calf_sp
 - **Driver stage:** `it16_c`, 1501 iterations, picked `model_1500`
 - **Run folder:** `2026-11-28_04-19-58_gallopchain_it16_c`
 - **Checkpoint:** `model_1500.pt`, sha256 `3a454506d78718258168c0eb606ac29bff8247d7fe33a70f6743a3a74a7834b6`
-- **Params:** `params/` (the run's own agent/env/deploy yaml)
+- **Params:** `params/overrides.yaml` (the run's own agent/env/deploy yaml, stored as differences; `python gallop_chain/restore_params.py 06` writes the full files here)
 - **Exact knobs** (as printed by `scripts/chain/chain_stage.sh`, last value wins):
 
 ```

@@ -1,0 +1,46 @@
+# 07_stiff_knee: the settings this stage was trained with, stored as differences.
+# Each file is rebuilt from `from` (a params_base/ file or an earlier stage's file) with `diff` applied
+# (unified diff without context); sha256 is of the result. `changed` lists the settings that differ.
+# Write the full files next to this one: python gallop_chain/restore_params.py 07
+
+agent.yaml:
+  from: stages/06_sprint_tilt_calf_limits/params/agent.yaml
+  sha256: 0991837cd33a7075d7ce99216849af96f9225bd66c73847848cb885ac8b30609
+  changed:
+    - max_iterations
+    - run_name
+  diff: |
+    @@ -3 +3 @@
+    -max_iterations: 1501
+    +max_iterations: 800
+    @@ -11 +11 @@
+    -run_name: gallopchain_it16_c
+    +run_name: stiffknee_it16_c
+env.yaml:
+  from: stages/06_sprint_tilt_calf_limits/params/env.yaml
+  sha256: 6f268a7bced8e0ee37c5965cbeeb2426cf0c42038903338e1f3f62a22c5101e2
+  changed:
+    - rewards.knee_band
+    - rewards.knee_band.func
+    - rewards.knee_band.params
+    - rewards.knee_band.params.band
+    - rewards.knee_band.weight
+    - rewards.swing_share
+    - rewards.swing_share.func
+    - rewards.swing_share.params
+    - rewards.swing_share.weight
+  diff: |
+    @@ -2468,0 +2469,9 @@
+    +  knee_band:
+    +    func: !!python/name:iterations.stiff_knee.knee_band ''
+    +    params:
+    +      band: 0.25
+    +    weight: -1.0
+    +  swing_share:
+    +    func: !!python/name:iterations.stiff_knee.swing_share ''
+    +    params: {}
+    +    weight: 2.0
+deploy.yaml:
+  from: stages/06_sprint_tilt_calf_limits/params/deploy.yaml
+  sha256: f47c471bba5048dd975c4340d5b97a49c982cb3ddb1e14a3a697198381a91e7b
+  # identical to `from`

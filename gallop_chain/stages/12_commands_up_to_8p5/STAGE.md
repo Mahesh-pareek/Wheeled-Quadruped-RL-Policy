@@ -7,7 +7,7 @@ Commands up to 8.5 m/s in training (`XT10_X_MAX=8.5`, start 8.5). Parent of stag
 - **Driver stage:** `it17_a`, 2401 iterations, picked `model_2400`
 - **Run folder:** `2026-11-28_13-04-26_skcap85_it17_a`
 - **Checkpoint:** `model_2400.pt`, sha256 `f9125ee99a7fa95ab6a472507870f2e7d6e60895e15ecf1b596d2d5f2ca2b828`
-- **Params:** `params/` (the run's own agent/env/deploy yaml)
+- **Params:** `params/overrides.yaml` (the run's own agent/env/deploy yaml, stored as differences; `python gallop_chain/restore_params.py 12` writes the full files here)
 - **Exact knobs** (as printed by `scripts/chain/chain_stage.sh`, last value wins):
 
 ```
