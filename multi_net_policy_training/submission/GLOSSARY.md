@@ -6,8 +6,8 @@
 observation inside the limits the policy was built for. All numbers in the model card come from the arena: fixed
 scenario levels run in the bundled MuJoCo backtester.
 
-Definitions follow what the code computes (the F2 router's build scripts, not kept; `backtester/telemetry.py`,
-`arena/scripts/arena_score.py`).
+Definitions follow what the code computes (the F2 router's build scripts, not kept; `testers/backtester/backtester/telemetry.py`,
+`testing_arena/scripts/arena_score.py`).
 
 ## 1. The shipped policy, outside in
 
@@ -47,7 +47,7 @@ Definitions follow what the code computes (the F2 router's build scripts, not ke
 
 | term | meaning |
 |---|---|
-| **backtester** | the simulator harness in `backtester/` (MuJoCo, RK4, 5 ms step): runs a policy through scenarios and records each run |
+| **backtester** | the simulator harness in `testers/backtester/` (MuJoCo; the F2 router was scored with its 5 ms RK4 `team` preset): runs a policy through scenarios and records each run |
 | **scenario** | one test: terrain scene, command timeline, payload, shoves, friction, motor strength, sensor noise |
 | **run (trial), stress / nominal** | one simulated attempt at a scenario. **Stress** runs each scenario 8 times with randomised payload, friction (0.35-1.25x), motor strength (0.85-1.0x) and sensor noise; **nominal** runs it once, unrandomised |
 | **seed** | the random seed of a whole level (42 or 43). Results are reported for both |

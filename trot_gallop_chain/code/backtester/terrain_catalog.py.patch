@@ -1,0 +1,99 @@
+--- a/testers/backtester/backtester/terrain_catalog.py
++++ b/trot_gallop_chain/code/backtester/terrain_catalog.py
+@@ -3,15 +3,6 @@
+ The values in this module are deliberately marked as assumptions. They are
+ MuJoCo parameters for comparative policy testing, not measured DHAV-1W material
+ properties or hardware qualification data.
+-
+-Rolling resistance (third friction value, metres: resisting torque = value x
+-normal force, so rolling coefficient Crr = value / 0.086 m wheel radius) is
+-anchored on the organisers' own wheel value, 0.01 m (Crr ~0.12), used for hard
+-ground in dhav1w.xml and every plain floor. Soft ground is higher, never lower:
+-grass 0.015 (Crr ~0.17), gravel 0.018, sand 0.025 (~0.29), mud 0.03 (~0.35).
+-These are estimates in the published ranges for small wheels (sand 0.15-0.3),
+-not measurements. Before this, every named surface used 0.002 (Crr ~0.02),
+-so grass, sand and mud rolled 5x more easily than the plain floor.
+ """
+ 
+ from __future__ import annotations
+@@ -22,7 +13,7 @@
+ SURFACE_CATALOG = {
+     "pavement": {
+         "label": "Dry pavement",
+-        "friction": [0.9, 0.02, 0.01],
++        "friction": [0.9, 0.02, 0.002],
+         "solref": [0.02, 1.0],
+         "solimp": [0.95, 0.99, 0.001],
+         "roughness_m": 0.0,
+@@ -31,7 +22,7 @@
+     },
+     "wood": {
+         "label": "Wood decking",
+-        "friction": [0.75, 0.02, 0.01],
++        "friction": [0.75, 0.02, 0.002],
+         "solref": [0.025, 1.0],
+         "solimp": [0.94, 0.99, 0.002],
+         "roughness_m": 0.004,
+@@ -40,7 +31,7 @@
+     },
+     "grass": {
+         "label": "Firm grass",
+-        "friction": [0.65, 0.02, 0.015],
++        "friction": [0.65, 0.02, 0.002],
+         "solref": [0.035, 1.0],
+         "solimp": [0.92, 0.99, 0.003],
+         "roughness_m": 0.025,
+@@ -49,7 +40,7 @@
+     },
+     "dirt": {
+         "label": "Packed dirt",
+-        "friction": [0.72, 0.02, 0.013],
++        "friction": [0.72, 0.02, 0.002],
+         "solref": [0.03, 1.0],
+         "solimp": [0.93, 0.99, 0.002],
+         "roughness_m": 0.035,
+@@ -58,7 +49,7 @@
+     },
+     "gravel": {
+         "label": "Loose gravel",
+-        "friction": [0.58, 0.02, 0.018],
++        "friction": [0.58, 0.02, 0.002],
+         "solref": [0.03, 1.0],
+         "solimp": [0.93, 0.99, 0.002],
+         "roughness_m": 0.055,
+@@ -67,7 +58,7 @@
+     },
+     "sand": {
+         "label": "Firm sand proxy",
+-        "friction": [0.52, 0.02, 0.025],
++        "friction": [0.52, 0.02, 0.002],
+         "solref": [0.055, 1.0],
+         "solimp": [0.88, 0.98, 0.006],
+         "roughness_m": 0.025,
+@@ -76,7 +67,7 @@
+     },
+     "mud": {
+         "label": "Wet mud proxy",
+-        "friction": [0.34, 0.02, 0.03],
++        "friction": [0.34, 0.02, 0.002],
+         "solref": [0.075, 1.0],
+         "solimp": [0.86, 0.97, 0.008],
+         "roughness_m": 0.02,
+@@ -85,7 +76,7 @@
+     },
+     "wet_grass": {
+         "label": "Wet grass",
+-        "friction": [0.38, 0.02, 0.015],
++        "friction": [0.38, 0.02, 0.002],
+         "solref": [0.04, 1.0],
+         "solimp": [0.9, 0.98, 0.004],
+         "roughness_m": 0.025,
+@@ -96,7 +87,7 @@
+         "label": "Wet marble-like indoor floor",
+         # Deliberately a low-grip sensitivity proxy; the organizer did not
+         # provide a measured surface coefficient.
+-        "friction": [0.25, 0.02, 0.01],
++        "friction": [0.25, 0.02, 0.002],
+         "solref": [0.025, 1.0],
+         "solimp": [0.95, 0.99, 0.001],
+         "roughness_m": 0.0,

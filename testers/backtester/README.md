@@ -6,7 +6,7 @@ observations, the organisers' physics and the bench-measured leg motor curve.
 
 | path | what it is |
 |---|---|
-| `backtester/` | the realism back-tester (`python -m backtester`). Newer than `multi_net_policy_training/backtester/`: it adds the `--physics organisers`, `--leg-curve bench`, `--attitude-estimator mahony`, `--sensor-noise-json` and `--fall-rule` options, `examples/sensors_hardware.json` and `test_realism.py`. |
+| `backtester/` | the realism back-tester (`python -m backtester`). It also holds what the multi-net policy's own copy of the back-tester added (the `hw_strict`, `wheel_loss_scale` and `overspeed_torque` scenario fields, `noise_model.py`, `terrain_catalog.py`; all off by default), so that copy is gone. Beyond that copy it adds the `--physics organisers`, `--leg-curve bench`, `--attitude-estimator mahony`, `--sensor-noise-json` and `--fall-rule` options, `examples/sensors_hardware.json` and `test_realism.py`. |
 | `cases/real.json` | the 21-case safety and speed suite: flat dashes at 8.5 m/s with 0 and 5 kg, grass, tussock, marble, wet patches, grip drop, roots, 10 cm curb, +/-5 degree and cross slopes, full stops, a lane change. |
 | `cases/yaw_lat.json` | the 13 yaw and lateral cases: standing strafe both ways, spin in place both ways, yaw step while walking, moving strafe at 3 and 6 m/s, steady turn at 5 m/s, strafe with yaw at 2 m/s, and low-grip and 5 kg variants of strafe and spin. |
 | `cases/slope_push.json` | 54 steep-slope and push cases: slopes of 15 to 30 degrees up, down and across, pushes of 100 to 600 N with 0 to 15 kg payload, moving pushes, pushes on slopes, and two opposite 300 N shoves at 3.5 m/s. |

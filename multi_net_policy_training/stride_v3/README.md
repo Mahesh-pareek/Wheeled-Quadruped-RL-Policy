@@ -45,5 +45,5 @@ These files belong here but are stored once elsewhere; the restore command above
 | Restored filename | Stored copy |
 |---|---|
 | `pyproject.toml` | [multi_net_policy_training/pyproject.toml](../pyproject.toml) |
-| `requirements-eval.txt` | [multi_net_policy_training/backtester/requirements.txt](../backtester/requirements.txt) |
+| `requirements-eval.txt` | [testers/backtester/backtester/requirements.txt](../../testers/backtester/backtester/requirements.txt) |
 | `requirements.txt` | [multi_net_policy_training/requirements.txt](../requirements.txt) |
