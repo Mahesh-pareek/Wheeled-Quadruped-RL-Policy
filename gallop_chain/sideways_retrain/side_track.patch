@@ -1,0 +1,13 @@
+diff --git a/iterations/hard_conditions.py b/iterations/hard_conditions.py
+index 21a83cf..9ecfcc2 100644
+--- a/iterations/hard_conditions.py
++++ b/iterations/hard_conditions.py
+@@ -120,6 +120,8 @@ def active() -> bool:
+ 
+ 
+ def apply(cfg, play: bool = False):
++    from iterations import side_track   # sideways tracking + hip tuck for the lineage retrain (XTY_* knobs)
++    side_track.apply(cfg, play)
+     from iterations import gallop_terms    # gallop edits + v6w5 yaw fix, XTG_* knobs
+     gallop_terms.apply(cfg, play)
+     from iterations import motor_limits    # DC-curve torque / hard-stop / speed penalties, XTM_* knobs

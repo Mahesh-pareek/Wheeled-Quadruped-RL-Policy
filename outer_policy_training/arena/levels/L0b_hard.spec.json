@@ -1,0 +1,9 @@
+{"name":"L0b_hard",
+ "terrain":[{"key":"hard0","args":["--hard","--seed","0","--size","30"]}],
+ "scenarios":[
+  {"id":"hard0_cruise3","scene":"hard0","cmd_vel":[3,0,0],"duration_s":12},
+  {"id":"hard0_fast6","scene":"hard0","cmd_vel":[6,0,0],"duration_s":10},
+  {"id":"hard0_full8","scene":"hard0","cmd_vel":[8,0,0],"duration_s":10},
+  {"id":"hard0_turn","scene":"hard0","cmd_vel":[2.5,0,0.6],"duration_s":12},
+  {"id":"flat_full8","cmd_vel":[8,0,0],"duration_s":12}
+ ]}

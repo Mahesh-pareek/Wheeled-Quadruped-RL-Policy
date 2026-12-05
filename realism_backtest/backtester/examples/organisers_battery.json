@@ -1,0 +1,1330 @@
+{
+ "name": "organisers_battery",
+ "schema_version": 2,
+ "split": "organisers",
+ "notes": "Commands, durations and scenes of main:scripts/eval_hs_dhav1w.sh (TERRAIN=1); metrics are the backtester's. Built by backtester/organisers_battery.py.",
+ "scenarios": [
+  {
+   "id": "org_flat_vx_m200",
+   "category": "organisers_flat",
+   "terrain_family": "flat",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_org_flat.xml",
+   "cmd_vel": [
+    -2.0,
+    0.0,
+    0.0
+   ],
+   "duration_s": 8.0,
+   "terminate_on_safety": true
+  },
+  {
+   "id": "org_flat_vx_m100",
+   "category": "organisers_flat",
+   "terrain_family": "flat",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_org_flat.xml",
+   "cmd_vel": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "duration_s": 8.0,
+   "terminate_on_safety": true
+  },
+  {
+   "id": "org_flat_vx_m050",
+   "category": "organisers_flat",
+   "terrain_family": "flat",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_org_flat.xml",
+   "cmd_vel": [
+    -0.5,
+    0.0,
+    0.0
+   ],
+   "duration_s": 8.0,
+   "terminate_on_safety": true
+  },
+  {
+   "id": "org_flat_vx_p000",
+   "category": "organisers_flat",
+   "terrain_family": "flat",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_org_flat.xml",
+   "cmd_vel": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "duration_s": 8.0,
+   "terminate_on_safety": true
+  },
+  {
+   "id": "org_flat_vx_p050",
+   "category": "organisers_flat",
+   "terrain_family": "flat",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_org_flat.xml",
+   "cmd_vel": [
+    0.5,
+    0.0,
+    0.0
+   ],
+   "duration_s": 8.0,
+   "terminate_on_safety": true
+  },
+  {
+   "id": "org_flat_vx_p100",
+   "category": "organisers_flat",
+   "terrain_family": "flat",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_org_flat.xml",
+   "cmd_vel": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "duration_s": 8.0,
+   "terminate_on_safety": true
+  },
+  {
+   "id": "org_flat_vx_p150",
+   "category": "organisers_flat",
+   "terrain_family": "flat",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_org_flat.xml",
+   "cmd_vel": [
+    1.5,
+    0.0,
+    0.0
+   ],
+   "duration_s": 8.0,
+   "terminate_on_safety": true
+  },
+  {
+   "id": "org_flat_vx_p200",
+   "category": "organisers_flat",
+   "terrain_family": "flat",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_org_flat.xml",
+   "cmd_vel": [
+    2.0,
+    0.0,
+    0.0
+   ],
+   "duration_s": 8.0,
+   "terminate_on_safety": true
+  },
+  {
+   "id": "org_flat_vx_p250",
+   "category": "organisers_flat",
+   "terrain_family": "flat",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_org_flat.xml",
+   "cmd_vel": [
+    2.5,
+    0.0,
+    0.0
+   ],
+   "duration_s": 8.0,
+   "terminate_on_safety": true
+  },
+  {
+   "id": "org_flat_vx_p300",
+   "category": "organisers_flat",
+   "terrain_family": "flat",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_org_flat.xml",
+   "cmd_vel": [
+    3.0,
+    0.0,
+    0.0
+   ],
+   "duration_s": 8.0,
+   "terminate_on_safety": true
+  },
+  {
+   "id": "org_flat_vy_m150",
+   "category": "organisers_flat",
+   "terrain_family": "flat",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_org_flat.xml",
+   "cmd_vel": [
+    0.0,
+    -1.5,
+    0.0
+   ],
+   "duration_s": 8.0,
+   "terminate_on_safety": true
+  },
+  {
+   "id": "org_flat_vy_m100",
+   "category": "organisers_flat",
+   "terrain_family": "flat",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_org_flat.xml",
+   "cmd_vel": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "duration_s": 8.0,
+   "terminate_on_safety": true
+  },
+  {
+   "id": "org_flat_vy_m050",
+   "category": "organisers_flat",
+   "terrain_family": "flat",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_org_flat.xml",
+   "cmd_vel": [
+    0.0,
+    -0.5,
+    0.0
+   ],
+   "duration_s": 8.0,
+   "terminate_on_safety": true
+  },
+  {
+   "id": "org_flat_vy_p000",
+   "category": "organisers_flat",
+   "terrain_family": "flat",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_org_flat.xml",
+   "cmd_vel": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "duration_s": 8.0,
+   "terminate_on_safety": true
+  },
+  {
+   "id": "org_flat_vy_p050",
+   "category": "organisers_flat",
+   "terrain_family": "flat",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_org_flat.xml",
+   "cmd_vel": [
+    0.0,
+    0.5,
+    0.0
+   ],
+   "duration_s": 8.0,
+   "terminate_on_safety": true
+  },
+  {
+   "id": "org_flat_vy_p100",
+   "category": "organisers_flat",
+   "terrain_family": "flat",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_org_flat.xml",
+   "cmd_vel": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "duration_s": 8.0,
+   "terminate_on_safety": true
+  },
+  {
+   "id": "org_flat_vy_p150",
+   "category": "organisers_flat",
+   "terrain_family": "flat",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_org_flat.xml",
+   "cmd_vel": [
+    0.0,
+    1.5,
+    0.0
+   ],
+   "duration_s": 8.0,
+   "terminate_on_safety": true
+  },
+  {
+   "id": "org_flat_wz_m200",
+   "category": "organisers_flat",
+   "terrain_family": "flat",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_org_flat.xml",
+   "cmd_vel": [
+    0.0,
+    0.0,
+    -2.0
+   ],
+   "duration_s": 8.0,
+   "terminate_on_safety": true
+  },
+  {
+   "id": "org_flat_wz_m150",
+   "category": "organisers_flat",
+   "terrain_family": "flat",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_org_flat.xml",
+   "cmd_vel": [
+    0.0,
+    0.0,
+    -1.5
+   ],
+   "duration_s": 8.0,
+   "terminate_on_safety": true
+  },
+  {
+   "id": "org_flat_wz_m100",
+   "category": "organisers_flat",
+   "terrain_family": "flat",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_org_flat.xml",
+   "cmd_vel": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "duration_s": 8.0,
+   "terminate_on_safety": true
+  },
+  {
+   "id": "org_flat_wz_m050",
+   "category": "organisers_flat",
+   "terrain_family": "flat",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_org_flat.xml",
+   "cmd_vel": [
+    0.0,
+    0.0,
+    -0.5
+   ],
+   "duration_s": 8.0,
+   "terminate_on_safety": true
+  },
+  {
+   "id": "org_flat_wz_p000",
+   "category": "organisers_flat",
+   "terrain_family": "flat",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_org_flat.xml",
+   "cmd_vel": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "duration_s": 8.0,
+   "terminate_on_safety": true
+  },
+  {
+   "id": "org_flat_wz_p050",
+   "category": "organisers_flat",
+   "terrain_family": "flat",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_org_flat.xml",
+   "cmd_vel": [
+    0.0,
+    0.0,
+    0.5
+   ],
+   "duration_s": 8.0,
+   "terminate_on_safety": true
+  },
+  {
+   "id": "org_flat_wz_p100",
+   "category": "organisers_flat",
+   "terrain_family": "flat",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_org_flat.xml",
+   "cmd_vel": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "duration_s": 8.0,
+   "terminate_on_safety": true
+  },
+  {
+   "id": "org_flat_wz_p150",
+   "category": "organisers_flat",
+   "terrain_family": "flat",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_org_flat.xml",
+   "cmd_vel": [
+    0.0,
+    0.0,
+    1.5
+   ],
+   "duration_s": 8.0,
+   "terminate_on_safety": true
+  },
+  {
+   "id": "org_flat_wz_p200",
+   "category": "organisers_flat",
+   "terrain_family": "flat",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_org_flat.xml",
+   "cmd_vel": [
+    0.0,
+    0.0,
+    2.0
+   ],
+   "duration_s": 8.0,
+   "terminate_on_safety": true
+  },
+  {
+   "id": "org_flat_height_m012",
+   "category": "organisers_pose",
+   "terrain_family": "flat",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_org_flat.xml",
+   "cmd_vel": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "cmd_pose": [
+    -0.12,
+    0.0,
+    0.0
+   ],
+   "duration_s": 8.0,
+   "terminate_on_safety": true
+  },
+  {
+   "id": "org_flat_height_m006",
+   "category": "organisers_pose",
+   "terrain_family": "flat",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_org_flat.xml",
+   "cmd_vel": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "cmd_pose": [
+    -0.06,
+    0.0,
+    0.0
+   ],
+   "duration_s": 8.0,
+   "terminate_on_safety": true
+  },
+  {
+   "id": "org_flat_height_p000",
+   "category": "organisers_pose",
+   "terrain_family": "flat",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_org_flat.xml",
+   "cmd_vel": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "cmd_pose": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "duration_s": 8.0,
+   "terminate_on_safety": true
+  },
+  {
+   "id": "org_flat_height_p001",
+   "category": "organisers_pose",
+   "terrain_family": "flat",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_org_flat.xml",
+   "cmd_vel": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "cmd_pose": [
+    0.015,
+    0.0,
+    0.0
+   ],
+   "duration_s": 8.0,
+   "terminate_on_safety": true
+  },
+  {
+   "id": "org_flat_height_p003",
+   "category": "organisers_pose",
+   "terrain_family": "flat",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_org_flat.xml",
+   "cmd_vel": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "cmd_pose": [
+    0.03,
+    0.0,
+    0.0
+   ],
+   "duration_s": 8.0,
+   "terminate_on_safety": true
+  },
+  {
+   "id": "org_flat_pitch_m015",
+   "category": "organisers_pose",
+   "terrain_family": "flat",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_org_flat.xml",
+   "cmd_vel": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "cmd_pose": [
+    0.0,
+    -0.15,
+    0.0
+   ],
+   "duration_s": 8.0,
+   "terminate_on_safety": true
+  },
+  {
+   "id": "org_flat_pitch_m007",
+   "category": "organisers_pose",
+   "terrain_family": "flat",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_org_flat.xml",
+   "cmd_vel": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "cmd_pose": [
+    0.0,
+    -0.075,
+    0.0
+   ],
+   "duration_s": 8.0,
+   "terminate_on_safety": true
+  },
+  {
+   "id": "org_flat_pitch_p000",
+   "category": "organisers_pose",
+   "terrain_family": "flat",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_org_flat.xml",
+   "cmd_vel": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "cmd_pose": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "duration_s": 8.0,
+   "terminate_on_safety": true
+  },
+  {
+   "id": "org_flat_pitch_p007",
+   "category": "organisers_pose",
+   "terrain_family": "flat",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_org_flat.xml",
+   "cmd_vel": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "cmd_pose": [
+    0.0,
+    0.075,
+    0.0
+   ],
+   "duration_s": 8.0,
+   "terminate_on_safety": true
+  },
+  {
+   "id": "org_flat_pitch_p015",
+   "category": "organisers_pose",
+   "terrain_family": "flat",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_org_flat.xml",
+   "cmd_vel": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "cmd_pose": [
+    0.0,
+    0.15,
+    0.0
+   ],
+   "duration_s": 8.0,
+   "terminate_on_safety": true
+  },
+  {
+   "id": "org_flat_roll_m012",
+   "category": "organisers_pose",
+   "terrain_family": "flat",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_org_flat.xml",
+   "cmd_vel": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "cmd_pose": [
+    0.0,
+    0.0,
+    -0.12
+   ],
+   "duration_s": 8.0,
+   "terminate_on_safety": true
+  },
+  {
+   "id": "org_flat_roll_m006",
+   "category": "organisers_pose",
+   "terrain_family": "flat",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_org_flat.xml",
+   "cmd_vel": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "cmd_pose": [
+    0.0,
+    0.0,
+    -0.06
+   ],
+   "duration_s": 8.0,
+   "terminate_on_safety": true
+  },
+  {
+   "id": "org_flat_roll_p000",
+   "category": "organisers_pose",
+   "terrain_family": "flat",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_org_flat.xml",
+   "cmd_vel": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "cmd_pose": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "duration_s": 8.0,
+   "terminate_on_safety": true
+  },
+  {
+   "id": "org_flat_roll_p006",
+   "category": "organisers_pose",
+   "terrain_family": "flat",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_org_flat.xml",
+   "cmd_vel": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "cmd_pose": [
+    0.0,
+    0.0,
+    0.06
+   ],
+   "duration_s": 8.0,
+   "terminate_on_safety": true
+  },
+  {
+   "id": "org_flat_roll_p012",
+   "category": "organisers_pose",
+   "terrain_family": "flat",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_org_flat.xml",
+   "cmd_vel": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "cmd_pose": [
+    0.0,
+    0.0,
+    0.12
+   ],
+   "duration_s": 8.0,
+   "terminate_on_safety": true
+  },
+  {
+   "id": "org_flat_t_vx_m150",
+   "category": "organisers_terrain",
+   "terrain_family": "flat",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_org_flat.xml",
+   "cmd_vel": [
+    -1.5,
+    0.0,
+    0.0
+   ],
+   "duration_s": 6.0,
+   "spawn_yaw": -3.141592653589793,
+   "terminate_on_safety": true
+  },
+  {
+   "id": "org_flat_t_vx_m050",
+   "category": "organisers_terrain",
+   "terrain_family": "flat",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_org_flat.xml",
+   "cmd_vel": [
+    -0.5,
+    0.0,
+    0.0
+   ],
+   "duration_s": 6.0,
+   "spawn_yaw": -3.141592653589793,
+   "terminate_on_safety": true
+  },
+  {
+   "id": "org_flat_t_vx_p000",
+   "category": "organisers_terrain",
+   "terrain_family": "flat",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_org_flat.xml",
+   "cmd_vel": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "duration_s": 6.0,
+   "spawn_yaw": 0.0,
+   "terminate_on_safety": true
+  },
+  {
+   "id": "org_flat_t_vx_p050",
+   "category": "organisers_terrain",
+   "terrain_family": "flat",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_org_flat.xml",
+   "cmd_vel": [
+    0.5,
+    0.0,
+    0.0
+   ],
+   "duration_s": 6.0,
+   "spawn_yaw": -0.0,
+   "terminate_on_safety": true
+  },
+  {
+   "id": "org_flat_t_vx_p100",
+   "category": "organisers_terrain",
+   "terrain_family": "flat",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_org_flat.xml",
+   "cmd_vel": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "duration_s": 6.0,
+   "spawn_yaw": -0.0,
+   "terminate_on_safety": true
+  },
+  {
+   "id": "org_flat_t_vx_p150",
+   "category": "organisers_terrain",
+   "terrain_family": "flat",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_org_flat.xml",
+   "cmd_vel": [
+    1.5,
+    0.0,
+    0.0
+   ],
+   "duration_s": 6.0,
+   "spawn_yaw": -0.0,
+   "terminate_on_safety": true
+  },
+  {
+   "id": "org_flat_t_vx_p200",
+   "category": "organisers_terrain",
+   "terrain_family": "flat",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_org_flat.xml",
+   "cmd_vel": [
+    2.0,
+    0.0,
+    0.0
+   ],
+   "duration_s": 6.0,
+   "spawn_yaw": -0.0,
+   "terminate_on_safety": true
+  },
+  {
+   "id": "org_flat_t_vy_m100",
+   "category": "organisers_terrain",
+   "terrain_family": "flat",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_org_flat.xml",
+   "cmd_vel": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "duration_s": 6.0,
+   "spawn_yaw": 1.5707963267948966,
+   "terminate_on_safety": true
+  },
+  {
+   "id": "org_flat_t_vy_m050",
+   "category": "organisers_terrain",
+   "terrain_family": "flat",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_org_flat.xml",
+   "cmd_vel": [
+    0.0,
+    -0.5,
+    0.0
+   ],
+   "duration_s": 6.0,
+   "spawn_yaw": 1.5707963267948966,
+   "terminate_on_safety": true
+  },
+  {
+   "id": "org_flat_t_vy_p000",
+   "category": "organisers_terrain",
+   "terrain_family": "flat",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_org_flat.xml",
+   "cmd_vel": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "duration_s": 6.0,
+   "spawn_yaw": 0.0,
+   "terminate_on_safety": true
+  },
+  {
+   "id": "org_flat_t_vy_p050",
+   "category": "organisers_terrain",
+   "terrain_family": "flat",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_org_flat.xml",
+   "cmd_vel": [
+    0.0,
+    0.5,
+    0.0
+   ],
+   "duration_s": 6.0,
+   "spawn_yaw": -1.5707963267948966,
+   "terminate_on_safety": true
+  },
+  {
+   "id": "org_flat_t_vy_p100",
+   "category": "organisers_terrain",
+   "terrain_family": "flat",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_org_flat.xml",
+   "cmd_vel": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "duration_s": 6.0,
+   "spawn_yaw": -1.5707963267948966,
+   "terminate_on_safety": true
+  },
+  {
+   "id": "org_flat_t_wz_m150",
+   "category": "organisers_terrain",
+   "terrain_family": "flat",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_org_flat.xml",
+   "cmd_vel": [
+    0.0,
+    0.0,
+    -1.5
+   ],
+   "duration_s": 6.0,
+   "spawn_yaw": 0.0,
+   "terminate_on_safety": true
+  },
+  {
+   "id": "org_flat_t_wz_m050",
+   "category": "organisers_terrain",
+   "terrain_family": "flat",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_org_flat.xml",
+   "cmd_vel": [
+    0.0,
+    0.0,
+    -0.5
+   ],
+   "duration_s": 6.0,
+   "spawn_yaw": 0.0,
+   "terminate_on_safety": true
+  },
+  {
+   "id": "org_flat_t_wz_p000",
+   "category": "organisers_terrain",
+   "terrain_family": "flat",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_org_flat.xml",
+   "cmd_vel": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "duration_s": 6.0,
+   "spawn_yaw": 0.0,
+   "terminate_on_safety": true
+  },
+  {
+   "id": "org_flat_t_wz_p050",
+   "category": "organisers_terrain",
+   "terrain_family": "flat",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_org_flat.xml",
+   "cmd_vel": [
+    0.0,
+    0.0,
+    0.5
+   ],
+   "duration_s": 6.0,
+   "spawn_yaw": 0.0,
+   "terminate_on_safety": true
+  },
+  {
+   "id": "org_flat_t_wz_p150",
+   "category": "organisers_terrain",
+   "terrain_family": "flat",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_org_flat.xml",
+   "cmd_vel": [
+    0.0,
+    0.0,
+    1.5
+   ],
+   "duration_s": 6.0,
+   "spawn_yaw": 0.0,
+   "terminate_on_safety": true
+  },
+  {
+   "id": "org_uneven_t_vx_m150",
+   "category": "organisers_terrain",
+   "terrain_family": "uneven",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_org_uneven.xml",
+   "cmd_vel": [
+    -1.5,
+    0.0,
+    0.0
+   ],
+   "duration_s": 6.0,
+   "spawn_yaw": -3.141592653589793,
+   "terminate_on_safety": true
+  },
+  {
+   "id": "org_uneven_t_vx_m050",
+   "category": "organisers_terrain",
+   "terrain_family": "uneven",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_org_uneven.xml",
+   "cmd_vel": [
+    -0.5,
+    0.0,
+    0.0
+   ],
+   "duration_s": 6.0,
+   "spawn_yaw": -3.141592653589793,
+   "terminate_on_safety": true
+  },
+  {
+   "id": "org_uneven_t_vx_p000",
+   "category": "organisers_terrain",
+   "terrain_family": "uneven",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_org_uneven.xml",
+   "cmd_vel": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "duration_s": 6.0,
+   "spawn_yaw": 0.0,
+   "terminate_on_safety": true
+  },
+  {
+   "id": "org_uneven_t_vx_p050",
+   "category": "organisers_terrain",
+   "terrain_family": "uneven",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_org_uneven.xml",
+   "cmd_vel": [
+    0.5,
+    0.0,
+    0.0
+   ],
+   "duration_s": 6.0,
+   "spawn_yaw": -0.0,
+   "terminate_on_safety": true
+  },
+  {
+   "id": "org_uneven_t_vx_p100",
+   "category": "organisers_terrain",
+   "terrain_family": "uneven",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_org_uneven.xml",
+   "cmd_vel": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "duration_s": 6.0,
+   "spawn_yaw": -0.0,
+   "terminate_on_safety": true
+  },
+  {
+   "id": "org_uneven_t_vx_p150",
+   "category": "organisers_terrain",
+   "terrain_family": "uneven",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_org_uneven.xml",
+   "cmd_vel": [
+    1.5,
+    0.0,
+    0.0
+   ],
+   "duration_s": 6.0,
+   "spawn_yaw": -0.0,
+   "terminate_on_safety": true
+  },
+  {
+   "id": "org_uneven_t_vx_p200",
+   "category": "organisers_terrain",
+   "terrain_family": "uneven",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_org_uneven.xml",
+   "cmd_vel": [
+    2.0,
+    0.0,
+    0.0
+   ],
+   "duration_s": 6.0,
+   "spawn_yaw": -0.0,
+   "terminate_on_safety": true
+  },
+  {
+   "id": "org_uneven_t_vy_m100",
+   "category": "organisers_terrain",
+   "terrain_family": "uneven",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_org_uneven.xml",
+   "cmd_vel": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "duration_s": 6.0,
+   "spawn_yaw": 1.5707963267948966,
+   "terminate_on_safety": true
+  },
+  {
+   "id": "org_uneven_t_vy_m050",
+   "category": "organisers_terrain",
+   "terrain_family": "uneven",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_org_uneven.xml",
+   "cmd_vel": [
+    0.0,
+    -0.5,
+    0.0
+   ],
+   "duration_s": 6.0,
+   "spawn_yaw": 1.5707963267948966,
+   "terminate_on_safety": true
+  },
+  {
+   "id": "org_uneven_t_vy_p000",
+   "category": "organisers_terrain",
+   "terrain_family": "uneven",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_org_uneven.xml",
+   "cmd_vel": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "duration_s": 6.0,
+   "spawn_yaw": 0.0,
+   "terminate_on_safety": true
+  },
+  {
+   "id": "org_uneven_t_vy_p050",
+   "category": "organisers_terrain",
+   "terrain_family": "uneven",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_org_uneven.xml",
+   "cmd_vel": [
+    0.0,
+    0.5,
+    0.0
+   ],
+   "duration_s": 6.0,
+   "spawn_yaw": -1.5707963267948966,
+   "terminate_on_safety": true
+  },
+  {
+   "id": "org_uneven_t_vy_p100",
+   "category": "organisers_terrain",
+   "terrain_family": "uneven",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_org_uneven.xml",
+   "cmd_vel": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "duration_s": 6.0,
+   "spawn_yaw": -1.5707963267948966,
+   "terminate_on_safety": true
+  },
+  {
+   "id": "org_uneven_t_wz_m150",
+   "category": "organisers_terrain",
+   "terrain_family": "uneven",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_org_uneven.xml",
+   "cmd_vel": [
+    0.0,
+    0.0,
+    -1.5
+   ],
+   "duration_s": 6.0,
+   "spawn_yaw": 0.0,
+   "terminate_on_safety": true
+  },
+  {
+   "id": "org_uneven_t_wz_m050",
+   "category": "organisers_terrain",
+   "terrain_family": "uneven",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_org_uneven.xml",
+   "cmd_vel": [
+    0.0,
+    0.0,
+    -0.5
+   ],
+   "duration_s": 6.0,
+   "spawn_yaw": 0.0,
+   "terminate_on_safety": true
+  },
+  {
+   "id": "org_uneven_t_wz_p000",
+   "category": "organisers_terrain",
+   "terrain_family": "uneven",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_org_uneven.xml",
+   "cmd_vel": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "duration_s": 6.0,
+   "spawn_yaw": 0.0,
+   "terminate_on_safety": true
+  },
+  {
+   "id": "org_uneven_t_wz_p050",
+   "category": "organisers_terrain",
+   "terrain_family": "uneven",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_org_uneven.xml",
+   "cmd_vel": [
+    0.0,
+    0.0,
+    0.5
+   ],
+   "duration_s": 6.0,
+   "spawn_yaw": 0.0,
+   "terminate_on_safety": true
+  },
+  {
+   "id": "org_uneven_t_wz_p150",
+   "category": "organisers_terrain",
+   "terrain_family": "uneven",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_org_uneven.xml",
+   "cmd_vel": [
+    0.0,
+    0.0,
+    1.5
+   ],
+   "duration_s": 6.0,
+   "spawn_yaw": 0.0,
+   "terminate_on_safety": true
+  },
+  {
+   "id": "org_stairs_t_vx_m150",
+   "category": "organisers_terrain",
+   "terrain_family": "stairs",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_org_stairs.xml",
+   "cmd_vel": [
+    -1.5,
+    0.0,
+    0.0
+   ],
+   "duration_s": 6.0,
+   "spawn_yaw": -3.141592653589793,
+   "terminate_on_safety": true
+  },
+  {
+   "id": "org_stairs_t_vx_m050",
+   "category": "organisers_terrain",
+   "terrain_family": "stairs",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_org_stairs.xml",
+   "cmd_vel": [
+    -0.5,
+    0.0,
+    0.0
+   ],
+   "duration_s": 6.0,
+   "spawn_yaw": -3.141592653589793,
+   "terminate_on_safety": true
+  },
+  {
+   "id": "org_stairs_t_vx_p000",
+   "category": "organisers_terrain",
+   "terrain_family": "stairs",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_org_stairs.xml",
+   "cmd_vel": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "duration_s": 6.0,
+   "spawn_yaw": 0.0,
+   "terminate_on_safety": true
+  },
+  {
+   "id": "org_stairs_t_vx_p050",
+   "category": "organisers_terrain",
+   "terrain_family": "stairs",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_org_stairs.xml",
+   "cmd_vel": [
+    0.5,
+    0.0,
+    0.0
+   ],
+   "duration_s": 6.0,
+   "spawn_yaw": -0.0,
+   "terminate_on_safety": true
+  },
+  {
+   "id": "org_stairs_t_vx_p100",
+   "category": "organisers_terrain",
+   "terrain_family": "stairs",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_org_stairs.xml",
+   "cmd_vel": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "duration_s": 6.0,
+   "spawn_yaw": -0.0,
+   "terminate_on_safety": true
+  },
+  {
+   "id": "org_stairs_t_vx_p150",
+   "category": "organisers_terrain",
+   "terrain_family": "stairs",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_org_stairs.xml",
+   "cmd_vel": [
+    1.5,
+    0.0,
+    0.0
+   ],
+   "duration_s": 6.0,
+   "spawn_yaw": -0.0,
+   "terminate_on_safety": true
+  },
+  {
+   "id": "org_stairs_t_vx_p200",
+   "category": "organisers_terrain",
+   "terrain_family": "stairs",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_org_stairs.xml",
+   "cmd_vel": [
+    2.0,
+    0.0,
+    0.0
+   ],
+   "duration_s": 6.0,
+   "spawn_yaw": -0.0,
+   "terminate_on_safety": true
+  },
+  {
+   "id": "org_stairs_t_vy_m100",
+   "category": "organisers_terrain",
+   "terrain_family": "stairs",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_org_stairs.xml",
+   "cmd_vel": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "duration_s": 6.0,
+   "spawn_yaw": 1.5707963267948966,
+   "terminate_on_safety": true
+  },
+  {
+   "id": "org_stairs_t_vy_m050",
+   "category": "organisers_terrain",
+   "terrain_family": "stairs",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_org_stairs.xml",
+   "cmd_vel": [
+    0.0,
+    -0.5,
+    0.0
+   ],
+   "duration_s": 6.0,
+   "spawn_yaw": 1.5707963267948966,
+   "terminate_on_safety": true
+  },
+  {
+   "id": "org_stairs_t_vy_p000",
+   "category": "organisers_terrain",
+   "terrain_family": "stairs",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_org_stairs.xml",
+   "cmd_vel": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "duration_s": 6.0,
+   "spawn_yaw": 0.0,
+   "terminate_on_safety": true
+  },
+  {
+   "id": "org_stairs_t_vy_p050",
+   "category": "organisers_terrain",
+   "terrain_family": "stairs",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_org_stairs.xml",
+   "cmd_vel": [
+    0.0,
+    0.5,
+    0.0
+   ],
+   "duration_s": 6.0,
+   "spawn_yaw": -1.5707963267948966,
+   "terminate_on_safety": true
+  },
+  {
+   "id": "org_stairs_t_vy_p100",
+   "category": "organisers_terrain",
+   "terrain_family": "stairs",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_org_stairs.xml",
+   "cmd_vel": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "duration_s": 6.0,
+   "spawn_yaw": -1.5707963267948966,
+   "terminate_on_safety": true
+  },
+  {
+   "id": "org_stairs_t_wz_m150",
+   "category": "organisers_terrain",
+   "terrain_family": "stairs",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_org_stairs.xml",
+   "cmd_vel": [
+    0.0,
+    0.0,
+    -1.5
+   ],
+   "duration_s": 6.0,
+   "spawn_yaw": 0.0,
+   "terminate_on_safety": true
+  },
+  {
+   "id": "org_stairs_t_wz_m050",
+   "category": "organisers_terrain",
+   "terrain_family": "stairs",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_org_stairs.xml",
+   "cmd_vel": [
+    0.0,
+    0.0,
+    -0.5
+   ],
+   "duration_s": 6.0,
+   "spawn_yaw": 0.0,
+   "terminate_on_safety": true
+  },
+  {
+   "id": "org_stairs_t_wz_p000",
+   "category": "organisers_terrain",
+   "terrain_family": "stairs",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_org_stairs.xml",
+   "cmd_vel": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "duration_s": 6.0,
+   "spawn_yaw": 0.0,
+   "terminate_on_safety": true
+  },
+  {
+   "id": "org_stairs_t_wz_p050",
+   "category": "organisers_terrain",
+   "terrain_family": "stairs",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_org_stairs.xml",
+   "cmd_vel": [
+    0.0,
+    0.0,
+    0.5
+   ],
+   "duration_s": 6.0,
+   "spawn_yaw": 0.0,
+   "terminate_on_safety": true
+  },
+  {
+   "id": "org_stairs_t_wz_p150",
+   "category": "organisers_terrain",
+   "terrain_family": "stairs",
+   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_org_stairs.xml",
+   "cmd_vel": [
+    0.0,
+    0.0,
+    1.5
+   ],
+   "duration_s": 6.0,
+   "spawn_yaw": 0.0,
+   "terminate_on_safety": true
+  }
+ ]
+}

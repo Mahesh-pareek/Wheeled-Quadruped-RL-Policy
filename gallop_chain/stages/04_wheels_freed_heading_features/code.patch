@@ -1,0 +1,287 @@
+diff --git a/iterations/gallop_terms.py b/iterations/gallop_terms.py
+index 90f3d61..28d1da6 100644
+--- a/iterations/gallop_terms.py
++++ b/iterations/gallop_terms.py
+@@ -4,7 +4,6 @@ pair_rewards.py / yaw_rewards.py). No-op unless the XTG_* knobs are set.
+   XTG_GALLOP=1   pair_similarity (XTG_W_PAIR 0.5) + gallop_gap (XTG_W_GALLOP 2.0, 40 ms);
+                  drops flat_orientation, ang_vel_xy, lin_vel_z (no tilt / wobble terms)
+   XTG_YAW=1      abad_mirror -0.5, yaw_rate_rel -0.5, yaw_hold_rel -1.5 (command-relative)
+-  XTG_LAT=1      lat_vel: |v_y - cmd_vy| while driving forward (crabbing / sideways slide), weight XTG_W_LAT -1
+   XTG_TILT=1     tilt_over: (tilt - XTG_TILT_DEG 20 deg) in rad, 0 below; weight XTG_W_TILT -5
+                  (stands in for the dropped flat_orientation in the later, faster stages)
+ """
+@@ -79,14 +78,6 @@ def yaw_hold_rel(env, command_name: str, speed_threshold: float = 0.5, asset_cfg
+     return (asset.data.root_link_ang_vel_b[:, 2] - cmd[:, 2]).abs() * gate
+ 
+ 
+-def lat_vel(env, command_name: str, speed_threshold: float = 0.5, asset_cfg=_ROBOT):
+-    """|v_y - cmd_vy| in the body frame while driving forward."""
+-    asset = env.scene[asset_cfg.name]
+-    cmd = env.command_manager.get_command(command_name)
+-    gate = (cmd[:, 0].abs() > speed_threshold).float()
+-    return (asset.data.root_link_lin_vel_b[:, 1] - cmd[:, 1]).abs() * gate
+-
+-
+ def tilt_over(env, limit_deg: float = 20.0, asset_cfg=_ROBOT):
+     """Body tilt from vertical beyond limit_deg, in rad (0 below the limit)."""
+     g = env.scene[asset_cfg.name].data.projected_gravity_b
+@@ -110,8 +101,6 @@ def apply(cfg, play: bool = False):
+             weight=float(os.environ.get("XTG_W_YAWRATE", "-0.5")))
+         rw["yaw_hold_rel"] = RewardTermCfg(func=yaw_hold_rel, params=tw,
+             weight=float(os.environ.get("XTG_W_YAWHOLD", "-1.5")))
+-    if os.environ.get("XTG_LAT", "0") == "1":
+-        rw["lat_vel"] = RewardTermCfg(func=lat_vel, params=tw, weight=float(os.environ.get("XTG_W_LAT", "-1.0")))
+     if os.environ.get("XTG_TILT", "0") == "1":
+         rw["tilt_over"] = RewardTermCfg(func=tilt_over,
+             params={"limit_deg": float(os.environ.get("XTG_TILT_DEG", "20"))},
+diff --git a/iterations/hard_conditions.py b/iterations/hard_conditions.py
+index 21a83cf..a8a8ef2 100644
+--- a/iterations/hard_conditions.py
++++ b/iterations/hard_conditions.py
+@@ -122,17 +122,8 @@ def active() -> bool:
+ def apply(cfg, play: bool = False):
+     from iterations import gallop_terms    # gallop edits + v6w5 yaw fix, XTG_* knobs
+     gallop_terms.apply(cfg, play)
+-    from iterations import motor_limits    # DC-curve torque / hard-stop / speed penalties, XTM_* knobs
+-    motor_limits.apply(cfg, play)
+-    from iterations import stiff_knee      # stiff-knee gait terms, XTS_* knobs
+-    stiff_knee.apply(cfg, play)
+     from iterations import self_clearance  # 1.5 cm self-clearance penalty, XTC_* knobs
+     self_clearance.apply(cfg, play)
+-    from iterations import sim_dt          # finer training physics, XT_DT knob (last: resizes sensor histories)
+-    return sim_dt.apply(_hard_body(cfg, play), play)
+-
+-
+-def _hard_body(cfg, play):
+     if not active():
+         return cfg
+     from mjlab.managers import EventTermCfg, RewardTermCfg
+diff --git a56a4f0/iterations/motor_limits.py a56a4f0/iterations/motor_limits.py
+deleted file mode 100644
+index 5113464..0000000
+--- a/iterations/motor_limits.py
++++ /dev/null
+@@ -1,112 +0,0 @@
+-"""Motor-limit penalties (18 Nov): the hardware derates joints at their limits and clips torque to the
+-DC curve, which the sim does not charge for. No-op unless XTM=1.
+-
+-  motor_excess  sum over 16 joints of (|tau_req| beyond XTM_FRAC (0.95) x DC torque-speed curve / stall)^2,
+-                tau_req = kp (q* - q) + kd (dq* - dq) before the clip            weight XTM_W_TRQ   (-1.0)
+-  joint_stop    sum over 12 leg joints of ((m - distance to hard stop) / m)^2, m = XTM_MARGIN 0.10 rad
+-                                                                                   weight XTM_W_STOP  (-5.0)
+-  joint_speed   sum over 12 leg joints of clamp((|w| - 0.9 w_nl) / (0.1 w_nl), 0, 4)^2
+-                                                                                   weight XTM_W_SPEED (-0.5)
+-  XTM_CALF=1 (it16_c on, 18 Nov: the calves sat on the torque-speed bound 25-39% of a stride):
+-  calf_speed    sum over 4 calves of clamp((|w| - 0.95 w_nl) / (0.05 w_nl), 0, 4)^2   weight XTM_W_CALFV (-3.0)
+-  motor_sat     number of the 16 joints whose requested torque is past the DC curve this step
+-                                                                                   weight XTM_W_SAT   (-0.5)
+-"""
+-import os
+-
+-import torch
+-from mjlab.actuator.dc_actuator import dc_motor_clip
+-from mjlab.managers.scene_entity_config import SceneEntityCfg
+-
+-from xterra_loco.mjlab.assets.dhav1w import dhav1w_constants as K
+-
+-_ROBOT = SceneEntityCfg("robot")
+-# (kp, kd, stall, continuous, no-load) per joint type, from dhav1w_constants
+-_TYPES = {
+-    "hip": (K.STIFFNESS_HIP, K.DAMPING_HIP, K.EFFORT_HIP, K.EFFORT_HIP, K.HIP_NO_LOAD_SPEED),
+-    "thigh": (K.STIFFNESS_HIP, K.DAMPING_HIP, K.EFFORT_HIP, K.EFFORT_HIP, K.HIP_NO_LOAD_SPEED),
+-    "calf": (K.STIFFNESS_KNEE, K.DAMPING_KNEE, K.EFFORT_KNEE, K.EFFORT_KNEE, K.KNEE_NO_LOAD_SPEED),
+-    "wheel": (0.0, K.WHEEL_DAMPING, K.WHEEL_SATURATION_EFFORT, K.EFFORT_WHEEL, K.WHEEL_NO_LOAD_SPEED),
+-}
+-
+-
+-def _params(env):
+-    p = getattr(env, "_xtm", None)
+-    if p is None:
+-        asset = env.scene[_ROBOT.name]
+-        ids, rows = [], []
+-        for name in asset.joint_names:
+-            kind = name.split("_")[1]
+-            ids.append(asset.find_joints(name)[0][0])
+-            rows.append(_TYPES[kind])
+-        t = torch.tensor(rows, device=env.device, dtype=torch.float32)
+-        legs = [i for i, n in zip(ids, asset.joint_names) if "wheel" not in n]
+-        p = dict(ids=torch.tensor(ids, device=env.device), kp=t[:, 0], kd=t[:, 1], sat=t[:, 2],
+-                 cont=t[:, 3], vnl=t[:, 4], legs=torch.tensor(legs, device=env.device),
+-                 legs_vnl=t[[ids.index(i) for i in legs], 4])
+-        env._xtm = p
+-    return p
+-
+-
+-def motor_excess(env, frac: float = 0.95):
+-    """Requested torque beyond frac x the DC curve, in units of stall torque, squared, summed."""
+-    d, p = env.scene[_ROBOT.name].data, _params(env)
+-    i = p["ids"]
+-    req = p["kp"] * (d.joint_pos_target[:, i] - d.joint_pos[:, i]) + p["kd"] * (d.joint_vel_target[:, i] - d.joint_vel[:, i])
+-    ok = dc_motor_clip(req, frac * p["sat"], p["vnl"], frac * p["cont"], d.joint_vel[:, i])
+-    return ((req - ok).abs() / p["sat"]).square().sum(dim=1)
+-
+-
+-def joint_stop(env, margin: float = 0.10):
+-    """Barrier inside each leg joint's hard stop: 0 at margin, 1 at the stop, quadratic."""
+-    d, p = env.scene[_ROBOT.name].data, _params(env)
+-    j = p["legs"]
+-    q, lim = d.joint_pos[:, j], d.joint_pos_limits[:, j]
+-    dist = torch.minimum(q - lim[..., 0], lim[..., 1] - q)
+-    return ((margin - dist) / margin).clamp(min=0.0, max=4.0).square().sum(dim=1)
+-
+-
+-def joint_speed(env, start: float = 0.9):
+-    """Leg joint speed shoulder: 0 at start x no-load, 1 at no-load, capped at 4."""
+-    d, p = env.scene[_ROBOT.name].data, _params(env)
+-    w0 = start * p["legs_vnl"]
+-    x = ((d.joint_vel[:, p["legs"]].abs() - w0) / (p["legs_vnl"] - w0)).clamp(min=0.0, max=4.0)
+-    return x.square().sum(dim=1)
+-
+-
+-def calf_speed(env, start: float = 0.95):
+-    """Firm calf speed limit: 0 below start x no-load, 1 at no-load, capped at 16."""
+-    d, p = env.scene[_ROBOT.name].data, _params(env)
+-    c = p.get("calf")
+-    if c is None:
+-        asset = env.scene[_ROBOT.name]
+-        c = p["calf"] = torch.tensor([asset.find_joints(f"{l}_calf_joint")[0][0] for l in ("FL", "FR", "RL", "RR")],
+-                                     device=env.device)
+-    vnl = float(K.KNEE_NO_LOAD_SPEED)
+-    x = ((d.joint_vel[:, c].abs() - start * vnl) / ((1.0 - start) * vnl)).clamp(min=0.0, max=4.0)
+-    return x.square().sum(dim=1)
+-
+-
+-def motor_sat(env, tol: float = 0.01):
+-    """Count of joints whose PD request is past the DC torque-speed curve (by more than tol x stall)."""
+-    d, p = env.scene[_ROBOT.name].data, _params(env)
+-    i = p["ids"]
+-    req = p["kp"] * (d.joint_pos_target[:, i] - d.joint_pos[:, i]) + p["kd"] * (d.joint_vel_target[:, i] - d.joint_vel[:, i])
+-    ok = dc_motor_clip(req, p["sat"], p["vnl"], p["cont"], d.joint_vel[:, i])
+-    return ((req - ok).abs() > tol * p["sat"]).float().sum(dim=1)
+-
+-
+-def apply(cfg, play: bool = False):
+-    if os.environ.get("XTM", "0") != "1":
+-        return cfg
+-    from mjlab.managers import RewardTermCfg
+-    f = lambda k, v: float(os.environ.get(k, v))  # noqa: E731
+-    cfg.rewards["motor_excess"] = RewardTermCfg(func=motor_excess, weight=f("XTM_W_TRQ", "-1.0"),
+-                                                params={"frac": f("XTM_FRAC", "0.95")})
+-    cfg.rewards["joint_stop"] = RewardTermCfg(func=joint_stop, weight=f("XTM_W_STOP", "-5.0"),
+-                                              params={"margin": f("XTM_MARGIN", "0.10")})
+-    cfg.rewards["joint_speed"] = RewardTermCfg(func=joint_speed, weight=f("XTM_W_SPEED", "-0.5"))
+-    if os.environ.get("XTM_CALF", "0") == "1":
+-        cfg.rewards["calf_speed"] = RewardTermCfg(func=calf_speed, weight=f("XTM_W_CALFV", "-3.0"))
+-        cfg.rewards["motor_sat"] = RewardTermCfg(func=motor_sat, weight=f("XTM_W_SAT", "-0.5"))
+-    return cfg
+diff --git a56a4f0/iterations/sim_dt.py a56a4f0/iterations/sim_dt.py
+deleted file mode 100644
+index 3008fc5..0000000
+--- a/iterations/sim_dt.py
++++ /dev/null
+@@ -1,30 +0,0 @@
+-"""Finer training physics (XT_DT knob).
+-
+-    XT_DT   physics timestep [s], e.g. 0.0025. Decimation is rescaled so the policy still runs at the
+-            same rate (5 ms x 4 = 20 ms -> 2.5 ms x 8). Contact-sensor histories that were sized to the old
+-            decimation (one entry per physics substep) are resized to the new one, so first-contact
+-            impact peaks are not dropped.
+-
+-Why: mjlab's 5 ms implicitfast physics cannot simulate a fast sprint; Stride v3 manages ~4.3 m/s
+-there but ~8 m/s at 2.5 ms. Every policy in this chain plateaus at 4.8-5.5 m/s.
+-"""
+-
+-import os
+-
+-
+-def apply(cfg, play: bool = False):
+-    dt = os.environ.get("XT_DT")
+-    if not dt:
+-        return cfg
+-    dt = float(dt)
+-    old_dec = int(cfg.decimation)
+-    policy_dt = cfg.sim.mujoco.timestep * old_dec
+-    new_dec = int(round(policy_dt / dt))
+-    assert abs(new_dec * dt - policy_dt) < 1e-9, (policy_dt, dt)
+-    cfg.sim.mujoco.timestep = dt
+-    cfg.decimation = new_dec
+-    for s in cfg.scene.sensors or ():
+-        if getattr(s, "history_length", None) == old_dec:
+-            s.history_length = new_dec
+-    print(f"[sim_dt] timestep {dt} decimation {old_dec} -> {new_dec} (policy dt {policy_dt})", flush=True)
+-    return cfg
+diff --git a56a4f0/iterations/stiff_knee.py a56a4f0/iterations/stiff_knee.py
+deleted file mode 100644
+index 6f2cf9b..0000000
+--- a/iterations/stiff_knee.py
++++ /dev/null
+@@ -1,52 +0,0 @@
+-"""Stiff-knee gait (18 Nov): swing the leg from the thigh (19 rad/s no-load) instead of the calf
+-(9.5 rad/s, the speed-limited motor). No-op unless XTS=1.
+-
+-  knee_band    sum over 4 calves of clamp(|q - q_default| - XTS_BAND (0.25 rad), 0)^2   weight XTS_W_BAND  (-1.0)
+-  swing_share  mean over legs of |w_thigh| / (|w_thigh| + |w_calf| + 0.5), times forward progress,
+-               while moving: 1 = all swing from the thigh                               weight XTS_W_SHARE (2.0)
+-"""
+-import os
+-
+-import torch
+-from mjlab.managers.scene_entity_config import SceneEntityCfg
+-
+-_ROBOT = SceneEntityCfg("robot")
+-_LEGS = ("FL", "FR", "RL", "RR")
+-
+-
+-def _ids(env):
+-    p = getattr(env, "_xts", None)
+-    if p is None:
+-        a = env.scene[_ROBOT.name]
+-        p = {j: torch.tensor([a.find_joints(f"{l}_{j}_joint")[0][0] for l in _LEGS], device=env.device)
+-             for j in ("thigh", "calf")}
+-        env._xts = p
+-    return p
+-
+-
+-def knee_band(env, band: float = 0.25):
+-    """Calf angle outside +-band of its default (stance) angle, squared, summed."""
+-    d, c = env.scene[_ROBOT.name].data, _ids(env)["calf"]
+-    dev = (d.joint_pos[:, c] - d.default_joint_pos[:, c]).abs()
+-    return (dev - band).clamp(min=0.0).square().sum(dim=1)
+-
+-
+-def swing_share(env, command_name: str = "twist"):
+-    """Share of the leg's joint speed carried by the thigh, times progress (0 when standing)."""
+-    d, p = env.scene[_ROBOT.name].data, _ids(env)
+-    wt, wc = d.joint_vel[:, p["thigh"]].abs(), d.joint_vel[:, p["calf"]].abs()
+-    share = (wt / (wt + wc + 0.5)).mean(dim=1)
+-    cmd = env.command_manager.get_command(command_name)[:, 0]
+-    progress = (d.root_link_lin_vel_b[:, 0] / cmd.clamp(min=0.5)).clamp(0.0, 1.0)
+-    return share * progress * (cmd > 0.5).float()
+-
+-
+-def apply(cfg, play: bool = False):
+-    if os.environ.get("XTS", "0") != "1":
+-        return cfg
+-    from mjlab.managers import RewardTermCfg
+-    f = lambda k, v: float(os.environ.get(k, v))  # noqa: E731
+-    cfg.rewards["knee_band"] = RewardTermCfg(func=knee_band, weight=f("XTS_W_BAND", "-1.0"),
+-                                             params={"band": f("XTS_BAND", "0.25")})
+-    cfg.rewards["swing_share"] = RewardTermCfg(func=swing_share, weight=f("XTS_W_SHARE", "2.0"))
+-    return cfg
+diff --git a/scripts/chain/chain_stage.sh b/scripts/chain/chain_stage.sh
+index e85c737..a30ea0d 100644
+--- a/scripts/chain/chain_stage.sh
++++ b/scripts/chain/chain_stage.sh
+@@ -71,12 +71,6 @@ case "$STAGE" in it11_b|it16_c|it17_a|it18_f|it21_b) [ "${HARD:-1}" = 1 ] && KN=
+ [ "${GALLOP:-1}" = 1 ] && KN="$KN ${GALLOP_KNOBS:-XTG_GALLOP=1 XTG_YAW=1 XT_MIRROR_COEF=0.001}"
+ # 20 deg tilt check (user, 18 Nov) in the later, faster stages
+ case "$STAGE" in it16_c|it17_a|it18_f|it21_b) [ "${GALLOP:-1}" = 1 ] && KN="$KN ${TILT_KNOBS:-XTG_TILT=1}" ;; esac
+-# motor limits (user, 18 Nov): torque beyond 0.95 x DC curve, 0.1 rad hard-stop barrier, joint speed shoulder
+-[ "${MOTOR:-1}" = 1 ] && KN="$KN ${MOTOR_KNOBS:-XTM=1}"
+-# stronger calf limits from it16_c (user, 18 Nov): firm calf speed limit, saturation count, motor_excess -2
+-case "$STAGE" in it16_c|it17_a|it18_f|it21_b) [ "${MOTOR:-1}" = 1 ] && KN="$KN ${CALF_KNOBS:-XTM_CALF=1 XTM_W_TRQ=-2.0 XTM_W_CALFV=-2.0 XTM_W_SAT=-0.3}" ;; esac
+-# extra per-stage knobs, last = wins (18 Nov: XT_SPEED_X_START=5.0 carries the speed cap forward into it16_c)
+-if [ -n "${EXTRA_KNOBS:-}" ]; then E=${EXTRA_KNOBS//,/ }; KN="$KN ${E//+/ }"; fi   # "," or "+" separated
+ ITERS=${ITERS_OVERRIDE:-$((PICK + 1))}
+ [ -n "$ITERS_OVERRIDE" ] && PICK=$((ITERS - 1))
+ RUN="${TAG}_${STAGE}"

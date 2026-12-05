@@ -1,0 +1,279 @@
+{
+ "name": "roll_over_17",
+ "schema_version": 1,
+ "split": "holdout",
+ "scenarios": [
+  {
+   "id": "holdout_adv_lane_change_7",
+   "category": "speed_terrain",
+   "model": "../xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+   "cmd_vel": [
+    8.5,
+    0,
+    0
+   ],
+   "duration_s": 12.0,
+   "sim_timestep": 0.005,
+   "terminate_on_safety": true,
+   "randomize": {},
+   "payload_kg": 0.0,
+   "payload_com_x": 0.0,
+   "payload_com_y": 0.0,
+   "payload_com_z": 0.1,
+   "friction_scale": 1.0,
+   "min_progress_fraction": 0.5,
+   "command_timeline": [
+    {
+     "time_s": 0,
+     "cmd_vel": [
+      8.5,
+      0,
+      0
+     ]
+    },
+    {
+     "time_s": 6,
+     "cmd_vel": [
+      8.5,
+      0,
+      0.5
+     ]
+    },
+    {
+     "time_s": 7,
+     "cmd_vel": [
+      8.5,
+      0,
+      -0.5
+     ]
+    },
+    {
+     "time_s": 8,
+     "cmd_vel": [
+      8.5,
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "category": "speed_terrain",
+   "sim_timestep": 0.005,
+   "terminate_on_safety": true,
+   "payload_kg": 0.0,
+   "payload_com_x": 0.0,
+   "payload_com_y": 0.0,
+   "payload_com_z": 0.1,
+   "friction_scale": 1.0,
+   "id": "sp_slope_down_20_3mps",
+   "model": "../xterra_loco/mjlab/assets/dhav1w/xmls/scene_competition_slope_down_20.xml",
+   "cmd_vel": [
+    3.0,
+    0,
+    0
+   ],
+   "duration_s": 12
+  },
+  {
+   "category": "speed_terrain",
+   "sim_timestep": 0.005,
+   "terminate_on_safety": true,
+   "payload_kg": 0.0,
+   "payload_com_x": 0.0,
+   "payload_com_y": 0.0,
+   "payload_com_z": 0.1,
+   "friction_scale": 1.0,
+   "id": "sp_slope_down_25_3mps",
+   "model": "../xterra_loco/mjlab/assets/dhav1w/xmls/scene_competition_slope_down_25.xml",
+   "cmd_vel": [
+    3.0,
+    0,
+    0
+   ],
+   "duration_s": 12
+  },
+  {
+   "category": "speed_terrain",
+   "sim_timestep": 0.005,
+   "terminate_on_safety": true,
+   "payload_kg": 0.0,
+   "payload_com_x": 0.0,
+   "payload_com_y": 0.0,
+   "payload_com_z": 0.1,
+   "friction_scale": 1.0,
+   "id": "sh_cross_slope_25_2mps",
+   "model": "../xterra_loco/mjlab/assets/dhav1w/xmls/scene_adv_cross_slope_25.xml",
+   "cmd_vel": [
+    2.0,
+    0,
+    0
+   ],
+   "duration_s": 12
+  },
+  {
+   "category": "speed_terrain",
+   "sim_timestep": 0.005,
+   "terminate_on_safety": true,
+   "payload_kg": 10.0,
+   "payload_com_x": 0.0,
+   "payload_com_y": 0.0,
+   "payload_com_z": 0.1,
+   "friction_scale": 1.0,
+   "id": "sh_cross_slope_20_2mps_10kg",
+   "model": "../xterra_loco/mjlab/assets/dhav1w/xmls/scene_adv_cross_slope_20.xml",
+   "cmd_vel": [
+    2.0,
+    0,
+    0
+   ],
+   "duration_s": 12
+  },
+  {
+   "category": "speed_terrain",
+   "sim_timestep": 0.005,
+   "terminate_on_safety": true,
+   "payload_kg": 0.0,
+   "payload_com_x": 0.0,
+   "payload_com_y": 0.0,
+   "payload_com_z": 0.1,
+   "friction_scale": 1.0,
+   "id": "sh_push_stand_600N_0kg",
+   "model": "../xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+   "cmd_vel": [
+    0,
+    0,
+    0
+   ],
+   "duration_s": 10,
+   "push_force_n": 600,
+   "push_dir": [
+    0,
+    1,
+    0
+   ],
+   "push_start_s": 3.0,
+   "push_dur_s": 0.1
+  },
+  {
+   "category": "speed_terrain",
+   "sim_timestep": 0.005,
+   "terminate_on_safety": true,
+   "payload_kg": 10.0,
+   "payload_com_x": 0.0,
+   "payload_com_y": 0.0,
+   "payload_com_z": 0.1,
+   "friction_scale": 1.0,
+   "id": "sh_push_stand_600N_10kg",
+   "model": "../xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+   "cmd_vel": [
+    0,
+    0,
+    0
+   ],
+   "duration_s": 10,
+   "push_force_n": 600,
+   "push_dir": [
+    0,
+    1,
+    0
+   ],
+   "push_start_s": 3.0,
+   "push_dur_s": 0.1
+  },
+  {
+   "category": "speed_terrain",
+   "sim_timestep": 0.005,
+   "terminate_on_safety": true,
+   "payload_kg": 0.0,
+   "payload_com_x": 0.0,
+   "payload_com_y": 0.0,
+   "payload_com_z": 0.1,
+   "friction_scale": 0.5,
+   "id": "sh_slope_down_25_3mps_lowgrip",
+   "model": "../xterra_loco/mjlab/assets/dhav1w/xmls/scene_competition_slope_down_25.xml",
+   "cmd_vel": [
+    3.0,
+    0,
+    0
+   ],
+   "duration_s": 12
+  },
+  {
+   "category": "speed_terrain",
+   "sim_timestep": 0.005,
+   "terminate_on_safety": true,
+   "payload_kg": 0.0,
+   "payload_com_x": 0.0,
+   "payload_com_y": 0.0,
+   "payload_com_z": 0.1,
+   "friction_scale": 1.0,
+   "id": "mx_stairs_h10_2.5mps",
+   "model": "../xterra_loco/mjlab/assets/dhav1w/xmls/scene_stairs_h10.xml",
+   "cmd_vel": [
+    2.5,
+    0,
+    0
+   ],
+   "duration_s": 14
+  },
+  {
+   "id": "fullstick_dash_8.5_0kg__realistic",
+   "category": "dash",
+   "model": "../xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+   "cmd_vel": [
+    8.5,
+    0,
+    0
+   ],
+   "duration_s": 100,
+   "sim_timestep": 0.005,
+   "terminate_on_safety": true,
+   "randomize": {
+    "payload_kg": [
+     0,
+     5
+    ],
+    "payload_com_x": [
+     -0.07,
+     0.07
+    ],
+    "payload_com_y": [
+     -0.07,
+     0.07
+    ],
+    "payload_com_z": [
+     0.1,
+     0.24
+    ],
+    "friction_scale": [
+     0.35,
+     1.25
+    ],
+    "actuator_scale": [
+     0.85,
+     1.0
+    ],
+    "sensor_std": {
+     "base_ang_vel": [
+      0,
+      0.02
+     ],
+     "joint_vel_rel": [
+      0,
+      0.08
+     ]
+    },
+    "sensor_bias": {
+     "joint_pos_rel": [
+      -0.005,
+      0.005
+     ]
+    }
+   },
+   "target_distance_m": 100,
+   "payload_kg": 0,
+   "friction_scale": 1.0
+  }
+ ]
+}

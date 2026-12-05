@@ -50,12 +50,12 @@ actions:
     joint_names:
     - FL_wheel_joint
     scale:
-    - 5.0
+    - 10.0
     use_default_offset: true
     clip:
       FL_wheel_joint:
-      - -45.0
-      - 45.0
+      - -33.0
+      - 33.0
   Pos_FR:
     kind: position
     joint_names:
@@ -72,12 +72,12 @@ actions:
     joint_names:
     - FR_wheel_joint
     scale:
-    - 5.0
+    - 10.0
     use_default_offset: true
     clip:
       FR_wheel_joint:
-      - -45.0
-      - 45.0
+      - -33.0
+      - 33.0
   Pos_RL:
     kind: position
     joint_names:
@@ -94,12 +94,12 @@ actions:
     joint_names:
     - RL_wheel_joint
     scale:
-    - 5.0
+    - 10.0
     use_default_offset: true
     clip:
       RL_wheel_joint:
-      - -45.0
-      - 45.0
+      - -33.0
+      - 33.0
   Pos_RR:
     kind: position
     joint_names:
@@ -116,12 +116,12 @@ actions:
     joint_names:
     - RR_wheel_joint
     scale:
-    - 5.0
+    - 10.0
     use_default_offset: true
     clip:
       RR_wheel_joint:
-      - -45.0
-      - 45.0
+      - -33.0
+      - 33.0
 default_joint_pos:
 - 0.0
 - 0.6499999761581421
@@ -317,21 +317,161 @@ raw_action_clip: 100.0
 pose_command:
   nominal_height: 0.44049
   height_range:
-  - -0.3
-  - 0.05
+  - -0.12
+  - 0.03
   pitch_range:
-  - -0.3
-  - 0.3
+  - -0.15
+  - 0.15
   roll_range:
-  - -0.2
-  - 0.2
+  - -0.12
+  - 0.12
 twist_command:
   lin_vel_x:
   - -1.0
-  - 0.5
+  - 8.5
   lin_vel_y:
   - -0.5
   - 0.5
   ang_vel_z:
-  - -0.5
-  - 0.5
+  - -1.0
+  - 1.0
+policy_state:
+  stateful: true
+  kind: frozen_experts_and_traction_confidence_state
+  batch_size: 1
+  call: one chronological call every 0.02 seconds; all experts advance on every call
+  reset: Call reset() at episode start; full-history backfill also resets all expert
+    and gate state.
+  experts:
+    control:
+      stateful: true
+      kind: heading_error_filters
+      batch_size: 1
+      call: one chronological call every 0.02 seconds
+      reset: call reset() at episode start; full observation backfill also resets
+      tau_i_s: 4.0
+      tau_e_s: 0.5
+      integral_clip_rad: 1.5
+      reset_when_stopped: false
+      legacy_gyro_backfill_reset: false
+      yaw_rate_blend: 1.0
+    pose:
+      stateful: true
+      kind: heading_error_filters
+      batch_size: 1
+      call: one chronological call every 0.02 seconds
+      reset: call reset() at episode start; full observation backfill also resets
+      tau_i_s: 4.0
+      tau_e_s: 0.5
+      integral_clip_rad: 1.5
+      reset_when_stopped: false
+      legacy_gyro_backfill_reset: true
+    robust:
+      stateful: true
+      kind: heading_error_filters
+      batch_size: 1
+      call: one chronological call every 0.02 seconds
+      reset: call reset() at episode start; full observation backfill also resets
+      tau_i_s: 20.0
+      tau_e_s: 0.5
+      integral_clip_rad: 1.5
+      reset_when_stopped: false
+      legacy_gyro_backfill_reset: false
+      yaw_rate_blend: 1.0
+    sprint:
+      stateful: true
+      kind: heading_error_filters
+      batch_size: 1
+      call: one chronological call every 0.02 seconds
+      reset: call reset() at episode start; full observation backfill also resets
+      tau_i_s: 20.0
+      tau_e_s: 0.5
+      integral_clip_rad: 1.5
+      reset_when_stopped: false
+      legacy_gyro_backfill_reset: false
+      yaw_rate_blend: 1.0
+    recovery:
+      stateful: true
+      kind: heading_error_filters
+      batch_size: 1
+      call: one chronological call every 0.02 seconds
+      reset: call reset() at episode start; full observation backfill also resets
+      tau_i_s: 20.0
+      tau_e_s: 0.5
+      integral_clip_rad: 1.5
+      reset_when_stopped: false
+      legacy_gyro_backfill_reset: false
+      yaw_rate_blend: 1.0
+conditional_command_limits:
+  crouch_pitch_roll:
+    lin_vel_x:
+    - -6.0
+    - 6.0
+    lin_vel_y:
+    - -0.5
+    - 0.5
+    ang_vel_z:
+    - -1.0
+    - 1.0
+  note: Crouch, pitch or roll requests use the pose expert; speeds beyond its envelope
+    are diagnostic only
+pose_gate:
+  height_scale: 0.06
+  pitch_scale: 0.08
+  roll_scale: 0.06
+  crouch_only: true
+traction_gate:
+  threshold: 0.9
+  warmup_s: 1.5
+  noise_fallback: true
+  reset_on_backfill: true
+  low_grip_cap: 5.5
+  terrain_low: 7.0
+  terrain_high: 7.5
+  confidence_dwell_s: 0.5
+  sprint_speed_range:
+  - 7.0
+  - 7.5
+  terrain_expert_speed_range:
+  - 7.0
+  - 7.5
+  body_disturbance_cooldown_s: 3.0
+  recovery_forward_cap: 3.0
+  observations: existing gyro/gravity/joint histories only
+  filtered_confidence: true
+  sprint_guard_tilt: 0.4
+  sprint_guard_rate: 10.5
+  sprint_rise: 0.05
+  sprint_guard_innovation: 0.095
+  recovery_use_baseline: true
+  sprint_confidence_filter: 0.96*previous + 0.04*current ensemble minimum
+  grip_confidence: Separate preserved classifier ensemble controls the terrain fallback
+    ceiling
+  recovery_min_speed: 7.0
+  recovery_confidence_threshold: 0.35
+  recovery_expert: Separate terrain-trained actor during disturbance cooldown or sustained
+    low sprint confidence, above recovery_min_speed; explicit pose and noisy-observation
+    fallback retain priority
+  recovery_confidence_dwell_s: 0.2
+  recovery_confidence_hold_s: 3.0
+sprint_adapter:
+  command_gain: 1.0
+  calf_gain: 1.06
+  thigh_gain: 0.98
+  command_ceiling: 8.5
+  command_calibration:
+  - - 0
+    - 0
+  - - 7.5
+    - 4.85
+  - - 8
+    - 6
+  - - 8.25
+    - 8.5
+  - - 8.5
+    - 18.05
+composition_note: Derived deployment descriptor for frozen experts and a traction
+  gate; original learner configurations and checkpoints are retained in the source
+  lineage recorded by the package manifest.
+experimental_command_envelope: Candidate only; passing a larger command does not establish
+  safe achieved speed.
