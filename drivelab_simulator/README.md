@@ -29,14 +29,14 @@ DriveLab lives in the repo it tests against, so with a normal checkout you need 
 **1. Install** (Python 3.10+; any environment that already runs the repo's `sim2sim` script works):
 
 ```bash
-pip install -r drivelab/teammate/requirements.txt     # mujoco, numpy, pyyaml, torch
+pip install -r drivelab_simulator/teammate/requirements.txt     # mujoco, numpy, pyyaml, torch
 ```
 
 **2. Run** from the repo root:
 
 ```bash
-python drivelab/drivelab.py                              # drives submission/final.pt
-python drivelab/drivelab.py --policy path/to/final.pt    # any other policy
+python drivelab_simulator/drivelab.py                              # drives submission/final.pt
+python drivelab_simulator/drivelab.py --policy path/to/final.pt    # any other policy
 ```
 
 **3. Open the URL it prints.**
@@ -54,12 +54,12 @@ The first start downloads three.js once into `~/.cache/drivelab`. Stop with Ctrl
 4. Press **C** after something interesting to save the last 10 s and the next 5 s as a clip.
 5. Press **M** for the 100 m dash.
 
-Everything is written to `drivelab/logs/<session>/` ([Output](#output)).
+Everything is written to `drivelab_simulator/logs/<session>/` ([Output](#output)).
 
 **5. Optional: more worlds.** The built-in world is the organisers' flat ground. Generate the 14 extra worlds once, then restart DriveLab and pick them from the dropdown ([World library](#world-library-w05w18)):
 
 ```bash
-python drivelab/make_worlds.py          # writes drivelab/worlds/
+python drivelab_simulator/make_worlds.py          # writes drivelab_simulator/worlds/
 ```
 
 ### Options
@@ -68,7 +68,7 @@ python drivelab/make_worlds.py          # writes drivelab/worlds/
 |---|---|---|
 | `--policy FILE` | policy to drive | `<repo>/submission/final.pt` |
 | `--repo DIR` | the organisers' repo whose `scripts/sim2sim_mujoco_dhav1w.py` defines the physics | the repo this folder sits in |
-| `--worlds DIR [DIR ...]` | folders of world `.xml` files | `drivelab/worlds` |
+| `--worlds DIR [DIR ...]` | folders of world `.xml` files | `drivelab_simulator/worlds` |
 | `--world NAME` | starting world | `flat (organisers)` |
 | `--payload KG` | starting payload (more under [Payloads](#payloads)) | none |
 | `--port N` | server port | `8770` |
@@ -184,7 +184,7 @@ Each 20 ms policy step runs 40 physics substeps of 0.5 ms. Every value DriveLab 
 | attitude (roll/pitch/yaw, tilt), base velocity, position, contacts, 3D view, clearance | MuJoCo's kinematics of the last substep (`t` − 0.5 ms), the same values the organisers' loop reads for the policy's observation |
 | command, PD target, action | held constant for the whole step |
 
-So the largest offset between any two values in a frame is 0.5 ms. `python drivelab/tools/check_timing.py` checks a session: every (speed, applied torque) point must lie inside the motor envelope.
+So the largest offset between any two values in a frame is 0.5 ms. `python drivelab_simulator/tools/check_timing.py` checks a session: every (speed, applied torque) point must lie inside the motor envelope.
 
 ## Clips (short recordings)
 
@@ -207,8 +207,8 @@ Each clip is a folder `logs/<session>/clips/clipNNN_<label>_t<start>/`:
 `substeps.csv.gz` is large: up to about 5 MB per 15 s clip and about 20 MB per minute of REC.
 
 **Viewing a clip later** (from its 50 Hz telemetry, no re-simulation):
-- `python drivelab/tools/clip_page.py <clip folder>` writes `clip_view.html`: model, build hash, world and time, the clip summary, its events and plots.
-- `MUJOCO_GL=egl python drivelab/tools/clip_video.py <clip folder>` writes `clip_video.mp4` and `clip_video_side.mp4` (50 fps, following camera, text overlay), posing the robot frame by frame from the logged base pose and joint angles on the organisers' flat scene.
+- `python drivelab_simulator/tools/clip_page.py <clip folder>` writes `clip_view.html`: model, build hash, world and time, the clip summary, its events and plots.
+- `MUJOCO_GL=egl python drivelab_simulator/tools/clip_video.py <clip folder>` writes `clip_video.mp4` and `clip_video_side.mp4` (50 fps, following camera, text overlay), posing the robot frame by frame from the logged base pose and joint angles on the organisers' flat scene.
 
 ## Wheel contact
 
@@ -330,9 +330,9 @@ An episode ends after the condition has been false for 0.1 s, so flicker at a th
 Read the log later:
 
 ```
-python drivelab/jointlog.py drivelab/logs/<session>                   # one session
-python drivelab/jointlog.py drivelab/logs --joint calf                   # all sessions, calves only
-python drivelab/jointlog.py drivelab/logs --kind drive_lost --top 30
+python drivelab_simulator/jointlog.py drivelab_simulator/logs/<session>                   # one session
+python drivelab_simulator/jointlog.py drivelab_simulator/logs --joint calf                   # all sessions, calves only
+python drivelab_simulator/jointlog.py drivelab_simulator/logs --kind drive_lost --top 30
 ```
 
 ## Payloads
@@ -367,11 +367,11 @@ Anything above the nominal 10 cm is outside what training saw.
 
 ## World library (w05–w20)
 
-Build them once (rebuild any time; everything is seeded, so the same worlds come out). They're written to `drivelab/worlds/`, which DriveLab reads by default (`--out` and `--worlds` put them elsewhere):
+Build them once (rebuild any time; everything is seeded, so the same worlds come out). They're written to `drivelab_simulator/worlds/`, which DriveLab reads by default (`--out` and `--worlds` put them elsewhere):
 
 ```bash
-python drivelab/make_worlds.py --check          # all of them, plus a compile check
-python drivelab/make_worlds.py --only w16 w18   # just some
+python drivelab_simulator/make_worlds.py --check          # all of them, plus a compile check
+python drivelab_simulator/make_worlds.py --only w16 w18   # just some
 ```
 
 | World | What it is |
@@ -424,7 +424,7 @@ full protocol runs only on the cluster.
 
 Pick the policy (the one being driven is filled in) and the number of workers, then press **Run**. One evaluation runs at a
 time and the rest wait in a queue. Evaluations run at low CPU priority so driving stays real-time; **Pause** freezes one
-without losing anything. **Open report** shows the result; reports stay in `drivelab/eval_runs/`.
+without losing anything. **Open report** shows the result; reports stay in `drivelab_simulator/eval_runs/`.
 
 | Test | What it runs (all on flat ground unless stated) | Runs | Time (5 workers) |
 |---|---|---|---|
@@ -444,9 +444,9 @@ sideways and with a 1 rad/s turn. Times were measured on one laptop on 2 Dec; th
 From a terminal:
 
 ```bash
-python drivelab/evaluation/evaluate.py --list                              # tests, run counts, time estimates
-python drivelab/evaluation/evaluate.py braking                             # submission/final.pt
-python drivelab/evaluation/evaluate.py full --policy path/to/final.pt      # all short tests in one report
+python drivelab_simulator/evaluation/evaluate.py --list                              # tests, run counts, time estimates
+python drivelab_simulator/evaluation/evaluate.py braking                             # submission/final.pt
+python drivelab_simulator/evaluation/evaluate.py full --policy path/to/final.pt      # all short tests in one report
 ```
 
 **The report** (`REPORT.html`) opens with the findings, then events, stability, erraticness (with the method drawn step
@@ -467,7 +467,7 @@ Extra packages for the evaluation: `matplotlib`, `scipy`, `pillow`, `imageio` an
 
 ## Full test case list (cluster only)
 
-`drivelab/evaluation/protocol_cases.csv` lists every test case of the PR test protocol, the same list for every policy so the
+`drivelab_simulator/evaluation/protocol_cases.csv` lists every test case of the PR test protocol, the same list for every policy so the
 reports compare: **11,119** cases. New cases are always added after the existing ones, so ids never change.
 Since v7 (5 Dec 2026) no case goes beyond the problem statement + 20 % (pushes at most 300 N, payload at most 12 kg): the
 old 350 N pushes of blocks D and Q became 200 and 300 N, and payload P12 went from 15 to 12 kg, in place, so ids and counts are unchanged.
@@ -489,7 +489,7 @@ old 350 N pushes of blocks D and Q became 200 and 300 N, and payload P12 went fr
 One row per case: id, protocol, test block, terrain (kind, description, world size, slope, robot heading, feature height,
 density, step period and duty, cross slope, surface changes), command (vx, vy, wz), hold and brake times, repeat and seed,
 payload, motor and sensor delay, sensor noise, filtered tilt, push (force, phase, time, place, direction) and dash length.
-Worlds of v3 to v5 are generated from code with fixed seeds (`drivelab/evaluation/terrains_v3.py`); on them the low-body event
+Worlds of v3 to v5 are generated from code with fixed seeds (`drivelab_simulator/evaluation/terrains_v3.py`); on them the low-body event
 measures height above the local ground. Reports that include them get section 14b (terrain features and what happens at each
 change of terrain) and section 14c (the 4-7 m/s regime).
 

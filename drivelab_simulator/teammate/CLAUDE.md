@@ -7,14 +7,14 @@ controlled from a laptop or from a phone over Wi-Fi. It has 18 test worlds, an e
 (self-collision and tilt), and a joint monitor showing every joint's limits.
 
 Your job when the user opens this folder is to **set it up on this machine and prove that it
-works**, following the steps below in order. The full user manual is in `drivelab/README.md`.
+works**, following the steps below in order. The full user manual is in `drivelab_simulator/README.md`.
 
 ## Layout
 
 ```
 drivelab_bundle/
   CLAUDE.md                  this file
-  drivelab/                  the testbench (drivelab.py server, web/ UI, media.py, events.py, make_worlds.py)
+  drivelab_simulator/                  the testbench (drivelab.py server, web/ UI, media.py, events.py, make_worlds.py)
     teammate/setup_check.py  verification script: run it, every line prints PASS/FAIL/WARN
     teammate/requirements.txt
     README.md                the user manual
@@ -47,7 +47,7 @@ drivelab_bundle/
    - **Otherwise create one:**
      ```bash
      conda create -n drivelab python=3.12 -y && conda activate drivelab
-     pip install -r drivelab/teammate/requirements.txt
+     pip install -r drivelab_simulator/teammate/requirements.txt
      ```
      If pip can't find torch, install the CPU build:
      `pip install torch --index-url https://download.pytorch.org/whl/cpu`.
@@ -59,7 +59,7 @@ drivelab_bundle/
    ```
    The worlds are generated and seeded. If they're missing or broken, regenerate w05–w18:
    ```bash
-   python drivelab/make_worlds.py --out "$REPO/testbench/scenes" \
+   python drivelab_simulator/make_worlds.py --out "$REPO/testbench/scenes" \
        --robot-xml "$REPO/xterra_loco/mjlab/assets/dhav1w/xmls/dhav1w.xml" --check
    ```
    w01–w04 can't be regenerated this way; copy them from `worlds/`.
@@ -67,14 +67,14 @@ drivelab_bundle/
 4. **Verify.** Use a deploy policy if the user has one: a TorchScript `final.pt` with
    `deploy.yaml` in the same folder, e.g. `<repo>/submission/final.pt`.
    ```bash
-   python drivelab/teammate/setup_check.py --repo "$REPO" --policy "$REPO/submission/final.pt"
+   python drivelab_simulator/teammate/setup_check.py --repo "$REPO" --policy "$REPO/submission/final.pt"
    ```
    It should end in `ALL GOOD`. On a FAIL, fix that item and run it again. The real-time factor
    it prints is how fast this machine simulates (≥ 1.0 means real time).
 
 5. **Start DriveLab:**
    ```bash
-   python drivelab/drivelab.py --policy /path/to/final.pt --repo "$REPO" --worlds "$REPO/testbench/scenes"
+   python drivelab_simulator/drivelab.py --policy /path/to/final.pt --repo "$REPO" --worlds "$REPO/testbench/scenes"
    ```
    Tell the user to open the printed URLs:
    - **Laptop:** http://127.0.0.1:8770, plus the joint monitor at http://127.0.0.1:8770/joints.
@@ -93,7 +93,7 @@ drivelab_bundle/
   organisers' driver the soft ground is only a picture.
 - **Slow worlds:** w08, w09, w11 and w18 can run below real time on a laptop. Watch the RTF in
   the top bar.
-- **Logs:** `drivelab/logs/<session>/telemetry.csv` (50 Hz), plus `events/` with one folder per
+- **Logs:** `drivelab_simulator/logs/<session>/telemetry.csv` (50 Hz), plus `events/` with one folder per
   event (photos, `report.html`, `event.json`) and `events.csv`.
 - **Event photos:** if the terminal says "event images disabled", restart with
   `MUJOCO_GL=egl` in front of the command. Browser snapshots and all the numbers are saved
