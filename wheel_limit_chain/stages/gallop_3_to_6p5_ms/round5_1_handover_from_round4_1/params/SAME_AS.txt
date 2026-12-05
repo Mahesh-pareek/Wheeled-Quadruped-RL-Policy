@@ -1,1 +1,0 @@
-Stored as small patches against ../../params/ (they differ only in a few lines, e.g. run length); `bash scripts/restore_copies.sh wheel_limit_chain/stages/gallop_3_to_6p5_ms/round5_1_handover_from_round4_1/params/` puts them back here and checks each sha256.

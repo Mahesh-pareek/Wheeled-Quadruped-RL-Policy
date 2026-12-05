@@ -1,0 +1,25 @@
+# gallop_3_to_6p5_ms/4_round5p1_handover: configs of every round. Base files (the exported one, "full_run"), paths relative to the stages folder:
+#   agent.yaml: gallop_3_to_6p5_ms/4_round5p1_handover/params/agent.yaml
+#   deploy.yaml: common/deploy_gallop_3_to_6p5_ms.yaml
+#   env.yaml: gallop_3_to_6p5_ms/4_round5p1_handover/params/env.yaml
+# For every entry, each file is the base or the base with "diff" applied (unified diff, no context); sha256 is of the result.
+# Rebuild any entry: python wheel_limit_chain/tools/restore_params.py <this file> <entry> <out_dir>
+base:
+  agent.yaml: gallop_3_to_6p5_ms/4_round5p1_handover/params/agent.yaml
+  deploy.yaml: common/deploy_gallop_3_to_6p5_ms.yaml
+  env.yaml: gallop_3_to_6p5_ms/4_round5p1_handover/params/env.yaml
+entries:
+  - name: full_run
+    note: "iterations 0-600"
+    run_name: r51_gallop_it17_a
+    max_iterations: 601
+    checkpoint: gallop_3_to_6p5_ms/4_round5p1_handover/full_run/model_600.pt
+    checkpoint_sha256: 30eb2ff8bad7880eec49940839e6720f9b7309c93e86ee6372b44adc324aa837
+    training_log: gallop_3_to_6p5_ms/4_round5p1_handover/full_run/training_log.csv (1056 rows)
+    files:
+      agent.yaml:
+        sha256: b678fe1a9a32e1f7805ab9cc62e9d76cfc91937899e55e3739e72fdeb28bf6b9
+      deploy.yaml:
+        sha256: 391f6cace479e392af0200b8343a3c134fa34abe57d57a34073653af6de526f8
+      env.yaml:
+        sha256: 664eeb05b12ba7bd9a9cacefa962999187217f0d900ca78a78a09b7e7fdb88b2

@@ -1,21 +1,21 @@
-# stride_sprint_above_7p5_ms: configs of every round. Base files (the exported one, "round4_1_self_collision_x1p5"), paths relative to the stages folder:
+# stride_sprint_above_7p5_ms: configs of every round. Base files (the exported one, "3_round4p1_self_collision_x1p5"), paths relative to the stages folder:
 #   agent.yaml: stride_sprint_above_7p5_ms/params/agent.yaml
 #   deploy.yaml: stride_sprint_above_7p5_ms/params/deploy.yaml
 #   env.yaml: stride_sprint_above_7p5_ms/params/env.yaml
 # For every entry, each file is the base or the base with "diff" applied (unified diff, no context); sha256 is of the result.
-# Rebuild any entry: python wheel_limit_chain/restore_params.py <this file> <entry> <out_dir>
+# Rebuild any entry: python wheel_limit_chain/tools/restore_params.py <this file> <entry> <out_dir>
 base:
   agent.yaml: stride_sprint_above_7p5_ms/params/agent.yaml
   deploy.yaml: stride_sprint_above_7p5_ms/params/deploy.yaml
   env.yaml: stride_sprint_above_7p5_ms/params/env.yaml
 entries:
-  - name: round3_first_wheel_limit_clip34
+  - name: 1_round3_wheel_clip34
     note: "from the v5/v6 parent; limit 35, clip 34"
     run_name: wc34r3_sprint
     max_iterations: 801
-    checkpoint: stride_sprint_above_7p5_ms/round3_first_wheel_limit_clip34/model_800.pt
+    checkpoint: stride_sprint_above_7p5_ms/1_round3_wheel_clip34/model_800.pt
     checkpoint_sha256: 1a28285a1a917c6b31101912e3d4f4603aca0684d4741aae13685e173049ed2a
-    training_log: stride_sprint_above_7p5_ms/round3_first_wheel_limit_clip34/training_log.csv (801 rows)
+    training_log: stride_sprint_above_7p5_ms/1_round3_wheel_clip34/training_log.csv (801 rows)
     files:
       agent.yaml:
         sha256: c27b307b21a7dd5bc65af1b0a6dd818c1ef4e96318323aa85aa8ae8a2ff7ab6e
@@ -209,13 +209,13 @@ entries:
           -    func: !!python/name:iterations.wheel_cap.wheel_sweep ''
           -    params: {}
           -    weight: -1.5
-  - name: round4_wheel_clip33
+  - name: 2_round4_wheel_clip33
     note: "from round 3; failed environments, wheel-sweep penalty, clip 33"
     run_name: wc34r40_sprint
     max_iterations: 801
-    checkpoint: stride_sprint_above_7p5_ms/round4_wheel_clip33/model_800.pt
+    checkpoint: stride_sprint_above_7p5_ms/2_round4_wheel_clip33/model_800.pt
     checkpoint_sha256: ec62e70b6c7f0ad5a6b72bddca8705f0c77f8c84a75c34525b543a314b65087d
-    training_log: stride_sprint_above_7p5_ms/round4_wheel_clip33/training_log.csv (801 rows)
+    training_log: stride_sprint_above_7p5_ms/2_round4_wheel_clip33/training_log.csv (801 rows)
     files:
       agent.yaml:
         sha256: 9b88c775a1044c262acccc987ab67b1643ca6863a6ae398b40d8b04143f26d31
@@ -238,13 +238,13 @@ entries:
           @@ -2119 +2119 @@
           -    weight: -300.0
           +    weight: -200.0
-  - name: round4_1_self_collision_x1p5
+  - name: 3_round4p1_self_collision_x1p5
     note: "from round 4; self-collision and clearance penalties x1.5"
     run_name: wc34r41_sprint
     max_iterations: 801
-    checkpoint: stride_sprint_above_7p5_ms/round4_1_self_collision_x1p5/model_800.pt
+    checkpoint: stride_sprint_above_7p5_ms/3_round4p1_self_collision_x1p5/model_800.pt
     checkpoint_sha256: 6bac1bbecbacf18cd41a623bc280b8ff9767cef65aef2ea3265a381c494e8154
-    training_log: stride_sprint_above_7p5_ms/round4_1_self_collision_x1p5/training_log.csv (801 rows)
+    training_log: stride_sprint_above_7p5_ms/3_round4p1_self_collision_x1p5/training_log.csv (801 rows)
     files:
       agent.yaml:
         sha256: ec5362f3c892ea85a73c7e1c409725bd564b07371e2ac77dc9fa3de21fb76a8a

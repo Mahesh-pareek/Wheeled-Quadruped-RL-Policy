@@ -1,4 +1,4 @@
-# Wheel-speed limit chain (rounds 3, 4 and 4.1)
+# Wheel-speed limit chain (rounds 3, 4, 4.1 and 5.1)
 
 Every network of speed bands v6 that has a stored training checkpoint and drives the robot, fine-tuned so the wheel speed
 under load stays at or below 35 rad/s. The motor model keeps its 45 rad/s no-load speed. Network shapes and the policy
@@ -6,11 +6,11 @@ tree are unchanged.
 
 ```
 v6 / v5 parents (already in this repository)
-  -> round3_first_wheel_limit_clip34   all six networks
-  -> round4_wheel_clip33               gallop_3_to_6p5_ms, gallop_recovery_4p75_to_5p5_ms, stride_robust_above_7_ms, stride_sprint_above_7p5_ms
-  -> round4_1_self_collision_x1p5      the same four, self-collision and clearance penalties x1.5
+  -> 1_round3_wheel_clip34   all six networks
+  -> 2_round4_wheel_clip33               gallop_3_to_6p5_ms, gallop_recovery_4p75_to_5p5_ms, stride_robust_above_7_ms, stride_sprint_above_7p5_ms
+  -> 3_round4p1_self_collision_x1p5      the same four, self-collision and clearance penalties x1.5
 slow_rolling_below_3_ms and slow_shove_recovery_below_3_ms stop at round 3.
-round4_1_self_collision_x1p5 -> round5_1_handover_from_round4_1 (hand-over training of the same four networks; version 9)
+3_round4p1_self_collision_x1p5 -> 4_round5p1_handover (hand-over training of the same four networks; version 9)
 ```
 
 ## Parents of round 3
@@ -42,68 +42,81 @@ The exact knobs are in the stage scripts: `code/gallop_training/scripts/chain/wh
   the Stride networks and the slow networks. Each folder holds only the files that tree changed or
   added. Its `MANIFEST.tsv` lists every code file of the tree as trained, where the file comes from (this folder, or a file
   of this repository) and its sha256.
-- `build_tree.py <tree> <out_dir>`: rebuilds a full training tree from its manifest, checking every file, and copies in
+- `tools/build_tree.py <tree> <out_dir>`: rebuilds a full training tree from its manifest, checking every file, and copies in
   the repository's robot model. Run the stage scripts from the rebuilt tree, e.g.
-  `python wheel_limit_chain/build_tree.py gallop_training /tmp/gallop_training && cd /tmp/gallop_training && WC_ROUND=41 bash scripts/chain/wheelcap_stage.sh gallop 4096 cuda:0 601`.
+  `python wheel_limit_chain/tools/build_tree.py gallop_training /tmp/gallop_training && cd /tmp/gallop_training && WC_ROUND=41 bash scripts/chain/wheelcap_stage.sh gallop 4096 cuda:0 601`.
   Text files are compared with LF line ends, as git stores them.
 - `stages/<network>/`: `params/` holds the config of the exported round; `history.yaml` lists every round with its run
   name, iterations, checkpoint, sha256 and the exact line changes of `agent.yaml`, `deploy.yaml` and `env.yaml` against
   `params/`; `<round>/` holds that round's checkpoint and `training_log.csv`. Config files that are byte-identical between
-  networks (the gallops' and the slow nets' `deploy.yaml`) are stored once in `stages/common/`.
-- `restore_params.py <history.yaml> <round> <out_dir>`: writes a round's three config files, checking each sha256.
-- `assemble.py`, `set_wheel_clip.py`: a record of how each net was exported, the wheel clip set and the tree built.
-  `assemble.py` rebuilds the gallop and Stride trees with `build_tree.py`; it also needs the export `params/` and a copy of
-  the policy tree beside it (`params/`, `repo/`), which are not here.
+  networks (the gallops' and the slow nets' `deploy.yaml`) are stored once in `stages/common/`; the history files point there.
+- `tools/restore_params.py <history.yaml> <round> <out_dir>`: writes a round's three config files, checking each sha256.
+- `tools/assemble.py`, `tools/set_wheel_clip.py`: a record of how each net was exported, the wheel clip set and the tree
+  built. They do not run as is: `assemble.py` also needs the export `params/` and a copy of the policy tree (`repo/`), which
+  are not in this repository.
+- `code/round5p1_handover/`: round 5.1's hand-over code and run scripts.
 - Some modules hold further options that are off unless their variable is set.
 
-## Round 5.1, hand-over training (version 9): `stages/<network>/round5_1_handover_from_round4_1/`
+## Round 5.1, hand-over training (version 9): `stages/<network>/4_round5p1_handover/`
 
 The four round 4.1 networks trained on hand-overs from their neighbours; code, method and how it was run in
-[`round5_1_handover/README.md`](round5_1_handover/README.md). Each network folder has `params/`, `history.yaml` and the
+[`code/round5p1_handover/README.md`](code/round5p1_handover/README.md). Each network folder has `params/`, `history.yaml` and the
 run's checkpoint and `training_log.csv`; `gallop_recovery_4p75_to_5p5_ms` has two runs (cut at 308, then resumed from 300).
-
-## Names
-
-**Network files.** From version 7 the networks carry names that say what they drive:
-
-| until version 6 | from version 7 | drives |
-|---|---|---|
-| `gallop.pt` | `gallop_3_to_6p5_ms.pt` | the gallop band, 3.05-6.5 m/s (and Stride's nominal slot) |
-| `gallop_lo.pt` | `gallop_recovery_4p75_to_5p5_ms.pt` | the gallop band's recovery net, 4.75-5.5 m/s |
-| `slow_calm.pt` | `slow_rolling_below_3_ms.pt` | below 3.05 m/s |
-| `slow_shove.pt` | `slow_shove_recovery_below_3_ms.pt` | below 3.05 m/s while the gyro reports a shove |
-| `stride_robust.pt` | `stride_robust_above_7_ms.pt` | Stride's robust expert, blended in from 7 m/s and at the start of a dash |
-| `stride_sprint.pt` | `stride_sprint_above_7p5_ms.pt` | Stride's sprint expert, blended in from 7 to 7.5 m/s |
-
-Documents of earlier versions (`gallop_chain/`, `multi_net_policy_training/`) keep the old names. In version 9 the two Stride
-files are named for their new band, `stride_robust_6_to_6p25_ms.pt` and `stride_sprint_above_6p25_ms.pt`; their training folders here keep the names
-`stride_robust_above_7_ms` and `stride_sprint_above_7p5_ms`, the bands they were trained for.
-
-**Inside the training scripts** (recorded as they ran, so unchanged): the script argument `gallop` / `gallop_lo` is
-`gallop_3_to_6p5_ms` / `gallop_recovery_4p75_to_5p5_ms`, `calm` / `shove` are the slow networks, `robust` / `sprint` the
-Stride networks. `XTWC_*` variables set the wheel-speed limit ("wheel cap").
-
-**Run names** (recorded in `history.yaml` and the training logs, unchanged): `wc34mr3_*` and `wc34r3_*` are round 3
-(`round3_first_wheel_limit_clip34`), `wc34mr40_*` and `wc34r40_*` round 4 (`round4_wheel_clip33`), `wc34mr41_*` and
-`wc34r41_*` round 4.1 (`round4_1_self_collision_x1p5`). `r51_*` are round 5.1 (`round5_1_handover_from_round4_1`). "wc34" is a historical label; the limit is 35 rad/s.
 
 ## Checkpoints (sha256)
 
 | file | sha256 |
 |---|---|
-| `stages/gallop_3_to_6p5_ms/round3_first_wheel_limit_clip34/model_800.pt` | `dadd61ac4d34ca96a1f038f6e762ce7e0b6ec0fecacd63e2dacd70ccaa9f36e0` |
-| `stages/gallop_recovery_4p75_to_5p5_ms/round3_first_wheel_limit_clip34/model_600.pt` | `fed6d58d77c53e88619de60fdb89e561a393fcf393fcc84a3a418a533154bf3a` |
-| `stages/slow_rolling_below_3_ms/round3_first_wheel_limit_clip34/model_600.pt` | `81a1f9c39965e1ba3e84ba897a854a8e75fd3db32cf8b98363887a33361fdb28` |
-| `stages/slow_shove_recovery_below_3_ms/round3_first_wheel_limit_clip34/model_600.pt` | `6f6f74d6292882f22b947c3ecc46212fd56440c08fea355c1c0026c11a306e6a` |
-| `stages/stride_robust_above_7_ms/round3_first_wheel_limit_clip34/model_600.pt` | `fc1f34b6010970127da144a17ea06ed8e6b0a5375d8bb8349ceadf9b304d3d1c` |
-| `stages/stride_sprint_above_7p5_ms/round3_first_wheel_limit_clip34/model_800.pt` | `1a28285a1a917c6b31101912e3d4f4603aca0684d4741aae13685e173049ed2a` |
-| `stages/gallop_3_to_6p5_ms/round4_wheel_clip33/model_600.pt` | `6697ad2dd9256867d367284cde33de0bea79142763f2c94d31ee5d62c85797c4` |
-| `stages/gallop_recovery_4p75_to_5p5_ms/round4_wheel_clip33/model_600.pt` | `cfeeb9d2589c0e74177c41a67ab6216279a958144eb0df994ea19083ec53124f` |
-| `stages/stride_robust_above_7_ms/round4_wheel_clip33/model_600.pt` | `ba9778d4a2d422b193a93834bc4454f9d90de327f8283c4a5250507a649ca632` |
-| `stages/stride_sprint_above_7p5_ms/round4_wheel_clip33/model_800.pt` | `ec62e70b6c7f0ad5a6b72bddca8705f0c77f8c84a75c34525b543a314b65087d` |
-| `stages/gallop_3_to_6p5_ms/round4_1_self_collision_x1p5/model_600.pt` | `006baf6f84f17357998dc589c8616a5c38338251c69542015af16d60e5bdc1b7` |
-| `stages/gallop_recovery_4p75_to_5p5_ms/round4_1_self_collision_x1p5/model_600.pt` | `a0cf36dcb5868e6f5c270671f5970364b78729fc7a1ed3f6c96bdc0f74caf18c` |
-| `stages/stride_robust_above_7_ms/round4_1_self_collision_x1p5/model_600.pt` | `e8d4a83877d328110fb38ef1ce426ea753462085c6f506f0a35ee70f11c7e7d5` |
-| `stages/stride_sprint_above_7p5_ms/round4_1_self_collision_x1p5/model_800.pt` | `6bac1bbecbacf18cd41a623bc280b8ff9767cef65aef2ea3265a381c494e8154` |
+| `stages/gallop_3_to_6p5_ms/1_round3_wheel_clip34/model_800.pt` | `dadd61ac4d34ca96a1f038f6e762ce7e0b6ec0fecacd63e2dacd70ccaa9f36e0` |
+| `stages/gallop_recovery_4p75_to_5p5_ms/1_round3_wheel_clip34/model_600.pt` | `fed6d58d77c53e88619de60fdb89e561a393fcf393fcc84a3a418a533154bf3a` |
+| `stages/slow_rolling_below_3_ms/1_round3_wheel_clip34/model_600.pt` | `81a1f9c39965e1ba3e84ba897a854a8e75fd3db32cf8b98363887a33361fdb28` |
+| `stages/slow_shove_recovery_below_3_ms/1_round3_wheel_clip34/model_600.pt` | `6f6f74d6292882f22b947c3ecc46212fd56440c08fea355c1c0026c11a306e6a` |
+| `stages/stride_robust_above_7_ms/1_round3_wheel_clip34/model_600.pt` | `fc1f34b6010970127da144a17ea06ed8e6b0a5375d8bb8349ceadf9b304d3d1c` |
+| `stages/stride_sprint_above_7p5_ms/1_round3_wheel_clip34/model_800.pt` | `1a28285a1a917c6b31101912e3d4f4603aca0684d4741aae13685e173049ed2a` |
+| `stages/gallop_3_to_6p5_ms/2_round4_wheel_clip33/model_600.pt` | `6697ad2dd9256867d367284cde33de0bea79142763f2c94d31ee5d62c85797c4` |
+| `stages/gallop_recovery_4p75_to_5p5_ms/2_round4_wheel_clip33/model_600.pt` | `cfeeb9d2589c0e74177c41a67ab6216279a958144eb0df994ea19083ec53124f` |
+| `stages/stride_robust_above_7_ms/2_round4_wheel_clip33/model_600.pt` | `ba9778d4a2d422b193a93834bc4454f9d90de327f8283c4a5250507a649ca632` |
+| `stages/stride_sprint_above_7p5_ms/2_round4_wheel_clip33/model_800.pt` | `ec62e70b6c7f0ad5a6b72bddca8705f0c77f8c84a75c34525b543a314b65087d` |
+| `stages/gallop_3_to_6p5_ms/3_round4p1_self_collision_x1p5/model_600.pt` | `006baf6f84f17357998dc589c8616a5c38338251c69542015af16d60e5bdc1b7` |
+| `stages/gallop_recovery_4p75_to_5p5_ms/3_round4p1_self_collision_x1p5/model_600.pt` | `a0cf36dcb5868e6f5c270671f5970364b78729fc7a1ed3f6c96bdc0f74caf18c` |
+| `stages/stride_robust_above_7_ms/3_round4p1_self_collision_x1p5/model_600.pt` | `e8d4a83877d328110fb38ef1ce426ea753462085c6f506f0a35ee70f11c7e7d5` |
+| `stages/stride_sprint_above_7p5_ms/3_round4p1_self_collision_x1p5/model_800.pt` | `6bac1bbecbacf18cd41a623bc280b8ff9767cef65aef2ea3265a381c494e8154` |
+| `stages/gallop_3_to_6p5_ms/4_round5p1_handover/full_run/model_600.pt` | `30eb2ff8bad7880eec49940839e6720f9b7309c93e86ee6372b44adc324aa837` |
+| `stages/gallop_recovery_4p75_to_5p5_ms/4_round5p1_handover/first_run_cut_at_308/model_300.pt` | `493d9c3b74cf0a060cc27355a69e3ef8b5287589c1e67773a721362bcc49ea64` |
+| `stages/gallop_recovery_4p75_to_5p5_ms/4_round5p1_handover/resumed_300_to_600/model_600.pt` | `8667f4cfffe87d0af3e43b7a4de38853f724b2201217cecdd2d9be34c93a6640` |
+| `stages/stride_robust_above_7_ms/4_round5p1_handover/full_run/model_600.pt` | `753b9ecac11045325e7fd9249dca8c89419a1af0ca7919ed4a9f5276d977a6a6` |
+| `stages/stride_sprint_above_7p5_ms/4_round5p1_handover/full_run/model_800.pt` | `260c954d9b8b168d29b5b336277c131fffe90704224571a423003c7f236b8885` |
 
-`submission/final.pt`: `59c136ea9ea1a590d4717792b8fa9caf020e6a281186bad57f86eda01fd38544`
+Version 6's `submission/final.pt` (the parents' build): `59c136ea9ea1a590d4717792b8fa9caf020e6a281186bad57f86eda01fd38544`
+
+## Which checkpoints the current build uses
+
+| `policy/nets/` file | checkpoint here |
+|---|---|
+| `slow_rolling_below_3_ms.pt` | `stages/slow_rolling_below_3_ms/1_round3_wheel_clip34/model_600.pt` |
+| `slow_shove_recovery_below_3_ms.pt` | `stages/slow_shove_recovery_below_3_ms/1_round3_wheel_clip34/model_600.pt` |
+| `gallop_3_to_6p5_ms.pt` (only the Stride branch's nominal slot: reverse, pose, below its terrain band) | `stages/gallop_3_to_6p5_ms/4_round5p1_handover/full_run/model_600.pt` |
+| `stride_robust_6_to_6p25_ms.pt` | `stages/stride_robust_above_7_ms/4_round5p1_handover/full_run/model_600.pt` |
+| `stride_sprint_above_6p25_ms.pt` | `stages/stride_sprint_above_7p5_ms/4_round5p1_handover/full_run/model_800.pt` |
+| `gallop_recovery_4p75_to_5p5_ms.pt`: **not used** (its slot holds the trot); kept so the older layout still builds | `stages/gallop_recovery_4p75_to_5p5_ms/4_round5p1_handover/resumed_300_to_600/model_600.pt` |
+
+The other networks in `policy/nets/` (trot, the 6-6.5 m/s gallop, Stride's recovery, grip and tilt nets) come from
+`trot_gallop_chain/` and `multi_net_policy_training/`. Rounds 3, 4 and 4.1 of the four larger networks feed no network of
+the current build.
+
+## Names
+
+| name | meaning |
+|---|---|
+| `gallop.pt`, `gallop_lo.pt` (until version 6) | `gallop_3_to_6p5_ms.pt` (gallop band 3.05-6.5 m/s), `gallop_recovery_4p75_to_5p5_ms.pt` (its recovery net) |
+| `slow_calm.pt`, `slow_shove.pt` (until version 6) | `slow_rolling_below_3_ms.pt` (below 3.05 m/s), `slow_shove_recovery_below_3_ms.pt` (below 3.05 m/s while the gyro reports a shove) |
+| `stride_robust.pt`, `stride_sprint.pt` (until version 6) | `stride_robust_above_7_ms.pt`, `stride_sprint_above_7p5_ms.pt`; from version 9 named for their new band, `stride_robust_6_to_6p25_ms.pt` and `stride_sprint_above_6p25_ms.pt` (the training folders here keep the old band names) |
+| script arguments `gallop` / `gallop_lo`, `calm` / `shove`, `robust` / `sprint` | the gallop, slow and Stride networks (scripts are kept as they ran) |
+| `XTWC_*` variables | the wheel-speed limit ("wheel cap") settings |
+| run names `wc34mr3_*`, `wc34r3_*` | round 3 (`1_round3_wheel_clip34`) |
+| run names `wc34mr40_*`, `wc34r40_*` | round 4 (`2_round4_wheel_clip33`) |
+| run names `wc34mr41_*`, `wc34r41_*` | round 4.1 (`3_round4p1_self_collision_x1p5`) |
+| run names `r51_*` | round 5.1 (`4_round5p1_handover`) |
+| "wc34" | a historical label; the limit is 35 rad/s |
+
+Documents of earlier versions (`gallop_chain/`, `multi_net_policy_training/`) keep the old network names.

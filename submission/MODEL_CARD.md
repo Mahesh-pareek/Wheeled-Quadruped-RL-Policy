@@ -162,13 +162,13 @@ networks and `deploy.yaml` are version 7's. Everything not listed here is as in 
 
 | network in `policy/nets` | now | training |
 |---|---|---|
-| `gallop_3_to_6p5_ms.pt` | round 5.1, 600 iterations | `wheel_limit_chain/stages/gallop_3_to_6p5_ms/round5_1_handover_from_round4_1` (also `submission/final_weights.pt`) |
-| `gallop_recovery_4p75_to_5p5_ms.pt` | round 5.1, 600 iterations (resumed at 300) | `wheel_limit_chain/stages/gallop_recovery_4p75_to_5p5_ms/round5_1_handover_from_round4_1` |
-| `stride_robust_6_to_6p25_ms.pt` | round 5.1, 600 iterations | `wheel_limit_chain/stages/stride_robust_above_7_ms/round5_1_handover_from_round4_1` |
-| `stride_sprint_above_6p25_ms.pt` | round 5.1, 800 iterations | `wheel_limit_chain/stages/stride_sprint_above_7p5_ms/round5_1_handover_from_round4_1` |
+| `gallop_3_to_6p5_ms.pt` | round 5.1, 600 iterations | `wheel_limit_chain/stages/gallop_3_to_6p5_ms/4_round5p1_handover` (also `submission/final_weights.pt`) |
+| `gallop_recovery_4p75_to_5p5_ms.pt` | round 5.1, 600 iterations (resumed at 300) | `wheel_limit_chain/stages/gallop_recovery_4p75_to_5p5_ms/4_round5p1_handover` |
+| `stride_robust_6_to_6p25_ms.pt` | round 5.1, 600 iterations | `wheel_limit_chain/stages/stride_robust_above_7_ms/4_round5p1_handover` |
+| `stride_sprint_above_6p25_ms.pt` | round 5.1, 800 iterations | `wheel_limit_chain/stages/stride_sprint_above_7p5_ms/4_round5p1_handover` |
 | `slow_rolling_below_3_ms.pt`, `slow_shove_recovery_below_3_ms.pt` | round 3 (unchanged) | |
 
-Method (the hand-over layer, neighbours and shares, how it was run): `wheel_limit_chain/round5_1_handover/README.md`.
+Method (the hand-over layer, neighbours and shares, how it was run): `wheel_limit_chain/code/round5p1_handover/README.md`.
 
 ## Speed layout: sprint from 6.25 m/s
 
@@ -236,11 +236,11 @@ the heavy-load detectors, the tilt guard at the sprint hand-over, the network re
 
 | net in `policy/nets` | rounds | checkpoint |
 |---|---|---|
-| `gallop_3_to_6p5_ms.pt` | 3, 4, 4.1 | `wheel_limit_chain/stages/gallop_3_to_6p5_ms/round4_1_self_collision_x1p5` (also `submission/final_weights.pt`) |
-| `gallop_recovery_4p75_to_5p5_ms.pt` | 3, 4, 4.1 | `wheel_limit_chain/stages/gallop_recovery_4p75_to_5p5_ms/round4_1_self_collision_x1p5` |
-| `stride_robust_above_7_ms.pt` | 3, 4, 4.1 | `wheel_limit_chain/stages/stride_robust_above_7_ms/round4_1_self_collision_x1p5` |
-| `stride_sprint_above_7p5_ms.pt` | 3, 4, 4.1 | `wheel_limit_chain/stages/stride_sprint_above_7p5_ms/round4_1_self_collision_x1p5` |
-| `slow_rolling_below_3_ms.pt`, `slow_shove_recovery_below_3_ms.pt` | 3 | `wheel_limit_chain/stages/{slow_rolling_below_3_ms,slow_shove_recovery_below_3_ms}/round3_first_wheel_limit_clip34` |
+| `gallop_3_to_6p5_ms.pt` | 3, 4, 4.1 | `wheel_limit_chain/stages/gallop_3_to_6p5_ms/3_round4p1_self_collision_x1p5` (also `submission/final_weights.pt`) |
+| `gallop_recovery_4p75_to_5p5_ms.pt` | 3, 4, 4.1 | `wheel_limit_chain/stages/gallop_recovery_4p75_to_5p5_ms/3_round4p1_self_collision_x1p5` |
+| `stride_robust_above_7_ms.pt` | 3, 4, 4.1 | `wheel_limit_chain/stages/stride_robust_above_7_ms/3_round4p1_self_collision_x1p5` |
+| `stride_sprint_above_7p5_ms.pt` | 3, 4, 4.1 | `wheel_limit_chain/stages/stride_sprint_above_7p5_ms/3_round4p1_self_collision_x1p5` |
+| `slow_rolling_below_3_ms.pt`, `slow_shove_recovery_below_3_ms.pt` | 3 | `wheel_limit_chain/stages/{slow_rolling_below_3_ms,slow_shove_recovery_below_3_ms}/1_round3_wheel_clip34` |
 
 The network files were renamed in version 7 (actions unchanged; `policy/build.py --check` prints 0):
 

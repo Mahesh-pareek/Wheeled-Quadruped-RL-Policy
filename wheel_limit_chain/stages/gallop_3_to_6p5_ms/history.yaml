@@ -1,21 +1,21 @@
-# gallop_3_to_6p5_ms: configs of every round. Base files (the exported one, "round4_1_self_collision_x1p5"), paths relative to the stages folder:
+# gallop_3_to_6p5_ms: configs of every round. Base files (the exported one, "3_round4p1_self_collision_x1p5"), paths relative to the stages folder:
 #   agent.yaml: gallop_3_to_6p5_ms/params/agent.yaml
 #   deploy.yaml: common/deploy_gallop_3_to_6p5_ms.yaml
 #   env.yaml: gallop_3_to_6p5_ms/params/env.yaml
 # For every entry, each file is the base or the base with "diff" applied (unified diff, no context); sha256 is of the result.
-# Rebuild any entry: python wheel_limit_chain/restore_params.py <this file> <entry> <out_dir>
+# Rebuild any entry: python wheel_limit_chain/tools/restore_params.py <this file> <entry> <out_dir>
 base:
   agent.yaml: gallop_3_to_6p5_ms/params/agent.yaml
   deploy.yaml: common/deploy_gallop_3_to_6p5_ms.yaml
   env.yaml: gallop_3_to_6p5_ms/params/env.yaml
 entries:
-  - name: round3_first_wheel_limit_clip34
+  - name: 1_round3_wheel_clip34
     note: "from the v5/v6 parent; limit 35, clip 34"
     run_name: wc34mr3_gallop_gallop_it17_a
     max_iterations: 701
-    checkpoint: gallop_3_to_6p5_ms/round3_first_wheel_limit_clip34/model_800.pt
+    checkpoint: gallop_3_to_6p5_ms/1_round3_wheel_clip34/model_800.pt
     checkpoint_sha256: dadd61ac4d34ca96a1f038f6e762ce7e0b6ec0fecacd63e2dacd70ccaa9f36e0
-    training_log: gallop_3_to_6p5_ms/round3_first_wheel_limit_clip34/training_log.csv (701 rows)
+    training_log: gallop_3_to_6p5_ms/1_round3_wheel_clip34/training_log.csv (701 rows)
     files:
       agent.yaml:
         sha256: faaf17216dc5766ba87f74b7f9e55b8a09a57d1eba75b092b5ce91904b32cce8
@@ -210,13 +210,13 @@ entries:
           @@ -2732 +2663 @@
           -    rel_sprint_envs: 0.5
           +    rel_sprint_envs: 0.9
-  - name: round4_wheel_clip33
+  - name: 2_round4_wheel_clip33
     note: "from round 3; failed environments, wheel-sweep penalty, clip 33"
     run_name: wc34mr40_gallop_gallop_it17_a
     max_iterations: 601
-    checkpoint: gallop_3_to_6p5_ms/round4_wheel_clip33/model_600.pt
+    checkpoint: gallop_3_to_6p5_ms/2_round4_wheel_clip33/model_600.pt
     checkpoint_sha256: 6697ad2dd9256867d367284cde33de0bea79142763f2c94d31ee5d62c85797c4
-    training_log: gallop_3_to_6p5_ms/round4_wheel_clip33/training_log.csv (601 rows)
+    training_log: gallop_3_to_6p5_ms/2_round4_wheel_clip33/training_log.csv (601 rows)
     files:
       agent.yaml:
         sha256: a41d2e82e89251ff0dd900d1829c3623af22b699d88cb24404efdf46548f9f8e
@@ -272,13 +272,13 @@ entries:
           @@ -2670 +2670 @@
           -    weight: -1.5
           +    weight: -1.0
-  - name: round4_1_self_collision_x1p5
+  - name: 3_round4p1_self_collision_x1p5
     note: "from round 4; self-collision and clearance penalties x1.5"
     run_name: wc34mr41_gallop_gallop_it17_a
     max_iterations: 601
-    checkpoint: gallop_3_to_6p5_ms/round4_1_self_collision_x1p5/model_600.pt
+    checkpoint: gallop_3_to_6p5_ms/3_round4p1_self_collision_x1p5/model_600.pt
     checkpoint_sha256: 006baf6f84f17357998dc589c8616a5c38338251c69542015af16d60e5bdc1b7
-    training_log: gallop_3_to_6p5_ms/round4_1_self_collision_x1p5/training_log.csv (601 rows)
+    training_log: gallop_3_to_6p5_ms/3_round4p1_self_collision_x1p5/training_log.csv (601 rows)
     files:
       agent.yaml:
         sha256: fab19a49b28bc0765d553f785f328a14ef939a1b329ba1c52c862ead789f3cad
