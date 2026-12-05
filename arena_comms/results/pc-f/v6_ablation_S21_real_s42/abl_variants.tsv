@@ -1,0 +1,13 @@
+base	{}
+headhold_off	{"head_hold_on": false}
+headhold_nogate	{"head_hold": {"dist_on": false}}
+clamp_off	{"clamp_on": false}
+tiltfix_off	{"tilt_fix_on": false}
+gyrocal_off	{"gyro_cal_on": false}
+riseramp_off	{"rise_ramp_on": false}
+hyst_narrow	{"speed_bands": {"lo_dn": 3.03, "hi_dn": 6.48}, "slow_or_fast": {"sw_hi": 3.07}}
+split_off	{"gallop_split_on": false}
+decel2	{"speed_bands": {"decel": 2.0}}
+shoveturn_off	{"speed_bands": {"shove_turn_release": false}}
+loadgate_off	{"speed_bands": {"load_gate": false}}
+v5tree	{"gallop_split_on": false, "speed_bands": {"decel": 2.0, "shove_turn_release": false}}
