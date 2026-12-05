@@ -1,3 +1,41 @@
+# Model card: speed bands v9, round 5.1 hand-over training (`final.pt`)
+
+Version 7 (round 4.1) with its four trained networks replaced by their round 5.1 versions: the same networks trained
+further so that each one takes over cleanly from the network before it. The tree, the switching rules, the slow
+networks and `deploy.yaml` are version 7's. Everything not listed here is as in the version 7 section below.
+
+## Changes from version 7
+
+| network in `policy/nets` | now | training |
+|---|---|---|
+| `gallop_3_to_6p5_ms.pt` | round 5.1, 600 iterations | `wheel_limit_chain/stages/gallop_3_to_6p5_ms/round5_1_handover_from_round4_1` (also `submission/final_weights.pt`) |
+| `gallop_recovery_4p75_to_5p5_ms.pt` | round 5.1, 600 iterations (resumed at 300) | `wheel_limit_chain/stages/gallop_recovery_4p75_to_5p5_ms/round5_1_handover_from_round4_1` |
+| `stride_robust_above_7_ms.pt` | round 5.1, 600 iterations | `wheel_limit_chain/stages/stride_robust_above_7_ms/round5_1_handover_from_round4_1` |
+| `stride_sprint_above_7p5_ms.pt` | round 5.1, 800 iterations | `wheel_limit_chain/stages/stride_sprint_above_7p5_ms/round5_1_handover_from_round4_1` |
+| `slow_rolling_below_3_ms.pt`, `slow_shove_recovery_below_3_ms.pt` | round 3 (unchanged) | |
+
+Method (the hand-over layer, neighbours and shares, how it was run): `wheel_limit_chain/round5_1_handover/README.md`.
+`agent.yaml` is the round 5.1 gallop run's.
+
+## Results
+
+Simulation only; **this combined build has not been evaluated yet.** Builds with one round 5.1 network swapped into
+version 7 (`r51_gallop`, `r51_robust` on the team's coordination branch) are being run through the team's protocol;
+`r51_robust` has a first minimal report (886 cases).
+
+## Known limitations
+
+- Not evaluated as a whole; whether hand-over training reduces falls at the switches is not yet measured.
+- Round 5.1 does not address the 4-6.5 m/s speed stall of version 7.
+- Built, like version 7, on version 6 at `727794e`.
+
+## Checksums
+
+- `submission/final.pt`: `13981c8a9f7ebba36e5d15f828f25236edb605e41ca4377785a9dbf7d96c068d`
+- `submission/final_weights.pt` (round 5.1 gallop): `30eb2ff8bad7880eec49940839e6720f9b7309c93e86ee6372b44adc324aa837`
+
+---
+
 # Model card: speed bands v7, wheel speed under load limited (`final.pt`)
 
 Speed bands v6 with the same tree and network shapes, with six of its networks fine-tuned so that the wheels stay at or

@@ -131,6 +131,7 @@ version 6 / 5 parents -> round3_first_wheel_limit_clip34 (all six networks, clip
 -> round4_wheel_clip33 (both gallops and both Stride networks; clip 33)
 -> round4_1_self_collision_x1p5 (the same four, self-collision and clearance x1.5; version 7's networks)
 the two slow networks stop at round 3.
+round4_1_self_collision_x1p5 -> round5_1_handover_from_round4_1 (hand-over training of the same four; version 9)
 ```
 
 ## Names
@@ -186,6 +187,7 @@ Folders are named for what they hold. Older documents, logs and saved configs us
 | wc34mr3_*, wc34r3_* | `wheel_limit_chain/stages/<network>/round3_first_wheel_limit_clip34/` |
 | wc34mr40_*, wc34r40_* | `wheel_limit_chain/stages/<network>/round4_wheel_clip33/` |
 | wc34mr41_*, wc34r41_*, r41 | `wheel_limit_chain/stages/<network>/round4_1_self_collision_x1p5/` (version 7) |
+| r51_*, r51 | `wheel_limit_chain/stages/<network>/round5_1_handover_from_round4_1/` (version 9; method in `wheel_limit_chain/round5_1_handover/`) |
 | **Other** | |
 | F2 router | the outer policy: slow net + Stride v3, trained in `outer_policy_training/` |
 | outer_router | `outer_policy_training/` |

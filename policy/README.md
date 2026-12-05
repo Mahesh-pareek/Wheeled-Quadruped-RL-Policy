@@ -1,3 +1,4 @@
+> **Version 9:** the two gallop networks and the two Stride networks are the round 5.1 (hand-over trained) versions.
 > **Version 7:** `gallop_3_to_6p5_ms.pt`, `gallop_recovery_4p75_to_5p5_ms.pt`, `slow_rolling_below_3_ms.pt`, `slow_shove_recovery_below_3_ms.pt`, `stride_robust_above_7_ms.pt` and `stride_sprint_above_7p5_ms.pt` are wheel-limited
 > fine-tunes, and the wheel clip in `clamp_consts.json` and `deploy.yaml` is +-33 rad/s. See `../wheel_limit_chain/README.md`.
 > The rest of this file describes version 6, whose tree is unchanged.

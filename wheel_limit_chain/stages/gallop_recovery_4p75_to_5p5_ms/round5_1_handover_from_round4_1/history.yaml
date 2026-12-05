@@ -1,0 +1,52 @@
+# gallop_recovery_4p75_to_5p5_ms/round5_1_handover_from_round4_1: configs of every round. Base files (the exported one, "resumed_300_to_600"), paths relative to the stages folder:
+#   agent.yaml: gallop_recovery_4p75_to_5p5_ms/round5_1_handover_from_round4_1/params/agent.yaml
+#   deploy.yaml: common/deploy_gallop_3_to_6p5_ms_round5_1_handover_from_round4_1.yaml
+#   env.yaml: gallop_recovery_4p75_to_5p5_ms/round5_1_handover_from_round4_1/params/env.yaml
+# For every entry, each file is the base or the base with "diff" applied (unified diff, no context); sha256 is of the result.
+# Rebuild any entry: python wheel_limit_chain/restore_params.py <this file> <entry> <out_dir>
+base:
+  agent.yaml: gallop_recovery_4p75_to_5p5_ms/round5_1_handover_from_round4_1/params/agent.yaml
+  deploy.yaml: common/deploy_gallop_3_to_6p5_ms_round5_1_handover_from_round4_1.yaml
+  env.yaml: gallop_recovery_4p75_to_5p5_ms/round5_1_handover_from_round4_1/params/env.yaml
+entries:
+  - name: first_run_cut_at_308
+    note: "iterations 0-308; stopped at its time limit while the GPU was shared, last checkpoint 300"
+    run_name: r51_gallop_lo_it17_a
+    max_iterations: 601
+    checkpoint: gallop_recovery_4p75_to_5p5_ms/round5_1_handover_from_round4_1/first_run_cut_at_308/model_300.pt
+    checkpoint_sha256: 493d9c3b74cf0a060cc27355a69e3ef8b5287589c1e67773a721362bcc49ea64
+    training_log: gallop_recovery_4p75_to_5p5_ms/round5_1_handover_from_round4_1/first_run_cut_at_308/training_log.csv (585 rows)
+    files:
+      agent.yaml:
+        sha256: 9e0b57b0457bfab0ecb0a67714c797f826bbc27f085bbf3a01ccbb6a66d2782d
+        diff: |
+          --- base
+          +++ this
+          @@ -3 +3 @@
+          -max_iterations: 301
+          +max_iterations: 601
+          @@ -15,3 +15,3 @@
+          -resume: true
+          -load_run: 2026-12-05_00-44-42_r51_gallop_lo_it17_a
+          -load_checkpoint: model_300.pt
+          +resume: false
+          +load_run: .*
+          +load_checkpoint: model_.*.pt
+      deploy.yaml:
+        sha256: 391f6cace479e392af0200b8343a3c134fa34abe57d57a34073653af6de526f8
+      env.yaml:
+        sha256: 68233bdff736aa6ebc0b1cad7b02826a12e295b26dfd63a21f04dae3df100ea1
+  - name: resumed_300_to_600
+    note: "resumed from model_300 (iteration counter and optimizer state kept), iterations 300-600"
+    run_name: r51_gallop_lo_it17_a
+    max_iterations: 301
+    checkpoint: gallop_recovery_4p75_to_5p5_ms/round5_1_handover_from_round4_1/resumed_300_to_600/model_600.pt
+    checkpoint_sha256: 8667f4cfffe87d0af3e43b7a4de38853f724b2201217cecdd2d9be34c93a6640
+    training_log: gallop_recovery_4p75_to_5p5_ms/round5_1_handover_from_round4_1/resumed_300_to_600/training_log.csv (534 rows)
+    files:
+      agent.yaml:
+        sha256: e06710419df4d1b4c73eca9af4130c9c3b9231db963391a094caa13c68572b2f
+      deploy.yaml:
+        sha256: 391f6cace479e392af0200b8343a3c134fa34abe57d57a34073653af6de526f8
+      env.yaml:
+        sha256: 68233bdff736aa6ebc0b1cad7b02826a12e295b26dfd63a21f04dae3df100ea1
