@@ -25,7 +25,7 @@ final.pt
              grip classifiers are Stride v3's own nets, nominal / robust / sprint come from our gallop lineage
              ├─ base = nominal (below terrain_low, reverse, pose) .. nets/gallop_3_to_6p5_ms.pt (fast_nominal_net; weights shared)
              ├─ robust (terrain_low .. terrain_high and up) ........ nets/stride_robust_6_to_6p25_ms.pt (robust recipe from the gallop)  
-             ├─ sprint (blended in from 7 to 7.5 m/s; gate off) .... nets/stride_sprint_6p25_to_6p5_ms.pt (gallop sprint, calf free)  
+             ├─ sprint (blended in from 7 to 7.5 m/s; gate off) .... nets/stride_sprint_above_6p25_ms.pt (gallop sprint, calf free)  
              ├─ recovery (above 6 m/s while the sprint guard trips) nets/stride_recovery.pt (Stride v3's recovery expert)
              ├─ (sprint confidence: Stride v3's gate classifiers; only read when a threshold is >= 0, not shipped)
              └─ grip (min of these; low grip caps robust's speed) .. nets/stride_grip_*.pt (Stride v3's)
@@ -87,7 +87,7 @@ SETTINGS = {
                     # second detector (v2: 1.5 s window, constants fitted on this tree's own inputs, file next to tree.py) from
                     # 5 m/s up; either detector latches the flag (below 5 m/s only the 2 s detector runs)
                     "load_spec2": "loadgate_v2_w75.json", "load_min_cmd2": 5.0},
-    "outer_vx_max": 6.5,                 # version 9: the outer path (slow nets, FastMixer) never sees a forward command above 6.5
+    "outer_vx_max": None,                # optional forward-command cap of the outer path (None: the deploy range)
     "fast_nominal_net": "gallop_3_to_6p5_ms",        # the net in FastMixer's nominal slot (Stride v3's own control actor is not shipped)
     "unstick_on": True,                  # False: no hole escape (version 3)
     "unstick": {"stuck_s": 2.0, "calm_w": 0.5},
@@ -153,7 +153,7 @@ def build(nets: Path, deploy: Dict, consts: Dict, over: Dict = None) -> torch.nn
         raise ValueError("a sprint-confidence threshold >= 0 needs the sprint-confidence classifiers (\"fast_sprint_conf\")")
     slow = SlowNet(lazy(L("slow_rolling_below_3_ms")), lazy(L("slow_shove_recovery_below_3_ms")), **s["slow_net"])
     base = lazy(L(s["fast_nominal_net"]))
-    fast = FastMixer(base, lazy(L("stride_robust_6_to_6p25_ms")), lazy(L("stride_sprint_6p25_to_6p5_ms")), lazy(L("stride_recovery")),
+    fast = FastMixer(base, lazy(L("stride_robust_6_to_6p25_ms")), lazy(L("stride_sprint_above_6p25_ms")), lazy(L("stride_recovery")),
                      [L(f"fast_sprint_conf_{i}") for i in s["fast_sprint_conf"]],
                      [L(f"stride_grip_{i}") for i in s["fast_grip"]], **s["fast_mixer"])
     router = SlowOrFast(slow, FastMixerRetry(fast, **s["fast_retry"]), **s["slow_or_fast"])

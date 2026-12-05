@@ -111,7 +111,7 @@ Stages 04-18 ran with sideways tracking (`gallop_chain/sideways_retrain/`).
 ```
 
 **Sprint net in `final.pt`** (`outer_policy_training/gallop_sprint/`): gallop stage 13 → `01_sprint_from_sideways_gallop`
-→ `02_sprint_longer_calf_free_exported_stride_sprint` (exported as policy/nets/stride_sprint_6p25_to_6p5_ms.pt from version 9).
+→ `02_sprint_longer_calf_free_exported_stride_sprint` (exported as policy/nets/stride_sprint_above_6p25_ms.pt from version 9).
 
 **Robust net in `final.pt`** (`outer_policy_training/gallop_robust/`): a gain-12 export of gallop stage 13 →
 `01_robust_from_sideways_gallop_exported_stride_robust` (exported as policy/nets/stride_robust_6_to_6p25_ms.pt from version 9).
@@ -181,7 +181,7 @@ Folders are named for what they hold. Older documents, logs and saved configs us
 | slow_shove.pt (until version 6) | `policy/nets/slow_shove_recovery_below_3_ms.pt` |
 | slow_calm.pt (until version 6) | `policy/nets/slow_rolling_below_3_ms.pt` |
 | stride_robust.pt (until version 6) | `policy/nets/stride_robust_above_7_ms.pt` (versions 7-8), `policy/nets/stride_robust_6_to_6p25_ms.pt` (version 9) |
-| stride_sprint.pt (until version 6) | `policy/nets/stride_sprint_above_7p5_ms.pt` (versions 7-8), `policy/nets/stride_sprint_6p25_to_6p5_ms.pt` (version 9) |
+| stride_sprint.pt (until version 6) | `policy/nets/stride_sprint_above_7p5_ms.pt` (versions 7-8), `policy/nets/stride_sprint_above_6p25_ms.pt` (version 9) |
 | gallop.pt (until version 6) | `policy/nets/gallop_3_to_6p5_ms.pt` |
 | **Wheel-speed limit** | |
 | wc34mr3_*, wc34r3_* | `wheel_limit_chain/stages/<network>/round3_first_wheel_limit_clip34/` |
