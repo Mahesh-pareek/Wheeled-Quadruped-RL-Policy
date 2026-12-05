@@ -465,37 +465,45 @@ clips stay. **Delete** on the page removes a whole evaluation folder. With the d
 
 Extra packages for the evaluation: `matplotlib`, `scipy`, `pillow`, `imageio` and `imageio-ffmpeg` (see `teammate/requirements.txt`).
 
-## Full test case list (cluster only)
+## Full test case list
 
-`drivelab_simulator/evaluation/protocol_cases.csv` lists every test case of the PR test protocol, the same list for every policy so the
-reports compare: **11,119** cases. New cases are always added after the existing ones, so ids never change.
-Since v7 (5 Dec 2026) no case goes beyond the problem statement + 20 % (pushes at most 300 N, payload at most 12 kg): the
-old 350 N pushes of blocks D and Q became 200 and 300 N, and payload P12 went from 15 to 12 kg, in place, so ids and counts are unchanged.
+`drivelab_simulator/evaluation/protocol_cases.csv` lists every test case of the **official protocol, v8** (from 6 Dec 2026):
+**15,625** cases, the same list for every policy so the reports compare. It is written by
+`python drivelab_simulator/evaluation/make_cases_csv_v8.py`. The previous list (v7, 11,119 cases) is kept as
+`protocol_cases_v7.csv`, so older reports can still be traced.
 
-| Ids | Protocol | Block | Cases | What |
-|---|---|---|---|---|
-| 0-5819 | v2 | A1-H, El | 5,820 | command grids, payloads, delays, pushes, braking, noise, dashes, filtered tilt (the original reports) |
-| 5820-6061 | v3 | I | 84 | holes and bumps up to 3, 6 and 10 cm, sparse and dense, with varied size and depth |
-| | v3 | J | 24 | terrain changes within one world (flat, grass, low friction, rough ground, holes, a 10° climb) |
-| | v3 | K | 36 | concave and convex runways (5°, 10°, 15° cross slope), straight commands and brakes only |
-| | v3 | L | 65 | continuous step up / step down: 3, 6, 10 cm steps, 0.6 and 1.5 m periods, 25/50/75 % duty, two randomly varied |
-| | v3 | M | 33 | holes, bumps and steps on 15° and 25° ramps |
-| 6062-9991 | v4 | N | 546 | the full 273-command grid on grass and gravel |
-| | v4 | O | 2,184 | the full command grid on 8 pothole and bump worlds (6 and 10 cm), 110 x 80 m |
-| | v4 | P | 432 | turns and sideways on all step waves and shallow holes |
-| | v4 | Q | 768 | pushes of 250 N at 48 points, and 200 and 300 N at 24 centre and top points, on grass, gravel and 15° ramps |
-| 9992-11118 | v5 | R | 1,127 | the 4-7 m/s regime: every command from 4 to 7 m/s in 0.5 steps, held 12 s, with turns, sideways, 8 payloads, pushes up to 300 N, delays, brakes, holes, bumps, step waves and loose objects on the floor (all features at most 10 cm) |
+**Commands:** forward vx -1, 0, 1, 2, 3, 4, 5, 6, 7, 8 and max (the policy's own top speed from its `deploy.yaml`) x sideways
+vy -0.5, 0, 0.5 x turn wz -1, -0.5, 0, 0.5, 1 = 165. Blocks B1 to F use the half set: every other command in that order (83).
+"Straight" means the 11 forward speeds with vy = wz = 0.
 
-One row per case: id, protocol, test block, terrain (kind, description, world size, slope, robot heading, feature height,
-density, step period and duty, cross slope, surface changes), command (vx, vy, wz), hold and brake times, repeat and seed,
-payload, motor and sensor delay, sensor noise, filtered tilt, push (force, phase, time, place, direction) and dash length.
-Worlds of v3 to v5 are generated from code with fixed seeds (`drivelab_simulator/evaluation/terrains_v3.py`); on them the low-body event
-measures height above the local ground. Reports that include them get section 14b (terrain features and what happens at each
-change of terrain) and section 14c (the 4-7 m/s regime).
+**Every run:** settle 1 s, hold the command 10 s (12 s at 6 m/s and above), then a recorded 4 s stop to zero. That stop is
+the braking test, so braking has no cases of its own. The 0 ms delay and no-payload (P0) points are the A1-A4 runs; compare
+them on the same commands. Every raised or sunk feature is at most 10 cm, pushes at most 300 N, payloads at most 12 kg.
 
-The complete set was only ever run on the GPU cluster (about 30 minutes per policy with many jobs in parallel); it is **not**
-included in DriveLab or the back-tester as a complete run. DriveLab's Evaluation page runs short, fixed subsets of these
-same cases (the `id` column matches the ids in each evaluation's `selection.json` and `metrics_all.json`).
+| Block | Cases | What |
+|---|---|---|
+| A1-A4 | 660 | all 165 commands on flat, grass, gravel and cobblestone |
+| B1 | 5,312 | 16 payloads (P0-P15) x 4 ground types x half command set |
+| C1 | 5,312 | pushes of 150, 200, 250 and 300 N from front, behind, left and right (mid-body, 0.1 s, 6 s in) x 4 ground types x half set |
+| D1 | 1,660 | motor command delay 5, 10, 15, 30 and 40 ms x 4 ground types x half set |
+| D2 | 996 | sensor delay 5, 10 and 20 ms x 4 ground types x half set |
+| E | 0 | braking: the stop at the end of every run |
+| F | 332 | filtered tilt x 4 ground types x half set |
+| G1-G3 | 495 | holes all 10 cm deep, bumps all 10 cm high, and mixed (1-10 cm), one shared clustered layout; 165 commands each |
+| H1-H2 | 66 | convex and concave arc runways, radius 8, 12 and 20 m; straight commands |
+| I1 | 330 | square steps 10 cm, 50 % raised, every 0.6 and 1.5 m; 165 commands |
+| I2 | 330 | sine waves 10 cm peak to peak, every 0.6 and 1.5 m; 165 commands |
+| J | 132 | each ground type into each other (12 pairs), 40 m run-up; straight commands |
+
+The 4 ground worlds and all v8 feature worlds are 140 x 80 m (runways 140 m long, ground changes 140 x 20 m), so no run leaves
+its ground. Ramps are left out of v8.
+
+One row per case: id, protocol, block, terrain (kind, description, world size, feature height, step period and duty, runway
+radius, surface changes), command (vx, vy, wz), hold and brake times, repeat and seed, payload, motor and sensor delay,
+filtered tilt and push (force, phase, time, duration, place, direction).
+
+**Not switched yet:** the cluster runner and DriveLab's Evaluation page still run the v7 cases, and the new v8 worlds
+(enlarged ground types, G, H, I2 and J) are still to be built. Until then this CSV is the reference list for v8.
 
 ## Output
 
