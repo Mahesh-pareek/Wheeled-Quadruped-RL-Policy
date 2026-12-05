@@ -10,6 +10,7 @@ v6 / v5 parents (already in this repository)
   -> round4_wheel_clip33               gallop_3_to_6p5_ms, gallop_recovery_4p75_to_5p5_ms, stride_robust_above_7_ms, stride_sprint_above_7p5_ms
   -> round4_1_self_collision_x1p5      the same four, self-collision and clearance penalties x1.5
 slow_rolling_below_3_ms and slow_shove_recovery_below_3_ms stop at round 3.
+round4_1_self_collision_x1p5 -> round5_1_handover_from_round4_1 (hand-over training of the same four networks; version 9)
 ```
 
 ## Parents of round 3
@@ -55,6 +56,12 @@ The exact knobs are in the stage scripts: `code/gallop_training/scripts/chain/wh
   the policy tree beside it (`params/`, `repo/`), which are not here.
 - Some modules hold further options that are off unless their variable is set.
 
+## Round 5.1, hand-over training (version 9): `stages/<network>/round5_1_handover_from_round4_1/`
+
+The four round 4.1 networks trained on hand-overs from their neighbours; code, method and how it was run in
+[`round5_1_handover/README.md`](round5_1_handover/README.md). Each network folder has `params/`, `history.yaml` and the
+run's checkpoint and `training_log.csv`; `gallop_recovery_4p75_to_5p5_ms` has two runs (cut at 308, then resumed from 300).
+
 ## Names
 
 **Network files.** From version 7 the networks carry names that say what they drive:
@@ -68,7 +75,9 @@ The exact knobs are in the stage scripts: `code/gallop_training/scripts/chain/wh
 | `stride_robust.pt` | `stride_robust_above_7_ms.pt` | Stride's robust expert, blended in from 7 m/s and at the start of a dash |
 | `stride_sprint.pt` | `stride_sprint_above_7p5_ms.pt` | Stride's sprint expert, blended in from 7 to 7.5 m/s |
 
-Documents of earlier versions (`gallop_chain/`, `outer_policy_training/`) keep the old names.
+Documents of earlier versions (`gallop_chain/`, `outer_policy_training/`) keep the old names. In version 9 the two Stride
+files are named for their new band, `stride_robust_6_to_6p25_ms.pt` and `stride_sprint_above_6p25_ms.pt`; their training folders here keep the names
+`stride_robust_above_7_ms` and `stride_sprint_above_7p5_ms`, the bands they were trained for.
 
 **Inside the training scripts** (recorded as they ran, so unchanged): the script argument `gallop` / `gallop_lo` is
 `gallop_3_to_6p5_ms` / `gallop_recovery_4p75_to_5p5_ms`, `calm` / `shove` are the slow networks, `robust` / `sprint` the
@@ -76,7 +85,7 @@ Stride networks. `XTWC_*` variables set the wheel-speed limit ("wheel cap").
 
 **Run names** (recorded in `history.yaml` and the training logs, unchanged): `wc34mr3_*` and `wc34r3_*` are round 3
 (`round3_first_wheel_limit_clip34`), `wc34mr40_*` and `wc34r40_*` round 4 (`round4_wheel_clip33`), `wc34mr41_*` and
-`wc34r41_*` round 4.1 (`round4_1_self_collision_x1p5`). "wc34" is a historical label; the limit is 35 rad/s.
+`wc34r41_*` round 4.1 (`round4_1_self_collision_x1p5`). `r51_*` are round 5.1 (`round5_1_handover_from_round4_1`). "wc34" is a historical label; the limit is 35 rad/s.
 
 ## Checkpoints (sha256)
 

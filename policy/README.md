@@ -1,3 +1,6 @@
+> **Version 9:** the two gallop networks and the two Stride networks are the round 5.1 (hand-over trained) versions. The Stride
+> files are named for their version 9 band (`stride_robust_6_to_6p25_ms.pt`, `stride_sprint_above_6p25_ms.pt`): the fast branch now runs from 6.0 m/s and the sprint
+> drives alone from 6.25 m/s up (`policy/tree.py`).
 > **Version 7:** `gallop_3_to_6p5_ms.pt`, `gallop_recovery_4p75_to_5p5_ms.pt`, `slow_rolling_below_3_ms.pt`, `slow_shove_recovery_below_3_ms.pt`, `stride_robust_above_7_ms.pt` and `stride_sprint_above_7p5_ms.pt` are wheel-limited
 > fine-tunes, and the wheel clip in `clamp_consts.json` and `deploy.yaml` is +-33 rad/s. See `../wheel_limit_chain/README.md`.
 > The rest of this file describes version 6, whose tree is unchanged.
@@ -28,8 +31,8 @@ final.pt
           │  └─ shove, only while the gyro reports a shove ......... nets/slow_shove_recovery_below_3_ms.pt (the same, trained under force shoves)
           └─ StrideRetry > StrideV3
              ├─ base = nominal (below terrain_low, reverse, pose) .. nets/gallop_3_to_6p5_ms.pt (stride_nominal_net; weights shared)
-             ├─ robust (terrain_low .. terrain_high and up) ........ nets/stride_robust_above_7_ms.pt (robust recipe from the gallop)
-             ├─ sprint (blended in from 7 to 7.5 m/s; gate off) .... nets/stride_sprint_above_7p5_ms.pt (gallop sprint, calf free)
+             ├─ robust (terrain_low .. terrain_high and up) ........ nets/stride_robust_6_to_6p25_ms.pt (robust recipe from the gallop)
+             ├─ sprint (blended in from 7 to 7.5 m/s; gate off) .... nets/stride_sprint_above_6p25_ms.pt (gallop sprint, calf free)
              ├─ recovery (above 7 m/s while the sprint guard trips) . nets/stride_recovery.pt
              └─ grip (min of these; low grip caps robust's speed) .. nets/stride_grip_*.pt
 ```
@@ -149,8 +152,8 @@ steps over 20 ms instead of about 23 % (`submission/MODEL_CARD.md`). The bytes d
 | `gallop_recovery_4p75_to_5p5_ms.pt` | 357k | gallop-band recovery net: stage 18's gallop trained 600 iterations from disturbed starts at 4-7 m/s (tilt up to 20°, angular kicks, sideways slide), 150-300 N shoves with 0-0.08 s rise, tilt penalty from 12°, body floor 0.30 m, on the measured motor curve; action std 0.28; hips held to ±25° | `gallop_chain/stages/19_gallop_band_recovery_exported_gallop_lo/` |
 | `slow_rolling_below_3_ms.pt` | 357k | the sideways slow net taught to roll on its wheels, with a posture guard (knees, pitch, body height) and a hip tuck-in penalty, its rolling band raised to 4 m/s so it rolls at a 3 m/s command, then 200 iterations with the training action std at 0.28; hips held to ±25° | `outer_policy_training/slow_net_sideways/` (stages 08-10, 12) |
 | `slow_shove_recovery_below_3_ms.pt` | 357k | the calm net's stage-10 checkpoint trained 600 more iterations under 100-300 N force shoves on the trunk, then 200 with the training action std at 0.28; drives during shoves and in the hole escape | `outer_policy_training/slow_net_sideways/` (stages 11, 13) |
-| `stride_robust_above_7_ms.pt` | 357k | Stride v3's robust recipe started from the sideways gallop; hips held to ±25°; heading filter as trained (20 s, Euler yaw rate) | `outer_policy_training/gallop_robust/` |
-| `stride_sprint_above_7p5_ms.pt` | 357k | Stride v3's sprint recipe from the sideways gallop, calf free; hips held to ±25°; speed bands v3's net, heading filter as trained (20 s, Euler yaw rate) | `outer_policy_training/gallop_sprint/` |
+| `stride_robust_6_to_6p25_ms.pt` | 357k | Stride v3's robust recipe started from the sideways gallop; hips held to ±25°; heading filter as trained (20 s, Euler yaw rate) | `outer_policy_training/gallop_robust/` |
+| `stride_sprint_above_6p25_ms.pt` | 357k | Stride v3's sprint recipe from the sideways gallop, calf free; hips held to ±25°; speed bands v3's net, heading filter as trained (20 s, Euler yaw rate) | `outer_policy_training/gallop_sprint/` |
 | `stride_recovery.pt` | 357k | Stride's recovery expert: blended in above 7 m/s while the sprint guard (tilt, gyro or attitude-filter innovation) trips; its confidence trigger is off | `outer_policy_training/stride_v3/` |
 | `stride_grip_{0,1,2}.pt` | 17k each | grip classifiers | same |
 | `tilt_est.pt` | 32k | tilt estimator: 64-unit GRU + correction head on the IMU filter's gravity (round 3) | `outer_policy_training/tilt_estimator/` |

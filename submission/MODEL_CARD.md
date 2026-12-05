@@ -1,3 +1,76 @@
+# Model card: speed bands v9, round 5.1 hand-over training (`final.pt`)
+
+Version 7 (round 4.1) with its four trained networks replaced by their round 5.1 versions, the fast branch moved down to
+6.0 m/s (sprint from 6.25), and
+PR #52's later load-detector and tilt-guard changes: the same networks trained
+further so that each one takes over cleanly from the network before it. The tree, the switching rules, the slow
+networks and `deploy.yaml` are version 7's. Everything not listed here is as in the version 7 section below.
+
+## Changes from version 7
+
+| network in `policy/nets` | now | training |
+|---|---|---|
+| `gallop_3_to_6p5_ms.pt` | round 5.1, 600 iterations | `wheel_limit_chain/stages/gallop_3_to_6p5_ms/round5_1_handover_from_round4_1` (also `submission/final_weights.pt`) |
+| `gallop_recovery_4p75_to_5p5_ms.pt` | round 5.1, 600 iterations (resumed at 300) | `wheel_limit_chain/stages/gallop_recovery_4p75_to_5p5_ms/round5_1_handover_from_round4_1` |
+| `stride_robust_6_to_6p25_ms.pt` | round 5.1, 600 iterations | `wheel_limit_chain/stages/stride_robust_above_7_ms/round5_1_handover_from_round4_1` |
+| `stride_sprint_above_6p25_ms.pt` | round 5.1, 800 iterations | `wheel_limit_chain/stages/stride_sprint_above_7p5_ms/round5_1_handover_from_round4_1` |
+| `slow_rolling_below_3_ms.pt`, `slow_shove_recovery_below_3_ms.pt` | round 3 (unchanged) | |
+
+Method (the hand-over layer, neighbours and shares, how it was run): `wheel_limit_chain/round5_1_handover/README.md`.
+
+## Speed layout: sprint from 6.25 m/s
+
+No network was retrained for this; only the switching in `policy/tree.py` moved.
+
+| forward command | network |
+|---|---|
+| below 3.05 | slow networks |
+| 3.05-4.75 | `gallop_3_to_6p5_ms` |
+| 4.75-5.5 | `gallop_recovery_4p75_to_5p5_ms` |
+| 5.5-6.0 | `gallop_3_to_6p5_ms` (to the fast branch at 6.0, back at 5.5; was 6.5 / 6.0) |
+| 6.0-6.25 | `stride_robust_6_to_6p25_ms` blended into `stride_sprint_above_6p25_ms` (`terrain_low` / `terrain_high` 6.0 / 6.25, were 7.0 / 7.5) |
+| above 6.25 | `stride_sprint_above_6p25_ms` (no speed cap; its training range is -0.5 to 9.5 m/s) |
+
+- **Moved down with the sprint:** the recovery net from 6.0 m/s (`recovery_min_speed`, was 7.0); the learned tilt
+  estimate over 6.0-6.25 (was 7-7.5); the heading hold up to 6.125 m/s (was 7.25).
+- **Not retrained:** the robust net was trained for 7 m/s and up; the sprint net's training commands were -0.5 to 9.5 m/s.
+
+## Ported from version 6 (PR #52's commits after `727794e`)
+
+- **`c5c7ec5`:** the heavy-load detector no longer waits 50 steps after a command change, and no longer raises its
+  threshold by 0.5.
+- **`a258687`:** a second heavy-load detector, with a 1.5 s window and its own constants (`policy/loadgate_v2_w75.json`).
+  It runs from 5 m/s up, and either detector latches the flag. Its constants were fitted on version 6's inputs, not
+  this tree's, and its flag rate here has not been measured.
+- **`c0d22fb`:** the fast branch's tilt guard applies the sprint limits once the sprint weight passes 0.5 (not only at
+  `v >= 7.5`, which this layout never reaches). It trips after 3 consecutive ticks over a limit and releases below 0.2 rad.
+- **`c131e36`:** the back-tester's bench leg curve brakes with the driving curve mirrored (test tooling only).
+- **`83f1658`:** class and settings names only (`FastMixer`, `SlowOrFast`, `fast_mixer`, …; old keys still accepted).
+  This tree keeps its own descriptive network file names.
+- **Check:** with all of the above switched off and the old thresholds restored (a `--variant`), the build is
+  action-identical to the previous version 9 `final.pt` (`13981c8a…`): max difference 0 over 3,072 stateful steps.
+`agent.yaml` is the round 5.1 gallop run's.
+
+## Results
+
+Simulation only; **this combined build has not been evaluated yet.** Builds with one round 5.1 network swapped into
+version 7 (`r51_gallop`, `r51_robust` on the team's coordination branch) are being run through the team's protocol;
+`r51_robust` has a first minimal report (886 cases).
+
+## Known limitations
+
+- Not evaluated as a whole; whether hand-over training reduces falls at the switches is not yet measured.
+- The robust net drives below the band it was trained in (7 m/s and up), in the 6.0-6.25 blend.
+- Round 5.1 does not address the 4-6.5 m/s speed stall of version 7.
+- Built, like version 7, on version 6 at `727794e`.
+
+## Checksums
+
+- `submission/final.pt`: `6b55a021705029c74ed3a39b240b43eb31c6f2ea2a87b8044d5d873c306943d3`
+- `submission/final_weights.pt` (round 5.1 gallop): `30eb2ff8bad7880eec49940839e6720f9b7309c93e86ee6372b44adc324aa837`
+
+---
+
 # Model card: speed bands v7, wheel speed under load limited (`final.pt`)
 
 Speed bands v6 with the same tree and network shapes, with six of its networks fine-tuned so that the wheels stay at or

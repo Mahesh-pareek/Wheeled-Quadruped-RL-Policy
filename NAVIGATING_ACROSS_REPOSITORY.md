@@ -111,10 +111,10 @@ Stages 04-18 ran with sideways tracking (`gallop_chain/sideways_retrain/`).
 ```
 
 **Sprint net in `final.pt`** (`outer_policy_training/gallop_sprint/`): gallop stage 13 → `01_sprint_from_sideways_gallop`
-→ `02_sprint_longer_calf_free_exported_stride_sprint` (exported as policy/nets/stride_sprint_above_7p5_ms.pt).
+→ `02_sprint_longer_calf_free_exported_stride_sprint` (exported as policy/nets/stride_sprint_above_6p25_ms.pt from version 9).
 
 **Robust net in `final.pt`** (`outer_policy_training/gallop_robust/`): a gain-12 export of gallop stage 13 →
-`01_robust_from_sideways_gallop_exported_stride_robust` (exported as policy/nets/stride_robust_above_7_ms.pt).
+`01_robust_from_sideways_gallop_exported_stride_robust` (exported as policy/nets/stride_robust_6_to_6p25_ms.pt from version 9).
 
 **Previous shove net** (`policy/training/`, speed bands v4's, no longer in `final.pt`): the slow-net lineage retrained
 on the current robot model (`slow_shove_01_retrained_current_robot/`), then `slow_shove_02_final/`. The shove net in
@@ -131,6 +131,7 @@ version 6 / 5 parents -> round3_first_wheel_limit_clip34 (all six networks, clip
 -> round4_wheel_clip33 (both gallops and both Stride networks; clip 33)
 -> round4_1_self_collision_x1p5 (the same four, self-collision and clearance x1.5; version 7's networks)
 the two slow networks stop at round 3.
+round4_1_self_collision_x1p5 -> round5_1_handover_from_round4_1 (hand-over training of the same four; version 9)
 ```
 
 ## Names
@@ -179,13 +180,14 @@ Folders are named for what they hold. Older documents, logs and saved configs us
 | gallop_lo.pt (until version 6) | `policy/nets/gallop_recovery_4p75_to_5p5_ms.pt` |
 | slow_shove.pt (until version 6) | `policy/nets/slow_shove_recovery_below_3_ms.pt` |
 | slow_calm.pt (until version 6) | `policy/nets/slow_rolling_below_3_ms.pt` |
-| stride_robust.pt (until version 6) | `policy/nets/stride_robust_above_7_ms.pt` |
-| stride_sprint.pt (until version 6) | `policy/nets/stride_sprint_above_7p5_ms.pt` |
+| stride_robust.pt (until version 6) | `policy/nets/stride_robust_above_7_ms.pt` (versions 7-8), `policy/nets/stride_robust_6_to_6p25_ms.pt` (version 9) |
+| stride_sprint.pt (until version 6) | `policy/nets/stride_sprint_above_7p5_ms.pt` (versions 7-8), `policy/nets/stride_sprint_above_6p25_ms.pt` (version 9) |
 | gallop.pt (until version 6) | `policy/nets/gallop_3_to_6p5_ms.pt` |
 | **Wheel-speed limit** | |
 | wc34mr3_*, wc34r3_* | `wheel_limit_chain/stages/<network>/round3_first_wheel_limit_clip34/` |
 | wc34mr40_*, wc34r40_* | `wheel_limit_chain/stages/<network>/round4_wheel_clip33/` |
 | wc34mr41_*, wc34r41_*, r41 | `wheel_limit_chain/stages/<network>/round4_1_self_collision_x1p5/` (version 7) |
+| r51_*, r51 | `wheel_limit_chain/stages/<network>/round5_1_handover_from_round4_1/` (version 9; method in `wheel_limit_chain/round5_1_handover/`) |
 | **Other** | |
 | F2 router | the outer policy: slow net + Stride v3, trained in `outer_policy_training/` |
 | outer_router | `outer_policy_training/` |

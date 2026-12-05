@@ -79,7 +79,7 @@ def add_actuator_args(parser: argparse.ArgumentParser) -> None:
         help="Leg-joint torque-speed law. 'dc' (default) is the straight-line DC model above. 'bench' is the "
              "bench-measured leg-actuator curve (hardware strength, stronger at speed than the DC model): "
              "hip/thigh driving min(38.71, 53.34 - 0.9759 w - 0.04997 w^2) N.m, 0 above 24.3 rad/s; knee = "
-             "torque x2, speed /2 (2:1 reduction); braking side (no bench data) flat at the plateau; wheels keep "
+             "torque x2, speed /2 (2:1 reduction); braking side (no bench data) the driving curve mirrored; wheels keep "
              "the DC law. Evaluation only. The environment variable XT_ACT_CURVE=bench sets the default.")
 
 
@@ -197,7 +197,7 @@ class ActuatorModel:
 
     def _bench_limits(self, dq, lo, hi):
         """--leg-curve bench: leg joints use the bench-measured curve instead of the DC model.
-        The braking side (torque against the motion) has no bench data and stays flat at the plateau.
+        The braking side (torque against the motion) has no bench data and is the driving curve mirrored.
         The curve is fixed: --actuator-scale and --voltage-scale do not change it (they still act on the
         wheels). Wheels keep the DC law."""
         lo, hi = lo.copy(), hi.copy()
@@ -207,8 +207,7 @@ class ActuatorModel:
             k = 2.0 if "calf" in n else 1.0
             w = abs(float(dq[i])) * k
             drive = self.bench_drive(w) * k
-            top = self._BENCH_PLATEAU * k
-            hi[i], lo[i] = (drive, -top) if dq[i] >= 0 else (top, -drive)
+            hi[i], lo[i] = drive, -drive   # braking side = the driving curve mirrored (no bench braking data)
         return lo, hi
 
     def clip(self, tau_desired, dq):
