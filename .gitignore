@@ -20,6 +20,59 @@ MUJOCO_LOG.TXT
 
 # generated terrain scenes (rebuilt by scripts/_scene_builder.py)
 xterra_loco/mjlab/assets/dhav1w/xmls/scene_**
+# ...except the test scenes kept in the repository (the arena, the back-tester's suites, Stride's benchmarks, the
+# baseline package); generated ones stay ignored
+!xterra_loco/mjlab/assets/dhav1w/xmls/scene_bumpstrip_h06.xml
+!xterra_loco/mjlab/assets/dhav1w/xmls/scene_bumpstrip_h10.xml
+!xterra_loco/mjlab/assets/dhav1w/xmls/scene_competition_rough_long_tune.xml
+!xterra_loco/mjlab/assets/dhav1w/xmls/scene_competition_slope_down_10.xml
+!xterra_loco/mjlab/assets/dhav1w/xmls/scene_competition_slope_down_12.xml
+!xterra_loco/mjlab/assets/dhav1w/xmls/scene_competition_slope_up_10.xml
+!xterra_loco/mjlab/assets/dhav1w/xmls/scene_competition_slope_up_12.xml
+!xterra_loco/mjlab/assets/dhav1w/xmls/scene_drop.xml
+!xterra_loco/mjlab/assets/dhav1w/xmls/scene_pavement_plane.xml
+!xterra_loco/mjlab/assets/dhav1w/xmls/scene_slope_grass_down_10p0.xml
+!xterra_loco/mjlab/assets/dhav1w/xmls/scene_slope_grass_up_10p0.xml
+!xterra_loco/mjlab/assets/dhav1w/xmls/scene_stairs.xml
+!xterra_loco/mjlab/assets/dhav1w/xmls/scene_stride_ice_mu0.05_l256.xml
+!xterra_loco/mjlab/assets/dhav1w/xmls/scene_stride_ice_mu0.10_l256.xml
+!xterra_loco/mjlab/assets/dhav1w/xmls/scene_stride_ice_mu0.18_l256.xml
+!xterra_loco/mjlab/assets/dhav1w/xmls/scene_stride_sand_long_s42701_l256.xml
+!xterra_loco/mjlab/assets/dhav1w/xmls/scene_surface_dirt_s22.xml
+!xterra_loco/mjlab/assets/dhav1w/xmls/scene_surface_dirt_s734.xml
+!xterra_loco/mjlab/assets/dhav1w/xmls/scene_surface_grass_s19.xml
+!xterra_loco/mjlab/assets/dhav1w/xmls/scene_surface_grass_s21.xml
+!xterra_loco/mjlab/assets/dhav1w/xmls/scene_surface_grass_s733.xml
+!xterra_loco/mjlab/assets/dhav1w/xmls/scene_surface_gravel_s19.xml
+!xterra_loco/mjlab/assets/dhav1w/xmls/scene_surface_gravel_s23.xml
+!xterra_loco/mjlab/assets/dhav1w/xmls/scene_surface_gravel_s49.xml
+!xterra_loco/mjlab/assets/dhav1w/xmls/scene_surface_gravel_s735.xml
+!xterra_loco/mjlab/assets/dhav1w/xmls/scene_surface_mud_s25.xml
+!xterra_loco/mjlab/assets/dhav1w/xmls/scene_surface_mud_s49.xml
+!xterra_loco/mjlab/assets/dhav1w/xmls/scene_surface_mud_s737.xml
+!xterra_loco/mjlab/assets/dhav1w/xmls/scene_surface_pavement_s19.xml
+!xterra_loco/mjlab/assets/dhav1w/xmls/scene_surface_sand_s24.xml
+!xterra_loco/mjlab/assets/dhav1w/xmls/scene_surface_sand_s49.xml
+!xterra_loco/mjlab/assets/dhav1w/xmls/scene_surface_sand_s736.xml
+!xterra_loco/mjlab/assets/dhav1w/xmls/scene_surface_wet_grass_s26.xml
+!xterra_loco/mjlab/assets/dhav1w/xmls/scene_surface_wet_grass_s49.xml
+!xterra_loco/mjlab/assets/dhav1w/xmls/scene_surface_wet_grass_s738.xml
+!xterra_loco/mjlab/assets/dhav1w/xmls/scene_surface_wet_marble_s0.xml
+!xterra_loco/mjlab/assets/dhav1w/xmls/scene_surface_wood_s20.xml
+!xterra_loco/mjlab/assets/dhav1w/xmls/scene_surface_wood_s732.xml
+!xterra_loco/mjlab/assets/dhav1w/xmls/scene_terrain_uneven_holdout_s731.xml
+!xterra_loco/mjlab/assets/dhav1w/xmls/scene_transition_grass_wet_grass_s21.xml
+!xterra_loco/mjlab/assets/dhav1w/xmls/scene_transition_grass_wet_grass_s69.xml
+!xterra_loco/mjlab/assets/dhav1w/xmls/scene_transition_grass_wet_grass_s733.xml
+!xterra_loco/mjlab/assets/dhav1w/xmls/scene_transition_grass_wet_marble_s22.xml
+!xterra_loco/mjlab/assets/dhav1w/xmls/scene_transition_grass_wet_marble_s69.xml
+!xterra_loco/mjlab/assets/dhav1w/xmls/scene_transition_grass_wet_marble_s734.xml
+!xterra_loco/mjlab/assets/dhav1w/xmls/scene_transition_grass_wood_s20.xml
+!xterra_loco/mjlab/assets/dhav1w/xmls/scene_transition_grass_wood_s69.xml
+!xterra_loco/mjlab/assets/dhav1w/xmls/scene_transition_grass_wood_s732.xml
+!xterra_loco/mjlab/assets/dhav1w/xmls/scene_transition_pavement_gravel_s19.xml
+!xterra_loco/mjlab/assets/dhav1w/xmls/scene_transition_pavement_gravel_s69.xml
+!xterra_loco/mjlab/assets/dhav1w/xmls/scene_transition_pavement_gravel_s731.xml
 
 # NOTE: submission/ is intentionally NOT ignored — your final.pt, deploy.yaml,
 # agent.yaml and MODEL_CARD.md must be committed. See README section 1.

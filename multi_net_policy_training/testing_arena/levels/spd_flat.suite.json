@@ -5,7 +5,7 @@
  "scenarios": [
   {
    "category": "arena",
-   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+   "model": "../../xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat_backtester.xml",
    "cmd_vel": [
     7,
     0,
@@ -18,7 +18,7 @@
   },
   {
    "category": "arena",
-   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+   "model": "../../xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat_backtester.xml",
    "cmd_vel": [
     8.5,
     0,
@@ -31,7 +31,7 @@
   },
   {
    "category": "arena",
-   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+   "model": "../../xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat_backtester.xml",
    "cmd_vel": [
     9,
     0,

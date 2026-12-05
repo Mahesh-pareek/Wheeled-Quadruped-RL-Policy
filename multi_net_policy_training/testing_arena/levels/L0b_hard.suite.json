@@ -5,7 +5,7 @@
  "scenarios": [
   {
    "category": "arena",
-   "model": "arena/scenes/hard0.xml",
+   "model": "../../multi_net_policy_training/testing_arena/scenes/hard0.xml",
    "cmd_vel": [
     3,
     0,
@@ -66,7 +66,7 @@
   },
   {
    "category": "arena",
-   "model": "arena/scenes/hard0.xml",
+   "model": "../../multi_net_policy_training/testing_arena/scenes/hard0.xml",
    "cmd_vel": [
     6,
     0,
@@ -127,7 +127,7 @@
   },
   {
    "category": "arena",
-   "model": "arena/scenes/hard0.xml",
+   "model": "../../multi_net_policy_training/testing_arena/scenes/hard0.xml",
    "cmd_vel": [
     8,
     0,
@@ -188,7 +188,7 @@
   },
   {
    "category": "arena",
-   "model": "arena/scenes/hard0.xml",
+   "model": "../../multi_net_policy_training/testing_arena/scenes/hard0.xml",
    "cmd_vel": [
     2.5,
     0,
@@ -249,7 +249,7 @@
   },
   {
    "category": "arena",
-   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+   "model": "../../xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat_backtester.xml",
    "cmd_vel": [
     8,
     0,

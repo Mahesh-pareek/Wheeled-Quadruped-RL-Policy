@@ -6,7 +6,7 @@
   {
    "id": "imu_707_06_000",
    "category": "imu_train",
-   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+   "model": "../../xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat_backtester.xml",
    "duration_s": 15.0,
    "cmd_vel": [
     0,
@@ -123,7 +123,7 @@
   {
    "id": "imu_707_06_001",
    "category": "imu_train",
-   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+   "model": "../../xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat_backtester.xml",
    "duration_s": 15.0,
    "cmd_vel": [
     0,
@@ -240,7 +240,7 @@
   {
    "id": "imu_707_06_002",
    "category": "imu_train",
-   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+   "model": "../../xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat_backtester.xml",
    "duration_s": 15.0,
    "cmd_vel": [
     0,
@@ -365,7 +365,7 @@
   {
    "id": "imu_707_06_003",
    "category": "imu_train",
-   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_stairs_h10.xml",
+   "model": "../../xterra_loco/mjlab/assets/dhav1w/xmls/scene_stairs_h10.xml",
    "duration_s": 15.0,
    "cmd_vel": [
     0,
@@ -473,7 +473,7 @@
   {
    "id": "imu_707_06_004",
    "category": "imu_train",
-   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_org_uneven.xml",
+   "model": "../../xterra_loco/mjlab/assets/dhav1w/xmls/scene_org_uneven.xml",
    "duration_s": 15.0,
    "cmd_vel": [
     0,
@@ -590,7 +590,7 @@
   {
    "id": "imu_707_06_005",
    "category": "imu_train",
-   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+   "model": "../../xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat_backtester.xml",
    "duration_s": 15.0,
    "cmd_vel": [
     0,
@@ -707,7 +707,7 @@
   {
    "id": "imu_707_06_006",
    "category": "imu_train",
-   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+   "model": "../../xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat_backtester.xml",
    "duration_s": 15.0,
    "cmd_vel": [
     0,
@@ -864,7 +864,7 @@
   {
    "id": "imu_707_06_007",
    "category": "imu_train",
-   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_org_uneven.xml",
+   "model": "../../xterra_loco/mjlab/assets/dhav1w/xmls/scene_org_uneven.xml",
    "duration_s": 15.0,
    "cmd_vel": [
     0,
@@ -964,7 +964,7 @@
   {
    "id": "imu_707_06_008",
    "category": "imu_train",
-   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+   "model": "../../xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat_backtester.xml",
    "duration_s": 15.0,
    "cmd_vel": [
     0,
@@ -1113,7 +1113,7 @@
   {
    "id": "imu_707_06_009",
    "category": "imu_train",
-   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+   "model": "../../xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat_backtester.xml",
    "duration_s": 15.0,
    "cmd_vel": [
     0,
@@ -1270,7 +1270,7 @@
   {
    "id": "imu_707_06_010",
    "category": "imu_train",
-   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+   "model": "../../xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat_backtester.xml",
    "duration_s": 15.0,
    "cmd_vel": [
     0,
@@ -1403,7 +1403,7 @@
   {
    "id": "imu_707_06_011",
    "category": "imu_train",
-   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_stairs_h10.xml",
+   "model": "../../xterra_loco/mjlab/assets/dhav1w/xmls/scene_stairs_h10.xml",
    "duration_s": 15.0,
    "cmd_vel": [
     0,
@@ -1528,7 +1528,7 @@
   {
    "id": "imu_707_06_012",
    "category": "imu_train",
-   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+   "model": "../../xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat_backtester.xml",
    "duration_s": 15.0,
    "cmd_vel": [
     0,
@@ -1685,7 +1685,7 @@
   {
    "id": "imu_707_06_013",
    "category": "imu_train",
-   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+   "model": "../../xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat_backtester.xml",
    "duration_s": 15.0,
    "cmd_vel": [
     0,
@@ -1842,7 +1842,7 @@
   {
    "id": "imu_707_06_014",
    "category": "imu_train",
-   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+   "model": "../../xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat_backtester.xml",
    "duration_s": 15.0,
    "cmd_vel": [
     0,
@@ -1950,7 +1950,7 @@
   {
    "id": "imu_707_06_015",
    "category": "imu_train",
-   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+   "model": "../../xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat_backtester.xml",
    "duration_s": 15.0,
    "cmd_vel": [
     0,
@@ -2067,7 +2067,7 @@
   {
    "id": "imu_707_06_016",
    "category": "imu_train",
-   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_stairs_h10.xml",
+   "model": "../../xterra_loco/mjlab/assets/dhav1w/xmls/scene_stairs_h10.xml",
    "duration_s": 15.0,
    "cmd_vel": [
     0,
@@ -2183,7 +2183,7 @@
   {
    "id": "imu_707_06_017",
    "category": "imu_train",
-   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+   "model": "../../xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat_backtester.xml",
    "duration_s": 15.0,
    "cmd_vel": [
     0,
@@ -2283,7 +2283,7 @@
   {
    "id": "imu_707_06_018",
    "category": "imu_train",
-   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+   "model": "../../xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat_backtester.xml",
    "duration_s": 15.0,
    "cmd_vel": [
     0,
@@ -2400,7 +2400,7 @@
   {
    "id": "imu_707_06_019",
    "category": "imu_train",
-   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+   "model": "../../xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat_backtester.xml",
    "duration_s": 15.0,
    "cmd_vel": [
     0,
@@ -2541,7 +2541,7 @@
   {
    "id": "imu_707_06_020",
    "category": "imu_train",
-   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+   "model": "../../xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat_backtester.xml",
    "duration_s": 15.0,
    "cmd_vel": [
     0,
@@ -2658,7 +2658,7 @@
   {
    "id": "imu_707_06_021",
    "category": "imu_train",
-   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+   "model": "../../xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat_backtester.xml",
    "duration_s": 15.0,
    "cmd_vel": [
     0,
@@ -2815,7 +2815,7 @@
   {
    "id": "imu_707_06_022",
    "category": "imu_train",
-   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+   "model": "../../xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat_backtester.xml",
    "duration_s": 15.0,
    "cmd_vel": [
     0,
@@ -2948,7 +2948,7 @@
   {
    "id": "imu_707_06_023",
    "category": "imu_train",
-   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+   "model": "../../xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat_backtester.xml",
    "duration_s": 15.0,
    "cmd_vel": [
     0,
@@ -3105,7 +3105,7 @@
   {
    "id": "imu_707_06_024",
    "category": "imu_train",
-   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+   "model": "../../xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat_backtester.xml",
    "duration_s": 15.0,
    "cmd_vel": [
     0,
@@ -3254,7 +3254,7 @@
   {
    "id": "imu_707_06_025",
    "category": "imu_train",
-   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+   "model": "../../xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat_backtester.xml",
    "duration_s": 15.0,
    "cmd_vel": [
     0,
@@ -3379,7 +3379,7 @@
   {
    "id": "imu_707_06_026",
    "category": "imu_train",
-   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+   "model": "../../xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat_backtester.xml",
    "duration_s": 15.0,
    "cmd_vel": [
     0,
@@ -3496,7 +3496,7 @@
   {
    "id": "imu_707_06_027",
    "category": "imu_train",
-   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+   "model": "../../xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat_backtester.xml",
    "duration_s": 15.0,
    "cmd_vel": [
     0,
@@ -3596,7 +3596,7 @@
   {
    "id": "imu_707_06_028",
    "category": "imu_train",
-   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+   "model": "../../xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat_backtester.xml",
    "duration_s": 15.0,
    "cmd_vel": [
     0,
@@ -3704,7 +3704,7 @@
   {
    "id": "imu_707_06_029",
    "category": "imu_train",
-   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+   "model": "../../xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat_backtester.xml",
    "duration_s": 15.0,
    "cmd_vel": [
     0,
@@ -3812,7 +3812,7 @@
   {
    "id": "imu_707_06_030",
    "category": "imu_train",
-   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+   "model": "../../xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat_backtester.xml",
    "duration_s": 15.0,
    "cmd_vel": [
     0,
@@ -3912,7 +3912,7 @@
   {
    "id": "imu_707_06_031",
    "category": "imu_train",
-   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_org_uneven.xml",
+   "model": "../../xterra_loco/mjlab/assets/dhav1w/xmls/scene_org_uneven.xml",
    "duration_s": 15.0,
    "cmd_vel": [
     0,
@@ -4061,7 +4061,7 @@
   {
    "id": "imu_707_06_032",
    "category": "imu_train",
-   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+   "model": "../../xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat_backtester.xml",
    "duration_s": 15.0,
    "cmd_vel": [
     0,
@@ -4202,7 +4202,7 @@
   {
    "id": "imu_707_06_033",
    "category": "imu_train",
-   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+   "model": "../../xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat_backtester.xml",
    "duration_s": 15.0,
    "cmd_vel": [
     0,
@@ -4327,7 +4327,7 @@
   {
    "id": "imu_707_06_034",
    "category": "imu_train",
-   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_org_uneven.xml",
+   "model": "../../xterra_loco/mjlab/assets/dhav1w/xmls/scene_org_uneven.xml",
    "duration_s": 15.0,
    "cmd_vel": [
     0,
@@ -4452,7 +4452,7 @@
   {
    "id": "imu_707_06_035",
    "category": "imu_train",
-   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+   "model": "../../xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat_backtester.xml",
    "duration_s": 15.0,
    "cmd_vel": [
     0,
@@ -4601,7 +4601,7 @@
   {
    "id": "imu_707_06_036",
    "category": "imu_train",
-   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+   "model": "../../xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat_backtester.xml",
    "duration_s": 15.0,
    "cmd_vel": [
     0,
@@ -4734,7 +4734,7 @@
   {
    "id": "imu_707_06_037",
    "category": "imu_train",
-   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+   "model": "../../xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat_backtester.xml",
    "duration_s": 15.0,
    "cmd_vel": [
     0,
@@ -4891,7 +4891,7 @@
   {
    "id": "imu_707_06_038",
    "category": "imu_train",
-   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_org_uneven.xml",
+   "model": "../../xterra_loco/mjlab/assets/dhav1w/xmls/scene_org_uneven.xml",
    "duration_s": 15.0,
    "cmd_vel": [
     0,
@@ -5024,7 +5024,7 @@
   {
    "id": "imu_707_06_039",
    "category": "imu_train",
-   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_stairs_h10.xml",
+   "model": "../../xterra_loco/mjlab/assets/dhav1w/xmls/scene_stairs_h10.xml",
    "duration_s": 15.0,
    "cmd_vel": [
     0,

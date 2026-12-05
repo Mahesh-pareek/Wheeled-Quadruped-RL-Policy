@@ -5,7 +5,7 @@
  "scenarios": [
   {
    "category": "arena",
-   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+   "model": "../../xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat_backtester.xml",
    "cmd_vel": [
     8.0,
     0,
@@ -84,7 +84,7 @@
   },
   {
    "category": "arena",
-   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+   "model": "../../xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat_backtester.xml",
    "cmd_vel": [
     7.0,
     0,
@@ -163,7 +163,7 @@
   },
   {
    "category": "arena",
-   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+   "model": "../../xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat_backtester.xml",
    "cmd_vel": [
     8.5,
     0,
@@ -242,7 +242,7 @@
   },
   {
    "category": "arena",
-   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+   "model": "../../xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat_backtester.xml",
    "cmd_vel": [
     7.0,
     0,
@@ -321,7 +321,7 @@
   },
   {
    "category": "arena",
-   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+   "model": "../../xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat_backtester.xml",
    "cmd_vel": [
     7.0,
     0,
@@ -394,7 +394,7 @@
   },
   {
    "category": "terrain",
-   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_stairs_h10.xml",
+   "model": "../../xterra_loco/mjlab/assets/dhav1w/xmls/scene_stairs_h10.xml",
    "cmd_vel": [
     3.0,
     0,
@@ -455,7 +455,7 @@
   },
   {
    "category": "terrain",
-   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_stairs_h10.xml",
+   "model": "../../xterra_loco/mjlab/assets/dhav1w/xmls/scene_stairs_h10.xml",
    "cmd_vel": [
     2.0,
     0,
@@ -516,7 +516,7 @@
   },
   {
    "category": "stress",
-   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_surface_wet_marble_s731.xml",
+   "model": "../../xterra_loco/mjlab/assets/dhav1w/xmls/scene_surface_wet_marble_s731.xml",
    "cmd_vel": [
     0,
     0,
@@ -585,7 +585,7 @@
   },
   {
    "category": "stress",
-   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+   "model": "../../xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat_backtester.xml",
    "cmd_vel": [
     0,
     0,
@@ -690,7 +690,7 @@
   },
   {
    "category": "arena",
-   "model": "arena/scenes/hard3.xml",
+   "model": "../../multi_net_policy_training/testing_arena/scenes/hard3.xml",
    "cmd_vel": [
     6.0,
     0,
@@ -751,7 +751,7 @@
   },
   {
    "category": "arena",
-   "model": "arena/scenes/dense5.xml",
+   "model": "../../multi_net_policy_training/testing_arena/scenes/dense5.xml",
    "cmd_vel": [
     8.0,
     0,
@@ -812,7 +812,7 @@
   },
   {
    "category": "arena",
-   "model": "arena/scenes/dense5.xml",
+   "model": "../../multi_net_policy_training/testing_arena/scenes/dense5.xml",
    "cmd_vel": [
     7.0,
     0,
@@ -873,7 +873,7 @@
   },
   {
    "category": "arena",
-   "model": "arena/scenes/hard0.xml",
+   "model": "../../multi_net_policy_training/testing_arena/scenes/hard0.xml",
    "cmd_vel": [
     3.0,
     0,
@@ -952,7 +952,7 @@
   },
   {
    "category": "stress",
-   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+   "model": "../../xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat_backtester.xml",
    "cmd_vel": [
     5.0,
     0,
@@ -1040,7 +1040,7 @@
   },
   {
    "category": "stress",
-   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+   "model": "../../xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat_backtester.xml",
    "cmd_vel": [
     4.0,
     0,

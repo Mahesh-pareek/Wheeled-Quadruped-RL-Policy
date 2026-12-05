@@ -218,13 +218,13 @@ supported. Teleop defaults to symmetric ±5 m/s linear command limits; use
 `--teleop-max-vx`, `--teleop-max-vy` or `--teleop-max-wz` to change the
 per-axis limits.
 
-For the preserved xTerra package:
+On the baseline package's pavement plane (from `testers/backtester/`):
 
 ```bash
 python scripts/sim2sim_mujoco_dhav1w.py \
-  --policy iterations/xterra_baseline_package/final.pt \
-  --model iterations/xterra_baseline_package/scenes/scene_pavement_plane.xml \
-  --deploy-cfg iterations/xterra_baseline_package/deploy.yaml \
+  --policy /path/to/final.pt \
+  --model ../../xterra_loco/mjlab/assets/dhav1w/xmls/scene_pavement_plane.xml \
+  --deploy-cfg /path/to/deploy.yaml \
   --teleop --teleop-port 8765 --no-analyze-rewards
 ```
 

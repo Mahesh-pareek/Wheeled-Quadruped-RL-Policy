@@ -56,13 +56,26 @@
          "--sensor-noise-json", type=str, default=None,
          help="JSON sensor model with per-channel physical-unit std/bias values.",
      )
-@@ -1001,7 +975,6 @@
+@@ -1001,16 +975,15 @@
      add_auto_cam_args(parser)
      add_actuator_args(parser)
      add_scene_args(parser)
 -    add_realism_args(parser)
      add_analytics_args(parser)
      return parser
+ 
+ 
+ _TELEOP_TERRAIN_PRESETS = {
+-    "pavement": ("Pavement plane", "../../xterra_loco/mjlab/assets/dhav1w/xmls/scene_pavement_plane.xml"),
+-    "uneven_8cm": ("Uneven ground · 8 cm", "../../xterra_loco/mjlab/assets/dhav1w/xmls/scene_terrain_uneven_holdout_s731.xml"),
+-    "bumpstrip_6cm": ("Bump strip · 6 cm", "../../xterra_loco/mjlab/assets/dhav1w/xmls/scene_bumpstrip_h06.xml"),
+-    "bumpstrip_10cm": ("Bump strip · 10 cm", "../../xterra_loco/mjlab/assets/dhav1w/xmls/scene_bumpstrip_h10.xml"),
++    "pavement": ("Pavement plane", "iterations/xterra_baseline_package/scenes/scene_pavement_plane.xml"),
++    "uneven_8cm": ("Uneven ground · 8 cm", "xterra_loco/mjlab/assets/dhav1w/xmls/scene_terrain_uneven_holdout_s731.xml"),
++    "bumpstrip_6cm": ("Bump strip · 6 cm", "iterations/xterra_baseline_package/scenes/scene_bumpstrip_h06.xml"),
++    "bumpstrip_10cm": ("Bump strip · 10 cm", "iterations/xterra_baseline_package/scenes/scene_bumpstrip_h10.xml"),
+ }
+ 
  
 @@ -1031,17 +1004,6 @@
      return options, "current"

@@ -1,6 +1,5 @@
 <mujoco model="dhav1w_bumpstrip_10cm">
-  <include file="../../../xterra_loco/mjlab/assets/dhav1w/xmls/dhav1w.xml"/>
-  <compiler angle="radian" meshdir="../../../xterra_loco/mjlab/assets/dhav1w/meshes/" autolimits="true"/>
+  <include file="dhav1w.xml"/>
   <statistic center="0 0 0.2" extent="1.2"/>
   <visual>
     <headlight diffuse="0.6 0.6 0.6" ambient="0.3 0.3 0.3" specular="0 0 0"/>

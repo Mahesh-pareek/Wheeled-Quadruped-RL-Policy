@@ -5,7 +5,7 @@ Reproduces the checked-in L3.spec.json exactly, whatever the output location."""
 import copy, json, os, sys
 L1 = {s["id"]: s for s in json.load(open(sys.argv[1]))["scenarios"]}
 L2 = {s["id"]: s for s in json.load(open(sys.argv[2]))["scenarios"]}
-SC = "xterra_loco/mjlab/assets/dhav1w/xmls"   # repo-relative, as the backtester resolves scene paths from the repo root
+SC = "../../xterra_loco/mjlab/assets/dhav1w/xmls"   # relative to testers/backtester/, where the back-tester resolves scene paths
 STOCK = copy.deepcopy(L1["full8_double_shove"]["randomize"])          # template block: 0-5 kg, mu .35/1.25, motors .85/1
 R10 = copy.deepcopy(L1["upright_flat_shoves_10kg"]["randomize"])      # 10 kg, COM z .24
 SH = {"duration_s": 0.15, "force_n": 400, "direction": [0, 1, 0], "frame": "base", "point_base_m": [0.15, 0, 0.15]}
@@ -47,7 +47,7 @@ s = copy.deepcopy(hu); s["id"] = "handover_up_300N_10kg_noswitch_ctrl"; s["impul
 s["cmd_vel"] = X(2.0); s["command_timeline"] = tl((0, X(2.0))); sc.append(s)
 # --- 3. rubble controls (exact L0b / L1 scenes) + 25 m flat run-in into very hard rubble at 8.5
 for sid, scene, src in (("hard0_full8", "hard0.xml", None), ("dense5_full8", "dense5.xml", L1)):
-    base = copy.deepcopy(L1["dense5_full8"]); base["id"] = sid; base["scene"] = os.path.join("arena/scenes", scene)
+    base = copy.deepcopy(L1["dense5_full8"]); base["id"] = sid; base["scene"] = os.path.join("../../multi_net_policy_training/testing_arena/scenes", scene)
     base["duration_s"] = 10 if sid == "hard0_full8" else 8; base["cmd_vel"] = X(8.0); sc.append(base)
 sc.append(flat("vhard10_run25_85", 11, tl((0, X(0)), (2, X(8.5))), scene="vhard10run25",
                coverage_bounds_m=[-34, 34, -34, 34]))

@@ -1007,10 +1007,10 @@ def _build_parser():
 
 
 _TELEOP_TERRAIN_PRESETS = {
-    "pavement": ("Pavement plane", "iterations/xterra_baseline_package/scenes/scene_pavement_plane.xml"),
-    "uneven_8cm": ("Uneven ground · 8 cm", "xterra_loco/mjlab/assets/dhav1w/xmls/scene_terrain_uneven_holdout_s731.xml"),
-    "bumpstrip_6cm": ("Bump strip · 6 cm", "iterations/xterra_baseline_package/scenes/scene_bumpstrip_h06.xml"),
-    "bumpstrip_10cm": ("Bump strip · 10 cm", "iterations/xterra_baseline_package/scenes/scene_bumpstrip_h10.xml"),
+    "pavement": ("Pavement plane", "../../xterra_loco/mjlab/assets/dhav1w/xmls/scene_pavement_plane.xml"),
+    "uneven_8cm": ("Uneven ground · 8 cm", "../../xterra_loco/mjlab/assets/dhav1w/xmls/scene_terrain_uneven_holdout_s731.xml"),
+    "bumpstrip_6cm": ("Bump strip · 6 cm", "../../xterra_loco/mjlab/assets/dhav1w/xmls/scene_bumpstrip_h06.xml"),
+    "bumpstrip_10cm": ("Bump strip · 10 cm", "../../xterra_loco/mjlab/assets/dhav1w/xmls/scene_bumpstrip_h10.xml"),
 }
 
 

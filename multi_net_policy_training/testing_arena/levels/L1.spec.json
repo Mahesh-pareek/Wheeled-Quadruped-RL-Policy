@@ -411,7 +411,7 @@
   {
    "id": "stairs_3ms_heavy",
    "category": "terrain",
-   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_stairs_h10.xml",
+   "model": "../../xterra_loco/mjlab/assets/dhav1w/xmls/scene_stairs_h10.xml",
    "coverage_bounds_m": [
     -0.5,
     14.0,
@@ -470,7 +470,7 @@
   {
    "id": "stairs_2ms_slick_heavy",
    "category": "terrain",
-   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_stairs_h10.xml",
+   "model": "../../xterra_loco/mjlab/assets/dhav1w/xmls/scene_stairs_h10.xml",
    "coverage_bounds_m": [
     -0.5,
     14.0,
@@ -529,7 +529,7 @@
   {
    "id": "upright_marble_shoves_10kg",
    "category": "stress",
-   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_surface_wet_marble_s731.xml",
+   "model": "../../xterra_loco/mjlab/assets/dhav1w/xmls/scene_surface_wet_marble_s731.xml",
    "cmd_vel": [
     0,
     0,

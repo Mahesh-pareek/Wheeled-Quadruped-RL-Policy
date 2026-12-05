@@ -1447,7 +1447,7 @@
   },
   {
    "id": "hard0_full8",
-   "scene": "arena/scenes/hard0.xml",
+   "scene": "../../multi_net_policy_training/testing_arena/scenes/hard0.xml",
    "cmd_vel": [
     8.0,
     0,
@@ -1499,7 +1499,7 @@
   },
   {
    "id": "dense5_full8",
-   "scene": "arena/scenes/dense5.xml",
+   "scene": "../../multi_net_policy_training/testing_arena/scenes/dense5.xml",
    "cmd_vel": [
     8.0,
     0,

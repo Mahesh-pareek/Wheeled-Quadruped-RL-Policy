@@ -1,5 +1,5 @@
 <mujoco model="dhav1w_arena_dense5">
-  <include file="../../xterra_loco/mjlab/assets/dhav1w/xmls/dhav1w.xml"/>
+  <include file="../../../xterra_loco/mjlab/assets/dhav1w/xmls/dhav1w.xml"/>
   <compiler meshdir="../../xterra_loco/mjlab/assets/dhav1w/meshes/"/>
   <statistic center="0 0 0.2" extent="1.2"/>
   <visual>

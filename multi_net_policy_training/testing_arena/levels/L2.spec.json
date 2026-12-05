@@ -997,7 +997,7 @@
   {
    "id": "seam_band06_stairs",
    "category": "terrain",
-   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_stairs_h10.xml",
+   "model": "../../xterra_loco/mjlab/assets/dhav1w/xmls/scene_stairs_h10.xml",
    "coverage_bounds_m": [
     -0.5,
     14.0,

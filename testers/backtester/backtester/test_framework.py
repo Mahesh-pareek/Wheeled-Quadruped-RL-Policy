@@ -260,7 +260,7 @@ class FrameworkTests(unittest.TestCase):
         self.assertAlmostEqual(float(wheel_ground[0].friction[0]), 0.25, places=5)
 
     def test_legacy_baseline_scene_gets_terrain_contact_priority_at_load(self):
-        scene = Path("iterations/xterra_baseline_package/scenes/scene_pavement_plane.xml")
+        scene = Path(__file__).resolve().parents[3] / "xterra_loco/mjlab/assets/dhav1w/xmls/scene_pavement_plane.xml"
         model = mujoco.MjModel.from_xml_path(str(scene))
         ground = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_GEOM,
                                    "surface_pavement")

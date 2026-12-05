@@ -11,7 +11,7 @@ repository layout; this guide explains files restored through COPIES.
 
 | Entry | Purpose or stored copy |
 |---|---|
-| [scenes/](scenes/README.md) | Stage records and implementation; follow its guide. |
+| scenes | the three baseline scenes are in the repository's `xterra_loco/mjlab/assets/dhav1w/xmls/` (`scene_bumpstrip_h06.xml`, `scene_bumpstrip_h10.xml`, `scene_pavement_plane.xml`) |
 
 ## 03 — Restore before executing
 

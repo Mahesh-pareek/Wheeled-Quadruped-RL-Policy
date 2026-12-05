@@ -11,4 +11,4 @@ Only here:
 | path | what it is |
 |---|---|
 | `knee_margin.py` | a calf-only knee-fold margin penalty, off unless `XTK_W` is set (tried, not used by the final policy) |
-| `xterra_baseline_package/scenes/` | three scenes the backtester's examples use (bump strips 6 and 10 cm, a pavement plane) |
+| (baseline scenes) | the three scenes the back-tester's examples use (bump strips 6 and 10 cm, a pavement plane) are in the repository's `xterra_loco/mjlab/assets/dhav1w/xmls/` |

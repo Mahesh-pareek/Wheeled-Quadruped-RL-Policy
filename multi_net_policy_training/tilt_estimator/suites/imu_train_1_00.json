@@ -6,7 +6,7 @@
   {
    "id": "imu_1_00_000",
    "category": "imu_train",
-   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_org_flat.xml",
+   "model": "../../xterra_loco/mjlab/assets/dhav1w/xmls/scene_org_flat.xml",
    "duration_s": 25.0,
    "cmd_vel": [
     0,
@@ -137,7 +137,7 @@
   {
    "id": "imu_1_00_001",
    "category": "imu_train",
-   "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_competition_slope_down_5.xml",
+   "model": "../../xterra_loco/mjlab/assets/dhav1w/xmls/scene_competition_slope_down_5.xml",
    "duration_s": 25.0,
    "cmd_vel": [
     0,

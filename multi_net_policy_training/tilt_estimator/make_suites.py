@@ -7,8 +7,8 @@ import json, random, sys
 from pathlib import Path
 out, n, files, seed = Path(sys.argv[1]), int(sys.argv[2]), int(sys.argv[3]), int(sys.argv[4])
 PUSH = len(sys.argv) > 5 and sys.argv[5] == "pushes"
-X = "xterra_loco/mjlab/assets/dhav1w/xmls/"
-SCENES = ["scene_flat.xml"] * 6 + ["scene_org_flat.xml"] * 2 + [
+X = "../../xterra_loco/mjlab/assets/dhav1w/xmls/"  # relative to testers/backtester/, where the back-tester resolves paths
+SCENES = ["scene_flat_backtester.xml"] * 6 + ["scene_org_flat.xml"] * 2 + [
     "scene_org_uneven.xml", "scene_competition_rough_tune.xml", "scene_competition_slope_up_5.xml",
     "scene_competition_slope_down_5.xml", "scene_competition_slope_up_10.xml", "scene_competition_slope_down_10.xml",
     "scene_surface_grass_s19.xml", "scene_surface_gravel_s19.xml", "scene_surface_dirt_s22.xml", "scene_soft_mud_firm_s1.xml",
@@ -17,7 +17,7 @@ RAND = {"actuator_scale": [0.85, 1.0], "friction_scale": [0.35, 1.25], "payload_
         "payload_com_y": [-0.07, 0.07], "payload_com_z": [0.1, 0.24], "payload_kg": [0, 5],
         "sensor_bias": {"joint_pos_rel": [-0.005, 0.005]}, "sensor_std": {"base_ang_vel": [0, 0.02], "joint_vel_rel": [0, 0.08]}}
 RAND_P = dict(RAND, payload_kg=[0, 8], payload_com_z=[0.1, 0.24])
-SCENES_P = ["scene_flat.xml"] * 8 + ["scene_stairs_h10.xml", "scene_org_uneven.xml"]
+SCENES_P = ["scene_flat_backtester.xml"] * 8 + ["scene_stairs_h10.xml", "scene_org_uneven.xml"]
 rng = random.Random(seed)
 def pushes(dur):
     out = []
