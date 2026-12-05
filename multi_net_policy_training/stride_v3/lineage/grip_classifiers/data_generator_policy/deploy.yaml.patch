@@ -1,0 +1,130 @@
+--- a/multi_net_policy_training/slow_net/03_wheels_heading_sprint_chain/code_overrides/iterations/it10_heading/it10_sfw_model_500/params/deploy.yaml
++++ b/multi_net_policy_training/stride_v3/lineage/grip_classifiers/data_generator_policy/deploy.yaml
+@@ -305,15 +305,6 @@
+   - 100.0
+   params:
+     command_name: base_pose
+-- name: heading_feat
+-  func: heading_feat
+-  clip:
+-  - -100.0
+-  - 100.0
+-  params:
+-    command_name: twist
+-    tau_i: 4.0
+-    tau_e: 0.5
+ policy_dt: 0.02
+ decimation: 4
+ sim_dt: 0.005
+@@ -321,26 +312,102 @@
+ history_length: 5
+ history_layout: term_major_oldest_first
+ history_backfill_first_frame: true
+-num_one_step_obs: 62
++num_one_step_obs: 60
+ raw_action_clip: 100.0
+ pose_command:
+   nominal_height: 0.44049
+   height_range:
+-  - -0.3
+-  - 0.05
++  - -0.12
++  - 0.03
+   pitch_range:
+-  - -0.3
+-  - 0.3
++  - -0.15
++  - 0.15
+   roll_range:
+-  - -0.2
+-  - 0.2
++  - -0.12
++  - 0.12
+ twist_command:
+   lin_vel_x:
+-  - -6.0
+-  - 6.0
++  - -1.0
++  - 8.0
+   lin_vel_y:
+   - -0.5
+   - 0.5
+   ang_vel_z:
+   - -1.0
+   - 1.0
++policy_state:
++  stateful: true
++  kind: four_experts_with_independent_heading_filters
++  batch_size: 1
++  call: one chronological call every 0.02 seconds; all experts advance on every call
++  reset: call reset() at episode start; full observation backfill also resets each
++    expert
++  experts:
++    fast:
++      stateful: true
++      kind: heading_error_filters
++      batch_size: 1
++      call: one chronological call every 0.02 seconds
++      reset: call reset() at episode start; full observation backfill also resets
++      tau_i_s: 20.0
++      tau_e_s: 0.5
++      integral_clip_rad: 1.5
++      reset_when_stopped: false
++      legacy_gyro_backfill_reset: false
++      yaw_rate_blend: 1.0
++    control:
++      stateful: true
++      kind: heading_error_filters
++      batch_size: 1
++      call: one chronological call every 0.02 seconds
++      reset: call reset() at episode start; full observation backfill also resets
++      tau_i_s: 4.0
++      tau_e_s: 0.5
++      integral_clip_rad: 1.5
++      reset_when_stopped: false
++      legacy_gyro_backfill_reset: false
++    pose:
++      stateful: true
++      kind: heading_error_filters
++      batch_size: 1
++      call: one chronological call every 0.02 seconds
++      reset: call reset() at episode start; full observation backfill also resets
++      tau_i_s: 4.0
++      tau_e_s: 0.5
++      integral_clip_rad: 1.5
++      reset_when_stopped: false
++      legacy_gyro_backfill_reset: true
++conditional_command_limits:
++  crouch_pitch_roll:
++    lin_vel_x:
++    - -6.0
++    - 6.0
++    lin_vel_y:
++    - -0.5
++    - 0.5
++    ang_vel_z:
++    - -1.0
++    - 1.0
++  note: Crouch, pitch or roll requests use the pose expert; speeds beyond its envelope
++    are diagnostic only
++expert_gate:
++  low_speed: 2.0
++  high_speed: 4.5
++  function: smoothstep(norm(latest_command_xy))
++pose_gate:
++  height_scale: 0.06
++  pitch_scale: 0.08
++  roll_scale: 0.06
++  crouch_only: true
++sprint_gate:
++  low: 7.0
++  high: 7.5
++  innovation_limit: 0.085
++  tilt_limit: 0.3
++  rate_limit: 8.0
++  baseline_forward_command_clamp: 7.0
++  pose_fallback_full_magnitude: 0.03
++  adapter:
++    wheel_gain: 1.45
++    calf_gain: 1.2
++    thigh_gain: 1.1

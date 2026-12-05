@@ -57,7 +57,7 @@ are set. Stage 09 ran an earlier `gait_sched.py` and `regularizer.py` (in its sn
 knob-gated terms.
 
 **Exporting a net for the tree:** `python -I build_candidate.py <out_dir> --control <checkpoint>` in `code/`, with
-`code/submission/` holding Stride v3's submission (`../multi_net_policy_training/stride_v3/submission/`). It writes the actor
+`code/submission/` holding Stride v3's submission (`../multi_net_policy_training/stride_v3/stride_v3_release/`). It writes the actor
 into the nominal slot of Stride v3's composition; `policy/nets/trot_2p8_to_6_ms.pt` and `gallop_6_to_6p5_ms.pt` are
 those exports with their TorchScript debug records removed.
 

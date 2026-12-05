@@ -201,7 +201,7 @@ Folders are named for what they hold. Older documents, logs and saved configs us
 Code folders keep their experiment names (`initial_iterations/it10_heading/`, `it16_sprint/`, …). Saved `params/env.yaml`
 files name this code by its old name, `iterations.<folder>.<module>`; `iterations.py` at the repo root maps that name to
 `initial_iterations/`. [`initial_iterations/README.md`](initial_iterations/README.md) says what each folder is.
-The stage names inside `stride_v3/lineage/` are also kept, because its saved run records use them.
+The stage folders inside `stride_v3/lineage/` are numbered in training order; their saved run records keep the original run names.
 
 ## Files that seem to be missing
 

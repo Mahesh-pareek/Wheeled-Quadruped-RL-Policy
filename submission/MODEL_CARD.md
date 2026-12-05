@@ -47,7 +47,7 @@ reverse, pose commands .................... Stride branch, as in version 9
 
 Both new networks are 1024-512-256 actors (16 actions). Each file is the trained actor written into the nominal slot of
 a copy of Stride v3's composition by `trot_gallop_chain/code/build_candidate.py --control` (Stride v3's `final.pt` from
-`multi_net_policy_training/stride_v3/submission/` as `code/submission/`): it takes the tree's 360 observations, adds the
+`multi_net_policy_training/stride_v3/stride_v3_release/` as `code/submission/`): it takes the tree's 360 observations, adds the
 heading-filter inputs the actor was trained with (62 values per step instead of 60), and keeps Stride's pose, robust,
 sprint and recovery experts, which only blend in from a measured 7 m/s (the middle band hands over at 6.5). Both come from one lineage that starts from a net trained from scratch with the wheels locked; the whole chain, with code,
 parameters and checkpoints for every stage, is in `trot_gallop_chain/` (see its `README.md`). In short:

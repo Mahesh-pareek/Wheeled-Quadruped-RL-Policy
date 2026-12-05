@@ -1,0 +1,33 @@
+--- a/multi_net_policy_training/stride_v3/lineage/02_mixed_commands_ckpt199/source_snapshot/stride_control/policy.py
++++ b/multi_net_policy_training/stride_v3/lineage/04_control_ckpt399/source_snapshot/stride_control/policy.py
+@@ -177,3 +177,30 @@
+             self.feature_history.copy_(feature.repeat(1, 6))
+         self.started.fill_(True)
+         return self.core(torch.cat([observation, self.feature_history], dim=1))
++
++
++class SpeedControlPolicy(nn.Module):
++    """Two frozen experts with a smooth command-speed gate and independent state."""
++
++    def __init__(self, fast, control, low_speed=1.5, high_speed=3.0):
++        super().__init__()
++        if not 0 <= low_speed < high_speed:
++            raise ValueError("Expected 0 <= low_speed < high_speed")
++        self.fast = fast
++        self.control = control
++        self.low_speed = float(low_speed)
++        self.high_speed = float(high_speed)
++
++    @torch.jit.export
++    def reset(self):
++        self.fast.reset()
++        self.control.reset()
++
++    def forward(self, observation):
++        # Always advance both filters, even while an expert has zero weight.
++        fast_action = self.fast(observation)
++        control_action = self.control(observation)
++        speed = torch.linalg.vector_norm(observation[:, 15:17], dim=1, keepdim=True)
++        fraction = ((speed - self.low_speed) / (self.high_speed - self.low_speed)).clamp(0.0, 1.0)
++        weight = fraction.square() * (3.0 - 2.0 * fraction)
++        return weight * fast_action + (1.0 - weight) * control_action

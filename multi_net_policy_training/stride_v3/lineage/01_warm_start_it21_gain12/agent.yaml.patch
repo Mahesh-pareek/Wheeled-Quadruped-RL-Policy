@@ -1,0 +1,28 @@
+--- a/multi_net_policy_training/slow_net/03_wheels_heading_sprint_chain/params/agent.yaml
++++ b/multi_net_policy_training/stride_v3/lineage/01_warm_start_it21_gain12/agent.yaml
+@@ -1,6 +1,6 @@
+ seed: 42
+ num_steps_per_env: 24
+-max_iterations: 1601
++max_iterations: 5900
+ obs_groups:
+   actor: !!python/tuple
+   - actor
+@@ -8,13 +8,13 @@
+   - critic
+ save_interval: 100
+ experiment_name: mjlab/dhav1w/it20_cheetah
+-run_name: v6w5chain_r3_it21_b
++run_name: it21_a_chain_1106_0357
+ logger: tensorboard
+ wandb_project: mjlab
+ wandb_tags: !!python/tuple []
+-resume: false
+-load_run: .*
+-load_checkpoint: model_.*.pt
++resume: true
++load_run: 2026-11-06_04-41-35_it21_a_chain_1106_0357
++load_checkpoint: model_1100.pt
+ clip_actions: 100.0
+ upload_model: true
+ class_name: OnPolicyRunner
