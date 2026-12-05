@@ -20,7 +20,7 @@ The deployed policy samples no noise: the export keeps the mean network only, so
 - **Code:** stage 17's code + `code.patch` (the `XT_LR` knob in `initial_iterations/it10_heading/rl.py`; off unless set). Apply the patches of stages 15-17 first.
 - **Driver stage:** `it17_a` with 201 iterations, picked `model_200`
 - **Run folder:** `2026-12-02_03-40-23_V7_g_it17_a`
-- **Checkpoint:** `model_200.pt` (`submission/final_weights.pt` in versions 5-9), sha256 `2a7b842f8271cc34696ccf9c6130e7b507989ded98be202dbef3a810731d7caf`
+- **Checkpoint:** `model_200.pt` (`submission/final_weights.pt` of version 5), sha256 `2a7b842f8271cc34696ccf9c6130e7b507989ded98be202dbef3a810731d7caf`
 - **Params:** `params/overrides.yaml` (the run's own settings as differences from stage 17; `python gallop_chain/restore_params.py 18` writes the full files here; the rebuilt `agent.yaml` equals `submission/agent.yaml`)
 - **Export** (`final_policy/nets/gallop.pt`): stage 17's commands with this stage's `model_200.pt` and stage 13's params (`python gallop_chain/restore_params.py 13` first):
 
