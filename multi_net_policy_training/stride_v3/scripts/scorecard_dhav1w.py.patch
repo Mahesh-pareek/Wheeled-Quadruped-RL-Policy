@@ -1,6 +1,28 @@
---- a/outer_policy_training/scripts/scorecard_dhav1w.py
-+++ b/outer_policy_training/stride_v3/scripts/scorecard_dhav1w.py
-@@ -218,13 +218,19 @@
+--- a/multi_net_policy_training/scripts/scorecard_dhav1w.py
++++ b/multi_net_policy_training/stride_v3/scripts/scorecard_dhav1w.py
+@@ -13,15 +13,14 @@
+                     (and with peak tilt under TILT_MARGIN) is the policy's
+                     OPERATING COMMAND -- what a driver would hold in the dash.
+   2. 100 m DASH     from standing at the operating command, under 7 conditions:
+-                    nominal; 10 kg payload (the end-term guidelines: at least
+-                    10 kg) with its COM at +14 cm z and three x/y offsets of
+-                    7 cm; low friction; 10 cm bump lane; and a combined stress
+-                    case (10 kg, mu 0.5, one tick of delay, sensor noise),
+-                    recorded as a diagnostic only.
++                    nominal; 5 kg payload with COM at +14 cm z and three x/y
++                    offsets of 7 cm; low friction; 10 cm bump lane; and a
++                    combined 10 kg stress case. The 10 kg case is recorded as a
++                    diagnostic only because the brief assigns it no points.
+   3. PUSHES         250 N for 0.1 s (the rule-book push), left/right/front/back,
+                     while cruising at 50% and 100% of the operating command,
+-                    and 10 kg left/right cases, which count in the score and
+-                    the safety gate like the others.
++                    and supplemental 10 kg left/right cases. The 10 kg cases
++                    are logged but excluded from score and safety gate.
+   4. YAW AT SPEED   cruising at the operating command, wz = +-0.5 and +-1.0
+                     for 3 s. Score = achieved/commanded yaw rate (capped at 1)
+                     times survival.
+@@ -219,13 +218,19 @@
      di = np.asarray(idx.dof_idx, dtype=int)
      base = idx.base_id
      trunk_gid = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_GEOM, "trunk_collision")
@@ -21,7 +43,7 @@
      mujoco.mj_forward(model, data)
  
      hist = np.zeros(rt.num_obs_history, dtype=np.float32)
-@@ -255,11 +261,22 @@
+@@ -256,11 +261,22 @@
      finish_energy_abs = None
      finish_energy_signed = None
      log_t, log_vx, log_vy, log_wz, log_x, log_y = [], [], [], [], [], []
@@ -44,7 +66,7 @@
              jpos = data.qpos[qi].astype(np.float32)
              jvel = data.qvel[di].astype(np.float32)
              rot = drv._rot_from_quat(data.xquat[base])
-@@ -277,6 +294,9 @@
+@@ -278,6 +294,9 @@
                  vx = job["cmd_vx"] * (t - stand) / ramp
              else:
                  vx = job["cmd_vx"]
@@ -54,7 +76,7 @@
              wz = 0.0
              if job.get("steer"):
                  # Hold the x-axis lane: aim back toward y=0, P on heading.
-@@ -290,6 +310,19 @@
+@@ -291,6 +310,19 @@
  
              log_t.append(t); log_vx.append(float(linv[0])); log_vy.append(float(linv[1]))
              log_wz.append(float(angv[2])); log_x.append(float(px)); log_y.append(float(py))
@@ -74,7 +96,7 @@
              if job.get("stop_at_x"):
                  if abs(py) > LANE_HALF:
                      lost_lane = True
-@@ -327,6 +360,12 @@
+@@ -328,6 +360,12 @@
                  hist = np.clip(hist, -100, 100)
              net_in = drv._policy_input(hist.astype(np.float32), rt.history_layout,
                                         rt.num_one_step_obs, rt.has_pose_cmd)
@@ -87,7 +109,7 @@
              with torch.no_grad():
                  x = torch.from_numpy(net_in).unsqueeze(0)
                  # Stock rsl-rl MLP checkpoint or a TorchScript policy export.
-@@ -370,6 +409,9 @@
+@@ -371,6 +409,9 @@
          if np.isfinite(energy).all():
              energy_abs += float(np.abs(energy).sum()) * sim_dt
              energy_signed += float(energy.sum()) * sim_dt
@@ -97,7 +119,7 @@
          else:
              energy_finite = False
  
-@@ -427,6 +469,10 @@
+@@ -428,6 +469,10 @@
                      if energy_finite and finish_energy_abs is not None else None)
      cot_signed_100m = (finish_energy_signed / (idx.mass * 9.81 * DASH_DIST)
                         if energy_finite and finish_energy_signed is not None else None)
@@ -108,7 +130,7 @@
      res.update(fell=fell, fall_t=fall_t, fall_reason=fall_reason,
                 self_collision=self_collision, peak_tilt_deg=peak_tilt,
                 max_roll_abs_deg=max_roll_abs, max_pitch_abs_deg=max_pitch_abs,
-@@ -441,6 +487,46 @@
+@@ -442,6 +487,46 @@
      # steady window: last 4 s of logged data
      w = tt >= (tt[-1] - 4.0) if len(tt) else np.array([], bool)
      res["steady_vx"] = float(np.mean(vx[w])) if w.any() else 0.0
@@ -155,7 +177,7 @@
      if job["kind"] == "dash":
          res["dash_time"] = t_cross
          res["lost_lane"] = lost_lane
-@@ -459,6 +545,18 @@
+@@ -460,6 +545,18 @@
          lin = float(np.mean(np.exp(-(ex ** 2 + ey ** 2) / 0.25))) if m.any() else 0.0
          ang = float(np.mean(np.exp(-(ez ** 2) / 0.25))) if m.any() else 0.0
          res["track_score"] = 0.0 if fell else 0.5 * (lin + ang)
@@ -174,3 +196,69 @@
      return res
  
  
+@@ -486,15 +583,15 @@
+ 
+ 
+ def main_jobs(v, quick):
+-    P10 = 10.0
++    P5, P10 = 5.0, 10.0
+     def dash(name, score_included=True, **kw):
+         return _job(name, "dash", v, DASH_TIMEOUT, steer=True,
+                     stop_at_x=DASH_DIST, score_included=score_included, **kw)
+     jobs = [
+         dash("dash_nominal"),
+-        dash("dash_10kg_center", payload_kg=P10, payload_pos=(0.0, 0.0, 0.14)),
+-        dash("dash_10kg_front_left", payload_kg=P10, payload_pos=(0.07, 0.07, 0.14)),
+-        dash("dash_10kg_rear_right", payload_kg=P10, payload_pos=(-0.07, -0.07, 0.14)),
++        dash("dash_5kg_center", payload_kg=P5, payload_pos=(0.0, 0.0, 0.14)),
++        dash("dash_5kg_front_left", payload_kg=P5, payload_pos=(0.07, 0.07, 0.14)),
++        dash("dash_5kg_rear_right", payload_kg=P5, payload_pos=(-0.07, -0.07, 0.14)),
+         dash("dash_mu0.4", mu=0.4),
+         dash("dash_bumps10cm", terrain="lane:0.10"),
+         dash("dash_stress_10kg", score_included=False, payload_kg=P10,
+@@ -510,7 +607,8 @@
+                              push=(5.0, d)))
+     for dn in ("left", "right"):
+         jobs.append(_job(f"push_{dn}_10kg", "push", v, 9.0, push=(5.0, dirs[dn]),
+-                         payload_kg=P10, payload_pos=(0.0, 0.0, 0.14)))
++                         payload_kg=P10, payload_pos=(0.0, 0.0, 0.14),
++                         score_included=False))
+     for w in ((1.0, -1.0) if quick else (0.5, -0.5, 1.0, -1.0)):
+         jobs.append(_job(f"yaw_{w:+g}", "yaw", v, 8.0, wz_events=[(4.0, 7.0, w)]))
+     track = [(-1.0, 0, 0), (0.5, 0, 0), (1.0, 0, 0), (2.0, 0, 0), (0, 0.5, 0), (0, -0.5, 0),
+@@ -557,7 +655,7 @@
+     return {
+         "total": round(total, 2),
+         "score_name": "Challenge-aligned technical proxy score (0–100)",
+-        "scorecard_version": 4,
++        "scorecard_version": 3,
+         "operating_cmd": op["cmd_vx"], "ladder_top_steady_vx": op["steady_vx"],
+         "dash_nominal_time_s": nominal["dash_time"] if nominal["dash_avg_v"] else None,
+         "dash_nominal_avg_v": nominal["dash_avg_v"],
+@@ -625,7 +723,7 @@
+                 row["score_included"] = False
+             res = {"policy": str(p), "tag": tag,
+                    "score_name": "Challenge-aligned technical proxy score (0–100)",
+-                   "scorecard_version": 4, "total": 0.0,
++                   "scorecard_version": 3, "total": 0.0,
+                    "technical_points_85": 0.0, "dash_points_60": 0.0, "sim_points_25": 0.0,
+                    "safety_gate": False, "falls": int(sum(r["fell"] for r in ladder + trials)),
+                    "runs": len(rows), "scored_runs": 0, "diagnostic_runs": len(rows),
+@@ -645,7 +743,7 @@
+         "technical_points_85": "60*dash_quality + 25*sim_quality",
+         "safety_gate": "nominal 100 m dash must finish and every score-included push must avoid instrumented safety failure; no additive safety points",
+         "total": "0 if safety_gate fails, else 100*technical_points_85/85",
+-        "supplemental_cases": "dash_stress_10kg (10 kg, mu 0.5, one tick of action delay, sensor noise) is recorded as a diagnostic and excluded from score components; every other 10 kg dash and push counts",
++        "supplemental_cases": "10 kg payload runs are recorded as diagnostics and excluded from score components and the safety gate because the brief assigns them no evaluation points",
+         "proxy_notice": "60/25 are the backtestable challenge categories; speed/COT split and normalizations are team assumptions. Novelty/report portions are not simulator-scored. This is not the organizer's hidden score.",
+     }
+     keys = sorted({k for r in rows for k in r})
+@@ -670,7 +768,7 @@
+         return "-" if v is None else str(v)
+ 
+     all_rows = [json.loads(p.read_text()) for p in OUT_ROOT.glob("*/scorecard.json")]
+-    current_rows = [r for r in all_rows if r.get("scorecard_version") == 4]
++    current_rows = [r for r in all_rows if r.get("scorecard_version") == 3]
+     for quick in (False, True):
+         rows = [r for r in current_rows if bool(r.get("quick_battery")) is quick]
+         rows.sort(key=lambda r: -r.get("total", 0))

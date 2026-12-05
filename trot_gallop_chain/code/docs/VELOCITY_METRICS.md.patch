@@ -1,0 +1,28 @@
+--- a/docs/testing/VELOCITY_METRICS.md
++++ b/trot_gallop_chain/code/docs/VELOCITY_METRICS.md
+@@ -50,7 +50,7 @@
+ success. A stationary push case must settle after the push. These local
+ thresholds classify scenarios; they are not a second numeric score.
+ 
+-Run `python scripts/scorecard_dhav1w.py --policy POLICY.pt` (from `multi_net_policy_training/`) for the only
++Run `python scripts/scorecard_dhav1w.py --policy POLICY.pt` for the only
+ aggregate policy score. It uses the problem statement's backtestable 60% real
+ test and 25% hidden-simulation categories. Within the 60% dash proxy, speed and
+ signed COT receive an equal split because the official split is unpublished.
+@@ -97,14 +97,14 @@
+ - **Long:** 21 cases with sustained commands, two actual 100 m dash attempts, 2/5 kg and asymmetric payloads, a low-grip transition, turns/lateral motion, accelerate-turn-brake, rough ground, steps, slopes and loaded/unloaded standing pushes. It reports the same raw metrics and mission outcomes as other suites.
+ - **Visual:** two robust review cases: a 5 kg asymmetric low-grip speed/turn/brake sequence and a 10-degree uphill loaded standing push. These are intended for paired MP4 inspection, not score tuning.
+ - **Dash:** 12 actual 100 m attempts at 2/3.5/4.5/5 m/s and 0/2/5 kg; an attempt times out after 100 simulated seconds if unfinished. The 3.44 m/s rolling number does not cap commands.
+-- **Stress:** extension cases include a 2 m drop, steep slope, moving and off-center pushes, consecutive lateral impulses at speed, a spring-mass load and a 10 kg payload. The doubt-session clarification says the hardware push is stationary; moving, repeated and off-center pushes are additional stress. The end-term guidelines require at least 10 kg, so the 10 kg payload is a required load, not an extra.
++- **Stress:** extension cases include a 2 m drop, steep slope, moving and off-center pushes, consecutive lateral impulses at speed, a spring-mass load and a 10 kg payload. The clarification says the hardware push is stationary; moving/repeated/off-center pushes and 10 kg payloads are additional stress.
+ - **Smoke:** three three-second cases for exercising the framework, not certifying performance.
+ 
+ Tune and holdout variants use distinct identifiers, parameters and rough-geometry seeds. Randomized trials draw independent explicit parameters from the declared ranges. Friction/noise ranges are engineering assumptions, not measured grass/marble data. Rough cases are short enough to stay within their bounded rough patch. No long rough-terrain dash is claimed after the robot leaves that patch.
+ 
+ Bounded terrain cases also declare physical coverage bounds. Leaving the rough patch or driving around the finite staircase ends that mission with a failed coverage outcome, while preserving its separate physical-safety result. This prevents flat ground beyond an obstacle field from inflating a terrain result.
+ 
+-The default backtester physics is the organisers' (`--physics organisers`: 0.5 ms, RK4, `impratio=100`, as their `scripts/sim2sim_mujoco_dhav1w.py` runs `dhav1w.xml`) with a 20 ms policy period. `--physics team` is the earlier default (5 ms, RK4, `impratio=10`) and `--physics training` the mjlab one (5 ms, implicitfast); `--sim-timestep` and `--impratio` override a preset for solver-sensitivity checks.
++The default backtester uses 5 ms physics and `impratio=10` with a 20 ms policy period, matching the clarified 200 Hz inner loop / 50 Hz policy and training solver ratio. Scenarios can override the physics timestep or `impratio`; use those overrides for explicit solver-sensitivity checks. The original scene XML uses a finer timestep and can be selected with `--sim-timestep 0.0005`.
+ 
+ The runner compares each requested command and timeline with `twist_command` in the policy's `deploy.yaml`. `summary.csv` reports `command_envelope_status`. High-speed frontier scenarios can intentionally exceed those bounds; such results are marked as exploratory out-of-envelope diagnostics.
+ 

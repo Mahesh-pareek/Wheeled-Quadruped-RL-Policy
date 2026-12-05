@@ -41,6 +41,7 @@ not model granular sinkage or soil shear failure, wet marble is assigned an
 uncalibrated low-friction value, and wet conditions do not model fluid
 dynamics. Replace proxy ranges with measured surface/contact data before
 treating these results as predictive of field performance. The default
-backtester uses 5 ms physics and `impratio=10`; both can be overridden. See
-[`docs/clarifs.md`](../docs/clarifs.md) for the open simulator and challenge
+backtester physics is the organisers' (`--physics organisers`: 0.5 ms, RK4,
+`impratio=100`); `--physics`, `--sim-timestep` and `--impratio` override it. See
+[`docs/testing/clarifs.md`](../../../docs/testing/clarifs.md) for the open simulator and challenge
 questions.

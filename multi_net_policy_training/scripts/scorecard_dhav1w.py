@@ -13,14 +13,15 @@ What is tested (all in the 2 kHz eval MJCF, policy at 50 Hz):
                     (and with peak tilt under TILT_MARGIN) is the policy's
                     OPERATING COMMAND -- what a driver would hold in the dash.
   2. 100 m DASH     from standing at the operating command, under 7 conditions:
-                    nominal; 5 kg payload with COM at +14 cm z and three x/y
-                    offsets of 7 cm; low friction; 10 cm bump lane; and a
-                    combined 10 kg stress case. The 10 kg case is recorded as a
-                    diagnostic only because the brief assigns it no points.
+                    nominal; 10 kg payload (the end-term guidelines: at least
+                    10 kg) with its COM at +14 cm z and three x/y offsets of
+                    7 cm; low friction; 10 cm bump lane; and a combined stress
+                    case (10 kg, mu 0.5, one tick of delay, sensor noise),
+                    recorded as a diagnostic only.
   3. PUSHES         250 N for 0.1 s (the rule-book push), left/right/front/back,
                     while cruising at 50% and 100% of the operating command,
-                    and supplemental 10 kg left/right cases. The 10 kg cases
-                    are logged but excluded from score and safety gate.
+                    and 10 kg left/right cases, which count in the score and
+                    the safety gate like the others.
   4. YAW AT SPEED   cruising at the operating command, wz = +-0.5 and +-1.0
                     for 3 s. Score = achieved/commanded yaw rate (capped at 1)
                     times survival.
@@ -485,15 +486,15 @@ def operating_candidates(ladder):
 
 
 def main_jobs(v, quick):
-    P5, P10 = 5.0, 10.0
+    P10 = 10.0
     def dash(name, score_included=True, **kw):
         return _job(name, "dash", v, DASH_TIMEOUT, steer=True,
                     stop_at_x=DASH_DIST, score_included=score_included, **kw)
     jobs = [
         dash("dash_nominal"),
-        dash("dash_5kg_center", payload_kg=P5, payload_pos=(0.0, 0.0, 0.14)),
-        dash("dash_5kg_front_left", payload_kg=P5, payload_pos=(0.07, 0.07, 0.14)),
-        dash("dash_5kg_rear_right", payload_kg=P5, payload_pos=(-0.07, -0.07, 0.14)),
+        dash("dash_10kg_center", payload_kg=P10, payload_pos=(0.0, 0.0, 0.14)),
+        dash("dash_10kg_front_left", payload_kg=P10, payload_pos=(0.07, 0.07, 0.14)),
+        dash("dash_10kg_rear_right", payload_kg=P10, payload_pos=(-0.07, -0.07, 0.14)),
         dash("dash_mu0.4", mu=0.4),
         dash("dash_bumps10cm", terrain="lane:0.10"),
         dash("dash_stress_10kg", score_included=False, payload_kg=P10,
@@ -509,8 +510,7 @@ def main_jobs(v, quick):
                              push=(5.0, d)))
     for dn in ("left", "right"):
         jobs.append(_job(f"push_{dn}_10kg", "push", v, 9.0, push=(5.0, dirs[dn]),
-                         payload_kg=P10, payload_pos=(0.0, 0.0, 0.14),
-                         score_included=False))
+                         payload_kg=P10, payload_pos=(0.0, 0.0, 0.14)))
     for w in ((1.0, -1.0) if quick else (0.5, -0.5, 1.0, -1.0)):
         jobs.append(_job(f"yaw_{w:+g}", "yaw", v, 8.0, wz_events=[(4.0, 7.0, w)]))
     track = [(-1.0, 0, 0), (0.5, 0, 0), (1.0, 0, 0), (2.0, 0, 0), (0, 0.5, 0), (0, -0.5, 0),
@@ -557,7 +557,7 @@ def score(op, rows):
     return {
         "total": round(total, 2),
         "score_name": "Challenge-aligned technical proxy score (0–100)",
-        "scorecard_version": 3,
+        "scorecard_version": 4,
         "operating_cmd": op["cmd_vx"], "ladder_top_steady_vx": op["steady_vx"],
         "dash_nominal_time_s": nominal["dash_time"] if nominal["dash_avg_v"] else None,
         "dash_nominal_avg_v": nominal["dash_avg_v"],
@@ -625,7 +625,7 @@ def evaluate(policy: str, workers: int, quick: bool) -> dict:
                 row["score_included"] = False
             res = {"policy": str(p), "tag": tag,
                    "score_name": "Challenge-aligned technical proxy score (0–100)",
-                   "scorecard_version": 3, "total": 0.0,
+                   "scorecard_version": 4, "total": 0.0,
                    "technical_points_85": 0.0, "dash_points_60": 0.0, "sim_points_25": 0.0,
                    "safety_gate": False, "falls": int(sum(r["fell"] for r in ladder + trials)),
                    "runs": len(rows), "scored_runs": 0, "diagnostic_runs": len(rows),
@@ -645,7 +645,7 @@ def evaluate(policy: str, workers: int, quick: bool) -> dict:
         "technical_points_85": "60*dash_quality + 25*sim_quality",
         "safety_gate": "nominal 100 m dash must finish and every score-included push must avoid instrumented safety failure; no additive safety points",
         "total": "0 if safety_gate fails, else 100*technical_points_85/85",
-        "supplemental_cases": "10 kg payload runs are recorded as diagnostics and excluded from score components and the safety gate because the brief assigns them no evaluation points",
+        "supplemental_cases": "dash_stress_10kg (10 kg, mu 0.5, one tick of action delay, sensor noise) is recorded as a diagnostic and excluded from score components; every other 10 kg dash and push counts",
         "proxy_notice": "60/25 are the backtestable challenge categories; speed/COT split and normalizations are team assumptions. Novelty/report portions are not simulator-scored. This is not the organizer's hidden score.",
     }
     keys = sorted({k for r in rows for k in r})
@@ -670,7 +670,7 @@ def leaderboard():
         return "-" if v is None else str(v)
 
     all_rows = [json.loads(p.read_text()) for p in OUT_ROOT.glob("*/scorecard.json")]
-    current_rows = [r for r in all_rows if r.get("scorecard_version") == 3]
+    current_rows = [r for r in all_rows if r.get("scorecard_version") == 4]
     for quick in (False, True):
         rows = [r for r in current_rows if bool(r.get("quick_battery")) is quick]
         rows.sort(key=lambda r: -r.get("total", 0))

@@ -62,7 +62,8 @@ files carry names that say what they drive (old names in [Names](#names)).
 | `TRANSITIONING.md` | the move from 45 rad/s to 33-35 rad/s wheel speed: the constraint, why it is hard, every attempt in order and its result |
 | `COPIES.tsv` | files stored once: each removed copy, its sha256 and the file it equals |
 | `NEAR_COPIES.tsv`, `<file>.patch` | a stage's or trainer's version of a shared file, stored as a patch in the file's own folder (`agent.yaml` → `agent.yaml.patch`): the manifest has each file's sha256, the shared file, the patch and the file mode |
-| `README.md`, `xTerra Robotics.pdf`, `docs/`, `TEST.md`, `licenses/` | the organisers' starter material: problem statement, reading list, contract |
+| `README.md`, `xTerra Robotics.pdf`, `docs/wheel_legged_rl_research.md`, `TEST.md`, `licenses/` | the organisers' starter material: problem statement, reading list, contract |
+| `docs/testing/` | the testing documents: back-tester scope, metrics, the scorecard and the simulator's assumptions |
 
 ## Inside `multi_net_policy_training/`
 

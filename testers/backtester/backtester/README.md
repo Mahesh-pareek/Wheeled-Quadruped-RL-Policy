@@ -3,9 +3,7 @@
 The backtester adds command/friction timelines, asymmetric and moving payloads,
 physics-rate safety and work measurement, actual 100 m finish times, sustained
 speed and mission outcomes. It reports measurements and pass/fail results,
-without a per-case or suite composite. Use the single challenge-aligned
-technical proxy in [`scripts/scorecard_dhav1w.py`](../scripts/scorecard_dhav1w.py)
-when one aggregate policy score is needed. Read [the metric contract](../docs/VELOCITY_METRICS.md)
+without a per-case or suite composite. Read [the metric contract](../../../docs/testing/VELOCITY_METRICS.md)
 before comparing policies.
 
 Generated terrain and legacy scene contact parameters now override the wheel
@@ -14,7 +12,7 @@ defaults, so named surface friction profiles reach wheel contacts. Default runs 
 their `scripts/sim2sim_mujoco_dhav1w.py` on `main` runs from `dhav1w.xml`) and a 20 ms
 policy interval; see [Physics presets and hardware realism](#physics-presets-and-hardware-realism).
 Safety follows the challenge's absolute 70 degree pitch/roll and self-contact limits. See
-[working assumptions and open questions](../docs/clarifs.md) before treating a
+[working assumptions and open questions](../../../docs/testing/clarifs.md) before treating a
 proxy material or load as calibrated hardware physics.
 
 Generate the focused suite with `python -m backtester.competition_suite --profile quick`.
@@ -26,16 +24,9 @@ The quick profile uses 0.3 and 0.5 m/s commands within the baseline
 `deploy.yaml` limits. Higher-speed profiles retain frontier probes; check
 `command_envelope_status` in `summary.csv` to identify commands outside the
 policy descriptor.
-For the single 0–100 technical proxy, use
-[`scripts/scorecard_dhav1w.py`](../scripts/scorecard_dhav1w.py); its formulas,
-assumptions and limits are documented in [the scorecard guide](../docs/XTERRA_SCORECARD.md).
-The 60/25 categories follow the problem statement; COT is included in its dash
-component, and safety is a pass/fail gate with no extra points. Per-action
-judgments remain diagnostics and do not contribute to the aggregate score.
+Per-action judgments are diagnostics only.
 Run suites using the ordinary CLI below. `python -m backtester.compare BASELINE CANDIDATE --out comparison.md`
 requires complete matching scenarios, seeds, source and asset hashes.
-The team's fixed evaluation command, zip contents and four-field chat line are
-in [the team handoff protocol](../iterations/TEAM_BACKTEST_PROTOCOL.md).
 
 Generate the long measurement suite and two review cases:
 
@@ -46,11 +37,7 @@ python -m backtester --policy /path/to/checkpoint.pt --suite backtester/examples
 python -m backtester --policy /path/to/checkpoint.pt --suite backtester/examples/visual_tune.json --seed 42 --video --out results/backtester/visual-review
 ```
 
-For the scorecard battery, run `python scripts/scorecard_dhav1w.py --policy
-/path/to/checkpoint.pt`. Its one aggregate value is `total` in the emitted
-`analysis/scorecard/<run>__<checkpoint>/scorecard.json`; the file also gives
-the dash and simulation components. Quick-battery results are a separate
-comparison set. For randomized uncertainty runs in the regular backtester, use
+For randomized uncertainty runs in the regular backtester, use
 `--mode robustness --trials N`, which multiplies the number of suite attempts
 by N; those results remain raw measurements and pass/fail outcomes.
 
@@ -692,12 +679,6 @@ for name in ("mean_vx_body_mps", "vx_err_rms", "cot_signed", "cot_abs"):
 PY
 ```
 
-The one aggregate policy score is written by `scripts/scorecard_dhav1w.py` to
-`analysis/scorecard/<run>__<checkpoint>/scorecard.json` as `total`. That JSON
-also reports the 60-point dash and 25-point simulation components before
-normalizing the backtestable 85 points to 0–100. Ten-kilogram payload trials
-are retained in `runs.csv` as diagnostics and excluded from the score.
-
 For one trial, open
 `cases/<case-id>/analysis/mission_metrics.json`. It contains the measured
 duration, average body velocities, three-axis velocity/yaw RMSE, absolute and
@@ -760,5 +741,5 @@ per-case bias and independent Gaussian sensor noise. Motor noise is a separate
 correlated torque disturbance. Latency, quantization, dropout and correlated
 sensor faults are not modeled. The wheel motor fallback remains a placeholder
 in `scripts/_actuator.py`; calibrate it before treating results as hardware
-evidence. See [`docs/BACKTESTER_SPEC.md`](../docs/BACKTESTER_SPEC.md) for
+evidence. See [`docs/testing/BACKTESTER_SPEC.md`](../../../docs/testing/BACKTESTER_SPEC.md) for
 measurement assumptions and scope.

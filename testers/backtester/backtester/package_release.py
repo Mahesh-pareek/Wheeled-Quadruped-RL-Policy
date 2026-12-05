@@ -16,13 +16,10 @@ CORE_SCRIPTS = (
     "_actuator.py", "_analytics.py", "_chase_cam.py", "_contacts.py",
     "_pose_frame.py", "_replay_recorder.py", "_rewards.py",
     "_scene_builder.py", "_scene_load.py", "_teleop_server.py",
-    "_video_hud.py", "eval_policy_dhav1w.py", "scorecard_dhav1w.py",
-    "sim2sim_mujoco_dhav1w.py",
+    "_video_hud.py", "eval_policy_dhav1w.py", "sim2sim_mujoco_dhav1w.py",
 )
 EXTRA_FILES = (
-    "docs/BACKTESTER_SPEC.md", "docs/VELOCITY_METRICS.md",
-    "docs/XTERRA_SCORECARD.md", "docs/clarifs.md",
-    "iterations/TEAM_BACKTEST_PROTOCOL.md", "LICENSE",
+    "docs/BACKTESTER_SPEC.md", "docs/VELOCITY_METRICS.md", "docs/clarifs.md", "LICENSE",
     "licenses/README.md", "licenses/MuJoCo-and-Warp-Apache-2.0.txt",
     "licenses/mjlab-Apache-2.0.txt",
 )
@@ -37,9 +34,6 @@ Start with [`backtester/README.md`](backtester/README.md) for installation,
 terrain and suite commands, metric retrieval, and output-file descriptions.
 See [`docs/clarifs.md`](docs/clarifs.md) for the working assumptions and
 unresolved organizer details behind the simulation configuration.
-Run the single challenge-aligned aggregate score with
-`python scripts/scorecard_dhav1w.py --policy PATH`; its formula and assumptions are in
-[`docs/XTERRA_SCORECARD.md`](docs/XTERRA_SCORECARD.md).
 `BUILD-MANIFEST.json` records SHA256 checksums for the packaged files.
 
 Quick start from this directory:
