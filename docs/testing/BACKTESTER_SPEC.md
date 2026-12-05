@@ -19,7 +19,7 @@ The runner supports these evaluation profiles:
 |---|---|
 | `quick` | Short reference cases for rapid policy checks. |
 | `full` | Coverage of speed, control, slopes, concave potholes, wet-marble friction, a 10 cm stair at speed, a dynamically coupled 3-axis payload, consecutive pushes and a spring-mounted mass. |
-| `dash` | Twelve actual 100 m attempts across 2, 3.5, 4.5 and 5 m/s commands and 0, 2 and 5 kg payloads; unfinished runs end at 100 simulated seconds or a safety stop. |
+| `dash` | Twelve actual 100 m attempts across 2, 3.5, 4.5 and 5 m/s commands and 0, 5 and 10 kg payloads; unfinished runs end at 100 simulated seconds or a safety stop. |
 | `long` | Twenty-one mixed cases: sustained speed, two 100 m attempts, payload/friction variation, turns, lateral commands, braking, slopes, rough ground, steps and standing pushes. Reports raw metrics and mission outcomes. |
 | `visual` | Two short loaded cases: low-grip speed/turn/braking and an uphill standing push. Use with `--video` for visual review. |
 | `stress` | Extension cases include a 2 m drop, steep slope, moving and off-center pushes, consecutive lateral pushes at speed, a spring-mounted mass and a 10 kg payload. These are not representative weighted challenge cases. |

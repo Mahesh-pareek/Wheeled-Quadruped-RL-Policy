@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import os
 import json
 import sys
 from pathlib import Path
@@ -46,7 +47,7 @@ def build_suite(tier: str = "regression", split: str = "tune") -> dict:
             payload_com_x=0.0, payload_com_y=0.0, payload_com_z=0.10):
         model = resolve_scene(token, robot="dhav1w").resolve()
         values = {
-            "id": f"{split}_{scenario_id}", "model": model.relative_to(ROOT).as_posix(),
+            "id": f"{split}_{scenario_id}", "model": Path(os.path.relpath(model, ROOT)).as_posix(),
             "category": category, "terrain_family": family,
             "surface_types": list(surface_types), "cmd_vel": command,
             "duration_s": duration, "payload_kg": payload,

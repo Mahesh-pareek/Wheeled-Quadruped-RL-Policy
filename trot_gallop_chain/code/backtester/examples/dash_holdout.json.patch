@@ -1,0 +1,292 @@
+--- a/testers/backtester/backtester/examples/dash_holdout.json
++++ b/trot_gallop_chain/code/backtester/examples/dash_holdout.json
+@@ -6,7 +6,7 @@
+     {
+       "id": "holdout_dash_2.0_0kg",
+       "category": "dash",
+-      "model": "../../xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat_backtester.xml",
++      "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+       "cmd_vel": [
+         2.0,
+         0,
+@@ -18,7 +18,7 @@
+       "randomize": {
+         "payload_kg": [
+           0,
+-          10
++          5
+         ],
+         "payload_com_x": [
+           -0.07,
+@@ -62,9 +62,9 @@
+       "friction_scale": 1.0
+     },
+     {
+-      "id": "holdout_dash_2.0_5kg",
++      "id": "holdout_dash_2.0_2kg",
+       "category": "dash",
+-      "model": "../../xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat_backtester.xml",
++      "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+       "cmd_vel": [
+         2.0,
+         0,
+@@ -76,7 +76,7 @@
+       "randomize": {
+         "payload_kg": [
+           0,
+-          10
++          5
+         ],
+         "payload_com_x": [
+           -0.07,
+@@ -116,13 +116,13 @@
+         }
+       },
+       "target_distance_m": 100,
+-      "payload_kg": 5,
++      "payload_kg": 2,
+       "friction_scale": 1.0
+     },
+     {
+-      "id": "holdout_dash_2.0_10kg",
++      "id": "holdout_dash_2.0_5kg",
+       "category": "dash",
+-      "model": "../../xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat_backtester.xml",
++      "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+       "cmd_vel": [
+         2.0,
+         0,
+@@ -134,7 +134,7 @@
+       "randomize": {
+         "payload_kg": [
+           0,
+-          10
++          5
+         ],
+         "payload_com_x": [
+           -0.07,
+@@ -174,13 +174,13 @@
+         }
+       },
+       "target_distance_m": 100,
+-      "payload_kg": 10,
++      "payload_kg": 5,
+       "friction_scale": 0.4
+     },
+     {
+       "id": "holdout_dash_3.5_0kg",
+       "category": "dash",
+-      "model": "../../xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat_backtester.xml",
++      "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+       "cmd_vel": [
+         3.5,
+         0,
+@@ -192,7 +192,7 @@
+       "randomize": {
+         "payload_kg": [
+           0,
+-          10
++          5
+         ],
+         "payload_com_x": [
+           -0.07,
+@@ -236,9 +236,9 @@
+       "friction_scale": 1.0
+     },
+     {
+-      "id": "holdout_dash_3.5_5kg",
++      "id": "holdout_dash_3.5_2kg",
+       "category": "dash",
+-      "model": "../../xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat_backtester.xml",
++      "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+       "cmd_vel": [
+         3.5,
+         0,
+@@ -250,7 +250,7 @@
+       "randomize": {
+         "payload_kg": [
+           0,
+-          10
++          5
+         ],
+         "payload_com_x": [
+           -0.07,
+@@ -290,13 +290,13 @@
+         }
+       },
+       "target_distance_m": 100,
+-      "payload_kg": 5,
++      "payload_kg": 2,
+       "friction_scale": 1.0
+     },
+     {
+-      "id": "holdout_dash_3.5_10kg",
++      "id": "holdout_dash_3.5_5kg",
+       "category": "dash",
+-      "model": "../../xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat_backtester.xml",
++      "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+       "cmd_vel": [
+         3.5,
+         0,
+@@ -308,7 +308,7 @@
+       "randomize": {
+         "payload_kg": [
+           0,
+-          10
++          5
+         ],
+         "payload_com_x": [
+           -0.07,
+@@ -348,13 +348,13 @@
+         }
+       },
+       "target_distance_m": 100,
+-      "payload_kg": 10,
++      "payload_kg": 5,
+       "friction_scale": 0.4
+     },
+     {
+       "id": "holdout_dash_4.5_0kg",
+       "category": "dash",
+-      "model": "../../xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat_backtester.xml",
++      "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+       "cmd_vel": [
+         4.5,
+         0,
+@@ -366,7 +366,7 @@
+       "randomize": {
+         "payload_kg": [
+           0,
+-          10
++          5
+         ],
+         "payload_com_x": [
+           -0.07,
+@@ -410,9 +410,9 @@
+       "friction_scale": 1.0
+     },
+     {
+-      "id": "holdout_dash_4.5_5kg",
++      "id": "holdout_dash_4.5_2kg",
+       "category": "dash",
+-      "model": "../../xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat_backtester.xml",
++      "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+       "cmd_vel": [
+         4.5,
+         0,
+@@ -424,7 +424,7 @@
+       "randomize": {
+         "payload_kg": [
+           0,
+-          10
++          5
+         ],
+         "payload_com_x": [
+           -0.07,
+@@ -464,13 +464,13 @@
+         }
+       },
+       "target_distance_m": 100,
+-      "payload_kg": 5,
++      "payload_kg": 2,
+       "friction_scale": 1.0
+     },
+     {
+-      "id": "holdout_dash_4.5_10kg",
++      "id": "holdout_dash_4.5_5kg",
+       "category": "dash",
+-      "model": "../../xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat_backtester.xml",
++      "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+       "cmd_vel": [
+         4.5,
+         0,
+@@ -482,7 +482,7 @@
+       "randomize": {
+         "payload_kg": [
+           0,
+-          10
++          5
+         ],
+         "payload_com_x": [
+           -0.07,
+@@ -522,13 +522,13 @@
+         }
+       },
+       "target_distance_m": 100,
+-      "payload_kg": 10,
++      "payload_kg": 5,
+       "friction_scale": 0.4
+     },
+     {
+       "id": "holdout_dash_5.0_0kg",
+       "category": "dash",
+-      "model": "../../xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat_backtester.xml",
++      "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+       "cmd_vel": [
+         5.0,
+         0,
+@@ -540,7 +540,7 @@
+       "randomize": {
+         "payload_kg": [
+           0,
+-          10
++          5
+         ],
+         "payload_com_x": [
+           -0.07,
+@@ -584,9 +584,9 @@
+       "friction_scale": 1.0
+     },
+     {
+-      "id": "holdout_dash_5.0_5kg",
++      "id": "holdout_dash_5.0_2kg",
+       "category": "dash",
+-      "model": "../../xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat_backtester.xml",
++      "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+       "cmd_vel": [
+         5.0,
+         0,
+@@ -598,7 +598,7 @@
+       "randomize": {
+         "payload_kg": [
+           0,
+-          10
++          5
+         ],
+         "payload_com_x": [
+           -0.07,
+@@ -638,13 +638,13 @@
+         }
+       },
+       "target_distance_m": 100,
+-      "payload_kg": 5,
++      "payload_kg": 2,
+       "friction_scale": 1.0
+     },
+     {
+-      "id": "holdout_dash_5.0_10kg",
++      "id": "holdout_dash_5.0_5kg",
+       "category": "dash",
+-      "model": "../../xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat_backtester.xml",
++      "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+       "cmd_vel": [
+         5.0,
+         0,
+@@ -656,7 +656,7 @@
+       "randomize": {
+         "payload_kg": [
+           0,
+-          10
++          5
+         ],
+         "payload_com_x": [
+           -0.07,
+@@ -696,7 +696,7 @@
+         }
+       },
+       "target_distance_m": 100,
+-      "payload_kg": 10,
++      "payload_kg": 5,
+       "friction_scale": 0.4
+     }
+   ],

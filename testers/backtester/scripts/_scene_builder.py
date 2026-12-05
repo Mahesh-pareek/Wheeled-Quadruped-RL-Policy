@@ -51,7 +51,7 @@ import numpy as np
 # Robots the scenes can wrap. Scenes are emitted alongside the robot XML so its
 # ``meshdir="../meshes/"`` keeps resolving (see module docstring). ``dhav1w`` is
 # the wheeled robot (default), ``dhav1`` the legged one.
-_ASSETS_ROOT = Path(__file__).resolve().parent.parent / "xterra_loco" / "mjlab" / "assets"
+_ASSETS_ROOT = Path(__file__).resolve().parents[3] / "xterra_loco" / "mjlab" / "assets"  # the repository's robot assets
 ROBOTS = {
     "dhav1w": (_ASSETS_ROOT / "dhav1w" / "xmls", "dhav1w.xml"),
     "dhav1": (_ASSETS_ROOT / "dhav1" / "xmls", "dhav1.xml"),
@@ -598,10 +598,17 @@ def build_soft_scene(soil: str, *, seed: int = 0, length: float = 40.0,
 
 def write_scene(content: str, name: str, out_dir: Path | None = None,
                 robot: str = "dhav1w") -> Path:
-    """Write a scene MJCF into the robot's ``xmls/`` (default) and return its path."""
+    """Write a scene MJCF into the robot's ``xmls/`` (default) and return its path.
+
+    An existing file is never overwritten: ``xmls/`` also holds the organisers' scenes and the test scenes kept in the
+    repository (restore the stored copies first with ``bash scripts/restore_copies.sh``). Delete a scene to rebuild it."""
     out_dir = Path(out_dir) if out_dir is not None else ROBOTS[robot][0]
     out_dir.mkdir(parents=True, exist_ok=True)
     path = out_dir / name
+    if path.exists():
+        if path.read_text() != content:
+            print(f"[scene] keeping existing {path.name} (differs from a fresh build; delete it to rebuild)")
+        return path
     path.write_text(content)
     return path
 
@@ -610,7 +617,7 @@ def resolve_scene(token: str, robot: str = "dhav1w") -> Path:
     """Resolve a ``--scenes`` token to a scene MJCF path, generating if needed.
 
     Accepted tokens:
-      * ``flat``                  -> scene_flat.xml (generated if missing)
+      * ``flat``                  -> scene_flat_backtester.xml (the organisers' scene_flat.xml is a different file)
       * ``stairs``                -> scene_stairs.xml, default 8 cm
       * ``stairs:0.10`` / ``stairs:10`` -> scene_stairs_h10.xml at that height
         (cm if the value is >= 1, else metres)
@@ -631,7 +638,7 @@ def resolve_scene(token: str, robot: str = "dhav1w") -> Path:
         return p
 
     if token == "flat":
-        return write_scene(build_flat_scene(robot=robot), "scene_flat.xml", robot=robot)
+        return write_scene(build_flat_scene(robot=robot), "scene_flat_backtester.xml", robot=robot)
 
     if token.startswith("surface:"):
         from backtester.terrain_catalog import surface_profile
@@ -713,7 +720,7 @@ def resolve_scene(token: str, robot: str = "dhav1w") -> Path:
             h = val / 100.0 if val >= 1.0 else val
         else:
             h = 0.06
-        name = "scene_uneven.xml" if abs(h - 0.06) < 1e-9 else uneven_scene_name(h)
+        name = uneven_scene_name(h)  # scene_uneven.xml is the organisers' file
         return write_scene(build_uneven_scene(noise_height=h, robot=robot),
                            name, robot=robot)
 
@@ -748,7 +755,7 @@ def main() -> None:
     sub = ap.add_subparsers(dest="kind", required=True)
 
     p_flat = sub.add_parser("flat", help="flat ground scene")
-    p_flat.add_argument("--name", default="scene_flat.xml")
+    p_flat.add_argument("--name", default="scene_flat_backtester.xml")
 
     p_stairs = sub.add_parser("stairs", help="ascending staircase scene")
     p_stairs.add_argument("--step-height", type=float, default=0.08, help="per-step rise [m]")
@@ -828,10 +835,7 @@ def main() -> None:
             noise_height=args.noise_height, half_extent=args.half_extent, seed=args.seed,
             robot=args.robot,
         )
-        name = args.name or (
-            "scene_uneven.xml" if abs(args.noise_height - 0.06) < 1e-9
-            else uneven_scene_name(args.noise_height)
-        )
+        name = args.name or uneven_scene_name(args.noise_height)
         path = write_scene(content, name, robot=args.robot)
     print(f"[scene] wrote {path}")
 

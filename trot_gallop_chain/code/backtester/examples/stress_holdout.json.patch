@@ -1,0 +1,128 @@
+--- a/testers/backtester/backtester/examples/stress_holdout.json
++++ b/trot_gallop_chain/code/backtester/examples/stress_holdout.json
+@@ -6,7 +6,7 @@
+     {
+       "id": "holdout_drop_2m",
+       "category": "stress",
+-      "model": "../../xterra_loco/mjlab/assets/dhav1w/xmls/scene_drop.xml",
++      "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_drop.xml",
+       "cmd_vel": [
+         0.8,
+         0,
+@@ -18,7 +18,7 @@
+       "randomize": {
+         "payload_kg": [
+           0,
+-          10
++          5
+         ],
+         "payload_com_x": [
+           -0.07,
+@@ -62,7 +62,7 @@
+     {
+       "id": "holdout_steep_uphill",
+       "category": "stress",
+-      "model": "../../xterra_loco/mjlab/assets/dhav1w/xmls/scene_competition_slope_up_20.xml",
++      "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_competition_slope_up_20.xml",
+       "cmd_vel": [
+         1.0,
+         0,
+@@ -74,7 +74,7 @@
+       "randomize": {
+         "payload_kg": [
+           0,
+-          10
++          5
+         ],
+         "payload_com_x": [
+           -0.07,
+@@ -117,7 +117,7 @@
+     {
+       "id": "holdout_moving_push",
+       "category": "stress",
+-      "model": "../../xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat_backtester.xml",
++      "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+       "cmd_vel": [
+         2.0,
+         0,
+@@ -129,7 +129,7 @@
+       "randomize": {
+         "payload_kg": [
+           0,
+-          10
++          5
+         ],
+         "payload_com_x": [
+           -0.07,
+@@ -180,7 +180,7 @@
+     {
+       "id": "holdout_high_speed_consecutive_lateral_impulses",
+       "category": "stress",
+-      "model": "../../xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat_backtester.xml",
++      "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+       "cmd_vel": [
+         3.5,
+         0,
+@@ -192,7 +192,7 @@
+       "randomize": {
+         "payload_kg": [
+           0,
+-          10
++          5
+         ],
+         "payload_com_x": [
+           -0.07,
+@@ -259,7 +259,7 @@
+     {
+       "id": "holdout_off_center_lateral_impulse_at_speed",
+       "category": "stress",
+-      "model": "../../xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat_backtester.xml",
++      "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+       "cmd_vel": [
+         2.5,
+         0,
+@@ -271,7 +271,7 @@
+       "randomize": {
+         "payload_kg": [
+           0,
+-          10
++          5
+         ],
+         "payload_com_x": [
+           -0.07,
+@@ -333,7 +333,7 @@
+     {
+       "id": "holdout_spring_mass_oscillation",
+       "category": "stress",
+-      "model": "../../xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat_backtester.xml",
++      "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+       "cmd_vel": [
+         2.0,
+         0,
+@@ -345,7 +345,7 @@
+       "randomize": {
+         "payload_kg": [
+           0,
+-          10
++          5
+         ],
+         "payload_com_x": [
+           -0.07,
+@@ -395,7 +395,7 @@
+     {
+       "id": "holdout_10kg_payload_extension",
+       "category": "stress",
+-      "model": "../../xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat_backtester.xml",
++      "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+       "cmd_vel": [
+         0.8,
+         0,
+@@ -450,7 +450,7 @@
+       "payload_com_x": 0.07,
+       "payload_com_y": -0.07,
+       "payload_com_z": 0.24,
+-      "notes": "10 kg at the far COM corner (x +7, y -7 cm, z 0.24 m); the guidelines require at least 10 kg."
++      "notes": "10 kg is presentation/stress only; organizer says it earns no extra evaluation points."
+     }
+   ],
+   "notes": "Terrain friction and load mount properties are uncalibrated engineering proxies. Payload x/y samples span +/-7 cm and z samples 0.10-0.24 m in the base frame, an explicit interpretation of the organizer's unresolved COM reference. Dynamic payload and moving/repeated push rows are simulation stress extensions."

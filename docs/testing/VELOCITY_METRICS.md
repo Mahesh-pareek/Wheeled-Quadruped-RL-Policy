@@ -92,11 +92,11 @@ aggregate policy score or change the policy, training reward or mission result.
 
 ## Scenario suites
 
-- **Quick:** 9 cases covering a 0.3 m/s forward reference and the 0.5 m/s baseline deploy limit, 5 kg low-grip asymmetric load, both turn directions, start/brake, a real 250 N/0.1 s stationary push, rough ground and 10 cm steps.
+- **Quick:** 9 cases covering a 0.3 m/s forward reference and the 0.5 m/s baseline deploy limit, 10 kg low-grip asymmetric load, both turn directions, start/brake, a real 250 N/0.1 s stationary push, rough ground and 10 cm steps.
 - **Full:** cases adding higher forward commands, both slopes, a wet-marble proxy, lateral/yaw/reverse commands, a friction transition, concave potholes, a dynamically coupled 3-axis payload, a 10 cm step at speed, consecutive lateral impulses and a spring-mass load.
-- **Long:** 21 cases with sustained commands, two actual 100 m dash attempts, 2/5 kg and asymmetric payloads, a low-grip transition, turns/lateral motion, accelerate-turn-brake, rough ground, steps, slopes and loaded/unloaded standing pushes. It reports the same raw metrics and mission outcomes as other suites.
-- **Visual:** two robust review cases: a 5 kg asymmetric low-grip speed/turn/brake sequence and a 10-degree uphill loaded standing push. These are intended for paired MP4 inspection, not score tuning.
-- **Dash:** 12 actual 100 m attempts at 2/3.5/4.5/5 m/s and 0/2/5 kg; an attempt times out after 100 simulated seconds if unfinished. The 3.44 m/s rolling number does not cap commands.
+- **Long:** 21 cases with sustained commands, two actual 100 m dash attempts (0 and 10 kg), 5 kg and 10 kg asymmetric payloads, a low-grip transition, turns/lateral motion, accelerate-turn-brake, rough ground, steps, slopes and loaded/unloaded standing pushes. It reports the same raw metrics and mission outcomes as other suites.
+- **Visual:** two robust review cases: a 10 kg asymmetric low-grip speed/turn/brake sequence and a 10-degree uphill loaded standing push. These are intended for paired MP4 inspection, not score tuning.
+- **Dash:** 12 actual 100 m attempts at 2/3.5/4.5/5 m/s and 0/5/10 kg; an attempt times out after 100 simulated seconds if unfinished. The 3.44 m/s rolling number does not cap commands.
 - **Stress:** extension cases include a 2 m drop, steep slope, moving and off-center pushes, consecutive lateral impulses at speed, a spring-mass load and a 10 kg payload. The doubt-session clarification says the hardware push is stationary; moving, repeated and off-center pushes are additional stress. The end-term guidelines require at least 10 kg, so the 10 kg payload is a required load, not an extra.
 - **Smoke:** three three-second cases for exercising the framework, not certifying performance.
 

@@ -50,12 +50,12 @@ the batch. A case timeout can be set with `--case-timeout SECONDS`.
 The backtester runs repeatable MuJoCo policy rollouts using this repository's
 sim-to-sim driver. Each run records its inputs, policy-rate replay, physics
 analytics, events, summaries and optional terrain video. Commands below assume
-the current directory is the repository root. The release archive is
-`dist/xterra-dhav1w-backtester.zip`; it includes the simulator code, scenes,
-backtester, pinned runtime requirements and the `iterations/xterra_baseline_package`
-reference policy. Rebuild it with `python -m backtester.package_release`; the
-archive includes `BUILD-MANIFEST.json` with source-file hashes. Extract it and
-run commands from its root folder.
+the current directory is `testers/backtester/`; scene paths in suites are relative
+to it. The suite generators write scenes into the repository's
+`xterra_loco/mjlab/assets/dhav1w/xmls/` and never overwrite a file there (that
+folder also holds the organisers' scenes and the test scenes kept in the
+repository): run `bash scripts/restore_copies.sh` at the repository root first,
+and delete a scene to rebuild it.
 
 ## Supported setup
 
@@ -556,7 +556,7 @@ generate new terrain definitions.
 ## Scenario suite format
 
 Every scenario needs a unique `id` and a model path. Paths may be absolute or
-relative to the repository root. `duration_s` is the simulated duration for
+relative to `testers/backtester/` (e.g. `../../xterra_loco/mjlab/assets/dhav1w/xmls/scene_drop.xml`). `duration_s` is the simulated duration for
 that scenario. Supported fields include:
 
 ```json
@@ -731,8 +731,7 @@ backtester requirements.
 ## Current limits
 
 The runner targets DHAV-1W checkpoints accepted by the repository's sim-to-sim
-driver. Build the release archive with `python -m backtester.package_release`.
-It records policy-rate and physics-rate analytics, but does not provide a
+driver. It records policy-rate and physics-rate analytics, but does not provide a
 synchronized scrubbable replay UI or event-centred contact windows. The spring
 mass and dynamic xyz payload are simplified slide-joint models, not calibrated
 load hardware. The legacy `payload_motion` field is a quasi-static proxy.

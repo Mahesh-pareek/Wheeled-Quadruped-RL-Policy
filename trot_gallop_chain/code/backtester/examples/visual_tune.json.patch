@@ -1,0 +1,56 @@
+--- a/testers/backtester/backtester/examples/visual_tune.json
++++ b/trot_gallop_chain/code/backtester/examples/visual_tune.json
+@@ -6,7 +6,7 @@
+     {
+       "id": "tune_loaded_low_grip_speed_and_braking",
+       "category": "robustness",
+-      "model": "../../xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat_backtester.xml",
++      "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+       "cmd_vel": [
+         0,
+         0,
+@@ -18,7 +18,7 @@
+       "randomize": {
+         "payload_kg": [
+           0,
+-          10
++          5
+         ],
+         "payload_com_x": [
+           -0.07,
+@@ -57,7 +57,7 @@
+           ]
+         }
+       },
+-      "payload_kg": 10,
++      "payload_kg": 5,
+       "payload_com_y": 0.05,
+       "friction_scale": 0.45,
+       "command_timeline": [
+@@ -98,7 +98,7 @@
+     {
+       "id": "tune_loaded_uphill_standing_push",
+       "category": "stability",
+-      "model": "../../xterra_loco/mjlab/assets/dhav1w/xmls/scene_competition_slope_up_10.xml",
++      "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_competition_slope_up_10.xml",
+       "cmd_vel": [
+         0,
+         0,
+@@ -110,7 +110,7 @@
+       "randomize": {
+         "payload_kg": [
+           0,
+-          10
++          5
+         ],
+         "payload_com_x": [
+           -0.07,
+@@ -149,7 +149,7 @@
+           ]
+         }
+       },
+-      "payload_kg": 10,
++      "payload_kg": 5,
+       "payload_com_y": -0.05,
+       "friction_scale": 0.55,
+       "push_force_n": 250,

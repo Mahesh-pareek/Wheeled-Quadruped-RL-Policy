@@ -6,7 +6,7 @@
     {
       "id": "holdout_dash_2.0_0kg",
       "category": "dash",
-      "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+      "model": "../../xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat_backtester.xml",
       "cmd_vel": [
         2.0,
         0,
@@ -18,7 +18,7 @@
       "randomize": {
         "payload_kg": [
           0,
-          5
+          10
         ],
         "payload_com_x": [
           -0.07,
@@ -59,70 +59,12 @@
       },
       "target_distance_m": 100,
       "payload_kg": 0,
-      "friction_scale": 1.0
-    },
-    {
-      "id": "holdout_dash_2.0_2kg",
-      "category": "dash",
-      "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
-      "cmd_vel": [
-        2.0,
-        0,
-        0
-      ],
-      "duration_s": 100,
-      "sim_timestep": 0.005,
-      "terminate_on_safety": true,
-      "randomize": {
-        "payload_kg": [
-          0,
-          5
-        ],
-        "payload_com_x": [
-          -0.07,
-          0.07
-        ],
-        "payload_com_y": [
-          -0.07,
-          0.07
-        ],
-        "payload_com_z": [
-          0.1,
-          0.24
-        ],
-        "friction_scale": [
-          0.35,
-          1.25
-        ],
-        "actuator_scale": [
-          0.85,
-          1.0
-        ],
-        "sensor_std": {
-          "base_ang_vel": [
-            0,
-            0.02
-          ],
-          "joint_vel_rel": [
-            0,
-            0.08
-          ]
-        },
-        "sensor_bias": {
-          "joint_pos_rel": [
-            -0.005,
-            0.005
-          ]
-        }
-      },
-      "target_distance_m": 100,
-      "payload_kg": 2,
       "friction_scale": 1.0
     },
     {
       "id": "holdout_dash_2.0_5kg",
       "category": "dash",
-      "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+      "model": "../../xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat_backtester.xml",
       "cmd_vel": [
         2.0,
         0,
@@ -134,7 +76,7 @@
       "randomize": {
         "payload_kg": [
           0,
-          5
+          10
         ],
         "payload_com_x": [
           -0.07,
@@ -175,12 +117,70 @@
       },
       "target_distance_m": 100,
       "payload_kg": 5,
+      "friction_scale": 1.0
+    },
+    {
+      "id": "holdout_dash_2.0_10kg",
+      "category": "dash",
+      "model": "../../xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat_backtester.xml",
+      "cmd_vel": [
+        2.0,
+        0,
+        0
+      ],
+      "duration_s": 100,
+      "sim_timestep": 0.005,
+      "terminate_on_safety": true,
+      "randomize": {
+        "payload_kg": [
+          0,
+          10
+        ],
+        "payload_com_x": [
+          -0.07,
+          0.07
+        ],
+        "payload_com_y": [
+          -0.07,
+          0.07
+        ],
+        "payload_com_z": [
+          0.1,
+          0.24
+        ],
+        "friction_scale": [
+          0.35,
+          1.25
+        ],
+        "actuator_scale": [
+          0.85,
+          1.0
+        ],
+        "sensor_std": {
+          "base_ang_vel": [
+            0,
+            0.02
+          ],
+          "joint_vel_rel": [
+            0,
+            0.08
+          ]
+        },
+        "sensor_bias": {
+          "joint_pos_rel": [
+            -0.005,
+            0.005
+          ]
+        }
+      },
+      "target_distance_m": 100,
+      "payload_kg": 10,
       "friction_scale": 0.4
     },
     {
       "id": "holdout_dash_3.5_0kg",
       "category": "dash",
-      "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+      "model": "../../xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat_backtester.xml",
       "cmd_vel": [
         3.5,
         0,
@@ -192,7 +192,7 @@
       "randomize": {
         "payload_kg": [
           0,
-          5
+          10
         ],
         "payload_com_x": [
           -0.07,
@@ -233,70 +233,12 @@
       },
       "target_distance_m": 100,
       "payload_kg": 0,
-      "friction_scale": 1.0
-    },
-    {
-      "id": "holdout_dash_3.5_2kg",
-      "category": "dash",
-      "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
-      "cmd_vel": [
-        3.5,
-        0,
-        0
-      ],
-      "duration_s": 100,
-      "sim_timestep": 0.005,
-      "terminate_on_safety": true,
-      "randomize": {
-        "payload_kg": [
-          0,
-          5
-        ],
-        "payload_com_x": [
-          -0.07,
-          0.07
-        ],
-        "payload_com_y": [
-          -0.07,
-          0.07
-        ],
-        "payload_com_z": [
-          0.1,
-          0.24
-        ],
-        "friction_scale": [
-          0.35,
-          1.25
-        ],
-        "actuator_scale": [
-          0.85,
-          1.0
-        ],
-        "sensor_std": {
-          "base_ang_vel": [
-            0,
-            0.02
-          ],
-          "joint_vel_rel": [
-            0,
-            0.08
-          ]
-        },
-        "sensor_bias": {
-          "joint_pos_rel": [
-            -0.005,
-            0.005
-          ]
-        }
-      },
-      "target_distance_m": 100,
-      "payload_kg": 2,
       "friction_scale": 1.0
     },
     {
       "id": "holdout_dash_3.5_5kg",
       "category": "dash",
-      "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+      "model": "../../xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat_backtester.xml",
       "cmd_vel": [
         3.5,
         0,
@@ -308,7 +250,7 @@
       "randomize": {
         "payload_kg": [
           0,
-          5
+          10
         ],
         "payload_com_x": [
           -0.07,
@@ -349,12 +291,70 @@
       },
       "target_distance_m": 100,
       "payload_kg": 5,
+      "friction_scale": 1.0
+    },
+    {
+      "id": "holdout_dash_3.5_10kg",
+      "category": "dash",
+      "model": "../../xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat_backtester.xml",
+      "cmd_vel": [
+        3.5,
+        0,
+        0
+      ],
+      "duration_s": 100,
+      "sim_timestep": 0.005,
+      "terminate_on_safety": true,
+      "randomize": {
+        "payload_kg": [
+          0,
+          10
+        ],
+        "payload_com_x": [
+          -0.07,
+          0.07
+        ],
+        "payload_com_y": [
+          -0.07,
+          0.07
+        ],
+        "payload_com_z": [
+          0.1,
+          0.24
+        ],
+        "friction_scale": [
+          0.35,
+          1.25
+        ],
+        "actuator_scale": [
+          0.85,
+          1.0
+        ],
+        "sensor_std": {
+          "base_ang_vel": [
+            0,
+            0.02
+          ],
+          "joint_vel_rel": [
+            0,
+            0.08
+          ]
+        },
+        "sensor_bias": {
+          "joint_pos_rel": [
+            -0.005,
+            0.005
+          ]
+        }
+      },
+      "target_distance_m": 100,
+      "payload_kg": 10,
       "friction_scale": 0.4
     },
     {
       "id": "holdout_dash_4.5_0kg",
       "category": "dash",
-      "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+      "model": "../../xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat_backtester.xml",
       "cmd_vel": [
         4.5,
         0,
@@ -366,7 +366,7 @@
       "randomize": {
         "payload_kg": [
           0,
-          5
+          10
         ],
         "payload_com_x": [
           -0.07,
@@ -407,70 +407,12 @@
       },
       "target_distance_m": 100,
       "payload_kg": 0,
-      "friction_scale": 1.0
-    },
-    {
-      "id": "holdout_dash_4.5_2kg",
-      "category": "dash",
-      "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
-      "cmd_vel": [
-        4.5,
-        0,
-        0
-      ],
-      "duration_s": 100,
-      "sim_timestep": 0.005,
-      "terminate_on_safety": true,
-      "randomize": {
-        "payload_kg": [
-          0,
-          5
-        ],
-        "payload_com_x": [
-          -0.07,
-          0.07
-        ],
-        "payload_com_y": [
-          -0.07,
-          0.07
-        ],
-        "payload_com_z": [
-          0.1,
-          0.24
-        ],
-        "friction_scale": [
-          0.35,
-          1.25
-        ],
-        "actuator_scale": [
-          0.85,
-          1.0
-        ],
-        "sensor_std": {
-          "base_ang_vel": [
-            0,
-            0.02
-          ],
-          "joint_vel_rel": [
-            0,
-            0.08
-          ]
-        },
-        "sensor_bias": {
-          "joint_pos_rel": [
-            -0.005,
-            0.005
-          ]
-        }
-      },
-      "target_distance_m": 100,
-      "payload_kg": 2,
       "friction_scale": 1.0
     },
     {
       "id": "holdout_dash_4.5_5kg",
       "category": "dash",
-      "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+      "model": "../../xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat_backtester.xml",
       "cmd_vel": [
         4.5,
         0,
@@ -482,7 +424,7 @@
       "randomize": {
         "payload_kg": [
           0,
-          5
+          10
         ],
         "payload_com_x": [
           -0.07,
@@ -523,12 +465,70 @@
       },
       "target_distance_m": 100,
       "payload_kg": 5,
+      "friction_scale": 1.0
+    },
+    {
+      "id": "holdout_dash_4.5_10kg",
+      "category": "dash",
+      "model": "../../xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat_backtester.xml",
+      "cmd_vel": [
+        4.5,
+        0,
+        0
+      ],
+      "duration_s": 100,
+      "sim_timestep": 0.005,
+      "terminate_on_safety": true,
+      "randomize": {
+        "payload_kg": [
+          0,
+          10
+        ],
+        "payload_com_x": [
+          -0.07,
+          0.07
+        ],
+        "payload_com_y": [
+          -0.07,
+          0.07
+        ],
+        "payload_com_z": [
+          0.1,
+          0.24
+        ],
+        "friction_scale": [
+          0.35,
+          1.25
+        ],
+        "actuator_scale": [
+          0.85,
+          1.0
+        ],
+        "sensor_std": {
+          "base_ang_vel": [
+            0,
+            0.02
+          ],
+          "joint_vel_rel": [
+            0,
+            0.08
+          ]
+        },
+        "sensor_bias": {
+          "joint_pos_rel": [
+            -0.005,
+            0.005
+          ]
+        }
+      },
+      "target_distance_m": 100,
+      "payload_kg": 10,
       "friction_scale": 0.4
     },
     {
       "id": "holdout_dash_5.0_0kg",
       "category": "dash",
-      "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+      "model": "../../xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat_backtester.xml",
       "cmd_vel": [
         5.0,
         0,
@@ -540,7 +540,7 @@
       "randomize": {
         "payload_kg": [
           0,
-          5
+          10
         ],
         "payload_com_x": [
           -0.07,
@@ -584,67 +584,9 @@
       "friction_scale": 1.0
     },
     {
-      "id": "holdout_dash_5.0_2kg",
-      "category": "dash",
-      "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
-      "cmd_vel": [
-        5.0,
-        0,
-        0
-      ],
-      "duration_s": 100,
-      "sim_timestep": 0.005,
-      "terminate_on_safety": true,
-      "randomize": {
-        "payload_kg": [
-          0,
-          5
-        ],
-        "payload_com_x": [
-          -0.07,
-          0.07
-        ],
-        "payload_com_y": [
-          -0.07,
-          0.07
-        ],
-        "payload_com_z": [
-          0.1,
-          0.24
-        ],
-        "friction_scale": [
-          0.35,
-          1.25
-        ],
-        "actuator_scale": [
-          0.85,
-          1.0
-        ],
-        "sensor_std": {
-          "base_ang_vel": [
-            0,
-            0.02
-          ],
-          "joint_vel_rel": [
-            0,
-            0.08
-          ]
-        },
-        "sensor_bias": {
-          "joint_pos_rel": [
-            -0.005,
-            0.005
-          ]
-        }
-      },
-      "target_distance_m": 100,
-      "payload_kg": 2,
-      "friction_scale": 1.0
-    },
-    {
       "id": "holdout_dash_5.0_5kg",
       "category": "dash",
-      "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+      "model": "../../xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat_backtester.xml",
       "cmd_vel": [
         5.0,
         0,
@@ -656,7 +598,7 @@
       "randomize": {
         "payload_kg": [
           0,
-          5
+          10
         ],
         "payload_com_x": [
           -0.07,
@@ -697,6 +639,64 @@
       },
       "target_distance_m": 100,
       "payload_kg": 5,
+      "friction_scale": 1.0
+    },
+    {
+      "id": "holdout_dash_5.0_10kg",
+      "category": "dash",
+      "model": "../../xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat_backtester.xml",
+      "cmd_vel": [
+        5.0,
+        0,
+        0
+      ],
+      "duration_s": 100,
+      "sim_timestep": 0.005,
+      "terminate_on_safety": true,
+      "randomize": {
+        "payload_kg": [
+          0,
+          10
+        ],
+        "payload_com_x": [
+          -0.07,
+          0.07
+        ],
+        "payload_com_y": [
+          -0.07,
+          0.07
+        ],
+        "payload_com_z": [
+          0.1,
+          0.24
+        ],
+        "friction_scale": [
+          0.35,
+          1.25
+        ],
+        "actuator_scale": [
+          0.85,
+          1.0
+        ],
+        "sensor_std": {
+          "base_ang_vel": [
+            0,
+            0.02
+          ],
+          "joint_vel_rel": [
+            0,
+            0.08
+          ]
+        },
+        "sensor_bias": {
+          "joint_pos_rel": [
+            -0.005,
+            0.005
+          ]
+        }
+      },
+      "target_distance_m": 100,
+      "payload_kg": 10,
       "friction_scale": 0.4
     }
   ],

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import os
 import json
 import sys
 from pathlib import Path
@@ -105,7 +106,7 @@ def build_suite() -> dict:
     for _, scene_token, _ in _SCENARIOS:
         if scene_token not in scene_paths:
             path = resolve_scene(scene_token, robot="dhav1w").resolve()
-            scene_paths[scene_token] = path.relative_to(ROOT).as_posix()
+            scene_paths[scene_token] = Path(os.path.relpath(path, ROOT)).as_posix()
 
     scenarios = []
     for scenario_id, scene_token, values in _SCENARIOS:

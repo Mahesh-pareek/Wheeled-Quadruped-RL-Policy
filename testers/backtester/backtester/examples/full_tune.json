@@ -6,7 +6,7 @@
     {
       "id": "tune_forward_reference",
       "category": "speed",
-      "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+      "model": "../../xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat_backtester.xml",
       "cmd_vel": [
         1.0,
         0,
@@ -18,7 +18,7 @@
       "randomize": {
         "payload_kg": [
           0,
-          5
+          10
         ],
         "payload_com_x": [
           -0.07,
@@ -61,7 +61,7 @@
     {
       "id": "tune_rolling_frontier",
       "category": "speed",
-      "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+      "model": "../../xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat_backtester.xml",
       "cmd_vel": [
         3.5,
         0,
@@ -73,7 +73,7 @@
       "randomize": {
         "payload_kg": [
           0,
-          5
+          10
         ],
         "payload_com_x": [
           -0.07,
@@ -116,7 +116,7 @@
     {
       "id": "tune_loaded_low_grip",
       "category": "robustness",
-      "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+      "model": "../../xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat_backtester.xml",
       "cmd_vel": [
         1.0,
         0,
@@ -128,7 +128,7 @@
       "randomize": {
         "payload_kg": [
           0,
-          5
+          10
         ],
         "payload_com_x": [
           -0.07,
@@ -167,14 +167,14 @@
           ]
         }
       },
-      "payload_kg": 5,
+      "payload_kg": 10,
       "payload_com_y": 0.04,
       "friction_scale": 0.5
     },
     {
       "id": "tune_turn_left",
       "category": "control",
-      "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+      "model": "../../xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat_backtester.xml",
       "cmd_vel": [
         1.0,
         0,
@@ -186,7 +186,7 @@
       "randomize": {
         "payload_kg": [
           0,
-          5
+          10
         ],
         "payload_com_x": [
           -0.07,
@@ -229,7 +229,7 @@
     {
       "id": "tune_turn_right",
       "category": "control",
-      "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+      "model": "../../xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat_backtester.xml",
       "cmd_vel": [
         1.0,
         0,
@@ -241,7 +241,7 @@
       "randomize": {
         "payload_kg": [
           0,
-          5
+          10
         ],
         "payload_com_x": [
           -0.07,
@@ -284,7 +284,7 @@
     {
       "id": "tune_start_brake",
       "category": "control",
-      "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+      "model": "../../xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat_backtester.xml",
       "cmd_vel": [
         0,
         0,
@@ -296,7 +296,7 @@
       "randomize": {
         "payload_kg": [
           0,
-          5
+          10
         ],
         "payload_com_x": [
           -0.07,
@@ -365,7 +365,7 @@
     {
       "id": "tune_standing_push",
       "category": "stability",
-      "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+      "model": "../../xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat_backtester.xml",
       "cmd_vel": [
         0,
         0,
@@ -377,7 +377,7 @@
       "randomize": {
         "payload_kg": [
           0,
-          5
+          10
         ],
         "payload_com_x": [
           -0.07,
@@ -428,7 +428,7 @@
     {
       "id": "tune_rough",
       "category": "terrain",
-      "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_competition_rough_tune.xml",
+      "model": "../../xterra_loco/mjlab/assets/dhav1w/xmls/scene_competition_rough_tune.xml",
       "cmd_vel": [
         1.0,
         0,
@@ -440,7 +440,7 @@
       "randomize": {
         "payload_kg": [
           0,
-          5
+          10
         ],
         "payload_com_x": [
           -0.07,
@@ -489,7 +489,7 @@
     {
       "id": "tune_step",
       "category": "terrain",
-      "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_stairs_h10.xml",
+      "model": "../../xterra_loco/mjlab/assets/dhav1w/xmls/scene_stairs_h10.xml",
       "cmd_vel": [
         0.6,
         0,
@@ -501,7 +501,7 @@
       "randomize": {
         "payload_kg": [
           0,
-          5
+          10
         ],
         "payload_com_x": [
           -0.07,
@@ -550,7 +550,7 @@
     {
       "id": "tune_10cm_steps_at_speed",
       "category": "terrain",
-      "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_stairs_h10.xml",
+      "model": "../../xterra_loco/mjlab/assets/dhav1w/xmls/scene_stairs_h10.xml",
       "cmd_vel": [
         2.0,
         0,
@@ -562,7 +562,7 @@
       "randomize": {
         "payload_kg": [
           0,
-          5
+          10
         ],
         "payload_com_x": [
           -0.07,
@@ -612,7 +612,7 @@
     {
       "id": "tune_speed_2.0",
       "category": "speed",
-      "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+      "model": "../../xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat_backtester.xml",
       "cmd_vel": [
         2.0,
         0,
@@ -624,7 +624,7 @@
       "randomize": {
         "payload_kg": [
           0,
-          5
+          10
         ],
         "payload_com_x": [
           -0.07,
@@ -667,7 +667,7 @@
     {
       "id": "tune_speed_4.5",
       "category": "speed",
-      "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+      "model": "../../xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat_backtester.xml",
       "cmd_vel": [
         4.5,
         0,
@@ -679,7 +679,7 @@
       "randomize": {
         "payload_kg": [
           0,
-          5
+          10
         ],
         "payload_com_x": [
           -0.07,
@@ -722,7 +722,7 @@
     {
       "id": "tune_speed_5.0",
       "category": "speed",
-      "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+      "model": "../../xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat_backtester.xml",
       "cmd_vel": [
         5.0,
         0,
@@ -734,7 +734,7 @@
       "randomize": {
         "payload_kg": [
           0,
-          5
+          10
         ],
         "payload_com_x": [
           -0.07,
@@ -777,7 +777,7 @@
     {
       "id": "tune_slope_-10",
       "category": "terrain",
-      "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_competition_slope_down_10.xml",
+      "model": "../../xterra_loco/mjlab/assets/dhav1w/xmls/scene_competition_slope_down_10.xml",
       "cmd_vel": [
         1,
         0,
@@ -789,7 +789,7 @@
       "randomize": {
         "payload_kg": [
           0,
-          5
+          10
         ],
         "payload_com_x": [
           -0.07,
@@ -832,7 +832,7 @@
     {
       "id": "tune_slope_10",
       "category": "terrain",
-      "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_competition_slope_up_10.xml",
+      "model": "../../xterra_loco/mjlab/assets/dhav1w/xmls/scene_competition_slope_up_10.xml",
       "cmd_vel": [
         1,
         0,
@@ -844,7 +844,7 @@
       "randomize": {
         "payload_kg": [
           0,
-          5
+          10
         ],
         "payload_com_x": [
           -0.07,
@@ -887,7 +887,7 @@
     {
       "id": "tune_wet_marble_low_grip",
       "category": "terrain",
-      "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_surface_wet_marble_s19.xml",
+      "model": "../../xterra_loco/mjlab/assets/dhav1w/xmls/scene_surface_wet_marble_s19.xml",
       "cmd_vel": [
         1.2,
         0,
@@ -899,7 +899,7 @@
       "randomize": {
         "payload_kg": [
           0,
-          5
+          10
         ],
         "payload_com_x": [
           -0.07,
@@ -938,12 +938,12 @@
           ]
         }
       },
-      "notes": "Smooth low-friction indoor-floor proxy for the rain relocation scenario; coefficient is not measured."
+      "notes": "Low-grip surface point; the guidelines say friction cannot be assumed. The coefficient is not measured."
     },
     {
       "id": "tune_lateral_-1",
       "category": "control",
-      "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+      "model": "../../xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat_backtester.xml",
       "cmd_vel": [
         0,
         -0.5,
@@ -955,7 +955,7 @@
       "randomize": {
         "payload_kg": [
           0,
-          5
+          10
         ],
         "payload_com_x": [
           -0.07,
@@ -998,7 +998,7 @@
     {
       "id": "tune_yaw_-1",
       "category": "control",
-      "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+      "model": "../../xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat_backtester.xml",
       "cmd_vel": [
         0,
         0,
@@ -1010,7 +1010,7 @@
       "randomize": {
         "payload_kg": [
           0,
-          5
+          10
         ],
         "payload_com_x": [
           -0.07,
@@ -1053,7 +1053,7 @@
     {
       "id": "tune_lateral_1",
       "category": "control",
-      "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+      "model": "../../xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat_backtester.xml",
       "cmd_vel": [
         0,
         0.5,
@@ -1065,7 +1065,7 @@
       "randomize": {
         "payload_kg": [
           0,
-          5
+          10
         ],
         "payload_com_x": [
           -0.07,
@@ -1108,7 +1108,7 @@
     {
       "id": "tune_yaw_1",
       "category": "control",
-      "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+      "model": "../../xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat_backtester.xml",
       "cmd_vel": [
         0,
         0,
@@ -1120,7 +1120,7 @@
       "randomize": {
         "payload_kg": [
           0,
-          5
+          10
         ],
         "payload_com_x": [
           -0.07,
@@ -1163,7 +1163,7 @@
     {
       "id": "tune_reverse",
       "category": "control",
-      "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+      "model": "../../xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat_backtester.xml",
       "cmd_vel": [
         -0.5,
         0,
@@ -1175,7 +1175,7 @@
       "randomize": {
         "payload_kg": [
           0,
-          5
+          10
         ],
         "payload_com_x": [
           -0.07,
@@ -1218,7 +1218,7 @@
     {
       "id": "tune_friction_transition",
       "category": "robustness",
-      "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+      "model": "../../xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat_backtester.xml",
       "cmd_vel": [
         2,
         0,
@@ -1230,7 +1230,7 @@
       "randomize": {
         "payload_kg": [
           0,
-          5
+          10
         ],
         "payload_com_x": [
           -0.07,
@@ -1279,7 +1279,7 @@
     {
       "id": "tune_moving_com_proxy",
       "category": "proxy",
-      "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+      "model": "../../xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat_backtester.xml",
       "cmd_vel": [
         1,
         0,
@@ -1291,7 +1291,7 @@
       "randomize": {
         "payload_kg": [
           0,
-          5
+          10
         ],
         "payload_com_x": [
           -0.07,
@@ -1330,7 +1330,7 @@
           ]
         }
       },
-      "payload_kg": 5,
+      "payload_kg": 10,
       "payload_com_x": 0.03,
       "payload_com_y": -0.02,
       "payload_com_z": 0.12,
@@ -1362,7 +1362,7 @@
     {
       "id": "tune_concave_potholes",
       "category": "terrain",
-      "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_concave_potholes_h14.xml",
+      "model": "../../xterra_loco/mjlab/assets/dhav1w/xmls/scene_concave_potholes_h14.xml",
       "cmd_vel": [
         0.8,
         0,
@@ -1374,7 +1374,7 @@
       "randomize": {
         "payload_kg": [
           0,
-          5
+          10
         ],
         "payload_com_x": [
           -0.07,
@@ -1423,7 +1423,7 @@
     {
       "id": "tune_high_speed_consecutive_lateral_impulses",
       "category": "stress",
-      "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+      "model": "../../xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat_backtester.xml",
       "cmd_vel": [
         3.5,
         0,
@@ -1435,7 +1435,7 @@
       "randomize": {
         "payload_kg": [
           0,
-          5
+          10
         ],
         "payload_com_x": [
           -0.07,
@@ -1503,7 +1503,7 @@
     {
       "id": "tune_off_center_lateral_impulse_at_speed",
       "category": "stress",
-      "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+      "model": "../../xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat_backtester.xml",
       "cmd_vel": [
         2.5,
         0,
@@ -1515,7 +1515,7 @@
       "randomize": {
         "payload_kg": [
           0,
-          5
+          10
         ],
         "payload_com_x": [
           -0.07,
@@ -1577,7 +1577,7 @@
     {
       "id": "tune_spring_mass_balance",
       "category": "robustness",
-      "model": "xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+      "model": "../../xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat_backtester.xml",
       "cmd_vel": [
         1.5,
         0,
@@ -1589,7 +1589,7 @@
       "randomize": {
         "payload_kg": [
           0,
-          5
+          10
         ],
         "payload_com_x": [
           -0.07,
