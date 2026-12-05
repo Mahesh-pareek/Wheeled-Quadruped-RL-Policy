@@ -3,7 +3,7 @@
 How the gallop was trained: 19 stages, each warm-started from a checkpoint of the one before.
 
 ## What it produces
-- **Stage 18, the gallop**, stored as `submission/final_weights.pt`. `wheel_limit_chain/` retrains it under the wheel-speed
+- **Stage 18, the gallop** (`stages/18_low_action_std_exported_gallop/model_200.pt`; `submission/final_weights.pt` in versions 5-9). `wheel_limit_chain/` retrains it under the wheel-speed
   cap into `final_policy/nets/gallop_3_to_6p5_ms.pt`, the gallop band (3.05-6.5 m/s) of the earlier trees. In `final.pt` it now
   fills only the Stride branch's nominal slot (reverse, pose, below its terrain band).
 - **Stage 19, the gallop-band recovery**, a branch from stage 18. `wheel_limit_chain/` retrains it into
@@ -40,7 +40,7 @@ How the gallop was trained: 19 stages, each warm-started from a checkpoint of th
 | 15_speed_terms | 14 | progress / forward-tracking weights up, forward cap 7.5 | 601 | `model_600.pt` |
 | 16_mahony_tilt | 15 | projected gravity from a Mahony filter (kp 0.5) with gyro bias | 601 | `model_600.pt` |
 | 17_tracking_knee_floor_exported_gallop | 16 | two-sided tracking to 9 m/s, heading-drift penalty, knee floor | 601 | `model_600.pt` |
-| 18_low_action_std_exported_gallop | 17 | action std capped at 0.28, fixed learning rate 1e-7 | 201 | `model_200.pt` (= `submission/final_weights.pt`) |
+| 18_low_action_std_exported_gallop | 17 | action std capped at 0.28, fixed learning rate 1e-7 | 201 | `model_200.pt` (`submission/final_weights.pt` in versions 5-9) |
 | 19_gallop_band_recovery_exported_gallop_lo | 18 | disturbed starts at 4-7 m/s, 150-300 N shoves | 601 | `model_600.pt` |
 
 Each stage folder holds its checkpoint, `STAGE.md` (parent, run folder, sha256s and the exact settings it printed),
