@@ -1,0 +1,20 @@
+--- a/gallop_chain/stages/06_sprint_tilt_calf_limits/params/agent.yaml
++++ b/gallop_chain/stages/09_calf_limits_and_anchor_removed/params/agent.yaml
+@@ -1,14 +1,14 @@
+ seed: 42
+ num_steps_per_env: 24
+-max_iterations: 1501
++max_iterations: 2401
+ obs_groups:
+   actor: !!python/tuple
+   - actor
+   critic: !!python/tuple
+   - critic
+ save_interval: 100
+-experiment_name: mjlab/dhav1w/it16_sprint
+-run_name: gallopchain_it16_c
++experiment_name: mjlab/dhav1w/it17_fastcap
++run_name: skspeed_it17_a
+ logger: tensorboard
+ wandb_project: mjlab
+ wandb_tags: !!python/tuple []

@@ -1,0 +1,1 @@
+Stored as small patches against ../../03_wheels_heading_sprint_chain/params/, ../../../../policy/training/slow_shove_02_final/params/ (they differ only in a few lines, e.g. run length); `bash scripts/restore_copies.sh outer_policy_training/slow_net/04_spike_thigh_clearance/params/` puts them back here and checks each sha256.

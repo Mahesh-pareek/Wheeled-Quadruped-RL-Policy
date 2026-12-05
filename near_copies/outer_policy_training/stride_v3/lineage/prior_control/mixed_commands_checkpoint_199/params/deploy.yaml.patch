@@ -1,0 +1,11 @@
+--- a/outer_policy_training/stride_v3/lineage/prior_control/control_checkpoint_399/params/deploy.yaml
++++ b/outer_policy_training/stride_v3/lineage/prior_control/mixed_commands_checkpoint_199/params/deploy.yaml
+@@ -330,7 +330,7 @@
+   - 0.12
+ twist_command:
+   lin_vel_x:
+-  - -1.0
++  - -0.5
+   - 7.0
+   lin_vel_y:
+   - -0.5

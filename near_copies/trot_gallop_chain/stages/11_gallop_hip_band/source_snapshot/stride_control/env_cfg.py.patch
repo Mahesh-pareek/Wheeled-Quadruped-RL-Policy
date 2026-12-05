@@ -1,0 +1,14 @@
+--- a/trot_gallop_chain/code/iterations/stride_control/env_cfg.py
++++ b/trot_gallop_chain/stages/11_gallop_hip_band/source_snapshot/stride_control/env_cfg.py
+@@ -327,6 +327,11 @@
+             if name in rw:
+                 rw[name].params["asset_cfg"] = SceneEntityCfg("robot", joint_names=(".*_hip_joint", ".*_thigh_joint"))
+         print("[stride] STRIDE_FREE_CALF=1: calf out of joint_torques, joint_position_limits, joint_speed_margin", flush=True)
++    if os.environ.get("STRIDE_FREE_THIGH", "0") == "1":         # 5 Dec user: "try removing constraints from thigh motors"
++        for name in ("joint_torques", "joint_position_limits"):     # thigh out of the torque-L2 and joint-range penalties
++            if name in rw:                                          # (joint_speed_margin and torque_over_90 drop it in
++                rw[name].params["asset_cfg"] = SceneEntityCfg("robot", joint_names=(".*_hip_joint", ".*_calf_joint"))   # rewards.py / bench_motor.py)
++        print("[stride] STRIDE_FREE_THIGH=1: thigh out of joint_torques, joint_position_limits, joint_speed_margin, torque_over_90", flush=True)
+     step_w = float(os.environ.get("STRIDE_STEP_W", "0"))   # 5 Dec: pay for steps (air time > STRIDE_STEP_AIR s) above STRIDE_STEP_VMIN m/s
+     if step_w and not play:                                # command, so the free-wheel trot steps instead of locking into rolling
+         from xterra_loco.mjlab.tasks.velocity.mdp import go2_parity_rewards as gpr

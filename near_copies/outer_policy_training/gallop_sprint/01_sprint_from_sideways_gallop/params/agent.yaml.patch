@@ -1,0 +1,25 @@
+--- a/outer_policy_training/gallop_robust/01_robust_from_sideways_gallop_exported_stride_robust/params/agent.yaml
++++ b/outer_policy_training/gallop_sprint/01_sprint_from_sideways_gallop/params/agent.yaml
+@@ -8,7 +8,7 @@
+   - critic
+ save_interval: 25
+ experiment_name: mjlab/stride_control
+-run_name: RB_gal_warm
++run_name: AT_sprint_skp16_s1_warm
+ logger: tensorboard
+ wandb_project: mjlab
+ wandb_tags: !!python/tuple []
+@@ -53,11 +53,11 @@
+ algorithm:
+   num_learning_epochs: 3
+   num_mini_batches: 4
+-  learning_rate: 0.0001
++  learning_rate: 8.0e-05
+   schedule: fixed
+   gamma: 0.99
+   lam: 0.95
+-  entropy_coef: 0.0
++  entropy_coef: 0.0005
+   desired_kl: 0.005
+   max_grad_norm: 1.0
+   value_loss_coef: 1.0

@@ -1,0 +1,18 @@
+--- a/trot_gallop_chain/code/iterations/wheel_cap.py
++++ b/wheel_limit_chain/code/gallop_training/iterations/wheel_cap.py
+@@ -1,5 +1,4 @@
+-"""(Copied 4 Dec from pc-e's capped Stride tree of 3 Dec, unchanged.)
+-Wheel-speed cap for the stage-20 fine-tune (3 Dec). Off unless XTWC_TARGET or XTWC_MOTOR_MAX is set.
++"""Wheel-speed cap for the stage-20 fine-tune (3 Dec). Off unless XTWC_TARGET or XTWC_MOTOR_MAX is set.
+ 
+   XTWC_MOTOR_MAX  the speed a free-spinning wheel reaches [rad/s] (e.g. 34). Changes the wheel MOTOR MODEL: the DC
+                   curve's zero-torque speed (velocity_limit) is solved so that
+@@ -11,7 +10,7 @@
+   XTWC_MAX        the limit itself [rad/s]                                                                 34
+   XTWC_START      where the shoulder starts [rad/s]                                                        32
+   XTWC_W2         weight (negative) of wheel_over_limit: ((|w| - XTWC_MAX) / 2)^2 above the limit, summed over wheels   e.g. -10
+-  XTWC_SURFACES   'failed': wheel surfaces drawn from the terrains speed-bands version 6 and round 1 failed on (marble mu 0.2-0.3, wet patches
++  XTWC_SURFACES   'failed': wheel surfaces drawn from the terrains version 6 and round 1 failed on (marble mu 0.2-0.3, wet patches
+                   alternating 0.65 / 0.38 every ~1 s, soft grass with rolling resistance, plain floor)
+ 
+ The clip bounds what is commanded; the motor model bounds what the motor can drive. The measured speed can still

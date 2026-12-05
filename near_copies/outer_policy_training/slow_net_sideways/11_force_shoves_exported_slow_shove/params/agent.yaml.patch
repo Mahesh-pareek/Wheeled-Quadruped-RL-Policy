@@ -1,0 +1,19 @@
+--- a/outer_policy_training/slow_net/03_wheels_heading_sprint_chain/params/agent.yaml
++++ b/outer_policy_training/slow_net_sideways/11_force_shoves_exported_slow_shove/params/agent.yaml
+@@ -1,6 +1,6 @@
+ seed: 42
+ num_steps_per_env: 24
+-max_iterations: 1601
++max_iterations: 601
+ obs_groups:
+   actor: !!python/tuple
+   - actor
+@@ -8,7 +8,7 @@
+   - critic
+ save_interval: 100
+ experiment_name: mjlab/dhav1w/it20_cheetah
+-run_name: v6w5chain_r3_it21_b
++run_name: ssA_v1_spike_push
+ logger: tensorboard
+ wandb_project: mjlab
+ wandb_tags: !!python/tuple []

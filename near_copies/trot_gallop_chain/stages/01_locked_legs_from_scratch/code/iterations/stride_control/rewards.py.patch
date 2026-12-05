@@ -1,0 +1,19 @@
+--- a/outer_policy_training/stride_v3/iterations/stride_control/rewards.py
++++ b/trot_gallop_chain/stages/01_locked_legs_from_scratch/code/iterations/stride_control/rewards.py
+@@ -1,3 +1,4 @@
++import os
+ import math
+ 
+ import torch
+@@ -42,7 +43,10 @@
+ def joint_speed_margin(env):
+     from xterra_loco.mjlab.assets.dhav1w.dhav1w_constants import HIP_NO_LOAD_SPEED, KNEE_NO_LOAD_SPEED
+     velocity = env.scene["robot"].data.joint_vel.reshape(-1, 4, 4)[:, :, :3]
+-    limits = torch.tensor([HIP_NO_LOAD_SPEED, HIP_NO_LOAD_SPEED, KNEE_NO_LOAD_SPEED], device=velocity.device)
++    if os.environ.get("STRIDE_BENCH_MOTOR") == "1":     # measured curve: zero torque at 24.3 / 12.15 rad/s
++        limits = torch.tensor([24.3, 24.3, 12.15], device=velocity.device)
++    else:
++        limits = torch.tensor([HIP_NO_LOAD_SPEED, HIP_NO_LOAD_SPEED, KNEE_NO_LOAD_SPEED], device=velocity.device)
+     return (velocity.abs() / limits - 0.9).clamp(min=0.0, max=3.0).square().sum(dim=(1, 2))
+ 
+ 

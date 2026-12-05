@@ -69,6 +69,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 _REPO_ROOT = Path(__file__).resolve().parents[1]
 if str(_REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(_REPO_ROOT))
+# helper modules identical to the repository's own scripts/ (_chase_cam, _contacts, _pose_frame, _replay_recorder,
+# _rewards) are stored there once; this folder's own modules still come first
+sys.path.append(str(_REPO_ROOT.parent / "scripts"))
 from _actuator import ActuatorModel, MotorResponseNoise, add_actuator_args  # noqa: E402
 from _analytics import Analytics, add_analytics_args  # noqa: E402
 from _analytics import default_dir as default_analysis_dir  # noqa: E402

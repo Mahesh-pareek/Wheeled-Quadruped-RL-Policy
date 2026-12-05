@@ -28,7 +28,7 @@ import torch
 
 E = os.environ.get
 NET = E("XTHO_NET", "")
-NETS = E("XTHO_NETS", "/workspace/xterra/handover_nets")
+NETS = E("XTHO_NETS", "handover_nets")   # folder of the neighbour exports, relative to the working directory
 P = float(E("XTHO_P", "0.4"))
 LEAD = tuple(float(x) for x in E("XTHO_LEAD", "1.0:3.5").split(":"))
 FADE = tuple(float(x) for x in E("XTHO_FADE", "0.1:0.6").split(":"))

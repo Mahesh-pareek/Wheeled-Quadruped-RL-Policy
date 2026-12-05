@@ -1,0 +1,12 @@
+--- a/trot_gallop_chain/code/iterations/stride_control/env_cfg.py
++++ b/trot_gallop_chain/stages/07_payload_more_often/source_snapshot/stride_control/env_cfg.py
+@@ -336,9 +336,6 @@
+             "command_threshold": float(os.environ.get("STRIDE_STEP_VMIN", "2.8"))})
+         print(f"[stride] step reward {step_w} for air time > {rw['feet_air_time'].params['threshold']} s above "
+               f"{rw['feet_air_time'].params['command_threshold']} m/s command", flush=True)
+-    if not play:                                           # 5 Dec: trot -> bound -> gallop schedule (STRIDE_GAIT_W, off unset)
+-        from .gait_sched import apply as gait_apply
+-        gait_apply(cfg.rewards, RewardTermCfg)
+     w_trq90 = float(os.environ.get("STRIDE_W_TRQ90", "0"))
+     if w_trq90 and not play:                               # torque above 90 % of the measured curve
+         from .bench_motor import torque_over_90

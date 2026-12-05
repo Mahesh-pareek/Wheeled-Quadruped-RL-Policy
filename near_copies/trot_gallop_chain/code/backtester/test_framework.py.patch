@@ -1,0 +1,118 @@
+--- a/realism_backtest/backtester/test_framework.py
++++ b/trot_gallop_chain/code/backtester/test_framework.py
+@@ -327,115 +327,6 @@
+             self.assertTrue(np.any(np.abs(data.qpos[addresses] - before) > 1e-3))
+             self.assertAlmostEqual(float(model.body_mass.sum()), 10.8, places=5)
+ 
+-    def observe_knee(self, speed, q, hw_strict):
+-        model = mujoco.MjModel.from_xml_string('<mujoco><compiler angle="radian"/><worldbody><body name="base"><freejoint/><geom type="sphere" size="0.1" mass="1" contype="0" conaffinity="0"/><body><joint name="FL_calf_joint" type="hinge" limited="true" range="-2.8 -0.86"/><geom type="sphere" size="0.1" mass="1" contype="0" conaffinity="0"/></body></body></worldbody></mujoco>')
+-        data = mujoco.MjData(model)
+-        mujoco.mj_forward(model, data)
+-        with tempfile.TemporaryDirectory() as tmp:
+-            monitor = MissionMonitor(model, data, 1, 0, [6], [7], {}, tmp,
+-                                     hw_limits={"strict": hw_strict, "no_load_speed_radps": [9.52]})
+-            data.time = 0.01
+-            data.qpos[7] = q
+-            data.qvel[6] = speed
+-            monitor.observe(data, np.array([0, 0, 0]))
+-            return monitor.write()
+-
+-    def test_knee_over_no_load_speed_is_measured_but_passes_by_default(self):
+-        result = self.observe_knee(11.9, -1.4, hw_strict=False)
+-        self.assertTrue(result["safety_pass"])
+-        self.assertAlmostEqual(result["calf_no_load_ratio_max"], 11.9 / 9.52)
+-        self.assertAlmostEqual(result["no_load_overspeed_fraction"], 1.0)
+-
+-    def test_hw_strict_fails_knee_over_no_load_speed(self):
+-        result = self.observe_knee(-9.6, -1.4, hw_strict=True)
+-        self.assertFalse(result["safety_pass"])
+-        self.assertEqual(result["failure_reasons"], ["hw_joint_over_no_load_speed"])
+-        self.assertTrue(self.observe_knee(9.5, -1.4, hw_strict=True)["safety_pass"])
+-
+-    def test_hw_strict_fails_knee_past_stop_beyond_tolerance(self):
+-        self.assertTrue(self.observe_knee(0.0, -0.855, hw_strict=True)["safety_pass"])
+-        self.assertTrue(self.observe_knee(0.0, -0.80, hw_strict=False)["safety_pass"])
+-        result = self.observe_knee(0.0, -0.80, hw_strict=True)
+-        self.assertEqual(result["failure_reasons"], ["hw_joint_past_stop"])
+-
+-    def test_coast_removes_torque_only_above_no_load_speed(self):
+-        from types import SimpleNamespace
+-        from scripts._actuator import ActuatorModel
+-        names = ["FL_calf_joint"]
+-        brake = ActuatorModel(names, [80.0], None, SimpleNamespace(actuator_model="auto"))
+-        coast = ActuatorModel(names, [80.0], None,
+-                              SimpleNamespace(actuator_model="auto", overspeed_torque="coast"))
+-        # Above no-load speed the training law forces braking (back-EMF exceeds supply).
+-        lo, hi = brake.limits([11.0])
+-        self.assertLess(hi[0], 0.0)
+-        self.assertEqual(lo[0], -80.0)
+-        np.testing.assert_array_equal(coast.limits([11.0]), ([0.0], [0.0]))
+-        np.testing.assert_array_equal(coast.limits([-11.0]), ([0.0], [0.0]))
+-        np.testing.assert_array_equal(coast.limits([5.0]), brake.limits([5.0]))
+-        clamp = ActuatorModel(names, [80.0], None,
+-                              SimpleNamespace(actuator_model="auto", overspeed_torque="clamp"))
+-        np.testing.assert_array_equal(clamp.limits([11.0]), ([-80.0], [-80.0]))
+-        np.testing.assert_array_equal(clamp.limits([-11.0]), ([80.0], [80.0]))
+-
+-    def test_hw_scenario_fields_are_validated(self):
+-        for field, value in (("overspeed_torque", "trip"), ("wheel_loss_scale", 0),
+-                             ("hw_strict", "yes")):
+-            with tempfile.TemporaryDirectory() as tmp:
+-                path = Path(tmp) / "suite.json"
+-                path.write_text(json.dumps({"scenarios": [{"id": "bad", field: value}]}))
+-                with self.assertRaises(ValueError):
+-                    load_suite(path)
+-
+-    def test_voltage_scale_scales_stall_and_no_load(self):
+-        from types import SimpleNamespace
+-        from scripts._actuator import ActuatorModel
+-        names = ["FL_hip_joint"]
+-        full = ActuatorModel(names, [40.0], None, SimpleNamespace(actuator_model="auto"))
+-        sag = ActuatorModel(names, [40.0], None, SimpleNamespace(actuator_model="auto"))
+-        sag.scale_voltage(0.85)
+-        np.testing.assert_allclose(sag.sat, full.sat * 0.85)
+-        np.testing.assert_allclose(sag.v_nl, full.v_nl * 0.85)
+-        np.testing.assert_allclose(sag.effort, full.effort)   # current cap unchanged
+-        self.assertLess(sag.limits([10.0])[1][0], full.limits([10.0])[1][0])
+-        with self.assertRaises(ValueError):
+-            sag.scale_voltage(0.0)
+-
+-    def test_bench_leg_curve(self):
+-        from types import SimpleNamespace
+-        from scripts._actuator import ActuatorModel
+-        names = ["FL_hip_joint", "FL_calf_joint", "FL_wheel_joint"]
+-        dc = ActuatorModel(names, [40.0, 80.0, 14.0], None, SimpleNamespace(actuator_model="auto"))
+-        bench = ActuatorModel(names, [40.0, 80.0, 14.0], None,
+-                              SimpleNamespace(actuator_model="auto", leg_curve="bench"))
+-        lo, hi = bench.limits([0.0, 0.0, 0.0])
+-        np.testing.assert_allclose(hi[:2], [38.71, 77.42])           # plateau, knee x2
+-        lo, hi = bench.limits([20.0, 10.0, 30.0])
+-        drive = 53.34 - 0.9759 * 20.0 - 0.04997 * 400.0
+-        np.testing.assert_allclose(hi[:2], [drive, 2.0 * drive])      # driving side follows the fit
+-        np.testing.assert_allclose(lo[:2], [-38.71, -77.42])         # braking side flat
+-        self.assertGreater(hi[0], dc.limits([20.0, 10.0, 30.0])[1][0])  # stronger at speed than the DC line
+-        np.testing.assert_allclose(lo[2], dc.limits([20.0, 10.0, 30.0])[0][2])  # wheel unchanged
+-        np.testing.assert_allclose(hi[2], dc.limits([20.0, 10.0, 30.0])[1][2])
+-        self.assertEqual(bench.limits([25.0, 0.0, 0.0])[1][0], 0.0)  # past 24.3 rad/s no drive
+-        self.assertEqual(bench.limits([-20.0, 0.0, 0.0])[1][0], 38.71)  # opposite sign: braking side
+-        with self.assertRaises(ValueError):
+-            ActuatorModel(names, [40.0, 80.0, 14.0], None,
+-                          SimpleNamespace(actuator_model="auto", leg_curve="x"))
+-
+-    def test_voltage_scale_field_and_randomization(self):
+-        with tempfile.TemporaryDirectory() as tmp:
+-            path = Path(tmp) / "suite.json"
+-            path.write_text(json.dumps({"scenarios": [{"id": "bad", "voltage_scale": 0}]}))
+-            with self.assertRaises(ValueError):
+-                load_suite(path)
+-            path.write_text(json.dumps({"scenarios": [{"id": "bad", "randomize": {"voltage_scale": [0.0, 1.0]}}]}))
+-            with self.assertRaises(ValueError):
+-                load_suite(path)
+-            path.write_text(json.dumps({"scenarios": [{"id": "ok", "randomize": {"voltage_scale": [0.85, 1.0]}}]}))
+-            scenario = load_suite(path)["scenarios"][0]
+-            value = realize_scenario(scenario, "stress", 0, 42)[0]["voltage_scale"]
+-            self.assertTrue(0.85 <= value <= 1.0)
+-
+ 
+ if __name__ == "__main__":
+     unittest.main()

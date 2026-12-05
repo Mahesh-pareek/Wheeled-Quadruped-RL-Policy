@@ -1,0 +1,102 @@
+--- a/trot_gallop_chain/code/iterations/stride_control/env_cfg.py
++++ b/wheel_limit_chain/code/stride_training/iterations/stride_control/env_cfg.py
+@@ -12,7 +12,7 @@
+ from xterra_loco.mjlab.tasks.velocity.mdp.go2_parity_rewards import joint_pos_limits
+ from .commands import StrideCommandCfg
+ from .events import payload_reset, rigid_payload_reset
+-from .observations import heading_feat, imu_gravity, measured_gyro, reset_filters
++from .observations import heading_feat, measured_gyro, reset_filters
+ from . import rewards
+ from .surfaces import randomize_surfaces, strict_self_contact, self_contact_penalty
+ 
+@@ -155,18 +155,7 @@
+     for group in ("actor", "critic"):
+         cfg.observations[group].terms["heading_feat"] = ObservationTermCfg(
+             func=heading_feat, params={"tau_i": heading_tau, "yaw_rate_blend": float(os.environ.get("STRIDE_YAW_RATE", "0.0"))}, clip=(-100.0, 100.0))
+-    # 29 Nov (ported from the hardware-faithful Stride iteration, it29): IMU-filtered actor tilt (STRIDE_IMU_TAU=lo:hi s; STRIDE_IMU_EXACT share of episodes
+-    # keeps the truth, default 0.3) and a fixed per-episode gyro bias (STRIDE_GYRO_BIAS rad/s). Unset = unchanged.
+-    imu_tau = os.environ.get("STRIDE_IMU_TAU")
+-    imu_tau = tuple(float(x) for x in imu_tau.split(":")) if imu_tau else None
+-    if imu_tau is not None and not (len(imu_tau) == 2 and 0.05 <= imu_tau[0] <= imu_tau[1]):
+-        raise ValueError("STRIDE_IMU_TAU must be lo:hi seconds with 0.05 <= lo <= hi")
+-    if imu_tau is not None:
+-        actor["projected_gravity"].func = imu_gravity
+-        print(f"[stride] IMU-filtered tilt: tau {imu_tau} s, exact share {os.environ.get('STRIDE_IMU_EXACT', '0.3')}", flush=True)
+-    cfg.events["heading_reset"] = EventTermCfg(func=reset_filters, mode="reset", params={
+-        "imu_tau": imu_tau, "imu_exact": float(os.environ.get("STRIDE_IMU_EXACT", "0.3")),
+-        "gyro_bias": float(os.environ.get("STRIDE_GYRO_BIAS", "0"))})
++    cfg.events["heading_reset"] = EventTermCfg(func=reset_filters, mode="reset")
+     robot = cfg.scene.entities["robot"]
+     from .bench_motor import bench_frac
+     if bench_frac() > 0.0:        # 26 Nov: measured leg-actuator curve, mirrored for braking; 28 Nov: mix:<p> share of worlds
+@@ -240,8 +229,6 @@
+     if profile == "fast":
+         rw["directional_progress"].weight = float(os.environ.get("STRIDE_PROGRESS", "2.4"))
+     elif profile == "control":
+-        if "STRIDE_CTRL_PROGRESS" in os.environ:   # 4 Dec trot speed-up run; default stays 1.2 (the recipe's STRIDE_PROGRESS is for fast/recovery)
+-            rw["directional_progress"].weight = float(os.environ["STRIDE_CTRL_PROGRESS"])
+         rw["track_lin_vel_x"].weight = 2.0
+         rw["track_lin_vel_y"].weight = 3.0
+         rw["track_ang_vel_z"].weight = 2.0
+@@ -286,17 +273,6 @@
+                 func=rigid_payload_reset, params={"asset_cfg": inertia.params["asset_cfg"],
+                     "zero_frac": float(os.environ.get("STRIDE_NOMINAL_FRACTION", "0.65")),
+                     "max_mass": 5.0, "offset_xy": 0.07, "height": 0.14, "corner_fraction": 0.5})
+-            if os.environ.get("STRIDE_PAY_MAX"):     # 5 Dec team limits: <= 12 kg, CoM +-8.4 cm x/y, 0.10-0.268 m up
+-                pp = cfg.events["base_inertia"].params
+-                pp["max_mass"] = float(os.environ["STRIDE_PAY_MAX"])
+-                pp["offset_xy"] = float(os.environ.get("STRIDE_PAY_XY", "0.07"))
+-                pp["corner_fraction"] = float(os.environ.get("STRIDE_PAY_CORNER", "0.5"))
+-                if os.environ.get("STRIDE_PAY_Z"):
+-                    pp["height_range"] = tuple(float(x) for x in os.environ["STRIDE_PAY_Z"].split(":"))
+-                if os.environ.get("STRIDE_PAY_RAMP"):   # start_mass:iterations
+-                    a, b = os.environ["STRIDE_PAY_RAMP"].split(":")
+-                    pp["start_mass"], pp["ramp_iters"] = float(a), float(b)
+-                print(f"[stride] rigid payload {pp}", flush=True)
+         cfg.events["foot_friction"].params.update(ranges=(0.55, 1.05), axes=[0])
+         cfg.events["rolling_friction"] = EventTermCfg(func=geom_friction, mode="startup",
+             params={"asset_cfg": SceneEntityCfg("robot", geom_names=tuple(
+@@ -308,8 +284,6 @@
+         cfg.events["reset_base"].params["velocity_range"] = {}
+         from .shove import apply as shove_apply             # 27 Nov: STRIDE_PUSH_MAX shove curriculum (no-op unset)
+         shove_apply(cfg)
+-        from .rolling_start import apply as roll_apply      # 4 Dec: STRIDE_ROLL_FRAC rolling starts (no-op unset)
+-        roll_apply(cfg)
+         if os.environ.get("STRIDE_SURFACES") == "mixed":
+             cfg.events.pop("foot_friction", None)
+             cfg.events.pop("rolling_friction", None)
+@@ -327,31 +301,16 @@
+             if name in rw:
+                 rw[name].params["asset_cfg"] = SceneEntityCfg("robot", joint_names=(".*_hip_joint", ".*_thigh_joint"))
+         print("[stride] STRIDE_FREE_CALF=1: calf out of joint_torques, joint_position_limits, joint_speed_margin", flush=True)
+-    step_w = float(os.environ.get("STRIDE_STEP_W", "0"))   # 5 Dec: pay for steps (air time > STRIDE_STEP_AIR s) above STRIDE_STEP_VMIN m/s
+-    if step_w and not play:                                # command, so the free-wheel trot steps instead of locking into rolling
+-        from xterra_loco.mjlab.tasks.velocity.mdp import go2_parity_rewards as gpr
+-        rw["feet_air_time"] = RewardTermCfg(func=gpr.feet_air_time, weight=step_w, params={
+-            "sensor_name": "wheels_ground_contact", "command_name": "twist",
+-            "threshold": float(os.environ.get("STRIDE_STEP_AIR", "0.1")),
+-            "command_threshold": float(os.environ.get("STRIDE_STEP_VMIN", "2.8"))})
+-        print(f"[stride] step reward {step_w} for air time > {rw['feet_air_time'].params['threshold']} s above "
+-              f"{rw['feet_air_time'].params['command_threshold']} m/s command", flush=True)
+-    if not play:                                           # 5 Dec: trot -> bound -> gallop schedule (STRIDE_GAIT_W, off unset)
+-        from .gait_sched import apply as gait_apply
+-        gait_apply(cfg.rewards, RewardTermCfg)
+     w_trq90 = float(os.environ.get("STRIDE_W_TRQ90", "0"))
+     if w_trq90 and not play:                               # torque above 90 % of the measured curve
+         from .bench_motor import torque_over_90
+         cfg.rewards["torque_over_90"] = RewardTermCfg(func=torque_over_90, weight=w_trq90)
+     from iterations import gate   # review-meet gate terms, GATE_* knobs (off unless set)
+     cfg = gate.apply(cfg, play)
+-    from iterations import wheel_cap   # 4 Dec: wheel-speed cap (XTWC_* knobs, off unless set; pc-e's module)
++    from iterations import gallop_ft   # 30 Nov: knee-speed / braking-pitch fine-tune knobs (off unless set)
++    cfg = gallop_ft.apply(cfg, play)
++    from iterations import wheel_cap   # wheel-speed cap (XTWC_* knobs, off unless set)
+     cfg = wheel_cap.apply(cfg, play)
+-    if not play:                  # 29 Nov: STRIDE_HANDOVER=1 slow-net -> gallop handover recipe (no-op unset)
+-        from .handover import apply as handover_apply
+-        cfg = handover_apply(cfg)
+-        from .low_pose import apply as low_pose_apply     # 29 Nov: STRIDE_LOWPOSE_W gallop pose below 4 m/s (no-op unset)
+-        cfg = low_pose_apply(cfg)
+     if not play and os.environ.get("STRIDE_OBS_FINITE", "1") == "1":
+         finite_observations(cfg)
+     return cfg

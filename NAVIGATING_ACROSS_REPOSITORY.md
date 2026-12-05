@@ -13,7 +13,7 @@ Where everything is, what it is for, and which folder to open for a given questi
 | know where a network was trained | the table in `policy/README.md`, then the training folder it names (below) |
 | retrain a stage | its folder's `README.md` or `STAGE.md`: parent checkpoint, exact settings, code patch, command |
 | look up an experiment name (`it10_heading`, `it17_a`, `v6w5`, …) | [Names](#names) below |
-| find a file that seems missing | `COPIES.tsv` (byte-identical copies are stored once; `bash scripts/restore_copies.sh [folder]` puts them back) |
+| find a file that seems missing | `COPIES.tsv` (byte-identical copies are stored once) and `NEAR_COPIES.tsv` (near-copies stored as a patch against the shared file); `bash scripts/restore_copies.sh [folder]` puts both back |
 
 ## What `final.pt` is made of
 
@@ -61,6 +61,7 @@ files carry names that say what they drive (old names in [Names](#names)).
 | `wheel_limit_chain/` | version 7: the networks fine-tuned so on-ground wheel speed stays at or below 35 rad/s; `stages/<network>/` (configs once, `history.yaml`, one folder per round with its checkpoint and training log), `code/` (only the files each training tree changed, with a manifest; `build_tree.py` rebuilds the trees) ([`README.md`](wheel_limit_chain/README.md)) |
 | `TRANSITIONING.md` | the move from 45 rad/s to 33-35 rad/s wheel speed: the constraint, why it is hard, every attempt in order and its result |
 | `COPIES.tsv` | files stored once: each removed copy, its sha256 and the file it equals |
+| `NEAR_COPIES.tsv`, `near_copies/` | a stage's or trainer's version of a shared file, stored as a patch: each file's sha256, the shared file, the patch and the file mode |
 | `README.md`, `xTerra Robotics.pdf`, `docs/`, `TEST.md`, `licenses/` | the organisers' starter material: problem statement, reading list, contract |
 
 ## Inside `outer_policy_training/`
@@ -202,9 +203,12 @@ The stage names inside `stride_v3/lineage/` are also kept, because its saved run
 
 ## Files that seem to be missing
 
-Byte-identical copies are stored once and listed in `COPIES.tsv`. Some folders therefore hold only an empty
+Byte-identical copies are stored once and listed in `COPIES.tsv`. Near-copies (per-stage source snapshots, per-trainer
+copies of `iterations/` and of the back-tester / simulator scripts, stage `params/` that differ in a few lines) are stored
+as a patch against the shared file and listed in `NEAR_COPIES.tsv`; a `params/` folder held wholly that way has a
+`SAME_AS.txt` naming its source. Some folders therefore hold only an empty
 `__init__.py`, and a few documents name a file that is not on disk:
 
-- `bash scripts/restore_copies.sh` puts every copy back and checks each against its sha256; with a folder (for example
+- `bash scripts/restore_copies.sh` puts every copy and near-copy back (near-copies need GNU `patch`) and checks each against its sha256; with a folder (for example
   `outer_policy_training/stride_v3/`) it restores only that folder; `--clean` takes them out again;
 - `outer_policy_training/slow_net/rebuild_tree.sh` reads `COPIES.tsv` itself and needs no restore.

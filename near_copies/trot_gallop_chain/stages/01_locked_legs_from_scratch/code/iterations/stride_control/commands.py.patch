@@ -1,0 +1,32 @@
+--- a/wheel_limit_chain/code/stride_training/iterations/stride_control/commands.py
++++ b/trot_gallop_chain/stages/01_locked_legs_from_scratch/code/iterations/stride_control/commands.py
+@@ -1,17 +1,9 @@
+-import os
+ from dataclasses import dataclass
+ 
+ import torch
+ 
+ from xterra_loco.mjlab.tasks.velocity.mdp.commands import XTerraVelocityCommand, XTerraVelocityCommandCfg
+ 
+-# Sideways commands for the fast and recovery profiles (28 Nov, lineage retrain with sideways tracking). Those profiles
+-# set vy = 0 for every moving env; with STRIDE_VY_FRAC > 0 that share of the moving envs gets vy = +-U(STRIDE_VY_MIN,
+-# STRIDE_VY_MAX) m/s instead (as the gallop chain's XTY_ENVS). Off by default; the control profile has its own lateral lanes.
+-VY_FRAC = float(os.environ.get("STRIDE_VY_FRAC", "0"))
+-VY_MIN = float(os.environ.get("STRIDE_VY_MIN", "0.2"))
+-VY_MAX = float(os.environ.get("STRIDE_VY_MAX", "0.5"))
+-
+ 
+ class StrideCommand(XTerraVelocityCommand):
+     def _resample_command(self, env_ids):
+@@ -61,11 +53,6 @@
+                 self.cfg.ranges.lin_vel_x[1])
+             self.vel_command_b[moving, 1:] = 0.0
+             self.vel_command_b[turning, 2] = torch.empty(len(turning), device=self.device).uniform_(-0.5, 0.5)
+-            if VY_FRAC > 0 and len(moving):
+-                side = moving[torch.rand(len(moving), device=self.device) < VY_FRAC]
+-                if len(side):
+-                    mag = torch.empty(len(side), device=self.device).uniform_(VY_MIN, VY_MAX)
+-                    self.vel_command_b[side, 1] = torch.where(torch.rand(len(side), device=self.device) < 0.5, -mag, mag)
+             self.vel_command_b[transition, 0] = torch.empty(len(transition), device=self.device).uniform_(2.0, 5.5)
+             self.time_left[sprint] = self._env.cfg.episode_length_s + 1.0
+             self.vel_command_b[stand] = 0.0

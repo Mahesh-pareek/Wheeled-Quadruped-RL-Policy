@@ -1,0 +1,111 @@
+--- a/trot_gallop_chain/code/iterations/gate.py
++++ b/wheel_limit_chain/code/stride_training/iterations/gate.py
+@@ -28,14 +28,6 @@
+                   speeds"; every 1.5-weight run learned to roll or trot slowly to keep v_y ~ 0)   e.g. 1.0:7.0:0.1
+   GATE_STOCK_STRAIGHT=1  (28 Nov) GATE_W_VY applies only in envs whose sideways command |vy| >= 0.1; envs without one keep
+                   the stock weight. In the gallop chain every raised-weight run learned to roll on its wheels at 2-3 m/s.
+-  GATE_W_KNEE     29 Nov: weight of knee_floor = sum over legs clamp((GATE_KNEE_MIN - c) / 0.03 m, 0, 3)^2, c = knee height
+-                  over the ground under that leg's wheel (calf_link z - wheel z + 0.086 m wheel radius). The gallop's
+-                  2.5-4 m/s crouch puts the knees 7.5-12 cm off the ground on a standing start (standing: 24 cm).   e.g. -1.0
+-  GATE_KNEE_MIN   default 0.15 m
+-  GATE_W_ROLL     2 Dec: weight of body_roll = clamp((|roll| - GATE_ROLL_DEAD_DEG) / 5 deg, 0, 3)^2, roll from projected gravity
+-                  (atan2(g_y, -g_z)); pitch untouched. The 8-9 m/s sprint rolls 14-17 deg even with clean sensors
+-                  (reviewer limit 17 deg on the realistic suite).                                     e.g. -2.0
+-  GATE_ROLL_DEAD_DEG  default 5 deg
+   GATE_W_HFLOOR   weight of height_floor = clamp((target - GATE_HFLOOR_DROP - h) / 0.05 m, 0, 2)^2, target = the commanded
+                   base height (base_pose nominal + command, same sensor as base_height): free down to DROP below the
+                   command, quadratic below (28 Nov: Stride sprint under the hip clip squatted to 0.42 m)     e.g. -2.0
+@@ -47,11 +39,6 @@
+                   The top-speed heading creep (9-30 deg over 15 s, 2-3 m/s of world sideways speed at 7 m/s) costs ~500x
+                   less than the progress reward at stock weight.                                     e.g. -40
+   GATE_HEADING_VMIN  default 6.0 m/s
+-  GATE_W_FREACH   4 Dec: weight of front_reach = sum over the two front wheels of clamp((GATE_FREACH_MIN - d) / 0.03 m, 0, 3)^2,
+-                  d = wheel centre ahead of the whole-body COM along the heading, world horizontal (pitch counts). The free-wheel
+-                  trot (bigger net, 900) swings its front wheels back to 0.7 cm ahead of the COM at 6 m/s (standing: 27 cm), so a
+-                  stop or a bump tips it over the front.                                              e.g. -2.0
+-  GATE_FREACH_MIN  default 0.10 m
+   GATE_W_FEETAIR  weight given to the existing feet_air_time reward (the gallop chain pays +0.5 for air time)  e.g. 0
+ 
+ Used by the gallop chain (iterations/hard_conditions.apply) and the Stride stack (stride_control/env_cfg.py).
+@@ -80,13 +67,7 @@
+ HEADING_VMIN = float(E("GATE_HEADING_VMIN", "6.0"))
+ STOCK_STRAIGHT = E("GATE_STOCK_STRAIGHT", "0") == "1"
+ W_HFLOOR = float(E("GATE_W_HFLOOR", "0"))
+-W_KNEE = float(E("GATE_W_KNEE", "0"))
+-KNEE_MIN = float(E("GATE_KNEE_MIN", "0.15"))
+-W_ROLL = float(E("GATE_W_ROLL", "0"))
+-ROLL_DEAD = float(E("GATE_ROLL_DEAD_DEG", "5"))
+ HFLOOR_DROP = float(E("GATE_HFLOOR_DROP", "0.03"))
+-W_FREACH = float(E("GATE_W_FREACH", "0"))
+-FREACH_MIN = float(E("GATE_FREACH_MIN", "0.10"))
+ 
+ 
+ def leg_joint_acc(env):
+@@ -151,42 +132,6 @@
+     return torch.square(((target - drop - h) / 0.05).clamp(min=0.0, max=2.0))
+ 
+ 
+-def knee_floor(env, kmin: float = KNEE_MIN):
+-    robot = env.scene["robot"]
+-    st = getattr(env, "_gate_knee", None)
+-    if st is None:
+-        legs = ("FL", "FR", "RL", "RR")
+-        kid, _ = robot.find_bodies([f"{l}_calf_link" for l in legs], preserve_order=True)
+-        wid, _ = robot.find_bodies([f"{l}_wheel" for l in legs], preserve_order=True)
+-        st = env._gate_knee = (list(kid), list(wid))
+-    p = robot.data.body_link_pos_w
+-    clear = p[:, st[0], 2] - p[:, st[1], 2] + 0.086
+-    return torch.square(((kmin - clear) / 0.03).clamp(min=0.0, max=3.0)).sum(-1)
+-
+-
+-def front_reach(env, xmin: float = FREACH_MIN):
+-    """Sum over the two front wheels of clamp((xmin - d) / 0.03 m, 0, 3)^2, d = wheel centre ahead of the whole-body COM
+-    along the heading, in the world horizontal plane (gravity-aligned, so body pitch counts)."""
+-    robot = env.scene["robot"]
+-    st = getattr(env, "_gate_freach", None)
+-    if st is None:
+-        wid, _ = robot.find_bodies(["FL_wheel", "FR_wheel"], preserve_order=True)
+-        st = env._gate_freach = list(wid)
+-    com = robot.data.data.subtree_com[:, robot.indexing.root_body_id]
+-    q = robot.data.root_link_quat_w
+-    w, x, y, z = q[:, 0], q[:, 1], q[:, 2], q[:, 3]
+-    h = torch.stack([1.0 - 2.0 * (y * y + z * z), 2.0 * (x * y + w * z)], -1)
+-    h = h / h.norm(dim=-1, keepdim=True).clamp(min=1e-6)
+-    d = ((robot.data.body_link_pos_w[:, st, :2] - com[:, None, :2]) * h[:, None, :]).sum(-1)
+-    return torch.square(((xmin - d) / 0.03).clamp(min=0.0, max=3.0)).sum(-1)
+-
+-
+-def body_roll(env, dead_deg: float = ROLL_DEAD):
+-    g = env.scene["robot"].data.projected_gravity_b
+-    roll = torch.rad2deg(torch.atan2(g[:, 1], -g[:, 2])).abs()
+-    return torch.square(((roll - dead_deg) / 5.0).clamp(min=0.0, max=3.0))
+-
+-
+ def wheels_airborne(env, vmax: float = AIR_VMAX, sensor_name: str = "wheels_ground_contact"):
+     air = (env.scene[sensor_name].data.current_air_time > 0.0).float().sum(-1)
+     cmd = env.command_manager.get_command("twist")
+@@ -209,7 +154,7 @@
+ 
+ 
+ def active() -> bool:
+-    return any((W_ACC, W_AIR, W_GAP, W_VY is not None, W_HIP is not None, W_FEETAIR is not None, W_HIPACC, W_HIPVEL, W_HIPBAND, VY_SCALE, W_HEADING is not None, W_HFLOOR, W_KNEE, W_ROLL, W_FREACH,
++    return any((W_ACC, W_AIR, W_GAP, W_VY is not None, W_HIP is not None, W_FEETAIR is not None, W_HIPACC, W_HIPVEL, W_HIPBAND, VY_SCALE, W_HEADING is not None, W_HFLOOR,
+                 W_HEADING_HI is not None))
+ 
+ 
+@@ -274,15 +219,6 @@
+         rw["gate_height_floor"] = RewardTermCfg(func=height_floor, weight=W_HFLOOR, params=prm)
+         print(f"[gate] height_floor weight {W_HFLOOR}, free down to {HFLOOR_DROP} m below the commanded height "
+               f"(sensor {prm['height_sensor_name']})", flush=True)
+-    if W_KNEE:
+-        rw["gate_knee_floor"] = RewardTermCfg(func=knee_floor, weight=W_KNEE, params={"kmin": KNEE_MIN})
+-        print(f"[gate] knee_floor weight {W_KNEE}, knees kept above {KNEE_MIN} m", flush=True)
+-    if W_FREACH:
+-        rw["gate_front_reach"] = RewardTermCfg(func=front_reach, weight=W_FREACH, params={"xmin": FREACH_MIN})
+-        print(f"[gate] front_reach weight {W_FREACH}, front wheels kept >= {FREACH_MIN} m ahead of the COM", flush=True)
+-    if W_ROLL:
+-        rw["gate_body_roll"] = RewardTermCfg(func=body_roll, weight=W_ROLL, params={"dead_deg": ROLL_DEAD})
+-        print(f"[gate] body_roll weight {W_ROLL}, free within {ROLL_DEAD} deg", flush=True)
+     if W_HEADING is not None and "heading_error" in rw:
+         rw["heading_error"].weight = float(W_HEADING)
+     if W_HEADING_HI is not None and "heading_error" in rw:

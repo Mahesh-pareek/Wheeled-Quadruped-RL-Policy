@@ -1,0 +1,44 @@
+--- a/outer_policy_training/stride_v3/iterations/stride_control/runner.py
++++ b/outer_policy_training/stride_v3/lineage/prior_control/control_checkpoint_399/source_snapshot/stride_control/runner.py
+@@ -13,13 +13,13 @@
+ def runner_cfg():
+     cfg = dhav1w_phase1_ppo_runner_cfg()
+     cfg.experiment_name = "mjlab/stride_control"
+-    cfg.save_interval = int(os.environ.get("STRIDE_SAVE_INTERVAL", "100"))
++    cfg.save_interval = 50
+     cfg.num_steps_per_env = 24
+     cfg.max_iterations = 500
+-    cfg.algorithm.learning_rate = float(os.environ.get("STRIDE_LR", "0.00005"))
++    cfg.algorithm.learning_rate = 5.0e-5
+     cfg.algorithm.schedule = "fixed"
+     cfg.algorithm.clip_param = 0.1
+-    cfg.algorithm.entropy_coef = float(os.environ.get("STRIDE_ENTROPY", "0.0"))
++    cfg.algorithm.entropy_coef = 0.0
+     cfg.algorithm.num_learning_epochs = 3
+     cfg.algorithm.num_mini_batches = 4
+     cfg.algorithm.desired_kl = 0.005
+@@ -53,12 +53,11 @@
+                 "source_sha256": {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in source.glob("*.py")},
+                 "anchor": self.alg.symmetry.anchor, "symmetry": self.alg.symmetry.symmetry,
+                 "profile": os.environ.get("STRIDE_PROFILE", "mixed"),
+-                "campaign_variables": {k: v for k, v in os.environ.items() if k.startswith("STRIDE_")},
+                 "speed_cap": float(os.environ.get("STRIDE_SPEED_CAP", "7.0")),
+                 "heading_tau": float(os.environ.get("STRIDE_HEADING_TAU", "4.0")),
+                 "train_physics_dt": env.unwrapped.step_dt / env.unwrapped.cfg.decimation,
+                 "control_dt": env.unwrapped.step_dt,
+-                "note": "Training timestep recorded above; candidate selection uses the unchanged official XML RK4 at 0.5 ms."
++                "note": "Training uses implicitfast at 5 ms; candidate selection uses the official XML RK4 at 0.5 ms."
+             }, indent=2) + "\n")
+ 
+     def learn(self, *args, **kwargs):
+@@ -73,8 +72,8 @@
+         super().warm_start(path)
+         with torch.no_grad():
+             std = self.alg.actor.distribution.std_param
+-            std.fill_(float(os.environ.get("STRIDE_LEG_STD", "0.3")))
+-            std[3::4] = float(os.environ.get("STRIDE_WHEEL_STD", "0.2"))
++            std.fill_(0.3)
++            std[3::4] = 0.2
+             if os.environ.get("STRIDE_PROFILE") == "control":
+                 std.fill_(0.5)
+                 std[3::4] = 0.25

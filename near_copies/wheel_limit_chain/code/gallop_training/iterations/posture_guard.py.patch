@@ -1,0 +1,8 @@
+--- a/outer_policy_training/slow_net_sideways/posture_guard.py
++++ b/wheel_limit_chain/code/gallop_training/iterations/posture_guard.py
+@@ -1,4 +1,4 @@
+-"""29 Nov (user: "make sure there is no weird dive or the knees coming too close to the ground"): posture guard for
++"""Ported from the slow tree 30 Nov for the gallop chain. 29 Nov (user: "make sure there is no weird dive or the knees coming too close to the ground"): posture guard for
+ the wheel-only slow net. Three penalties, each zero in normal driving (stand pose: knees 0.25-0.28 m above their wheel's
+ contact point, body 0.44 m), all off unless their weight is set.
+ 

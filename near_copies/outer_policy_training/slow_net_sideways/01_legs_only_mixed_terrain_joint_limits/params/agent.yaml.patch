@@ -1,0 +1,19 @@
+--- a/outer_policy_training/slow_net/02_legs_only_no_veering/params/agent.yaml
++++ b/outer_policy_training/slow_net_sideways/01_legs_only_mixed_terrain_joint_limits/params/agent.yaml
+@@ -1,6 +1,6 @@
+ seed: 42
+ num_steps_per_env: 24
+-max_iterations: 3000
++max_iterations: 4000
+ obs_groups:
+   actor: !!python/tuple
+   - actor
+@@ -8,7 +8,7 @@
+   - critic
+ save_interval: 100
+ experiment_name: mjlab/dhav1w_minimal_him_velocity
+-run_name: legs_v6w5
++run_name: legs_v5lim
+ logger: tensorboard
+ wandb_project: mjlab
+ wandb_tags: !!python/tuple []

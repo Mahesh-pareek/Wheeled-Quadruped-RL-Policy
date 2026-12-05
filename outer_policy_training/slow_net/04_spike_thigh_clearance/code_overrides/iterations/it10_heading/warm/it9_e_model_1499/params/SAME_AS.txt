@@ -1,0 +1,1 @@
+Same files as ../../../../../../../03_wheels_heading_sprint_chain/code_overrides/iterations/it10_heading/warm/it9_e_model_1499/params/; `bash scripts/restore_copies.sh outer_policy_training/slow_net/04_spike_thigh_clearance/code_overrides/iterations/it10_heading/warm/it9_e_model_1499/params/` puts them back here and checks each sha256.

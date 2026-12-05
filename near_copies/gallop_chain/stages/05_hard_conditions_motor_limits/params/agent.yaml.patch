@@ -1,0 +1,20 @@
+--- a/gallop_chain/stages/04_wheels_freed_heading_features/params/agent.yaml
++++ b/gallop_chain/stages/05_hard_conditions_motor_limits/params/agent.yaml
+@@ -1,6 +1,6 @@
+-seed: 42
++seed: 1201
+ num_steps_per_env: 24
+-max_iterations: 501
++max_iterations: 601
+ obs_groups:
+   actor: !!python/tuple
+   - actor
+@@ -8,7 +8,7 @@
+   - critic
+ save_interval: 100
+ experiment_name: mjlab/dhav1w/it10_heading
+-run_name: gallopchain_it10_sfw
++run_name: gallopchain_it11_b
+ logger: tensorboard
+ wandb_project: mjlab
+ wandb_tags: !!python/tuple []

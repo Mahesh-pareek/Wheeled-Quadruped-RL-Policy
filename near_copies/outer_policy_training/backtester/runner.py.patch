@@ -1,0 +1,137 @@
+--- a/trot_gallop_chain/code/backtester/runner.py
++++ b/outer_policy_training/backtester/runner.py
+@@ -35,6 +35,7 @@
+ RANDOMIZABLE = {
+     "payload_kg", "payload_com_z", "friction_scale", "actuator_scale",
+     "push_force_n", "push_vel_mps", "payload_com_x", "payload_com_y",
++    "wheel_loss_scale",
+ }
+ SUMMARY_FIELDS = [
+     "case_id", "scenario_id", "mode", "trial", "seed", "status",
+@@ -57,6 +58,8 @@
+     "action_poor_fraction",
+     "mission_failure_reasons", "terrain_family", "terrain_gate_pass",
+     "command_envelope_status", "max_roll_abs_deg", "max_pitch_abs_deg",
++    "hw_strict", "calf_no_load_ratio_max", "no_load_overspeed_fraction",
++    "joint_limit_violation_max_rad",
+ ]
+ 
+ 
+@@ -175,7 +178,7 @@
+         for field in ("payload_kg", "payload_com_z", "spawn_x", "spawn_y",
+                       "spawn_z", "spawn_yaw", "spawn_surface_z", "sim_timestep",
+                       "impratio",
+-                      "friction_scale", "actuator_scale",
++                      "friction_scale", "actuator_scale", "wheel_loss_scale",
+                       "push_force_n", "push_start_s", "push_dur_s",
+                       "push_vel_mps", "push_vel_start_s"):
+             if field in item and item[field] is not None and not math.isfinite(float(item[field])):
+@@ -194,6 +197,12 @@
+             raise ValueError(f"scenario {item['id']!r} impratio must be positive")
+         if item.get("actuator_model") not in (None, "auto", "dcmotor", "ideal"):
+             raise ValueError(f"scenario {item['id']!r} actuator_model must be auto/dcmotor/ideal")
++        if float(item.get("wheel_loss_scale", 1.0)) <= 0:
++            raise ValueError(f"scenario {item['id']!r} wheel_loss_scale must be positive")
++        if item.get("overspeed_torque") not in (None, "brake", "coast", "clamp"):
++            raise ValueError(f"scenario {item['id']!r} overspeed_torque must be brake/coast/clamp")
++        if "hw_strict" in item and not isinstance(item["hw_strict"], bool):
++            raise ValueError(f"scenario {item['id']!r} hw_strict must be true/false")
+         extra = set(item) - {
+             "id", "model", "cmd_vel", "cmd_pose", "duration_s", "spawn_x",
+             "spawn_y", "spawn_z", "spawn_yaw", "spawn_surface_z",
+@@ -201,6 +210,7 @@
+             "sim_timestep", "impratio", "push_force_n",
+             "push_dir", "push_start_s", "push_dur_s", "push_vel_mps",
+             "push_vel_dir", "push_vel_start_s", "actuator_model",
++            "wheel_loss_scale", "overspeed_torque", "hw_strict",
+             "randomize", "notes",
+             "category", "command_timeline", "friction_timeline", "payload_motion",
+             "impulses", "spring_mass", "dynamic_payload",
+@@ -229,7 +239,7 @@
+         for name, bounds in randomize.items():
+             if name in RANDOMIZABLE:
+                 low, high = _range(bounds, name)
+-                if name in ("friction_scale", "actuator_scale") and low <= 0:
++                if name in ("friction_scale", "actuator_scale", "wheel_loss_scale") and low <= 0:
+                     raise ValueError(f"{name} randomization must stay positive")
+                 if name in ("payload_kg", "push_force_n", "push_vel_mps") and low < 0:
+                     raise ValueError(f"{name} randomization must stay non-negative")
+@@ -278,7 +288,7 @@
+     for stream, (name, bounds) in enumerate(sorted(randomize.items())):
+         if name in RANDOMIZABLE:
+             value = _draw(bounds, rng, mode, trial, stream)
+-            if name in ("payload_kg", "friction_scale", "actuator_scale") and value <= 0:
++            if name in ("payload_kg", "friction_scale", "actuator_scale", "wheel_loss_scale") and value <= 0:
+                 if name == "payload_kg" and value == 0:
+                     pass
+                 else:
+@@ -629,6 +639,8 @@
+         "--cmd-vel", *[str(float(v)) for v in cmd_vel],
+         "--actuator-model", str(scenario.get("actuator_model", args.actuator_model)),
+         "--actuator-scale", str(float(scenario.get("actuator_scale", 1.0))),
++        "--overspeed-torque", str(scenario.get("overspeed_torque", args.overspeed_torque)),
++        "--wheel-loss-scale", str(float(scenario.get("wheel_loss_scale", args.wheel_loss_scale))),
+         "--motor-noise-std", str(float(args.motor_noise_std)),
+         "--motor-noise-correlation-s", str(float(args.motor_noise_correlation_s)),
+         "--friction-scale", str(float(scenario.get("friction_scale", 1.0))),
+@@ -667,6 +679,8 @@
+                       ("push_vel_dir", "--push-vel-dir")):
+         if key in scenario:
+             command.extend([flag, *[str(float(v)) for v in scenario[key]]])
++    if scenario.get("hw_strict", args.hw_strict):
++        command.append("--hw-strict")
+     if deploy_cfg:
+         command.extend(["--deploy-cfg", str(deploy_cfg)])
+     if noise_path:
+@@ -711,6 +725,8 @@
+     if (not math.isfinite(args.sim_timestep) or args.sim_timestep <= 0 or
+             not math.isfinite(args.impratio) or args.impratio <= 0):
+         raise ValueError("sim-timestep and impratio must be positive and finite")
++    if not math.isfinite(args.wheel_loss_scale) or args.wheel_loss_scale <= 0:
++        raise ValueError("wheel-loss-scale must be positive and finite")
+     if not math.isfinite(args.motor_noise_std) or not 0 <= args.motor_noise_std <= 1:
+         raise ValueError("motor-noise-std must be between 0 and 1")
+     if (not math.isfinite(args.motor_noise_correlation_s) or
+@@ -799,6 +815,9 @@
+             realized.setdefault("push_vel_start_s", 3.0)
+             if "actuator_model" not in realized:
+                 realized["actuator_model"] = args.actuator_model
++            realized.setdefault("overspeed_torque", args.overspeed_torque)
++            realized.setdefault("wheel_loss_scale", args.wheel_loss_scale)
++            realized.setdefault("hw_strict", args.hw_strict)
+             case_id = f"{case_index + 1:04d}_{slug(str(source['id']))}_t{trial + 1:03d}"
+             case = {
+                 "case_id": case_id, "scenario_id": str(source["id"]),
+@@ -847,6 +866,9 @@
+                               "impratio": args.impratio,
+                               "analyze_decim": args.analyze_decim,
+                               "actuator_model": args.actuator_model,
++                              "hw_strict": args.hw_strict,
++                              "overspeed_torque": args.overspeed_torque,
++                              "wheel_loss_scale": args.wheel_loss_scale,
+                               "motor_noise_std": args.motor_noise_std,
+                               "motor_noise_correlation_s": args.motor_noise_correlation_s,
+                               "case_timeout_s": args.case_timeout},
+@@ -888,6 +910,8 @@
+             "suite_sha256": expected["suite_sha256"],
+             "mode": args.mode, "base_seed": int(args.seed),
+             "actuator_model": args.actuator_model,
++            "hw_strict": args.hw_strict, "overspeed_torque": args.overspeed_torque,
++            "wheel_loss_scale": args.wheel_loss_scale,
+             "motor_noise": {"std_fraction_of_torque_capacity": args.motor_noise_std,
+                             "correlation_s": args.motor_noise_correlation_s},
+             "policy_dt_s": policy_dt_s,
+@@ -1071,6 +1095,13 @@
+     p.add_argument("--out", help="Output directory; default results/backtester/<UTC run id>.")
+     p.add_argument("--resume", action="store_true", help="Resume matching incomplete output directory.")
+     p.add_argument("--actuator-model", choices=("auto", "dcmotor", "ideal"), default="auto")
++    p.add_argument("--hw-strict", action="store_true",
++                   help="Fail a case on any joint above its measured no-load speed or past its "
++                        "range, with stiff joint stops; a scenario's hw_strict overrides it")
++    p.add_argument("--overspeed-torque", choices=("brake", "coast", "clamp"), default="brake",
++                   help="Torque above no-load speed: brake (training law) or coast (driver drops out)")
++    p.add_argument("--wheel-loss-scale", type=float, default=1.0,
++                   help="Default scale on wheel damping and frictionloss (grass bracket)")
+     p.add_argument("--sim-timestep", type=float, default=0.005,
+                    help="Default MuJoCo substep in seconds (default 5 ms / 200 Hz); a scenario can override it")
+     p.add_argument("--impratio", type=float, default=10.0,

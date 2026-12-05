@@ -1,0 +1,20 @@
+--- a/outer_policy_training/gallop_robust/01_robust_from_sideways_gallop_exported_stride_robust/params/agent.yaml
++++ b/outer_policy_training/stride_v3/lineage/terrain_smoke/params/agent.yaml
+@@ -1,14 +1,14 @@
+ seed: 42
+ num_steps_per_env: 24
+-max_iterations: 600
++max_iterations: 40
+ obs_groups:
+   actor: !!python/tuple
+   - actor
+   critic: !!python/tuple
+   - critic
+-save_interval: 25
++save_interval: 100
+ experiment_name: mjlab/stride_control
+-run_name: RB_gal_warm
++run_name: surface_smoke_b
+ logger: tensorboard
+ wandb_project: mjlab
+ wandb_tags: !!python/tuple []

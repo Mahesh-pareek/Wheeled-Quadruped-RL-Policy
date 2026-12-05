@@ -1,0 +1,93 @@
+--- a/realism_backtest/scripts/_analytics.py
++++ b/outer_policy_training/stride_v3/scripts/_analytics.py
+@@ -67,12 +67,6 @@
+         self._a[self._n] = row
+         self._n += 1
+ 
+-    def drop_front(self, k: int) -> None:
+-        k = min(int(k), self._n)
+-        if k > 0:
+-            self._a[:self._n - k] = self._a[k:self._n]
+-            self._n -= k
+-
+     def __len__(self) -> int:
+         return self._n
+ 
+@@ -301,7 +295,6 @@
+         self.safety_t, self.safety_roll, self.safety_pitch = [], [], []
+         self.safety_self_contacts = []
+         self._live_action_cursor = 0
+-        self._policy_rows_dropped = 0
+ 
+     # ---------- recording ----------
+ 
+@@ -374,7 +367,7 @@
+         body_w = np.asarray(self.base_w[i + 1], dtype=np.float64)
+         rpy = np.asarray(self.base_rpy[i + 1], dtype=np.float64)
+         row = {
+-            "policy_step": self._policy_rows_dropped + i + 1,
++            "policy_step": i + 1,
+             "decision_time_s": decision_t,
+             "observed_through_s": observed_t,
+             "observed_duration_s": observed_t - decision_t,
+@@ -490,42 +483,6 @@
+             })
+         return row
+ 
+-    def trim_live(self, keep_s: float) -> None:
+-        """Keep only the last ``keep_s`` seconds so open-ended teleop sessions
+-        hold bounded memory; the final report then covers that window only."""
+-        def tail(series, times, cutoff, dropped=None):
+-            k = bisect_right(times, cutoff) if not isinstance(times, _Buf) else int(
+-                np.searchsorted(np.asarray(times), cutoff, side="right"))
+-            if k <= 0:
+-                return 0
+-            keep = len(times) - k
+-            for buf in series:
+-                drop = len(buf) - keep
+-                if drop <= 0:
+-                    continue
+-                if isinstance(buf, _Buf):
+-                    buf.drop_front(drop)
+-                else:
+-                    del buf[:drop]
+-            return k
+-
+-        now = float(self.pt[-1]) if self.pt else 0.0
+-        cutoff = now - float(keep_s)
+-        tail((self.c_normal, self.c_tangent, self.c_slip, self.c_nz, self.foot_z,
+-              self.sc_cnt, self.sc_fmax, self.sc_clear, self.q, self.dq,
+-              self.tau_des, self.tau_app, self.tau_lo, self.tau_hi,
+-              self.tau_actual, self.t), self.t, cutoff)
+-        policy_cutoff = min(cutoff, float(self.pt[self._live_action_cursor]) - 1e-9
+-                            if self._live_action_cursor < len(self.pt) else cutoff)
+-        k = tail((self.act_raw, self.act_clip, self.tgt, self.cmd, self.base_v,
+-                  self.base_w, self.base_z, self.base_rpy, self.base_xy, self.obs,
+-                  self.pt), self.pt, policy_cutoff)
+-        self._live_action_cursor = max(0, self._live_action_cursor - k)
+-        self._policy_rows_dropped += k
+-        tail((self.safety_roll, self.safety_pitch, self.safety_self_contacts,
+-              self.safety_t), self.safety_t, cutoff)
+-        tail((self.rew_v, self.rew_t), self.rew_t, cutoff)
+-
+     def log_safety_state(self, t, roll_deg, pitch_deg, self_contact_count) -> None:
+         """Record safety state at physics rate for policy-action windows."""
+         self.safety_t.append(float(t))
+@@ -1667,14 +1624,9 @@
+         sat, v_nl = float(self.act.sat[i]), float(self.act.v_nl[i])
+         vc = float(self.act.v_corner[i])
+         v = np.linspace(-max(vc, dq_span) * 1.05, max(vc, dq_span) * 1.05, 400)
+-        # Ask the actuator itself, so the drawn envelope is the law that clipped the torque
+-        # (this includes the --leg-curve bench measured curve, which the straight line does not).
+-        n = len(self.act.effort)
+-        bot, top = np.empty_like(v), np.empty_like(v)
+-        for k, vk in enumerate(v):
+-            dqv = np.zeros(n); dqv[i] = vk
+-            lo_k, hi_k = self.act.limits(dqv)
+-            bot[k], top[k] = lo_k[i], hi_k[i]
++        vcl = np.clip(v, -vc, vc)
++        top = np.minimum(sat * (1 - vcl / v_nl), eff)
++        bot = np.maximum(sat * (-1 - vcl / v_nl), -eff)
+         ax.fill_between(v, bot, top, color="tab:green", alpha=0.10,
+                         label="deliverable")
+         ax.plot(v, top, color="crimson", lw=1.4)

@@ -1,0 +1,13 @@
+--- a/outer_policy_training/slow_net/01_legs_only_mixed_terrain_joint_limits/code/scripts/_locked_runner.py
++++ b/outer_policy_training/slow_net/02_legs_only_no_veering/code/scripts/_locked_runner.py
+@@ -10,8 +10,8 @@
+ import runpy        # execute the shared script as if it were __main__
+ import sys          # argv rewriting and import path
+ 
+-HERE = pathlib.Path(__file__).resolve().parent          # .../iterations/legs_v5lim/scripts
+-MINE = HERE.parent                                      # .../iterations/legs_v5lim
++HERE = pathlib.Path(__file__).resolve().parent          # .../iterations/legs_v6w5/scripts
++MINE = HERE.parent                                      # .../iterations/legs_v6w5
+ 
+ if len(sys.argv) < 2:
+     raise SystemExit("usage: python-locked <script.py> [args...]")

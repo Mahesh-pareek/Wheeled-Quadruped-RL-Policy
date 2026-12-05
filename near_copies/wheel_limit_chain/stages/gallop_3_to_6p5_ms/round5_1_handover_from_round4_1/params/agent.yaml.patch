@@ -1,0 +1,11 @@
+--- a/wheel_limit_chain/stages/gallop_3_to_6p5_ms/params/agent.yaml
++++ b/wheel_limit_chain/stages/gallop_3_to_6p5_ms/round5_1_handover_from_round4_1/params/agent.yaml
+@@ -8,7 +8,7 @@
+   - critic
+ save_interval: 100
+ experiment_name: mjlab/dhav1w/it17_fastcap
+-run_name: wc34mr41_gallop_gallop_it17_a
++run_name: r51_gallop_it17_a
+ logger: tensorboard
+ wandb_project: mjlab
+ wandb_tags: !!python/tuple []

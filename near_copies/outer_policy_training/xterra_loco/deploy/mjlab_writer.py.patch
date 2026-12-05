@@ -1,0 +1,29 @@
+--- a/xterra_loco/deploy/mjlab_writer.py
++++ b/outer_policy_training/xterra_loco/deploy/mjlab_writer.py
+@@ -282,18 +282,20 @@
+                 axis: [float(getattr(ranges, axis)[0]), float(getattr(ranges, axis)[1])]
+                 for axis in ("lin_vel_x", "lin_vel_y", "ang_vel_z")
+             }
+-            # The x range is rewritten during training by speed_levels. Export
+-            # its final configured ceiling instead of the narrow initialization
+-            # interval, so the deployment contract describes the curriculum's
+-            # reachable command envelope.
++            # speed_levels rewrites the forward edge of the x range during
++            # training (up to x_max); the reverse edge stays at -reverse_abs.
++            # Export that reachable envelope, not the initial interval and not
++            # a symmetric +-x_max (reverse is trained only to reverse_abs).
+             curriculum = getattr(cfg, "curriculum", None) or {}
+             terms = curriculum.items() if hasattr(curriculum, "items") else ()
+             for _name, term in terms:
+                 params = getattr(term, "params", None) or {}
+                 if params.get("command_name") != _cname or "x_max" not in params:
+                     continue
+-                x_max = abs(float(params["x_max"]))
+-                velocity_bounds["lin_vel_x"] = [-x_max, x_max]
++                x_lo = velocity_bounds["lin_vel_x"][0]
++                if "reverse_abs" in params:
++                    x_lo = -abs(float(params["reverse_abs"]))
++                velocity_bounds["lin_vel_x"] = [x_lo, abs(float(params["x_max"]))]
+             twist_command = {
+                 **velocity_bounds,
+             }

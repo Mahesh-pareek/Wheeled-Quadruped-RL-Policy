@@ -1,0 +1,19 @@
+--- a/wheel_limit_chain/code/stride_training/iterations/stride_control/bench_motor.py
++++ b/trot_gallop_chain/stages/11_gallop_hip_band/source_snapshot/stride_control/bench_motor.py
+@@ -15,6 +15,7 @@
+                        clamp((|tau| - 0.9 lim) / (0.1 lim), 0, 1)  -> 0 below 90 % of the curve, 1 per joint at the curve
+ """
+ from __future__ import annotations
++import os
+ 
+ from dataclasses import dataclass
+ 
+@@ -105,4 +106,7 @@
+     ids, scale = st
+     tau = robot.data.qfrc_actuator[:, ids].abs()
+     lim = bench_limit(robot.data.joint_vel[:, ids], scale, scale)
+-    return ((tau - 0.9 * lim) / (0.1 * lim).clamp(min=1e-3)).clamp(min=0.0, max=1.0).sum(-1)
++    over = ((tau - 0.9 * lim) / (0.1 * lim).clamp(min=1e-3)).clamp(min=0.0, max=1.0)
++    if os.environ.get("STRIDE_FREE_THIGH", "0") == "1":   # 5 Dec: thigh out of the over-90 % torque penalty
++        over = over.view(over.shape[0], 4, 3)[:, :, [0, 2]]
++    return over.sum(-1) if over.dim() == 2 else over.sum(dim=(1, 2))

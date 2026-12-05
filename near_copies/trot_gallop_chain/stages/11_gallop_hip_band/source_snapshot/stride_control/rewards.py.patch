@@ -1,0 +1,11 @@
+--- a/wheel_limit_chain/code/stride_training/iterations/stride_control/rewards.py
++++ b/trot_gallop_chain/stages/11_gallop_hip_band/source_snapshot/stride_control/rewards.py
+@@ -57,6 +57,8 @@
+     excess = (velocity.abs() / limits - 0.9).clamp(min=0.0, max=3.0).square()
+     if os.environ.get("STRIDE_FREE_CALF", "0") == "1":   # 28 Nov: no speed margin on the calf (knee)
+         excess = excess[:, :, :2]
++    if os.environ.get("STRIDE_FREE_THIGH", "0") == "1":  # 5 Dec: no speed margin on the thigh
++        excess[:, :, 1] = 0.0
+     return excess.sum(dim=(1, 2))
+ 
+ 

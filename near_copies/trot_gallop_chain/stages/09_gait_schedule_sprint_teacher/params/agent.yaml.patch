@@ -1,0 +1,19 @@
+--- a/trot_gallop_chain/stages/04_payload_shoves/params/agent.yaml
++++ b/trot_gallop_chain/stages/09_gait_schedule_sprint_teacher/params/agent.yaml
+@@ -1,6 +1,6 @@
+ seed: 42
+ num_steps_per_env: 24
+-max_iterations: 1000
++max_iterations: 300
+ obs_groups:
+   actor: !!python/tuple
+   - actor
+@@ -8,7 +8,7 @@
+   - critic
+ save_interval: 50
+ experiment_name: mjlab/stride_control
+-run_name: RA_ft
++run_name: GT_ft
+ logger: tensorboard
+ wandb_project: mjlab
+ wandb_tags: !!python/tuple []
