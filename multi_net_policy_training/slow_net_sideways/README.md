@@ -2,7 +2,7 @@
 
 The lineage of `multi_net_policy_training/slow_net/` re-run with sideways tracking, each stage warm-started from the one
 before. Stage 12 is the calm net and stage 13 the shove net; `wheel_limit_chain/` retrains them under the wheel-speed
-cap into `policy/nets/slow_rolling_below_3_ms.pt` (below 3 m/s) and `policy/nets/slow_shove_recovery_below_3_ms.pt`
+cap into `final_policy/nets/slow_rolling_below_3_ms.pt` (below 3 m/s) and `final_policy/nets/slow_shove_recovery_below_3_ms.pt`
 (during shoves and in the hole escape). Stages 07, 09, 10 and 11 were exported as the slow nets of earlier builds.
 Folders are numbered in training order; the run name is the name the saved configs and logs use.
 
@@ -19,8 +19,8 @@ Folders are numbered in training order; the run name is the name the saved confi
 | `09_hip_tuck_exported_slow_calm/` | tuckB_v1 | 08 plus a hip tuck-in penalty; 400 iterations; exported with the ±25° hip clamp as an earlier build's calm net |
 | `10_rolling_up_to_4_exported_slow_calm/` | r4b_v1 | 09 with the forward cap and rolling band raised to 4 m/s and rolling tracking -5, so it rolls at a 3 m/s command (2.88 m/s); 600 iterations |
 | `11_force_shoves_exported_slow_shove/` | ssA_v1 | 10 with 100-300 N force shoves on the trunk; 600 iterations |
-| `12_low_action_std_exported_slow_calm/` | lsC_v1 | 10 with the training action std capped at 0.28, entropy 0.0005, fixed learning rate 1e-7; 200 iterations; parent of `policy/nets/slow_rolling_below_3_ms.pt` |
-| `13_low_action_std_exported_slow_shove/` | lsS_v1 | 11 with the same low-noise settings; 200 iterations; parent of `policy/nets/slow_shove_recovery_below_3_ms.pt` |
+| `12_low_action_std_exported_slow_calm/` | lsC_v1 | 10 with the training action std capped at 0.28, entropy 0.0005, fixed learning rate 1e-7; 200 iterations; parent of `final_policy/nets/slow_rolling_below_3_ms.pt` |
+| `13_low_action_std_exported_slow_shove/` | lsS_v1 | 11 with the same low-noise settings; 200 iterations; parent of `final_policy/nets/slow_shove_recovery_below_3_ms.pt` |
 
 Why stage 04 has no sideways or hip knobs: it was a control run, to see whether the knobs caused the earlier runs to
 roll on their wheels at 2-3 m/s commands instead of stepping. Stage 05 continues from it with the sideways knobs back

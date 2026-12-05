@@ -91,7 +91,7 @@ Version 6's `submission/final.pt` (the parents' build): `59c136ea9ea1a590d471779
 
 ## Which checkpoints the current build uses
 
-| `policy/nets/` file | checkpoint here |
+| `final_policy/nets/` file | checkpoint here |
 |---|---|
 | `slow_rolling_below_3_ms.pt` | `stages/slow_rolling_below_3_ms/1_round3_wheel_clip34/model_600.pt` |
 | `slow_shove_recovery_below_3_ms.pt` | `stages/slow_shove_recovery_below_3_ms/1_round3_wheel_clip34/model_600.pt` |
@@ -100,7 +100,7 @@ Version 6's `submission/final.pt` (the parents' build): `59c136ea9ea1a590d471779
 | `stride_sprint_above_6p25_ms.pt` | `stages/stride_sprint_above_7p5_ms/4_round5p1_handover/full_run/model_800.pt` |
 | `gallop_recovery_4p75_to_5p5_ms.pt`: **not used** (its slot holds the trot); kept so the older layout still builds | `stages/gallop_recovery_4p75_to_5p5_ms/4_round5p1_handover/resumed_300_to_600/model_600.pt` |
 
-The other networks in `policy/nets/` (trot, the 6-6.5 m/s gallop, Stride's recovery, grip and tilt nets) come from
+The other networks in `final_policy/nets/` (trot, the 6-6.5 m/s gallop, Stride's recovery, grip and tilt nets) come from
 `trot_gallop_chain/` and `multi_net_policy_training/`. Rounds 3, 4 and 4.1 of the four larger networks feed no network of
 the current build.
 

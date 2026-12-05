@@ -3,7 +3,7 @@
 Stage 10 trained further with force shoves on the trunk, like the arena's: every 2-4 s a horizontal force of 100-300 N
 (random heading, two thirds of them sideways ±30°) held for 0.1-0.2 s. With the slow band raised to 3 m/s, the arena
 showed 160-230 more self-collisions (thigh contacts) under 250-300 N shoves while cruising at 1.5-3 m/s, because the
-earlier shove net (`policy/training/slow_shove_02_final/`) steps instead of rolling there. Exported as the shove net of that time, `slow_shove.pt` (stage 13 trains it on with low action noise), which the tree runs while the gyro reports a
+earlier shove net (`final_policy/training/slow_shove_02_final/`) steps instead of rolling there. Exported as the shove net of that time, `slow_shove.pt` (stage 13 trains it on with low action noise), which the tree runs while the gyro reports a
 shove and in the hole escape (Unstick). In the arena, using it as the shove net brought the unsafe count back down
 (simulator motors 718 -> 513-532 across the three tree settings tried, hardware-strength motors 695 -> 478-506).
 

@@ -12,7 +12,7 @@ of the run were no better: model_200 reached 3.04 m/s at cmd 3 but stepped. Expo
 - **Checkpoint:** `model_600.pt`, sha256 `856e97f2a9b8082f0224611b6bc1614039bedd7e6221e183329744bb568f0930`
 - **Params:** `params/overrides.yaml`: the run's agent / env / deploy yaml, stored as differences; `python multi_net_policy_training/slow_net_sideways/restore_params.py 10` writes them to `params/`
 - **Export:** from the repo root, `python iterations/it10_heading/make_submission.py model_600.pt params rolling_slow --add_gI 12 --vx 7.0`,
-  then `python policy/hip_clamp.py submissions/final/rolling_slow <out dir> 25` and
+  then `python final_policy/hip_clamp.py submissions/final/rolling_slow <out dir> 25` and
   `python iterations/it10_heading/strip_debug.py <out dir>/policy.pt slow_calm.pt`; the result equals
   that net (checked: max action difference 0).
 - **Sideways, rolling and posture knobs** (environment):

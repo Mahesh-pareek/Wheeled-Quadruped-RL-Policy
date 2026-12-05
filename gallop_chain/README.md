@@ -4,10 +4,10 @@ How the gallop was trained: 19 stages, each warm-started from a checkpoint of th
 
 ## What it produces
 - **Stage 18, the gallop**, stored as `submission/final_weights.pt`. `wheel_limit_chain/` retrains it under the wheel-speed
-  cap into `policy/nets/gallop_3_to_6p5_ms.pt`, the gallop band (3.05-6.5 m/s) of the earlier trees. In `final.pt` it now
+  cap into `final_policy/nets/gallop_3_to_6p5_ms.pt`, the gallop band (3.05-6.5 m/s) of the earlier trees. In `final.pt` it now
   fills only the Stride branch's nominal slot (reverse, pose, below its terrain band).
 - **Stage 19, the gallop-band recovery**, a branch from stage 18. `wheel_limit_chain/` retrains it into
-  `policy/nets/gallop_recovery_4p75_to_5p5_ms.pt` (4.75-5.5 m/s in the earlier trees). `final.pt` keeps it but does not
+  `final_policy/nets/gallop_recovery_4p75_to_5p5_ms.pt` (4.75-5.5 m/s in the earlier trees). `final.pt` keeps it but does not
   use it: the trot now holds that band (`trot_gallop_chain/`).
 
 ## Flow

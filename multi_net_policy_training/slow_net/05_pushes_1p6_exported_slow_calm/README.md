@@ -2,7 +2,7 @@
 
 Fine-tunes the slow net from stage 04 with stronger training pushes. The checkpoint (600) is not stored in the repo; its
 sha256 is in `../README.md`. `params/` is from the resumed run (its `env.yaml` shows the ±1.6 push range). The slow net
-in `submission/final.pt` (`policy/nets/slow_rolling_below_3_ms.pt`) is not this checkpoint but the sideways re-run of
+in `submission/final.pt` (`final_policy/nets/slow_rolling_below_3_ms.pt`) is not this checkpoint but the sideways re-run of
 this stage, `../../slow_net_sideways/07_pushes_1p6_exported_slow_calm/`.
 
 | | |

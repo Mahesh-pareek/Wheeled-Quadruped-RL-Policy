@@ -1,19 +1,19 @@
 # Stride v3
 
 Stride v3's training and export code, and the training record of the Stride networks that `submission/final.pt`
-still uses. Nothing here is needed to build or run `final.pt` (`policy/build.py` reads only `policy/nets/`); this
+still uses. Nothing here is needed to build or run `final.pt` (`final_policy/build.py` reads only `final_policy/nets/`); this
 folder is how those networks were trained and how they can be retrained or re-exported.
 
 ## Which Stride networks `final.pt` uses
 
-| network (`policy/nets/`) | used in `final.pt` | training record |
+| network (`final_policy/nets/`) | used in `final.pt` | training record |
 |---|---|---|
 | pose actor | no (not shipped) | an export of the it11 model 600 checkpoint (`stride_v3_release/experts/pose/`), no Stride training stage |
 | `stride_robust_6_to_6p25_ms.pt` | yes: from terrain_low up, blended into sprint | [`../gallop_robust/`](../gallop_robust/README.md) (this folder's code + `../gallop_sprint/code.patch` + its `code.patch`), retrained under the wheel-speed cap in `wheel_limit_chain/`. Stride v3's own robust actor is `lineage/` stage 07 (not in `final.pt`) |
 | `stride_grip_{0,1,2}.pt` | yes: low grip caps robust's speed | `lineage/grip_classifiers/` (data from its `data_generator_policy/`) |
 | `stride_sprint_above_6p25_ms.pt` | yes: the sprint | this folder's code + [`../gallop_sprint/`](../gallop_sprint/README.md) (`code.patch`, stages, export), retrained under the wheel-speed cap in `wheel_limit_chain/` |
 | `stride_recovery.pt` | yes: blended in above 7 m/s while the sprint guard (tilt, gyro or attitude-filter innovation) trips; its confidence trigger is off | the Stride v3 release, unchanged; its training record is not kept (see "What was left out") |
-| control actor, sprint-confidence classifiers | no (the gallop takes the nominal slot; both confidence thresholds are -1) | not shipped in `policy/nets/` and not kept |
+| control actor, sprint-confidence classifiers | no (the gallop takes the nominal slot; both confidence thresholds are -1) | not shipped in `final_policy/nets/` and not kept |
 
 ## Folders
 

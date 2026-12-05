@@ -5,7 +5,7 @@ from standstill (the sprint warm-up). It is Stride v3's robust recipe (mixed sur
 started from the sideways gallop instead of Stride v3's own robust actor: 600 iterations from a gain-12 export of the
 gallop, half the worlds on the measured leg-actuator curve, the gate terms of the sprint stages and a stronger heading
 penalty above 6 m/s; exported with the ±25° hip clamp. Run name RB_gal_warm; `STAGE.md` has the run's details.
-`wheel_limit_chain/` retrains `model_599.pt` under the wheel-speed cap into `policy/nets/stride_robust_6_to_6p25_ms.pt`.
+`wheel_limit_chain/` retrains `model_599.pt` under the wheel-speed cap into `final_policy/nets/stride_robust_6_to_6p25_ms.pt`.
 
 ## Warm start
 Gallop stage 13's raw checkpoint (`gallop_chain/stages/13_pushes_1p6_exported_gallop/model_2400.pt`) exported to Stride's 372-wide actor

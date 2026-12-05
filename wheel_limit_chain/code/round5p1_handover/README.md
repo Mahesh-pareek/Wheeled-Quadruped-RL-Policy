@@ -31,7 +31,7 @@ WORK=/tmp/r51/work bash scripts/colab_run.sh gallop full        # and gallop_lo,
   with another job). It resumed from its checkpoint 300, keeping the iteration counter and optimizer state.
 - **Code:** the training trees are version 7's (`../` (gallop_training, stride_training), rebuilt by `../../tools/build_tree.py`); the r51 runs used them
   unchanged, apart from an unused environment variable in two stage scripts.
-- **Neighbours:** the frozen neighbours are version 7's `policy/nets`. `prepare_package.py` copies them under the names
+- **Neighbours:** the frozen neighbours are version 7's `final_policy/nets`. `prepare_package.py` copies them under the names
   `handover.py` expects.
 
 Checkpoints, run configs and training logs: `../../stages/<network>/4_round5p1_handover/`.

@@ -11,7 +11,7 @@ sum over the four hips of clamp((inward angle - 5°) / 5°, 0, 3)², weight -1.5
 - **Run folder:** `2026-11-29_15-17-22_tuckB_v1_spike_push`
 - **Checkpoint:** `model_400.pt`, sha256 `469940ac48adf5eee32230668e5ba4293ec2df83dd5dc5e62f6982ff90eb208c`
 - **Params:** `params/overrides.yaml`: the run's agent / env / deploy yaml, stored as differences; `python multi_net_policy_training/slow_net_sideways/restore_params.py 09` writes them to `params/`
-- **Export:** from the repo root, `python iterations/it10_heading/make_submission.py model_400.pt params rolling_slow --add_gI 12 --vx 7.0` (writes `submissions/final/rolling_slow/`), then `python policy/hip_clamp.py submissions/final/rolling_slow <out dir> 25`; the result equals that net (checked: max action difference 0). Stage 07's export used `--sym 0` without a gain; this one adds the heading gain 12, as the shove net's export does.
+- **Export:** from the repo root, `python iterations/it10_heading/make_submission.py model_400.pt params rolling_slow --add_gI 12 --vx 7.0` (writes `submissions/final/rolling_slow/`), then `python final_policy/hip_clamp.py submissions/final/rolling_slow <out dir> 25`; the result equals that net (checked: max action difference 0). Stage 07's export used `--sym 0` without a gain; this one adds the heading gain 12, as the shove net's export does.
 - **Sideways, rolling and posture knobs** (environment):
 
 ```

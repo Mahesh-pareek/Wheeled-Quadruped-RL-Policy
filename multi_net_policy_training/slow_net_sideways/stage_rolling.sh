@@ -1,5 +1,5 @@
 #!/bin/bash
-# Stages 08-13 of the sideways slow net (12 = policy/nets/slow_calm.pt, 13 = policy/nets/slow_shove.pt). Run from the root of the
+# Stages 08-13 of the sideways slow net (12 = final_policy/nets/slow_calm.pt, 13 = final_policy/nets/slow_shove.pt). Run from the root of the
 # tree of slow_net/05_pushes_1p6_exported_slow_calm (bash slow_net/rebuild_tree.sh 05_pushes_1p6_exported_slow_calm <tree>),
 # with these files added (see slow_net_sideways/README.md, "Code"):
 #   iterations/side_track.py      = gallop_chain/sideways_retrain/side_track.py

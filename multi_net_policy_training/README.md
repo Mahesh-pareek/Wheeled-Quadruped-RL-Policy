@@ -2,7 +2,7 @@
 
 The training history of the networks that `submission/final.pt` takes from the multi-network line: Stride v3 (grip and
 pose networks), the robust and sprint gallop nets, the slow nets and the tilt estimator. In `final.pt` the networks and
-the switching between them live in `policy/` (`policy/README.md`). Several of these nets were then fine-tuned under the
+the switching between them live in `final_policy/` (`final_policy/README.md`). Several of these nets were then fine-tuned under the
 wheel-speed limit in `wheel_limit_chain/`, whose README lists each parent checkpoint.
 
 | folder | what it holds | feeds |
@@ -46,8 +46,8 @@ The generators (`scripts/stride_control/surface_suite.py --seed 42701`, `_scene_
 `scripts/sim2sim_mujoco_dhav1w.py` here imports `backtester.noise_model`: run it with `PYTHONPATH=../testers/backtester`.
 
 ## The slow net retrained on the current robot model
-`policy/training/slow_shove_01_retrained_current_robot/` is the `slow_net/` lineage trained again with the same code and
+`final_policy/training/slow_shove_01_retrained_current_robot/` is the `slow_net/` lineage trained again with the same code and
 the same checkpoint picks (stage 01 `model_3999`, 02 `model_2999`, 03 `model_1600`, 04 `model_600`, 05 `model_600`). The
 one change: the two legs-only stages trained on the current `dhav1w.xml` (wheel inertia 0.0007 / 0.0012 kg m²) instead of
-the earlier one (0.0012 / 0.0022). `policy/training/slow_shove_02_final/` trains it 400 iterations more. Neither is in the
+the earlier one (0.0012 / 0.0022). `final_policy/training/slow_shove_02_final/` trains it 400 iterations more. Neither is in the
 current `final.pt`; they are kept because the tilt estimator's data policies used the second one.

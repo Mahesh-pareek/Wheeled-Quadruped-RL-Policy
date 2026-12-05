@@ -34,7 +34,7 @@ Lazy ticks: a net whose output is not used this step (the gallop outside its ban
 recovery, the escape net) only updates its heading filter (blocks.lazy: the filter update copied from the net's own
 wrapper), so outputs are identical to running every net. A second load of the same file (the gallop in the nominal
 slot, slow_shove in Unstick) shares the first one's weights. If a net is replaced or retrained with a different filter,
-rerun policy/eqcheck.py (old vs new tree, max action difference must be 0).
+rerun final_policy/eqcheck.py (old vs new tree, max action difference must be 0).
 
 SETTINGS holds every number the tree uses. A variant changes SETTINGS only.
 """
@@ -137,7 +137,7 @@ def merged(over: Dict) -> Dict:
     return s
 
 
-# Version 10 layout (policy/trot_gallop.json): the trot network below 6 m/s, the gallop network from 6 m/s, and the
+# Version 10 layout (final_policy/trot_gallop.json): the trot network below 6 m/s, the gallop network from 6 m/s, and the
 # hand-up and start-ramp settings that go with them. With that file emptied to {} the tree is version 9 again.
 SETTINGS = merged(json.load(open(Path(__file__).with_name("trot_gallop.json"))))
 

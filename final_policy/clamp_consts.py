@@ -1,6 +1,6 @@
 """Dump the per-joint constants the clamp needs (gains, scales, motor law, observation layout) from the simulator context.
 
-  python -I policy/clamp_consts.py <repo root> submission/final.pt submission/deploy.yaml policy/clamp_consts.json
+  python -I final_policy/clamp_consts.py <repo root> submission/final.pt submission/deploy.yaml final_policy/clamp_consts.json
 """
 import json, sys, time
 from pathlib import Path

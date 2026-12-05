@@ -1,10 +1,10 @@
 # slow_net: the slow-net lineage's code and recipes
 
 The original slow-net lineage: five stages, each warm-started from the one before. The slow net in
-`submission/final.pt` (`policy/nets/slow_rolling_below_3_ms.pt`) is this lineage re-run from scratch with sideways
-tracking (`../slow_net_sideways/`), and the shove net (`policy/nets/slow_shove_recovery_below_3_ms.pt`) is this lineage
-retrained on the current robot model (`policy/training/slow_shove_01_retrained_current_robot/`, then
-`policy/training/slow_shove_02_final/`). Both ran the code kept here, so this folder holds the code and recipe of every
+`submission/final.pt` (`final_policy/nets/slow_rolling_below_3_ms.pt`) is this lineage re-run from scratch with sideways
+tracking (`../slow_net_sideways/`), and the shove net (`final_policy/nets/slow_shove_recovery_below_3_ms.pt`) is this lineage
+retrained on the current robot model (`final_policy/training/slow_shove_01_retrained_current_robot/`, then
+`final_policy/training/slow_shove_02_final/`). Both ran the code kept here, so this folder holds the code and recipe of every
 stage. Its own checkpoints are in no network's ancestry in `final.pt` and are not stored (sha256 below).
 
 Folders are numbered in training order. The run name is the name the saved configs, logs and older documents use.

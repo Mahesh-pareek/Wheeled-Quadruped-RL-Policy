@@ -21,6 +21,6 @@ for line in (code / "MANIFEST.tsv").read_text(encoding="utf-8").splitlines():
     dst.parent.mkdir(parents=True, exist_ok=True)
     dst.write_bytes(data)
 shutil.copytree(REPO / "xterra_loco" / "mjlab" / "assets", out / "xterra_loco" / "mjlab" / "assets", dirs_exist_ok=True)
-for p in (REPO / "policy" / "hip_clamp.py", REPO / "policy" / "euler_gallop.py"):
+for p in (REPO / "final_policy" / "hip_clamp.py", REPO / "final_policy" / "euler_gallop.py"):
     (out / "policy").mkdir(exist_ok=True); shutil.copy(p, out / "policy" / p.name)
 sys.exit(f"{bad} files differ from the manifest" if bad else print(f"built {tree} -> {out}"))

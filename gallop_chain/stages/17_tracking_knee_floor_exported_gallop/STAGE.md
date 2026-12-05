@@ -7,7 +7,7 @@ policy), with stronger forward tracking (`XTW_track_lin_vel_x=3.0`, `XTW_track_l
 accumulated heading (`GATE_W_HEADDRIFT=-3.0`: the squared leaky integral of the yaw-rate error) and a knee floor
 (`XTP_W_KNEE=-2.0`, `XTP_KNEE_MIN=0.13` m). It started from stage 16's knob line without stage 15's speed terms
 (`XTW_directional_progress` and `LEGS_X_CEIL=7.5` are not set; see the knob line). Exported as the previous
-`policy/nets/gallop.pt`; stage 18 trains it on with low action noise.
+`final_policy/nets/gallop.pt`; stage 18 trains it on with low action noise.
 
 - **Parent:** 16_mahony_tilt/model_600.pt
 - **Code:** stage 16's code + `code.patch` (`initial_iterations/gate.py` for `GATE_W_HEADDRIFT`, `initial_iterations/posture_guard.py` for the knee floor, both off unless set, and their hooks in `hard_conditions.apply`). Apply the patches of stages 15 and 16 first.
@@ -15,16 +15,16 @@ accumulated heading (`GATE_W_HEADDRIFT=-3.0`: the squared leaky integral of the 
 - **Run folder:** `2026-11-30_16-24-47_ST_a_it17_a`
 - **Checkpoint:** `model_600.pt`, sha256 `1070071e46c63f32ad1e22ffa9ffe1f9bf6f30057c349ac72193b83221713d17`
 - **Params:** `params/overrides.yaml` (differences from earlier stages; `python gallop_chain/restore_params.py 17` writes the full `agent.yaml`, `env.yaml` and `deploy.yaml` here)
-- **Export** (the previous `policy/nets/gallop.pt`), from the repo root with this stage's checkpoint and stage 13's params restored (`python gallop_chain/restore_params.py 13`):
+- **Export** (the previous `final_policy/nets/gallop.pt`), from the repo root with this stage's checkpoint and stage 13's params restored (`python gallop_chain/restore_params.py 13`):
 
 ```bash
 python initial_iterations/it10_heading/make_submission.py gallop_chain/stages/17_tracking_knee_floor_exported_gallop/model_600.pt \
   gallop_chain/stages/13_pushes_1p6_exported_gallop/params gallop --sym 0 --vx 8.5          # writes submissions/final/gallop/
-python policy/hip_clamp.py submissions/final/gallop <hc dir> 25               # hip side-joint targets held to +-25 deg
-python policy/euler_gallop.py <hc dir> <eu dir> 1.0 1.5                      # heading feature on the Euler yaw rate, as trained
-python initial_iterations/it10_heading/strip_debug.py <eu dir>/policy.pt policy/nets/gallop.pt
+python final_policy/hip_clamp.py submissions/final/gallop <hc dir> 25               # hip side-joint targets held to +-25 deg
+python final_policy/euler_gallop.py <hc dir> <eu dir> 1.0 1.5                      # heading feature on the Euler yaw rate, as trained
+python initial_iterations/it10_heading/strip_debug.py <eu dir>/policy.pt final_policy/nets/gallop.pt
 ```
-  The result equals the previous `policy/nets/gallop.pt` (checked: max action difference 0 over 1,200 stateful steps).
+  The result equals the previous `final_policy/nets/gallop.pt` (checked: max action difference 0 over 1,200 stateful steps).
 - **Exact knobs:**
 
 ```

@@ -2,7 +2,7 @@
 
 The training stages behind Stride v3's robust actor and its grip classifiers. The robust actor (stage 07) is not in
 `submission/final.pt`: the robust net there was trained in `../../gallop_robust/`. The grip classifiers are in
-`final.pt` (`policy/nets/stride_grip_{0,1,2}.pt`). No checkpoints are stored; their sha256 are below.
+`final.pt` (`final_policy/nets/stride_grip_{0,1,2}.pt`). No checkpoints are stored; their sha256 are below.
 
 ```
 it21 model 1400 (slow-net chain) ──export, gain 12──> 01 ──> 02 mixed commands (ckpt 199) ──export──> 03

@@ -4,7 +4,7 @@
 > tree is version 9 again). See `../submission/MODEL_CARD.md` and `../trot_gallop_chain/README.md`.
 > **Version 9:** the two gallop networks and the two Stride networks are the round 5.1 (hand-over trained) versions. The Stride
 > files are named for their version 9 band (`stride_robust_6_to_6p25_ms.pt`, `stride_sprint_above_6p25_ms.pt`): the fast branch now runs from 6.0 m/s and the sprint
-> drives alone from 6.25 m/s up (`policy/tree.py`).
+> drives alone from 6.25 m/s up (`final_policy/tree.py`).
 > **Version 7:** `gallop_3_to_6p5_ms.pt`, `gallop_recovery_4p75_to_5p5_ms.pt`, `slow_rolling_below_3_ms.pt`, `slow_shove_recovery_below_3_ms.pt`, `stride_robust_above_7_ms.pt` and `stride_sprint_above_7p5_ms.pt` are wheel-limited
 > fine-tunes, and the wheel clip in `clamp_consts.json` and `deploy.yaml` is +-33 rad/s. See `../wheel_limit_chain/README.md`.
 > The rest of this file describes version 6, whose tree is unchanged.
@@ -103,7 +103,7 @@ instead of one-element tensors (about 1,700 operations per step instead of 3,800
 differ from running every net by at most about 1e-3; one step takes about 0.85 ms on one laptop thread (`torch.no_grad()`). A wrapper `blocks.lazy` does not recognise falls back to `LazyAny`, which runs the whole net (always exact). **If a
 network is replaced or retrained with a different heading filter, its tick copy can go stale without any error:** build
 the tree once as it is and once with `blocks.lazy` returning `LazyAny(net)` for every net, and run
-`python policy/eqcheck.py <exact final.pt> <lazy final.pt>` (varied commands 0-9 m/s, brake, turn in place, sideways,
+`python final_policy/eqcheck.py <exact final.pt> <lazy final.pt>` (varied commands 0-9 m/s, brake, turn in place, sideways,
 reverse, pose, gyro and tilt spikes; prints the largest action difference, which must stay near 1e-3, and the latency).
 
 **Gallop-band recovery net (version 6).** Between 4 and 7 m/s the gallop drove alone, with no recovery net (Stride's
@@ -135,14 +135,14 @@ removes it.
 ## Rebuild
 From the repo root, in the project venv:
 ```bash
-python -I policy/build.py /tmp/out --check submission/final.pt
+python -I final_policy/build.py /tmp/out --check submission/final.pt
 ```
 It writes `/tmp/out/final.pt` and `deploy.yaml` and prints the largest action difference from the shipped file over 3,072 stateful steps (commands 0-9 m/s with reverse, sideways, turn, pose and gyro-shove segments): 0.
 
 The shipped `submission/final.pt` is that build passed through `optimize_pi.py` for the Raspberry Pi 4B:
 ```bash
-python policy/optimize_pi.py /tmp/out/final.pt submission/final.pt
-python policy/eqcheck.py /tmp/out/final.pt submission/final.pt     # max |diff| 0
+python final_policy/optimize_pi.py /tmp/out/final.pt submission/final.pt
+python final_policy/eqcheck.py /tmp/out/final.pt submission/final.pt     # max |diff| 0
 ```
 It stores each dense weight matrix with at least 128 inputs with 8 unused floats at the end of every row (same
 coefficients and shapes; the padded stride avoids a slow matrix-multiply path on the Pi's CPU), freezes the graph with
@@ -178,7 +178,7 @@ python initial_iterations/it10_heading/make_submission.py $D/13_low_action_std_e
 # stride_robust: multi_net_policy_training/gallop_robust/STAGE.md, "Export"
 # stride_sprint: multi_net_policy_training/gallop_sprint/02_sprint_longer_calf_free_exported_stride_sprint/STAGE.md, "Export"
 ```
-Each writes `submissions/final/<name>/policy.pt` (the Stride exports write `<dir>/final.pt`). For gallop, gallop_lo, slow, shove, stride_robust and stride_sprint, `python policy/hip_clamp.py <export dir> <out> 25` follows; the gallop and gallop_lo then go through `python policy/euler_gallop.py <hip-clamped dir> <out> 1.0 1.5` (its heading feature fed the Euler yaw rate, as trained from stage 14 on), and the gallop, gallop_lo and slow nets through `initial_iterations/it10_heading/strip_debug.py` (TorchScript debug members removed; outputs unchanged) to give the files in `nets/` (each checked: max action difference 0). The `slow_shove_02_final` export of the previous shove net (hh400) is in that folder's README. `stride_robust_above_7_ms.pt`, `stride_sprint_above_7p5_ms.pt` and `tilt_est.pt` (`python multi_net_policy_training/tilt_estimator/export.py multi_net_policy_training/tilt_estimator/checkpoints/round3_e2.pt <file>`) were then copied without their TorchScript debug members and with every `.pkl` member rewritten by `pickletools.optimize` (unused memo entries dropped, because a memo byte pair can match a term of the identity scan); outputs identical over 2,048 stateful steps. Rebuild difference 0.0 for all six.
+Each writes `submissions/final/<name>/policy.pt` (the Stride exports write `<dir>/final.pt`). For gallop, gallop_lo, slow, shove, stride_robust and stride_sprint, `python final_policy/hip_clamp.py <export dir> <out> 25` follows; the gallop and gallop_lo then go through `python final_policy/euler_gallop.py <hip-clamped dir> <out> 1.0 1.5` (its heading feature fed the Euler yaw rate, as trained from stage 14 on), and the gallop, gallop_lo and slow nets through `initial_iterations/it10_heading/strip_debug.py` (TorchScript debug members removed; outputs unchanged) to give the files in `nets/` (each checked: max action difference 0). The `slow_shove_02_final` export of the previous shove net (hh400) is in that folder's README. `stride_robust_above_7_ms.pt`, `stride_sprint_above_7p5_ms.pt` and `tilt_est.pt` (`python multi_net_policy_training/tilt_estimator/export.py multi_net_policy_training/tilt_estimator/checkpoints/round3_e2.pt <file>`) were then copied without their TorchScript debug members and with every `.pkl` member rewritten by `pickletools.optimize` (unused memo entries dropped, because a memo byte pair can match a term of the identity scan); outputs identical over 2,048 stateful steps. Rebuild difference 0.0 for all six.
 
 **Heading-filter settings.** The robust and sprint nets trained with a heading feature that integrates the Euler yaw rate (from the gyro and the projected gravity) with a 20 s time constant. Version 4 exported both with the export defaults (body-z gyro, 4 s), so their heading input missed the turn their gait's coupled pitch and roll cause: on flat ground at a steady 8.5 m/s command, the heading drifted -9.8° in 15 s on the simulator motors and -26.4° on the measured curve. With the trained settings: +2.6° and +2.4°.
 

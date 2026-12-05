@@ -1,6 +1,6 @@
 """Build final.pt from nets/ and tree.py, and check it against a reference policy.
 
-  python -I policy/build.py <out_dir> [--variant '{"stride": {"terrain_low": 5.5}}'] [--check submission/final.pt]
+  python -I final_policy/build.py <out_dir> [--variant '{"stride": {"terrain_low": 5.5}}'] [--check submission/final.pt]
                                  [--net NAME=PATH ...]   (PATH replaces nets/NAME.pt for this build)
 
 Writes <out_dir>/final.pt (TorchScript, debug members removed) and <out_dir>/deploy.yaml (= submission/deploy.yaml).

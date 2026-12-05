@@ -5,7 +5,7 @@ Build name: `speedbands_74_trot_gallop_trot_19_roll_lock_fix_ckpt50_gallop_h4h_c
 Version 9's tree with its middle speed band driven by two new networks: a **trot** from 2.8 to 6 m/s and a **gallop**
 from 6 m/s. Below 2.8 m/s the slow networks drive as in version 9; above 6.5 m/s the robot is handed to version 9's
 Stride sprint branch. The switching rules are version 9's blocks with new options; every new number is in
-`policy/trot_gallop.json`, which `policy/tree.py` reads as its defaults. With that file emptied to `{}` the tree is
+`final_policy/trot_gallop.json`, which `final_policy/tree.py` reads as its defaults. With that file emptied to `{}` the tree is
 version 9 again.
 
 ## How it drives
@@ -35,7 +35,7 @@ reverse, pose commands .................... Stride branch, as in version 9
 
 ## Networks
 
-| file in `policy/nets` | in this build | from |
+| file in `final_policy/nets` | in this build | from |
 |---|---|---|
 | `trot_2p8_to_6_ms.pt` | **new**: trot, middle band below a 5.9 m/s command | `trot_gallop_chain/stages/09a_trot_roll_lock_step_reward/checkpoints/model_50.pt` |
 | `gallop_6_to_6p5_ms.pt` | **new**: gallop, middle band from a 6.0 m/s command | `submission/final_weights.pt` (stage 11 of `trot_gallop_chain/`, checkpoint 100) (also `submission/final_weights.pt`) |
@@ -118,10 +118,10 @@ then it trotted up and galloped at 5.2-6.3 m/s.
 
 ## Checks done for this build
 
-- `python -I policy/build.py <out> --check <tested build>`: max action difference 0 over 3,072 stateful steps between
+- `python -I final_policy/build.py <out> --check <tested build>`: max action difference 0 over 3,072 stateful steps between
   this build (made from the exported networks before their debug records were removed) and the build tested above.
-- `submission/final.pt` is that build after `policy/optimize_pi.py` (Raspberry Pi row padding).
-- **Not run:** a rebuild from this commit's `policy/` (with the debug-stripped network files) compared against
+- `submission/final.pt` is that build after `final_policy/optimize_pi.py` (Raspberry Pi row padding).
+- **Not run:** a rebuild from this commit's `final_policy/` (with the debug-stripped network files) compared against
   `submission/final.pt`.
 - `submission/agent.yaml` is the gallop run's (`stages/11_gallop_hip_band/params/agent.yaml`). `submission/deploy.yaml`
   is version 9's, unchanged: it is the whole tree's contract (observation layout, ±33 rad/s wheel clip, commands
@@ -136,8 +136,8 @@ then it trotted up and galloped at 5.2-6.3 m/s.
 - `submission/final.pt` (padded): `fdd535c7e140b8411a72bdbe30721bd03a0383e29558829722ad02f403964b60`
 - the same build before padding: `69508e2ad8eaca6a15e52f5d15c0583d02f4c74ac12bd7826951ff6be0fd29fe`
 - `submission/final_weights.pt` (gallop, stage 11 `model_100`): `0d2f71f92cf3970f603291aa42b449082d8720233b857cc907ef0823d0bc9af7`
-- `policy/nets/trot_2p8_to_6_ms.pt`: `84e6c5e081843a2f5fd93410e6a7c2f63f88c1b3ec54891609643744143728a0`
-- `policy/nets/gallop_6_to_6p5_ms.pt`: `f4d6707967f9e22dc3969ef162e95ddd9cf49d3790ab6bd1395c3550fc671a91`
+- `final_policy/nets/trot_2p8_to_6_ms.pt`: `84e6c5e081843a2f5fd93410e6a7c2f63f88c1b3ec54891609643744143728a0`
+- `final_policy/nets/gallop_6_to_6p5_ms.pt`: `f4d6707967f9e22dc3969ef162e95ddd9cf49d3790ab6bd1395c3550fc671a91`
 
 The two new network files are the exported actors with their TorchScript debug records removed; a
 build from them has not been re-checked (above).
@@ -160,7 +160,7 @@ networks and `deploy.yaml` are version 7's. Everything not listed here is as in 
 
 ## Changes from version 7
 
-| network in `policy/nets` | now | training |
+| network in `final_policy/nets` | now | training |
 |---|---|---|
 | `gallop_3_to_6p5_ms.pt` | round 5.1, 600 iterations | `wheel_limit_chain/stages/gallop_3_to_6p5_ms/4_round5p1_handover` (also `submission/final_weights.pt`) |
 | `gallop_recovery_4p75_to_5p5_ms.pt` | round 5.1, 600 iterations (resumed at 300) | `wheel_limit_chain/stages/gallop_recovery_4p75_to_5p5_ms/4_round5p1_handover` |
@@ -172,7 +172,7 @@ Method (the hand-over layer, neighbours and shares, how it was run): `wheel_limi
 
 ## Speed layout: sprint from 6.25 m/s
 
-No network was retrained for this; only the switching in `policy/tree.py` moved.
+No network was retrained for this; only the switching in `final_policy/tree.py` moved.
 
 | forward command | network |
 |---|---|
@@ -191,7 +191,7 @@ No network was retrained for this; only the switching in `policy/tree.py` moved.
 
 - **`c5c7ec5`:** the heavy-load detector no longer waits 50 steps after a command change, and no longer raises its
   threshold by 0.5.
-- **`a258687`:** a second heavy-load detector, with a 1.5 s window and its own constants (`policy/loadgate_v2_w75.json`).
+- **`a258687`:** a second heavy-load detector, with a 1.5 s window and its own constants (`final_policy/loadgate_v2_w75.json`).
   It runs from 5 m/s up, and either detector latches the flag. Its constants were fitted on version 6's inputs, not
   this tree's, and its flag rate here has not been measured.
 - **`c0d22fb`:** the fast branch's tilt guard applies the sprint limits once the sprint weight passes 0.5 (not only at
@@ -234,7 +234,7 @@ the heavy-load detectors, the tilt guard at the sprint hand-over, the network re
 
 ## Changes
 
-| net in `policy/nets` | rounds | checkpoint |
+| net in `final_policy/nets` | rounds | checkpoint |
 |---|---|---|
 | `gallop_3_to_6p5_ms.pt` | 3, 4, 4.1 | `wheel_limit_chain/stages/gallop_3_to_6p5_ms/3_round4p1_self_collision_x1p5` (also `submission/final_weights.pt`) |
 | `gallop_recovery_4p75_to_5p5_ms.pt` | 3, 4, 4.1 | `wheel_limit_chain/stages/gallop_recovery_4p75_to_5p5_ms/3_round4p1_self_collision_x1p5` |
@@ -242,7 +242,7 @@ the heavy-load detectors, the tilt guard at the sprint hand-over, the network re
 | `stride_sprint_above_7p5_ms.pt` | 3, 4, 4.1 | `wheel_limit_chain/stages/stride_sprint_above_7p5_ms/3_round4p1_self_collision_x1p5` |
 | `slow_rolling_below_3_ms.pt`, `slow_shove_recovery_below_3_ms.pt` | 3 | `wheel_limit_chain/stages/{slow_rolling_below_3_ms,slow_shove_recovery_below_3_ms}/1_round3_wheel_clip34` |
 
-The network files were renamed in version 7 (actions unchanged; `policy/build.py --check` prints 0):
+The network files were renamed in version 7 (actions unchanged; `final_policy/build.py --check` prints 0):
 
 | until version 6 | from version 7 | drives |
 |---|---|---|
@@ -253,12 +253,12 @@ The network files were renamed in version 7 (actions unchanged; `policy/build.py
 | `stride_robust.pt` | `stride_robust_above_7_ms.pt` | Stride's robust expert, blended in from 7 m/s and at the start of a dash |
 | `stride_sprint.pt` | `stride_sprint_above_7p5_ms.pt` | Stride's sprint expert, blended in from 7 to 7.5 m/s |
 
-- `deploy.yaml`: the four wheel velocity targets are clipped to +-33 rad/s (was +-45). `policy/clamp_consts.json` matches.
+- `deploy.yaml`: the four wheel velocity targets are clipped to +-33 rad/s (was +-45). `final_policy/clamp_consts.json` matches.
 - `agent.yaml`: the round 4.1 gallop run's. The tree is a composite, so each network's own training parameters are in
   `wheel_limit_chain/stages/<network>/` (`params/` and `history.yaml`).
 - Training method, rewards and parents: `wheel_limit_chain/README.md`.
 - The debug members of `stride_robust_above_7_ms.pt` and `stride_sprint_above_7p5_ms.pt` were removed (they recorded local file paths); a
-  rebuild from `policy/nets` still gives `submission/final.pt`'s actions exactly (difference 0).
+  rebuild from `final_policy/nets` still gives `submission/final.pt`'s actions exactly (difference 0).
 
 ## Results
 
@@ -299,7 +299,7 @@ v5's, described in the v5 section below.
 
 ## Changes relative to v5
 
-1. **Gallop-band recovery network** (`policy/nets/gallop_lo.pt`, gallop chain stage 19). v5 had a recovery network only
+1. **Gallop-band recovery network** (`final_policy/nets/gallop_lo.pt`, gallop chain stage 19). v5 had a recovery network only
    above 7 m/s (Stride's), and on the measured motor curve most falls under shoves came from forward commands of 5-7 m/s.
    Stage 19 trains v5's gallop on from disturbed starts at 4-7 m/s (body tilted up to 20°, angular kicks up to 2.5 rad/s,
    sideways slide up to 1 m/s, half of the episode resets) and 150-300 N shoves with a rise time of 0-0.08 s, with a tilt
@@ -319,7 +319,7 @@ v5's, described in the v5 section below.
 3. **Shoved turns in place:** a shove during a turn in place releases the turn latch (the slow nets' shove detector,
    copied into `SpeedBands`), so the slow nets and their shove net take the turn instead of the gallop; for 0.5 s after
    the turn command reverses, the detector ignores its yaw term.
-4. **Faster on a Raspberry Pi 4B** (`policy/optimize_pi.py`, same actions): see "Latency" below.
+4. **Faster on a Raspberry Pi 4B** (`final_policy/optimize_pi.py`, same actions): see "Latency" below.
 5. **Heavy-load brake** (`SpeedBands`, `load_gate`). A fixed detector watches 2 s (100 steps), starting 1 s after the
    forward command last changed, while it is constant and at least 4 m/s: thigh-velocity sign share, calf mean and extension share, wheel-speed ripple,
    thigh and calf speed RMS, gravity x and pitch-rate RMS, all from the newest observation frame. Each is z-scored against
@@ -432,7 +432,7 @@ torque RMS, mean absolute power, unmet torque, share of steps past the motor cur
 
 **Latency on a Raspberry Pi 4B** (Torch 2.1.2, one thread, `submission/load_low_latency.py`, the eqcheck observation
 stream, 4,950 timed steps per fresh process, two processes, no thermal throttling). `final.pt` is the built tree passed
-through `policy/optimize_pi.py`: every dense weight matrix with at least 128 inputs is stored with 8 unused floats at the
+through `final_policy/optimize_pi.py`: every dense weight matrix with at least 128 inputs is stored with 8 unused floats at the
 end of each row (same coefficients and shapes; the padded row stride avoids a slow matrix-multiply path on the Pi's CPU),
 the graph is frozen (`reset()` kept) and redundant full-tensor slices are dropped. Its actions equal the plain build's:
 max difference 0 over 2,650 steps on the Pi and on x86, and over the 3,072-step build check.
@@ -462,7 +462,7 @@ max difference 0 over 2,650 steps on the Pi and on x86, and over the 3,072-step 
 Speed bands v4 made ready for the robot's real sensors, with a new gallop and new
 slow nets. Changes relative to v4:
 
-1. **New gallop** (`policy/nets/gallop.pt`): gallop chain stages 14-18 (`gallop_chain/stages/`), trained on from v4's
+1. **New gallop** (`final_policy/nets/gallop.pt`): gallop chain stages 14-18 (`gallop_chain/stages/`), trained on from v4's
    stage 13. Its heading feature integrates the Euler yaw rate instead of the body-z rate (stage 13 drifted about -19°
    in 15 s at 4 m/s); it is trained on the projected gravity of a Mahony filter with gyro bias (the robot's attitude
    filter) instead of the true tilt; it tracks the command from both sides up to 9 m/s with a heading-drift penalty;
@@ -472,7 +472,7 @@ slow nets. Changes relative to v4:
    then stage 12, item 11) is v4's rolling slow net trained to roll up to 4 m/s, so that it, not the gallop, drives a 3 m/s command (2.88 m/s
    on its own, legs still). `slow_shove.pt` (`.../11_force_shoves_exported_slow_shove/`, then stage 13) is that net trained under
    100-300 N force shoves; it drives during shoves and in the hole escape, replacing v4's shove net
-   (`policy/training/slow_shove_02_final/`). The shove switch reacts earlier (`slow_net` on_lo/on_hi 1.0/1.8, v4 1.4/2.2).
+   (`final_policy/training/slow_shove_02_final/`). The shove switch reacts earlier (`slow_net` on_lo/on_hi 1.0/1.8, v4 1.4/2.2).
 3. **Bands moved up:** slow nets below 3.05 m/s (v4: 2.5), the gallop from 3.05 to 6.5 (hand-back 2.8 / 6.0), Stride's
    switch at 3.05 / 3.5 (v4: 2.5 / 3.0). In the gallop's band a falling command lowers the band speed at 2 m/s² (v4: 3).
 4. **Speed-up ramp** (`RiseRamp`): a rising command climbs at 2.5 m/s² to 3 m/s and holds there 0.5 s, so the slow net
@@ -543,7 +543,7 @@ sends; without one the tree's actions are unchanged (max difference 0). Stride's
 | above 5 m/s on an uphill steeper than 12° (not on stairs) | **gallop**, forward command capped at 5 m/s |
 | above 6.5 m/s | **outer**: the gallop up to 7 (in Stride's nominal slot), blended through the robust net into the sprint net from 7 to 7.5, the sprint net above; the tilt estimate blends in over the same 7 to 7.5 |
 
-`policy/README.md` has the full tree.
+`final_policy/README.md` has the full tree.
 
 ## Interface
 - **Input:** the stock 360-value deploy observation (`deploy.yaml`), 50 Hz. `deploy.yaml` is identical to v6's except the wheel clip (±33 rad/s).
@@ -556,7 +556,7 @@ sends; without one the tree's actions are unchanged (max difference 0). Stride's
   slots and share their weights; counted once per slot, the tree has 2,940,806.
 
 **Why `deploy.yaml` differs from the gallop run's.** `final.pt` is a tree of 12 networks behind one contract (v6; v5: 11), the
-stock deploy observation, as in v3 and v4; `policy/build.py` copies `submission/deploy.yaml` unchanged. v4 was in the
+stock deploy observation, as in v3 and v4; `final_policy/build.py` copies `submission/deploy.yaml` unchanged. v4 was in the
 same position: its `deploy.yaml` also differed from its gallop run's (stage 13). The gallop run's own `deploy.yaml`
 (`gallop_chain/stages/18_low_action_std_exported_gallop/params/deploy.yaml`, written by `python gallop_chain/restore_params.py 18`)
 describes its training setup. Every difference from `submission/deploy.yaml`:
@@ -571,7 +571,7 @@ describes its training setup. Every difference from `submission/deploy.yaml`:
 
 Joint gains, action scale, default joint positions, observation scales and clips, and the history layout are the
 same. Stage 13's run `deploy.yaml` differs from stage 16's only in the two observation function names, so the gallop is
-exported with stage 13's params: `make_submission.py`, then `policy/hip_clamp.py` and `policy/euler_gallop.py`. The
+exported with stage 13's params: `make_submission.py`, then `final_policy/hip_clamp.py` and `final_policy/euler_gallop.py`. The
 wrapper computes the heading feature from the stock observation, so the exported gallop takes the stock contract.
 `agent.yaml` is stage 18's own.
 
@@ -704,15 +704,15 @@ Downhill is unchanged: the block acts only uphill.
 - **Reverse is driven by the gallop,** which trained only down to -0.5 m/s.
 - **The hole escape** gets out of the 14 cm pothole (gate above). v4's did not get out of the 20 and 24 cm ones; v5 was
   not tested on them.
-- **Replacing a network** needs `policy/eqcheck.py` rerun, because the lazy ticks copy each network's heading filter
-  (`policy/README.md`, "Lazy ticks"). The difference it prints should stay at the precision level (about 1e-3).
+- **Replacing a network** needs `final_policy/eqcheck.py` rerun, because the lazy ticks copy each network's heading filter
+  (`final_policy/README.md`, "Lazy ticks"). The difference it prints should stay at the precision level (about 1e-3).
 - **Sim only.** Nothing here has run on the real robot.
 
 ## Checksums (sha256)
 - `final.pt` (v6): `53028f7493adf62919b715fbd4f3fb23da810a8311c18b8150f221c1f76f6c70`, made by
-  `python -I policy/build.py <out>` then `python policy/optimize_pi.py <out>/final.pt submission/final.pt` (these bytes
+  `python -I final_policy/build.py <out>` then `python final_policy/optimize_pi.py <out>/final.pt submission/final.pt` (these bytes
   with torch 2.13; other torch versions give other bytes and the same actions, e.g. torch 2.11 gave the file timed on the
-  Pi above). `python -I policy/build.py <out> --check submission/final.pt` rebuilds the plain tree from `policy/nets/` and
+  Pi above). `python -I final_policy/build.py <out> --check submission/final.pt` rebuilds the plain tree from `final_policy/nets/` and
   prints max action difference 0 over 3,072 stateful steps.
 - `final_weights.pt`: `2a7b842f8271cc34696ccf9c6130e7b507989ded98be202dbef3a810731d7caf`, the gallop's raw checkpoint (`gallop_chain/stages/18_low_action_std_exported_gallop`, `model_200`). `agent.yaml` is that stage's own.
 - Latency: run `final.pt` with oneDNN off, 1 thread and `inference_mode` (`submission/load_low_latency.py`). On a Raspberry Pi 4 that took p50 from about 35 ms to 8.6 ms in the profiling in `testers/latency_tester/REPORT.md`. These settings live in the runner; they cannot be stored inside the TorchScript file.

@@ -27,7 +27,7 @@ def run(cmd, cwd):
 
 
 def hip_clamp(src, dst):
-    run([A.parent / "policy/hip_clamp.py", src, dst, 25], GAL)
+    run([A.parent / "final_policy/hip_clamp.py", src, dst, 25], GAL)
 
 
 def export_gallop(ckpt, params, name, out, w):
@@ -37,7 +37,7 @@ def export_gallop(ckpt, params, name, out, w):
     hc, eu = w / f"{name}_hc", w / f"{name}_eu"
     for d in (hc, eu): shutil.rmtree(d, ignore_errors=True)
     hip_clamp(sub, hc)
-    run([A.parent / "policy/euler_gallop.py", hc, eu, 1.0, 1.5], GAL)
+    run([A.parent / "final_policy/euler_gallop.py", hc, eu, 1.0, 1.5], GAL)
     run(["iterations/it10_heading/strip_debug.py", eu / "policy.pt", out], GAL)
 
 
@@ -84,7 +84,7 @@ def main():
     shutil.copy(out / "build/final.pt", out / "final_plain.pt")
     run([repo / "policy/optimize_pi.py", out / "final_plain.pt", out / "final.pt"], repo)
     shutil.copy(repo / "submission/deploy.yaml", out / "deploy.yaml")
-    print(run([repo / "policy/eqcheck.py", out / "final_plain.pt", out / "final.pt"], repo).strip()[-300:])
+    print(run([repo / "final_policy/eqcheck.py", out / "final_plain.pt", out / "final.pt"], repo).strip()[-300:])
     print("done ->", out / "final.pt")
 
 

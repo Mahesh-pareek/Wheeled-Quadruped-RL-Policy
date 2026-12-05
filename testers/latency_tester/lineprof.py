@@ -3,8 +3,8 @@ from pathlib import Path
 sys.path.insert(0,'policy'); from tree import build
 from torch.profiler import profile, ProfilerActivity
 torch.set_num_threads(1)
-dep=yaml.safe_load(open('submission/deploy.yaml')); cons=json.load(open('policy/clamp_consts.json'))
-m=torch.jit.script(build(Path('policy/nets'),dep,cons,{})); m.reset()
+dep=yaml.safe_load(open('submission/deploy.yaml')); cons=json.load(open('final_policy/clamp_consts.json'))
+m=torch.jit.script(build(Path('final_policy/nets'),dep,cons,{})); m.reset()
 xs=[]
 for i in range(450):
     x=0.02*torch.randn(1,360)

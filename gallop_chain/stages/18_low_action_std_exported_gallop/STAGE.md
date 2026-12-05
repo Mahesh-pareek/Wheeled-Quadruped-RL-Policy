@@ -9,7 +9,7 @@ only the optimisation: std capped at 0.28 (`XT_STD_MAX=0.28`), entropy bonus 0.0
 checkpoint with every std clamped to 0.28 and the optimizer's rate set to 1e-7 (`make_warm.py`), so the log reads 0.28
 from the first iteration (`training_log.csv`: iteration, mean action std, mean reward, episode length, velocity errors).
 The weights stay close to stage 17's: the largest change of any weight in the exported net is 0.000098.
-Exported as `policy/nets/gallop.pt`. The same run at 1e-6 (largest change 0.00096) held std 0.28 as well but
+Exported as `final_policy/nets/gallop.pt`. The same run at 1e-6 (largest change 0.00096) held std 0.28 as well but
 lost about 0.4 m/s at a 7 m/s command (five seeds on the realistic gate) and dipped deeper braking from 6 m/s; at 1e-7 the
 command-7 speed matches stage 17's.
 
@@ -22,16 +22,16 @@ The deployed policy samples no noise: the export keeps the mean network only, so
 - **Run folder:** `2026-12-02_03-40-23_V7_g_it17_a`
 - **Checkpoint:** `model_200.pt`, stored once as `submission/final_weights.pt` (`bash scripts/restore_copies.sh gallop_chain/` puts it back here), sha256 `2a7b842f8271cc34696ccf9c6130e7b507989ded98be202dbef3a810731d7caf`
 - **Params:** `params/overrides.yaml` (the run's own settings as differences from stage 17; `python gallop_chain/restore_params.py 18` writes the full files here; the rebuilt `agent.yaml` equals `submission/agent.yaml`)
-- **Export** (`policy/nets/gallop.pt`): stage 17's commands with this stage's `model_200.pt` and stage 13's params (`python gallop_chain/restore_params.py 13` first):
+- **Export** (`final_policy/nets/gallop.pt`): stage 17's commands with this stage's `model_200.pt` and stage 13's params (`python gallop_chain/restore_params.py 13` first):
 
 ```bash
 python initial_iterations/it10_heading/make_submission.py gallop_chain/stages/18_low_action_std_exported_gallop/model_200.pt \
   gallop_chain/stages/13_pushes_1p6_exported_gallop/params gallop --sym 0 --vx 8.5
-python policy/hip_clamp.py submissions/final/gallop <hc dir> 25
-python policy/euler_gallop.py <hc dir> <eu dir> 1.0 1.5
-python initial_iterations/it10_heading/strip_debug.py <eu dir>/policy.pt policy/nets/gallop.pt
+python final_policy/hip_clamp.py submissions/final/gallop <hc dir> 25
+python final_policy/euler_gallop.py <hc dir> <eu dir> 1.0 1.5
+python initial_iterations/it10_heading/strip_debug.py <eu dir>/policy.pt final_policy/nets/gallop.pt
 ```
-  The result equals `policy/nets/gallop.pt` (max action difference 0). The same commands on stage 17's `model_600` give the previous
+  The result equals `final_policy/nets/gallop.pt` (max action difference 0). The same commands on stage 17's `model_600` give the previous
   `gallop.pt` exactly (max action difference 0), which checks the recipe.
 - **Exact knobs** (as printed by the driver stage, last value wins):
 

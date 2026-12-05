@@ -1,4 +1,4 @@
-# Tilt estimator (`policy/nets/tilt_est.pt`)
+# Tilt estimator (`final_policy/nets/tilt_est.pt`)
 
 The networks were trained on the true tilt. On the robot the tilt (projected gravity, `obs[36:54]`) comes from an IMU
 attitude filter, and under acceleration that filter leans. On the realistic suite's flat 8.5 m/s dash the Mahony
@@ -6,7 +6,7 @@ estimate (kp 0.5) is off by 11.7° on average and 22° at most. The sprint net s
 takes 19.25 s, against 14.48 s for the same policy given the true tilt.
 
 `tilt_est.pt` is a small GRU (64 units, ~30k parameters). Each step it reads the newest 60-value observation frame,
-which includes the filter's gravity, and adds a learned correction to that gravity. `TiltFix` in `policy/blocks.py`
+which includes the filter's gravity, and adds a learned correction to that gravity. `TiltFix` in `final_policy/blocks.py`
 runs it at the root of the tree every step. From a forward command of 7 m/s it blends the estimator's last six estimates
 in place of the filter's, fully from 7.5 m/s, where the sprint net drives.
 
@@ -56,11 +56,11 @@ bash run_parts.sh DATA.tsv data 8
 ```
 
 The data was generated with version 4: its gallop (gallop chain stage 13), slow nets (`slow_net_sideways` stage 09 and
-`policy/training/slow_shove_02_final`, hh400), robust and sprint nets (heading filter on the body-z gyro, time constant 4 s)
+`final_policy/training/slow_shove_02_final`, hh400), robust and sprint nets (heading filter on the body-z gyro, time constant 4 s)
 and tree settings (no gyro calibration, rise ramp, heading hold or torque clamp), with the estimator at every speed.
 `data_policies.sh` re-exports those nets from their checkpoints and builds `v4_nofix`, `v4_attitude_sprint`, `v4_e0` and
-`v4_e1` from this repository's `policy/` with version 4's settings; each matches the same policy built with version 4's
-`policy/` and networks, max action difference 0 (`policy/eqcheck.py`, 2,650 steps).
+`v4_e1` from this repository's `final_policy/` with version 4's settings; each matches the same policy built with version 4's
+`final_policy/` and networks, max action difference 0 (`final_policy/eqcheck.py`, 2,650 steps).
 
 ## Training
 `train.py`: loss 1 - cos(estimate, true gravity), on 300-step windows (6 s), batch 64, Adam 2e-3 with a cosine decay.
@@ -79,7 +79,7 @@ Round 3's validation set includes the true-tilt batches, so its filter error (3.
 
 ```
 STEPS=8000 HOLD=<realistic flat-dash result folder> python -I train.py checkpoints/round3_e2.pt data
-python -I export.py checkpoints/round3_e2.pt <file>     # then copied without debug members -> ../../policy/nets/tilt_est.pt
+python -I export.py checkpoints/round3_e2.pt <file>     # then copied without debug members -> ../../final_policy/nets/tilt_est.pt
 ```
 
 Training is not seeded, so a rerun gives a similar estimator, not the same file; the checkpoints are the ones exported.

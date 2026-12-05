@@ -3,7 +3,7 @@
 Stage 11's net trained on with its action noise held below 0.3, as gallop stage 18 did for the gallop
 (`gallop_chain/stages/18_low_action_std_exported_gallop/STAGE.md` explains the number): same rewards and conditions,
 std capped at 0.28, entropy bonus 0.0005 (was 0.002), fixed learning rate 1e-7. The training log reads 0.28 at every
-iteration (`training_log.csv`); the largest change of any weight in the exported net is 0.00015. Exported as the shove net `slow_shove.pt` of the builds before the wheel-speed cap; `wheel_limit_chain/` retrains this checkpoint into `policy/nets/slow_shove_recovery_below_3_ms.pt`.
+iteration (`training_log.csv`); the largest change of any weight in the exported net is 0.00015. Exported as the shove net `slow_shove.pt` of the builds before the wheel-speed cap; `wheel_limit_chain/` retrains this checkpoint into `final_policy/nets/slow_shove_recovery_below_3_ms.pt`.
 
 - **Parent:** 11_force_shoves_exported_slow_shove/model_600.pt, through `python gallop_chain/stages/18_low_action_std_exported_gallop/make_warm.py <it> logs/warm/ssA600_lr7.pt 0.28 1e-7`
 - **Code:** as stage 11 plus `gallop_chain/stages/18_low_action_std_exported_gallop/code.patch` (the `XT_LR` knob)
