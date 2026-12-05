@@ -1,0 +1,14 @@
+# DriveLab needs only these (versions it was developed with). If your team's training env
+# (pip install -e . of the organisers' repo, which pins mjlab 1.5.3) already exists, use that.
+mujoco==3.10.0
+numpy>=1.26
+pyyaml>=6.0
+# torch: any 2.x works; the CPU wheel is enough for DriveLab:
+#   pip install torch --index-url https://download.pytorch.org/whl/cpu
+torch>=2.4
+# Evaluation page and drivelab/evaluation/ (reports, figures, clips) also need:
+matplotlib>=3.8
+scipy>=1.11
+pillow>=10.0
+imageio>=2.30
+imageio-ffmpeg>=0.4

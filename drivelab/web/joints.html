@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Joint Monitor</title>
+<style>
+:root{--bg:#0d1117;--panel:#151b23;--line:#323e4d;--text:#e8eef5;--dim:#a9b5c4;--accent:#4cc2ff;--bad:#ff5c6c;--warn:#ffb347;--ok:#4ade80;
+  --mono:ui-monospace,"JetBrains Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{position:sticky;top:0;z-index:5;display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:8px 14px;background:var(--panel);border-bottom:1px solid var(--line)}
+header b{color:var(--accent)}
+select,button{background:#1c2430;color:var(--text);border:1px solid var(--line);border-radius:6px;min-height:34px;padding:5px 12px;font:inherit;cursor:pointer}
+button:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button.on{border-color:var(--accent);background:#12354a}
+.stat{font-size:14px;color:var(--dim)}
+.pill{padding:2px 10px;border-radius:11px;border:1px solid var(--line);font-size:13px}
+.pill.ok{color:var(--ok);border-color:#1f5134}.pill.bad{color:var(--bad);border-color:#5a2a31}
+main{padding:10px 14px 30px}
+h2{font-size:16px;margin:16px 0 4px;color:var(--text);display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+h2 .k{font-weight:400;color:var(--dim);font-size:13px}
+.legend{display:flex;gap:8px 18px;flex-wrap:wrap;font-size:13px;color:var(--dim);margin-bottom:6px}
+.legend i{display:inline-block;width:22px;height:0;border-top:2px solid;vertical-align:middle;margin-right:4px}
+.grid{display:grid;grid-template-columns:48px repeat(4,minmax(0,1fr));gap:6px}
+.grid .rowlab{writing-mode:vertical-rl;transform:rotate(180deg);text-align:center;color:var(--dim);font-size:14px;align-self:center}
+.grid .collab{text-align:center;color:var(--dim);font-size:14px;font-weight:600}
+.p{position:relative;height:168px;background:#0f141b;border:1px solid var(--line);border-radius:6px;display:flex;flex-direction:column;overflow:hidden}
+.p canvas{width:100%;flex:1 1 0;min-height:0;display:block}
+.p .hd{display:flex;justify-content:space-between;align-items:baseline;gap:6px;padding:2px 6px 0;pointer-events:none}
+.p .t{font-size:13px;font-weight:600;white-space:nowrap}
+.p .v{font-family:var(--mono);font-size:12.5px;text-align:right;white-space:nowrap}
+.p .m{font-family:var(--mono);font-size:12px;color:var(--dim);padding:0 6px 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+.p.alarm{border-color:var(--bad);box-shadow:0 0 0 1px var(--bad)}
+.p.warn{border-color:var(--warn)}
+.p .na{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--dim);font-size:13px;text-align:center;padding:10px}
+.ts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.ts .p{height:280px}
+.ts .p .v{text-align:left;white-space:normal;padding:0 6px;font-size:12px;line-height:1.4}
+.ts .p .m{white-space:normal}
+.hc{background:#0f141b;border:1px solid var(--line);border-radius:6px;padding:4px 8px 5px}
+.hc .hd{display:flex;justify-content:space-between;align-items:baseline;gap:6px}
+.hc .t{font-size:13px;font-weight:600;white-space:nowrap}
+.hc .v{font-family:var(--mono);font-size:14px;font-weight:600;white-space:nowrap}
+.hc .bar{display:flex;gap:2px;height:14px;margin:3px 0;background:repeating-linear-gradient(90deg,transparent 0 calc(25% - 1px),#2a3542 calc(25% - 1px) 25%),#171e27}
+.hc .bar i{flex:none;height:100%}
+.hc .bar i:last-child{border-radius:0 4px 4px 0}
+.hc .m{font-family:var(--mono);font-size:12px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:5px}
+.note{font-size:13px;color:var(--dim);margin-top:4px;max-width:1100px}
+@media (max-width:900px){.hc{padding:3px 4px}.hc .hd{flex-wrap:wrap;gap:0}.hc .m{white-space:normal}.grid{grid-template-columns:22px repeat(4,minmax(0,1fr))}.p{height:120px}.ts{grid-template-columns:repeat(2,minmax(0,1fr))}.ts .p{height:180px}}
+</style>
+</head>
+<body>
+<header>
+  <span style="font-weight:700">Drive<b>Lab</b> · Joint monitor</span>
+  <span id="link" class="pill">Connecting</span>
+  <span class="stat">Time <span id="st">-</span> s · <span id="world">-</span></span>
+  <span class="stat">Time window <select id="win"><option>5</option><option selected>10</option><option>20</option><option>30</option></select> s</span>
+  <span class="stat">Vertical scale <button id="scLim" class="on">Fit limits</button> <button id="scData">Fit data</button></span>
+  <span class="stat" id="evs"></span>
+  <span class="stat" id="law"></span>
+  <a href="/" class="stat" style="color:var(--accent);margin-left:auto">Back to DriveLab</a>
+</header>
+<main>
+  <h2>Time each actuator holds its maximum torque <span class="k">% of the current run · <span id="holdT">0.0</span> s simulated since the last reset, world or payload change</span></h2>
+  <div class="legend">
+    <span><span class="sw" style="background:#3d8fe0"></span>at peak torque (applied within 1 % of the effort limit)</span>
+    <span><span class="sw" style="background:#e76624"></span>at the motor's speed limit, below peak (request clipped by the motor's speed-dependent limit)</span>
+    <span>big number = both together · full bar = the whole run · lines at 25, 50 and 75 % · counted every physics substep</span>
+  </div>
+  <div class="grid" id="gh"></div>
+
+  <h2>Joint positions q <span class="k">[rad] · 12 leg joints (wheels are continuous)</span></h2>
+  <div class="legend">
+    <span><i style="border-color:#4cc2ff"></i>q measured</span>
+    <span><i style="border-color:#dfe6ee;border-top-style:dashed"></i>q target (PD)</span>
+    <span><i style="border-color:#ff5c6c"></i>physical hard stop (MJCF joint range)</span>
+    <span><i style="border-color:#ffb347;border-top-style:dashed"></i>software soft limit (training)</span>
+    <span><i style="border-color:#6b7888;border-top-style:dotted"></i>standing pose</span>
+  </div>
+  <div class="grid" id="gq"></div>
+
+  <h2>Joint velocities ω <span class="k">[rad/s] · all 16</span></h2>
+  <div class="legend">
+    <span><i style="border-color:#a3e635"></i>ω measured</span>
+    <span><i style="border-color:#dfe6ee;border-top-style:dashed"></i>ω target (wheels)</span>
+    <span><i style="border-color:#ff5c6c"></i>physical: motor no-load speed (drive torque = 0)</span>
+    <span><i style="border-color:#ff5c6c;border-top-style:dotted"></i>physical: corner speed (legs, bench curve: driving torque starts to fall · simulator law: only braking beyond)</span>
+    <span><i style="border-color:#f472b6"></i>physical: wheel max free speed</span>
+    <span><i style="border-color:#ffb347;border-top-style:dashed"></i>software: deploy.yaml target clip</span>
+  </div>
+  <div class="grid" id="gw"></div>
+
+  <h2>Joint torques τ with the speed-dependent motor window <span class="k">[N·m] · all 16</span></h2>
+  <div class="legend">
+    <span><i style="border-color:#ffb347"></i>τ applied (what the motor gave)</span>
+    <span><i style="border-color:#f87171;border-top-style:dashed"></i>τ wanted (what the PD controller asked for)</span>
+    <span><span style="display:inline-block;width:22px;height:8px;background:#4cc2ff33;border:1px solid #4cc2ff88;vertical-align:middle;margin-right:4px"></span>available window at the current ω (motor limit in use)</span>
+    <span><i style="border-color:#ff5c6c"></i>peak torque (effort limit)</span>
+    <span style="color:var(--bad)">red dots = saturated (wanted was clipped by &gt; 1 % of peak)</span>
+    <span>header: applied / wanted · "asked" = wanted ÷ what the motor can give that way (&gt; 100 % = asked for more than it has)</span>
+  </div>
+  <div class="grid" id="gt"></div>
+
+  <h2>Torque–speed operating points <span class="k">one panel per motor type · last 2 s</span></h2>
+  <div class="legend">
+    <span><span style="display:inline-block;width:22px;height:8px;background:#4cc2ff22;border:1px solid #4cc2ff;vertical-align:middle;margin-right:4px"></span>what the motor can deliver (bench curve: solid = measured, dotted = assumed)</span>
+    <span><i style="border-color:#4cc2ff;border-top-width:8px;width:8px"></i>FL</span><span><i style="border-color:#f472b6;border-top-width:8px;width:8px"></i>FR</span><span><i style="border-color:#a3e635;border-top-width:8px;width:8px"></i>RL</span><span><i style="border-color:#facc15;border-top-width:8px;width:8px"></i>RR</span>
+  </div>
+  <div class="ts" id="gts"></div>
+  <p class="note"><b>Leg joints, default (<code>--motor bench</code>, 21 Nov bench curve):</b> driving
+    τ<sub>max</sub>(ω) = min(38.71, 53.34 − 0.9759ω − 0.04997ω²), zero from 24.3 rad/s; calf: twice the torque at half the speed.
+    Braking flat at 38.71 N·m (calf 77.42) and the mirror image for negative speeds are assumptions.</p>
+  <p class="note"><b>Wheels always, and all joints with <code>--motor sim</code>:</b> the organisers' law (<code>_actuator.py</code> / <code>dc_actuator.py</code>, values from deploy.yaml):
+    τ<sub>max</sub>(ω) = min(τ<sub>sat</sub>·(1 − ω/ω<sub>nl</sub>), τ<sub>effort</sub>),
+    τ<sub>min</sub>(ω) = max(τ<sub>sat</sub>·(−1 − ω/ω<sub>nl</sub>), −τ<sub>effort</sub>), with ω clamped to ±ω<sub>corner</sub> = ±ω<sub>nl</sub>(1 + τ<sub>effort</sub>/τ<sub>sat</sub>).
+    Full torque only at standstill; at ω<sub>nl</sub> it can no longer drive, only brake. Organisers' README: "the endpoints are real; the curve between
+    them is an approximation (first-order BLDC droop)", and the wheel's 45 rad/s no-load speed is a placeholder; its real top speed is 40 rad/s.</p>
+</main>
+<script type="module" src="/joints.js"></script>
+</body>
+</html>
