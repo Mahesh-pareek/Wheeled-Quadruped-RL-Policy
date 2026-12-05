@@ -33,6 +33,9 @@ while read -r _ f; do
   src=$(at "$root/$f")
   if [ -n "$src" ]; then cp "$src" "$out/$f"; continue; fi
   near "$root/$f" "$out/$f" && continue
+  src=$(at "$top/$f")   # files equal to the repo root's (shared robot model, meshes, package markers)
+  if [ -n "$src" ]; then cp "$src" "$out/$f"; continue; fi
+  near "$top/$f" "$out/$f" && continue
   echo "missing: $f"; exit 1
 done < "$list"
 (cd "$out" && sha256sum --quiet -c "$list") && echo "$m: $(wc -l < "$list") files, all match TREE.sha256 -> $out"

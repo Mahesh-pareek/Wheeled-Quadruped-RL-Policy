@@ -91,8 +91,8 @@ xterra_loco/mjlab/rl/__init__.py	repo:xterra_loco/mjlab/rl/__init__.py	c4c677b43
 xterra_loco/mjlab/rl/logging.py	repo:xterra_loco/mjlab/rl/logging.py	c8abe39021e2e400dcb3ced88f0aa6fe256f9abbb6b62eb89c8ce9a49acef91d
 xterra_loco/mjlab/rl/runner.py	repo:xterra_loco/mjlab/rl/runner.py	c4a7672889c30eff5fd7fa600524883d0a1fdc139f230e1f12e9ef4e89798c9b
 xterra_loco/mjlab/tasks/__init__.py	repo:xterra_loco/mjlab/tasks/__init__.py	d43080ab9d94561cb4420064e89d3f647b76083c328c9b698103b1e10a918007
-xterra_loco/mjlab/tasks/velocity/__init__.py	repo:multi_net_policy_training/xterra_loco/mjlab/tasks/velocity/__init__.py	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
-xterra_loco/mjlab/tasks/velocity/config/__init__.py	repo:multi_net_policy_training/xterra_loco/mjlab/tasks/velocity/config/__init__.py	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+xterra_loco/mjlab/tasks/velocity/__init__.py	repo:xterra_loco/mjlab/tasks/velocity/__init__.py	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+xterra_loco/mjlab/tasks/velocity/config/__init__.py	repo:xterra_loco/mjlab/tasks/velocity/config/__init__.py	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
 xterra_loco/mjlab/tasks/velocity/config/dhav1w/__init__.py	repo:xterra_loco/mjlab/tasks/velocity/config/dhav1w/__init__.py	5ca350b1164d2156e382f7b3f21985b89aacdae8a62420cb182f8fc263926ea0
 xterra_loco/mjlab/tasks/velocity/config/dhav1w/env_cfgs.py	repo:xterra_loco/mjlab/tasks/velocity/config/dhav1w/env_cfgs.py	26175f81540edc6b840de11787839a65cb6a73294af4345550c7271764a2e6a6
 xterra_loco/mjlab/tasks/velocity/config/dhav1w/phase1_env_cfg.py	repo:xterra_loco/mjlab/tasks/velocity/config/dhav1w/phase1_env_cfg.py	5eb6c73c14ba0dccaa019b8bdd04e0ecc11f17322141f675e9af21c7d4c6ec00
