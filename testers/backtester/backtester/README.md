@@ -248,8 +248,8 @@ something the policy can rely on. `backtester.convergence` runs one suite at sev
 Exit code 3 means at least one case diverged. Any other backtester flag passes through.
 
 ```bash
-python -m backtester.convergence --policy submission/final.pt --deploy-cfg submission/deploy.yaml \
-    --suite arena/levels/spd_flat.suite.json --out results/convergence/spd_flat
+python -m backtester.convergence --policy ../../submission/final.pt --deploy-cfg ../../submission/deploy.yaml \
+    --suite ../../multi_net_policy_training/testing_arena/levels/spd_flat.suite.json --out results/convergence/spd_flat
 python -m backtester.convergence ... --physics training --timesteps 0.005 0.0025   # training solver
 ```
 
@@ -285,7 +285,7 @@ attitude filter and gain are unknown, so treat a gain sweep as a robustness chec
 than one number.
 
 ```bash
-python -m backtester --policy submission/final.pt --suite arena/levels/L1.suite.json --mode stress \
+python -m backtester --policy ../../submission/final.pt --suite ../../multi_net_policy_training/testing_arena/levels/L1.suite.json --mode stress \
     --action-delay-s 0.015 --wheel-action-delay-s 0.01 --obs-delay-s 0.005 \
     --attitude-estimator mahony --sensor-noise-json backtester/examples/sensors_hardware.json \
     --fall-rule either --out results/L1_hw

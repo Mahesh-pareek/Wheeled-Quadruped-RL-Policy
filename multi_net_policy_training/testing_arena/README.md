@@ -1,12 +1,12 @@
 # arena: the levels and scorer used to pick this policy
 
-Terms (run, fall, unsafe, progress, clean -> fall, ...): see `submission/GLOSSARY.md`.
+Terms (run, fall, unsafe, progress, clean -> fall, ...): see [`docs/GLOSSARY.md`](../../docs/GLOSSARY.md).
 
-Run a level with the bundled backtester (repo root):
+Run a level with the back-tester, from `testers/backtester/`:
 ```
-python -m backtester --policy submission/final.pt --deploy-cfg submission/deploy.yaml \
-    --suite arena/levels/L1.suite.json --mode stress --seed 42 --out results/L1
-python -I arena/scripts/arena_score.py <label> --vmax 8.5 results/L1    # one JSON line: falls, unsafe, pairs, speed
+python -m backtester --policy ../../submission/final.pt --deploy-cfg ../../submission/deploy.yaml \
+    --suite ../../multi_net_policy_training/testing_arena/levels/L1.suite.json --mode stress --seed 42 --out results/L1
+python -I ../../multi_net_policy_training/testing_arena/scripts/arena_score.py <label> --vmax 8.5 results/L1    # one JSON line: falls, unsafe, pairs, speed
 ```
 Rules used: compare policies only on results from the same machine; seeds 42 and 43; a difference of <= 4 safety
 events per 120 runs is a tie unless repeated on the second seed; reject a candidate if per-case clean->fall exceeds

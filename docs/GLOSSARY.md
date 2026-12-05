@@ -7,7 +7,7 @@ observation inside the limits the policy was built for. All numbers in the model
 scenario levels run in the bundled MuJoCo backtester.
 
 Definitions follow what the code computes (the F2 router's build scripts, not kept; `testers/backtester/backtester/telemetry.py`,
-`testing_arena/scripts/arena_score.py`).
+`multi_net_policy_training/testing_arena/scripts/arena_score.py`).
 
 ## 1. The shipped policy, outside in
 
@@ -51,7 +51,7 @@ Definitions follow what the code computes (the F2 router's build scripts, not ke
 | **scenario** | one test: terrain scene, command timeline, payload, shoves, friction, motor strength, sensor noise |
 | **run (trial), stress / nominal** | one simulated attempt at a scenario. **Stress** runs each scenario 8 times with randomised payload, friction (0.35-1.25x), motor strength (0.85-1.0x) and sensor noise; **nominal** runs it once, unrandomised |
 | **seed** | the random seed of a whole level (42 or 43). Results are reported for both |
-| **level** | a suite of scenarios in `arena/levels/`: **L0a** holdout (27 scenarios), **L0b** ~10 cm dense rubble + flat 8 m/s, **L1** rubble, payloads, pushes, weak motors, low grip, **L2** seams at 0.3-0.8 m/s, **L3** speed changes and sprint lock-ups, **L4mid** seams at 4-6 m/s |
+| **level** | a suite of scenarios in `multi_net_policy_training/testing_arena/levels/`: **L0a** holdout (27 scenarios), **L0b** ~10 cm dense rubble + flat 8 m/s, **L1** rubble, payloads, pushes, weak motors, low grip, **L2** seams at 0.3-0.8 m/s, **L3** speed changes and sprint lock-ups, **L4mid** seams at 4-6 m/s |
 | **shove** | a force on the trunk mid-run, e.g. 300 N for 0.15 s |
 | **payload** | a box on top, usually 10 kg with its centre of mass 0.24 m up, offset up to 7 cm |
 
@@ -66,7 +66,7 @@ Definitions follow what the code computes (the F2 router's build scripts, not ke
 | **progress** | distance covered along the commanded direction / distance asked for, capped at 1; for a standing command `exp(-drift / 0.25 m)` |
 | **mission success** | safe, progress >= 0.65, speed tracked within tolerance, stayed on the terrain patch, and (standing scenarios) settled after pushes |
 | **best 2 s** | the highest average forward speed over any 2 s window of a run |
-| **flat dash** | an unrandomised 30 s run on flat ground from rest at a constant 7, 8.5 or 9 m/s command (`arena/levels/spd_flat.suite.json`); 9 m/s is above the deploy limit and not counted |
+| **flat dash** | an unrandomised 30 s run on flat ground from rest at a constant 7, 8.5 or 9 m/s command (`multi_net_policy_training/testing_arena/levels/spd_flat.suite.json`); 9 m/s is above the deploy limit and not counted |
 | **tie** | a difference of at most 4 safety events per 120 runs that does not repeat on the second seed |
 | **reject rule** | a candidate is rejected if its clean -> fall exceeds fall -> clean on both seeds |
 | **veto (L4mid)** | a candidate may not fall more than the current best on L4mid's up-steps, ramp or hard-terrain step, on either seed |

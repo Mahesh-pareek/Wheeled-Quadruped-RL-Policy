@@ -8,8 +8,8 @@ RK4 at 5 ms and 6.39 m/s with implicitfast at 5 ms).
 This runs the same suite, seed and mode once per timestep and compares every case
 against the finest step:
 
-    python -m backtester.convergence --policy submission/final.pt \
-        --deploy-cfg submission/deploy.yaml --suite arena/levels/spd_flat.suite.json \
+    python -m backtester.convergence --policy ../../submission/final.pt \
+        --deploy-cfg ../../submission/deploy.yaml --suite ../../multi_net_policy_training/testing_arena/levels/spd_flat.suite.json \
         --out results/convergence/spd_flat
     # any other backtester flag passes through, e.g. --physics team --action-delay-s 0.01
 
