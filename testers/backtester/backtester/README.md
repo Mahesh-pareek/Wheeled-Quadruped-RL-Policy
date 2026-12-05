@@ -277,7 +277,7 @@ Summary rows add these columns:
 
 The filter's angle error against the truth is reported even though the policy only sees the estimate.
 
-**The Mahony gain matters.** On an 8 s, 8.5 m/s dash with the F2 router, kp 0.2 and 0.5
+**The Mahony gain matters.** On an 8 s, 8.5 m/s dash with the version 2 multi-network policy, kp 0.2 and 0.5
 reached 6.8 m/s best-2 s, with up to 4-8° of attitude error (measured before the flat floor
 carried the wheel's contact values, so absolute speeds are from μ 1.0 / no rolling drag). kp 1 and 3 reached only
 2.0-2.2 m/s, with 12-24° of error: the router never left slow mode. The real robot's
@@ -293,7 +293,7 @@ python -m backtester --policy ../../submission/final.pt --suite ../../multi_net_
 
 ### Running faster
 
-| Option | Effect (measured on this repo's F2 router, i7-14700HX) |
+| Option | Effect (measured on the version 2 multi-network policy, i7-14700HX) |
 |---|---|
 | `--workers N` (default: half the logical CPUs, capped at the number of cases) | Runs N cases at once, each driver with one math thread (`OMP_NUM_THREADS=1`). 16 eight-second cases: 107 s sequential, 9 s with `--workers 8`, every summary value identical. Use up to the number of physical cores |
 | `--solver cg` | MuJoCo's CG solver instead of Newton. Same convex problem: on 19 router cases at the organisers' physics, at most 0.7% difference in any metric (mean 0.04-0.08%) and no safety flips. Physics per step is ~1.9x faster, but the driver's own per-step Python (safety and metric checks at 2 kHz) is now about as costly as `mj_step`, so wall time barely moves. Presets keep Newton, as the organisers run |
@@ -351,7 +351,7 @@ soil stiffness and cohesion. Results report `media_wheel_sinkage_max_m`,
 `media_compaction_resistance_mean_N` and `media_plough_steps`.
 
 The forces use the state at the start of each physics step, so run soft ground at the
-organisers' 0.5 ms step. Example, F2 router, 5 m/s command, 8 s (best-2 s speed / max sinkage /
+organisers' 0.5 ms step. Example, version 2 multi-network policy, 5 m/s command, 8 s (best-2 s speed / max sinkage /
 COT):
 
 | Surface | Best-2 s speed | Max sinkage | COT |

@@ -79,7 +79,8 @@ layout still builds (`trot_gallop.json` emptied to `{}`).
 | `xterra_loco/` | the starter code: robot model (`mjlab/assets/dhav1w/`), runner, task configs, rewards, terrains |
 | `TRANSITIONING.md` | the move from 45 rad/s to 33-35 rad/s wheel speed: the constraint, every attempt in order and its result |
 | `COPIES.tsv`, `NEAR_COPIES.tsv` | files stored once, and files stored as a patch against a shared file ([below](#files-that-seem-to-be-missing)) |
-| `README.md`, `xTerra Robotics.pdf`, `docs/wheel_legged_rl_research.md`, `TEST.md`, `LICENSE`, `licenses/` | the organisers' starter material: problem statement, reading list, contract |
+| `README.md` | this submission's overview |
+| `docs/starter_code_README.md`, `xTerra Robotics.pdf`, `docs/wheel_legged_rl_research.md`, `TEST.md`, `LICENSE`, `licenses/` | the organisers' starter material: problem statement, reading list, contract |
 
 ## Inside `multi_net_policy_training/`
 

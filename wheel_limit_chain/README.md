@@ -1,6 +1,6 @@
 # Wheel-speed limit chain (rounds 3, 4, 4.1 and 5.1)
 
-Every network of speed bands v6 that has a stored training checkpoint and drives the robot, fine-tuned so the wheel speed
+Every network of version 6 that has a stored training checkpoint and drives the robot, fine-tuned so the wheel speed
 under load stays at or below 35 rad/s. The motor model keeps its 45 rad/s no-load speed. Network shapes and the policy
 tree are unchanged.
 

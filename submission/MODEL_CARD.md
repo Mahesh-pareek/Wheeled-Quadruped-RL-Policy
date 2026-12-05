@@ -52,10 +52,10 @@ heading-filter inputs the actor was trained with (62 values per step instead of 
 sprint and recovery experts, which only blend in from a measured 7 m/s (the middle band hands over at 6.5). Both come from one lineage that starts from a net trained from scratch with the wheels locked; the whole chain, with code,
 parameters and checkpoints for every stage, is in `trot_gallop_chain/` (see its `README.md`). In short:
 
-- **Trot** (stage 09t): the initial trot (stage 08 `model_299`: payloads, shoves, surfaces, wheel-speed cap) fine-tuned
+- **Trot** (stage 09a): the initial trot (stage 08 `model_299`: payloads, shoves, surfaces, wheel-speed cap) fine-tuned
   50 iterations with a stepping reward at forward commands of 2.8 m/s and up, against the rolling lock (wheels near
   their 33 rad/s cap, no stepping, about 2.4 m/s).
-- **Gallop** (stages 09 -> 10 -> 11): the initial trot fine-tuned with gait-phase rewards (trot -> bound -> gallop over
+- **Gallop** (stages 09b -> 10 -> 11): the initial trot fine-tuned with gait-phase rewards (trot -> bound -> gallop over
   6.0-6.6 m/s, flight reward) and an action anchor to version 9's sprint net at commands of 6.5 and up (`model_299`);
   then 30 % of resets started from recorded trot states at 5.4-6.4 m/s with commands 6.2-7 (`model_200`); then a
   hip-angle band penalty against hip tuck-in (`model_100`).

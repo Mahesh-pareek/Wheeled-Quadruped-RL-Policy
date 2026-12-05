@@ -29,6 +29,6 @@ the Stride entry guide recreates them at these paths with verified bytes.
 
 | Restored filename | Stored copy |
 |---|---|
-| `_scene_builder.py` | [outer_policy_training/scripts/_scene_builder.py](../../scripts/_scene_builder.py) |
-| `_scene_load.py` | [outer_policy_training/scripts/_scene_load.py](../../scripts/_scene_load.py) |
-| `_video_hud.py` | [outer_policy_training/scripts/_video_hud.py](../../scripts/_video_hud.py) |
+| `_scene_builder.py` | [multi_net_policy_training/scripts/_scene_builder.py](../../scripts/_scene_builder.py) |
+| `_scene_load.py` | [multi_net_policy_training/scripts/_scene_load.py](../../scripts/_scene_load.py) |
+| `_video_hud.py` | [multi_net_policy_training/scripts/_video_hud.py](../../scripts/_video_hud.py) |
