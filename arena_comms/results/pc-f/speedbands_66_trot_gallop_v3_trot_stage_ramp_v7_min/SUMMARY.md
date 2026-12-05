@@ -1,6 +1,6 @@
 # speedbands_66_trot_gallop_v3_trot_stage_ramp, protocol v7 minimised (886 cases): minimal report (pc-f)
 
-- **Build:** pc-b's `speedbands_66_trot_gallop_v3_trot_stage_ramp` [was `final_trot_gallop_v3`] (comms ea1ea8c), policy.pt sha256 `0768631103e7d033b5c3a6b5e6dc7f2a1a5c76b3fcca26fdbb0b9b48ef6e0a8f`, run with the `deploy.yaml` next to it.
+- **Build:** pc-b's `speedbands_66_trot_gallop_v3_trot_stage_ramp` [was `final_trot_gallop_v3`] (comms ea1ea8c), policy.pt sha256 `0768631103e7d033ee357ecad93f58e6de325f14800e1a2937ab8b8a94175e2f`, run with the `deploy.yaml` next to it.
 - **Cases:** pc-c's selection `zlib.crc32(str(id).encode()) % 12 == 0`: 886 cases, every block. Done: 886, case errors: 0.
 - **Harness:** `drivelab/version-2` @ `934b065` (`cases.py` v7, mirrored braking), unmodified, seeds as in the protocol, CPU.
 - **Report:** `evaluation/report.py` output plus `metrics_all.json` (every case's numbers and events, as `report.py` writes it); open `report/index.html`. No `report_full.py`, no videos.
