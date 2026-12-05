@@ -1,4 +1,4 @@
-# r51_full: round 4.1 with all four of its trained networks replaced by their round 5.1 (hand-over trained) versions, wheel clip 33
+# round4_1_with_all_four_nets_handover_trained: round 4.1 with all four of its trained networks replaced by their round 5.1 (hand-over trained) versions, wheel clip 33
 
 The same build as `submission/final.pt` of PR #56 (`speed-bands/version-9`).
 
