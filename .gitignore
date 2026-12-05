@@ -89,3 +89,8 @@ gallop_chain/stages/*/params/*.yaml
 # slow_net_sideways stage settings written by its restore_params.py (stored as params/overrides.yaml)
 multi_net_policy_training/slow_net_sideways/*/params/*.yaml
 !multi_net_policy_training/slow_net_sideways/*/params/overrides.yaml
+# DriveLab output: generated worlds, session logs, evaluation runs
+/drivelab_simulator/worlds/
+/drivelab_simulator/**/logs/
+/drivelab_simulator/eval_runs/
+/drivelab_simulator/**/__pycache__/
