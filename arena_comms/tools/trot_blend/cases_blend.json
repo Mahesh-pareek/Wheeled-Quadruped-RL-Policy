@@ -1,0 +1,417 @@
+{
+ "name": "trot blend hand-over cases",
+ "scenarios": [
+  {
+   "id": "blend_sudden7",
+   "category": "speed",
+   "model": "../xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+   "cmd_vel": [
+    0,
+    0,
+    0
+   ],
+   "duration_s": 20,
+   "sim_timestep": 0.005,
+   "command_timeline": [
+    {
+     "time_s": 0,
+     "cmd_vel": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "time_s": 1,
+     "cmd_vel": [
+      7,
+      0,
+      0
+     ]
+    },
+    {
+     "time_s": 16,
+     "cmd_vel": [
+      0,
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "id": "blend_ramp_3_7_down",
+   "category": "speed",
+   "model": "../xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat.xml",
+   "cmd_vel": [
+    0,
+    0,
+    0
+   ],
+   "duration_s": 32,
+   "sim_timestep": 0.005,
+   "command_timeline": [
+    {
+     "time_s": 0,
+     "cmd_vel": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "time_s": 1,
+     "cmd_vel": [
+      3,
+      0,
+      0
+     ]
+    },
+    {
+     "time_s": 6.067,
+     "cmd_vel": [
+      3.1,
+      0,
+      0
+     ]
+    },
+    {
+     "time_s": 6.134,
+     "cmd_vel": [
+      3.2,
+      0,
+      0
+     ]
+    },
+    {
+     "time_s": 6.201,
+     "cmd_vel": [
+      3.3,
+      0,
+      0
+     ]
+    },
+    {
+     "time_s": 6.268,
+     "cmd_vel": [
+      3.4,
+      0,
+      0
+     ]
+    },
+    {
+     "time_s": 6.335,
+     "cmd_vel": [
+      3.5,
+      0,
+      0
+     ]
+    },
+    {
+     "time_s": 6.402,
+     "cmd_vel": [
+      3.6,
+      0,
+      0
+     ]
+    },
+    {
+     "time_s": 6.469,
+     "cmd_vel": [
+      3.7,
+      0,
+      0
+     ]
+    },
+    {
+     "time_s": 6.536,
+     "cmd_vel": [
+      3.8,
+      0,
+      0
+     ]
+    },
+    {
+     "time_s": 6.603,
+     "cmd_vel": [
+      3.9,
+      0,
+      0
+     ]
+    },
+    {
+     "time_s": 6.67,
+     "cmd_vel": [
+      4.0,
+      0,
+      0
+     ]
+    },
+    {
+     "time_s": 6.737,
+     "cmd_vel": [
+      4.1,
+      0,
+      0
+     ]
+    },
+    {
+     "time_s": 6.804,
+     "cmd_vel": [
+      4.2,
+      0,
+      0
+     ]
+    },
+    {
+     "time_s": 6.871,
+     "cmd_vel": [
+      4.3,
+      0,
+      0
+     ]
+    },
+    {
+     "time_s": 6.938,
+     "cmd_vel": [
+      4.4,
+      0,
+      0
+     ]
+    },
+    {
+     "time_s": 7.005,
+     "cmd_vel": [
+      4.5,
+      0,
+      0
+     ]
+    },
+    {
+     "time_s": 7.072,
+     "cmd_vel": [
+      4.6,
+      0,
+      0
+     ]
+    },
+    {
+     "time_s": 7.139,
+     "cmd_vel": [
+      4.7,
+      0,
+      0
+     ]
+    },
+    {
+     "time_s": 7.206,
+     "cmd_vel": [
+      4.8,
+      0,
+      0
+     ]
+    },
+    {
+     "time_s": 7.273,
+     "cmd_vel": [
+      4.9,
+      0,
+      0
+     ]
+    },
+    {
+     "time_s": 7.34,
+     "cmd_vel": [
+      5.0,
+      0,
+      0
+     ]
+    },
+    {
+     "time_s": 7.407,
+     "cmd_vel": [
+      5.1,
+      0,
+      0
+     ]
+    },
+    {
+     "time_s": 7.474,
+     "cmd_vel": [
+      5.2,
+      0,
+      0
+     ]
+    },
+    {
+     "time_s": 7.541,
+     "cmd_vel": [
+      5.3,
+      0,
+      0
+     ]
+    },
+    {
+     "time_s": 7.608,
+     "cmd_vel": [
+      5.4,
+      0,
+      0
+     ]
+    },
+    {
+     "time_s": 7.675,
+     "cmd_vel": [
+      5.5,
+      0,
+      0
+     ]
+    },
+    {
+     "time_s": 7.742,
+     "cmd_vel": [
+      5.6,
+      0,
+      0
+     ]
+    },
+    {
+     "time_s": 7.809,
+     "cmd_vel": [
+      5.7,
+      0,
+      0
+     ]
+    },
+    {
+     "time_s": 7.876,
+     "cmd_vel": [
+      5.8,
+      0,
+      0
+     ]
+    },
+    {
+     "time_s": 7.943,
+     "cmd_vel": [
+      5.9,
+      0,
+      0
+     ]
+    },
+    {
+     "time_s": 8.01,
+     "cmd_vel": [
+      6.0,
+      0,
+      0
+     ]
+    },
+    {
+     "time_s": 8.077,
+     "cmd_vel": [
+      6.1,
+      0,
+      0
+     ]
+    },
+    {
+     "time_s": 8.144,
+     "cmd_vel": [
+      6.2,
+      0,
+      0
+     ]
+    },
+    {
+     "time_s": 8.211,
+     "cmd_vel": [
+      6.3,
+      0,
+      0
+     ]
+    },
+    {
+     "time_s": 8.278,
+     "cmd_vel": [
+      6.4,
+      0,
+      0
+     ]
+    },
+    {
+     "time_s": 8.345,
+     "cmd_vel": [
+      6.5,
+      0,
+      0
+     ]
+    },
+    {
+     "time_s": 8.412,
+     "cmd_vel": [
+      6.6,
+      0,
+      0
+     ]
+    },
+    {
+     "time_s": 8.479,
+     "cmd_vel": [
+      6.7,
+      0,
+      0
+     ]
+    },
+    {
+     "time_s": 8.546,
+     "cmd_vel": [
+      6.8,
+      0,
+      0
+     ]
+    },
+    {
+     "time_s": 8.613,
+     "cmd_vel": [
+      6.9,
+      0,
+      0
+     ]
+    },
+    {
+     "time_s": 8.68,
+     "cmd_vel": [
+      7.0,
+      0,
+      0
+     ]
+    },
+    {
+     "time_s": 18,
+     "cmd_vel": [
+      5,
+      0,
+      0
+     ]
+    },
+    {
+     "time_s": 23,
+     "cmd_vel": [
+      3,
+      0,
+      0
+     ]
+    },
+    {
+     "time_s": 28,
+     "cmd_vel": [
+      0,
+      0,
+      0
+     ]
+    }
+   ]
+  }
+ ]
+}
