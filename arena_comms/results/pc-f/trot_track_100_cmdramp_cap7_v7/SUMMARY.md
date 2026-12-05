@@ -9,7 +9,7 @@
 **What pc-f changed to run it (cases, harness and report scripts unchanged):**
 - Windows: `worker.py` needs fork; the same case list, claims and `run.run()` are driven through a Pool-initializer wrapper.
   `MUJOCO_GL=glfw`, `PYTHONUTF8=1` (`report_full.py` writes a non-cp1252 character), one math thread per worker.
-- The report build was stopped once for low memory while rendering clips (12 workers); it was re-run with 5 clip workers and 4 report workers. Finished clips were kept ( skips them).
+- The report build was stopped once for low memory while rendering clips (12 workers); it was re-run with 5 clip workers and 4 report workers. Finished clips were kept (`clips.py` skips clips that already have their `info.json`).
 - The run was paused several times for other builds (r51 and r4x minimised runs); every finished case was kept and only
   cases that were mid-run were run again. One case (id 7458) first hit a Windows file collision while two workers built the
   same terrain world; since then all 114 worlds are built once before the workers start, and that case was re-run.
