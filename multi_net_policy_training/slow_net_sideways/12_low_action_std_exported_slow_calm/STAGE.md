@@ -3,16 +3,16 @@
 Stage 10's net trained on with its action noise held below 0.3, as gallop stage 18 did for the gallop
 (`gallop_chain/stages/18_low_action_std_exported_gallop/STAGE.md` explains the number): same rewards and conditions,
 std capped at 0.28, entropy bonus 0.0005 (was 0.002), fixed learning rate 1e-7. The training log reads 0.28 at every
-iteration (`training_log.csv`); the largest change of any weight in the exported net is 0.00020. Exported as `policy/nets/slow_calm.pt`.
+iteration (`training_log.csv`); the largest change of any weight in the exported net is 0.00020. Exported as the calm slow net `slow_calm.pt` of the builds before the wheel-speed cap; `wheel_limit_chain/` retrains this checkpoint into `policy/nets/slow_rolling_below_3_ms.pt`.
 
 - **Parent:** 10_rolling_up_to_4_exported_slow_calm/model_600.pt, through `python gallop_chain/stages/18_low_action_std_exported_gallop/make_warm.py <it> logs/warm/r4b600_lr7.pt 0.28 1e-7`
 - **Code:** as stage 10 plus `gallop_chain/stages/18_low_action_std_exported_gallop/code.patch` (the `XT_LR` knob)
 - **Driver:** `bash stage_rolling.sh lowstd_calm 4096 cuda:0` (stage `spike_push`, 201 iterations), picked `model_200`
 - **Run folder:** `2026-12-02_03-40-23_lsC_v1_spike_push`
 - **Checkpoint:** `model_200.pt`, sha256 `ac287ebb1452426b0ee9fdcbbea553bcce0cffeaeb2cfb81a2fe03f5d1a5a6ed`
-- **Params:** `params/` (the run's own agent/env yaml; `deploy.yaml` equals stage 10's and is stored once, `bash scripts/restore_copies.sh` puts it back)
-- **Export:** as stage 10 with `model_200.pt params` of this folder, written to `policy/nets/slow_calm.pt`; the same commands on the parent
-  checkpoint give the previous `slow_calm.pt` exactly (max action difference 0).
+- **Params:** `params/overrides.yaml`: the run's agent / env / deploy yaml, stored as differences; `python multi_net_policy_training/slow_net_sideways/restore_params.py 12` writes them to `params/`
+- **Export:** as stage 10 with `model_200.pt params` of this folder, written to `slow_calm.pt`; the same commands on the parent
+  checkpoint give stage 10's export exactly (max action difference 0).
 - **Exact knobs** (as printed by the driver stage, last value wins):
 
 ```

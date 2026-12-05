@@ -1,10 +1,10 @@
-# slow_net_sideways: how the slow net in `submission/final.pt` was trained
+# slow_net_sideways: how the slow nets in `submission/final.pt` were trained
 
-`policy/nets/slow_calm.pt` drives below 3 m/s and `policy/nets/slow_shove.pt` takes over during shoves. Speed bands v5
-uses stage 12 as the calm net and stage 13 as the shove net (stages 10 and 11 trained on with low action noise); v4 used stage 09 and v3 stage 07
-(both calm only). It is the lineage of `multi_net_policy_training/slow_net/` re-run with
-sideways tracking, each stage warm-started from the one before. Folders are numbered in training order; the run name
-is in brackets.
+The lineage of `multi_net_policy_training/slow_net/` re-run with sideways tracking, each stage warm-started from the one
+before. Stage 12 is the calm net and stage 13 the shove net; `wheel_limit_chain/` retrains them under the wheel-speed
+cap into `policy/nets/slow_rolling_below_3_ms.pt` (below 3 m/s) and `policy/nets/slow_shove_recovery_below_3_ms.pt`
+(during shoves and in the hole escape). Stages 07, 09, 10 and 11 were exported as the slow nets of earlier builds.
+Folders are numbered in training order; the run name is the name the saved configs and logs use.
 
 | folder | run name | what the stage did |
 |---|---|---|
@@ -14,18 +14,33 @@ is in brackets.
 | `04_sprint_tilt_calf_limits_stock_rewards/` | it16_c | the chain's it16_c with the stock rewards (no sideways or hip knobs) |
 | `05_fast_cap_and_cheetah_stages/` | it17_a, it18_f, it21_b | the rest of the chain, sideways tracking with the weight falling with speed, no hip knob |
 | `06_spike_thigh_clearance/` | spike600 | `slow_net/04` with sideways tracking |
-| `07_pushes_1p6_exported_slow_calm/` | spikepush600 | `slow_net/05` with sideways tracking; speed bands v3's `policy/nets/slow_calm.pt` |
+| `07_pushes_1p6_exported_slow_calm/` | spikepush600 | `slow_net/05` with sideways tracking; an earlier build's calm net |
 | `08_wheel_rolling_up_to_3/` | roll_v1 | 07 taught to roll on its wheels up to 3 m/s (no wheel off the ground, track the forward command), with the posture guard (knees, pitch, body height); 800 iterations |
-| `09_hip_tuck_exported_slow_calm/` | tuckB_v1 | 08 plus a hip tuck-in penalty; 400 iterations; exported with the ±25° hip clamp as speed bands v4's `policy/nets/slow_calm.pt` |
+| `09_hip_tuck_exported_slow_calm/` | tuckB_v1 | 08 plus a hip tuck-in penalty; 400 iterations; exported with the ±25° hip clamp as an earlier build's calm net |
 | `10_rolling_up_to_4_exported_slow_calm/` | r4b_v1 | 09 with the forward cap and rolling band raised to 4 m/s and rolling tracking -5, so it rolls at a 3 m/s command (2.88 m/s); 600 iterations |
 | `11_force_shoves_exported_slow_shove/` | ssA_v1 | 10 with 100-300 N force shoves on the trunk; 600 iterations |
-| `12_low_action_std_exported_slow_calm/` | lsC_v1 | 10 with the training action std capped at 0.28, entropy 0.0005, fixed learning rate 1e-7; 200 iterations; exported as `policy/nets/slow_calm.pt` |
-| `13_low_action_std_exported_slow_shove/` | lsS_v1 | 11 with the same low-noise settings; 200 iterations; exported as `policy/nets/slow_shove.pt` |
+| `12_low_action_std_exported_slow_calm/` | lsC_v1 | 10 with the training action std capped at 0.28, entropy 0.0005, fixed learning rate 1e-7; 200 iterations; parent of `policy/nets/slow_rolling_below_3_ms.pt` |
+| `13_low_action_std_exported_slow_shove/` | lsS_v1 | 11 with the same low-noise settings; 200 iterations; parent of `policy/nets/slow_shove_recovery_below_3_ms.pt` |
 
 Why stage 04 has no sideways or hip knobs: it was a control run, to see whether the knobs caused the earlier runs to
 roll on their wheels at 2-3 m/s commands instead of stepping. Stage 05 continues from it with the sideways knobs back
 and no hip knob; the hips are held at deployment by the export clamp instead. The exported net rolls at 1-2 m/s
 commands (1.12 and 1.81 m/s, body height 0.46 m) and sidesteps from a standstill.
+
+## Settings: `params/overrides.yaml`
+Each stage's `params/overrides.yaml` stores its `agent.yaml`, `env.yaml` and `deploy.yaml` as differences from a
+`slow_net/` params file or an earlier stage's file (same format as `gallop_chain/`), with the sha256 of each result.
+```bash
+python multi_net_policy_training/slow_net_sideways/restore_params.py           # write every stage's params/*.yaml, check each sha256
+python multi_net_policy_training/slow_net_sideways/restore_params.py 12        # one stage
+python multi_net_policy_training/slow_net_sideways/restore_params.py --check   # check only, write nothing
+python multi_net_policy_training/slow_net_sideways/restore_params.py --clean   # remove the written files
+```
+The rebuilt files are byte-identical to the ones each run wrote; git ignores them.
+
+## Shared files
+`posture_guard.py`, `stage_rolling.sh`, `rolling_hooks.patch` and `shove_hooks.patch` are used by stages 08-13 (below)
+and by `wheel_limit_chain/`, whose slow-net retrains run the same tree.
 
 ## Code
 Each stage ran the code of its `slow_net/` counterpart (`slow_net/rebuild_tree.sh` rebuilds those trees) with

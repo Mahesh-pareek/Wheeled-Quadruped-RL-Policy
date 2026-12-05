@@ -1,0 +1,37 @@
+# 09_hip_tuck_exported_slow_calm: the settings this stage was trained with, stored as differences.
+# Each file is rebuilt from `from` (a slow_net/ params file or an earlier stage's file; paths relative to
+# slow_net_sideways/) with `diff` applied (unified diff without context); sha256 is of the result.
+# `changed` lists the settings that differ. Write the full files next to this one:
+#   python multi_net_policy_training/slow_net_sideways/restore_params.py 09
+
+agent.yaml:
+  from: 08_wheel_rolling_up_to_3/params/agent.yaml
+  sha256: 99983cffb917f9a52888d2141437022d370665a088832fc4e7295ef97475bde4
+  changed:
+    - max_iterations
+    - run_name
+  diff: |
+    @@ -3 +3 @@
+    -max_iterations: 801
+    +max_iterations: 401
+    @@ -11 +11 @@
+    -run_name: roll_v1_spike_push
+    +run_name: tuckB_v1_spike_push
+env.yaml:
+  from: 08_wheel_rolling_up_to_3/params/env.yaml
+  sha256: 96d29293e31f7e88d4cf77a865649bc5553930cd75c7b9bb4db25c3df637f9a7
+  changed:
+    - rewards.xtp_hip_tuck
+    - rewards.xtp_hip_tuck.func
+    - rewards.xtp_hip_tuck.params
+    - rewards.xtp_hip_tuck.weight
+  diff: |
+    @@ -2538,0 +2539,4 @@
+    +  xtp_hip_tuck:
+    +    func: !!python/name:iterations.posture_guard.hip_tuck ''
+    +    params: {}
+    +    weight: -1.5
+deploy.yaml:
+  from: 08_wheel_rolling_up_to_3/params/deploy.yaml
+  sha256: fbe75165c26e84ffdd3f0aa9a0f72010df9a0806ba78c441ae452773d248fe29
+  # identical to `from`

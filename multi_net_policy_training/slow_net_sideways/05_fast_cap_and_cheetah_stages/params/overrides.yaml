@@ -1,0 +1,43 @@
+# 05_fast_cap_and_cheetah_stages: the settings this stage was trained with, stored as differences.
+# Each file is rebuilt from `from` (a slow_net/ params file or an earlier stage's file; paths relative to
+# slow_net_sideways/) with `diff` applied (unified diff without context); sha256 is of the result.
+# `changed` lists the settings that differ. Write the full files next to this one:
+#   python multi_net_policy_training/slow_net_sideways/restore_params.py 05
+
+agent.yaml:
+  from: ../slow_net/03_wheels_heading_sprint_chain/params/agent.yaml
+  sha256: c60d3be597db8739e2ef9cbd5db0a39c9f1b010c577a3c6487c8c84799c13af3
+  # identical to `from`
+env.yaml:
+  from: ../slow_net/03_wheels_heading_sprint_chain/params/env.yaml
+  sha256: 574714bcf090475dd1cc53a5ea0ee9704061fae4427c4b49ee1cc08b872c0976
+  changed:
+    - rewards.track_lin_vel_y_lin.func
+    - rewards.track_lin_vel_y_lin.weight
+    - rewards.track_lin_vel_y.func
+    - rewards.track_lin_vel_y.weight
+  diff: |
+    @@ -1775 +1775 @@
+    -    func: !!python/name:xterra_loco.mjlab.tasks.velocity.mdp.rewards.track_lin_vel_y_lin ''
+    +    func: !!python/name:iterations.side_track.track_lin_vel_y_lin_straightstock_vscaled ''
+    @@ -1779 +1779 @@
+    -    weight: 0.3
+    +    weight: 1.5
+    @@ -1781 +1781 @@
+    -    func: !!python/name:xterra_loco.mjlab.tasks.velocity.mdp.rewards.track_lin_vel_y_percmd_exp ''
+    +    func: !!python/name:iterations.side_track.track_lin_vel_y_percmd_exp_straightstock_vscaled ''
+    @@ -1787 +1787 @@
+    -    weight: 0.3
+    +    weight: 1.5
+deploy.yaml:
+  from: 04_sprint_tilt_calf_limits_stock_rewards/params/deploy.yaml
+  sha256: 369b9eef9989d88d59bfbe3c1950a3c79a66701cda2e78aab13433a813f859a2
+  changed:
+    - twist_command.lin_vel_x
+    - twist_command.lin_vel_x[]
+  diff: |
+    @@ -340,2 +340,2 @@
+    -  - -6.5
+    -  - 6.5
+    +  - -7.0
+    +  - 7.0

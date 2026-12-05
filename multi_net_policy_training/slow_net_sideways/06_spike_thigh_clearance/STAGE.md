@@ -7,7 +7,7 @@
 - **Driver stage:** `spike_a`, 601 iterations, picked `model_600`
 - **Run folder:** `2026-11-28_15-59-46_spike_spike_a`
 - **Checkpoint:** `model_600.pt`, sha256 `3155fc2b6572b90a25ad4cbed4e7a8178a09147602fc0109aeb7bbc8d859f278`
-- **Params:** `params/` (the run's own agent/env/deploy yaml)
+- **Params:** `params/overrides.yaml`: the run's agent / env / deploy yaml, stored as differences; `python multi_net_policy_training/slow_net_sideways/restore_params.py 06` writes them to `params/`
 - **Sideways knobs** (environment, read by `side_track.py`):
 
 ```

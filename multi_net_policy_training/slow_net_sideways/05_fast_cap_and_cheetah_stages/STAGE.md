@@ -7,7 +7,7 @@ The rest of the chain: it17_a (fast cap, 2401 iterations), it18_f (301), it21_b 
 - **Driver stage:** `it17_a` 2401 (model_2400), `it18_f` 301 (model_300), `it21_b` 1601 iterations, picked `model_1600`
 - **Run folder:** `2026-11-28_14-49-57_v6w5chain_r3_it21_b`
 - **Checkpoint:** `model_1600.pt`, sha256 `b1abc1f30a4cd35c056ceb63bfc138967bbb2422757ad3d9c9381d73f24b3154`
-- **Params:** `params/` (the run's own agent/env/deploy yaml)
+- **Params:** `params/overrides.yaml`: the run's agent / env / deploy yaml, stored as differences; `python multi_net_policy_training/slow_net_sideways/restore_params.py 05` writes them to `params/`
 - **Sideways knobs** (environment, read by `side_track.py`):
 
 ```

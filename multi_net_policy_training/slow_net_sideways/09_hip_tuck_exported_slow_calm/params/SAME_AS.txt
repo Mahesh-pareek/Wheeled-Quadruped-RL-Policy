@@ -1,1 +1,0 @@
-Stored as small patches against ../../../slow_net/03_wheels_heading_sprint_chain/params/, ../../08_wheel_rolling_up_to_3/params/ (they differ only in a few lines, e.g. run length); `bash scripts/restore_copies.sh outer_policy_training/slow_net_sideways/09_hip_tuck_exported_slow_calm/params/` puts them back here and checks each sha256.

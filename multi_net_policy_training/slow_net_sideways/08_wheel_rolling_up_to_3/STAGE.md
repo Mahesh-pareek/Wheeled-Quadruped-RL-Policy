@@ -10,7 +10,7 @@ guard (knees at least 0.15 m above their wheel's bottom, pitch within 10°, body
 - **Driver:** `bash stage_rolling.sh roll 4096 cuda:0` (stage `spike_push`, 801 iterations), picked `model_800`
 - **Run folder:** `2026-11-29_14-13-42_roll_v1_spike_push`
 - **Checkpoint:** `model_800.pt`, sha256 `71e78c805fd9934bc1eeec615dc26d5bc579f7be1e45bee8ab7281aaa921fcb8`
-- **Params:** `params/` (the run's own agent/env/deploy yaml)
+- **Params:** `params/overrides.yaml`: the run's agent / env / deploy yaml, stored as differences; `python multi_net_policy_training/slow_net_sideways/restore_params.py 08` writes them to `params/`
 - **Sideways, rolling and posture knobs** (environment, read by `side_track.py` and `posture_guard.py`):
 
 ```

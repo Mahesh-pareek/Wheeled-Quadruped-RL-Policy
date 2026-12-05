@@ -3,15 +3,15 @@
 Stage 08 with the hip tuck-in penalty added: both earlier slow nets held their hips 14-16° inward at 3 m/s. The penalty is
 sum over the four hips of clamp((inward angle - 5°) / 5°, 0, 3)², weight -1.5, only in envs without a sideways command
 (sidestepping needs the hips). At 3 m/s the hips go from 14.9° to 6.0° inward (2 m/s: 12.6° to 3.8°); cmd 3 gives
-2.52 m/s, still rolling, pitch within 1.6°, knees at least 0.22 m up. Exported as speed bands v4's `policy/nets/slow_calm.pt` (v5's is stage 10).
+2.52 m/s, still rolling, pitch within 1.6°, knees at least 0.22 m up. Exported as the calm slow net of that time (`slow_calm.pt`; stage 10 later replaced it).
 
 - **Parent:** 08_wheel_rolling_up_to_3/model_800.pt
 - **Code:** as stage 08 (the `hip_tuck` term is in `posture_guard.py`; stage 08 ran a copy without it, and with `XTP_W_TUCK` unset the code path is the same)
 - **Driver:** `bash stage_rolling.sh tuck 4096 cuda:0` (stage `spike_push`, 401 iterations), picked `model_400`
 - **Run folder:** `2026-11-29_15-17-22_tuckB_v1_spike_push`
 - **Checkpoint:** `model_400.pt`, sha256 `469940ac48adf5eee32230668e5ba4293ec2df83dd5dc5e62f6982ff90eb208c`
-- **Params:** `params/` (the run's own agent/env/deploy yaml; `deploy.yaml` equals stage 08's and is stored once, `bash scripts/restore_copies.sh` puts it back)
-- **Export:** from the repo root, `python iterations/it10_heading/make_submission.py model_400.pt params rolling_slow --add_gI 12 --vx 7.0` (writes `submissions/final/rolling_slow/`), then `python policy/hip_clamp.py submissions/final/rolling_slow <out dir> 25`; the result equals `policy/nets/slow_calm.pt` (checked: max action difference 0). Stage 07's export used `--sym 0` without a gain; this one adds the heading gain 12, as `slow_shove.pt` does.
+- **Params:** `params/overrides.yaml`: the run's agent / env / deploy yaml, stored as differences; `python multi_net_policy_training/slow_net_sideways/restore_params.py 09` writes them to `params/`
+- **Export:** from the repo root, `python iterations/it10_heading/make_submission.py model_400.pt params rolling_slow --add_gI 12 --vx 7.0` (writes `submissions/final/rolling_slow/`), then `python policy/hip_clamp.py submissions/final/rolling_slow <out dir> 25`; the result equals that net (checked: max action difference 0). Stage 07's export used `--sym 0` without a gain; this one adds the heading gain 12, as the shove net's export does.
 - **Sideways, rolling and posture knobs** (environment):
 
 ```
