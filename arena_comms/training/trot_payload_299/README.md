@@ -42,3 +42,9 @@ no rolling lock (8-15 s mean ≥ 4.5 m/s on every sudden 0 → 7) and dips ≤ 0
 - Grass/gravel mix (`STRIDE_SURF_MIX=0.15:0.15:0.3:0.2:0.2`) from this net: 100 accelerates fastest (5.1-5.7 s to 5 m/s)
   but cmd 7 drops to 5.44.
 - No run has reached 6.0 m/s at cmd 7 without falls; on the bench leg curve the legs already saturate near 5.8 m/s.
+
+## Scene and back-tester for the checklist
+`loop_cheap.json` uses `scorecard/zz_view_roll.xml`: copy it next to `scene_flat.xml` in the back-tester checkout's
+`xterra_loco/mjlab/assets/dhav1w/xmls/`. It is `scene_flat.xml` with the realistic floor (friction 0.8 / 0.02 / 0.01, rolling
+resistance 0.01, condim 6, priority 2); the plain `scene_flat.xml` floor has no rolling resistance and gives 0.2-0.5 m/s more.
+Back-tester: speed-bands v6 `realism_backtest` at `c131e36` (bench leg curve, braking side mirrored), no local changes.
