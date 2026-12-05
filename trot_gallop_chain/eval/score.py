@@ -10,8 +10,8 @@ Limits (user 5 Dec: "keep things under motor limits and keep the hip tuck in und
   wheel speed on the ground (contact > 1 N) above 35 rad/s <= 1 % of ground time; hip tuck-in p95 <= 0.20 rad
   (left legs tuck at negative hip angle, right legs at positive; worst leg, worst case). Prints one JSON line."""
 import json, os, sys, csv
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))          # gaitread.py sits next to this file
-from gaitread import analyse
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))          # gait_labeler.py sits next to this file
+from gait_labeler import analyse
 REF = os.environ.get("GAIT_REF", os.path.join(os.path.dirname(os.path.abspath(__file__)), "ref"))   # backtester outputs of the two references
 def segs(root):
     import glob

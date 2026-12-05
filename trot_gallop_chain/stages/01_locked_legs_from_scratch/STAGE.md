@@ -13,5 +13,5 @@
 - **Checkpoints:**
   - `model_650` is an early locked-stage checkpoint.
   - `model_2999` is the final one (sha256 `b05360bb124a…`). It is the warm start of stage 02.
-- **Code:** `code/`, the training package at the commit that trained this stage.
+- **Code:** `../../code/`, with this stage's own versions of the files it changed in `changed_code/` (the training package at the commit that trained this stage).
 - **Result:** trot with locked wheels, 4.1 m/s (4.75 m/s on the bench curve), cost of transport 0.62-0.67.

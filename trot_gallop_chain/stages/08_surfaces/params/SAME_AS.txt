@@ -1,1 +1,0 @@
-Stored as small patches against ../../04_payload_shoves/params/ (they differ only in a few lines, e.g. run length); `bash scripts/restore_copies.sh trot_gallop_chain/stages/08_surfaces/params/` puts them back here and checks each sha256.

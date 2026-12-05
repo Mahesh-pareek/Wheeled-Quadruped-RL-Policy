@@ -13,3 +13,4 @@
   - `model_250`.
   - `model_250_widened_1024x512x256`: the same net widened with `scripts/stride_control/widen.py` (Net2Wider, jitter 1e-3, exported action difference 6e-4). It is the warm start of stage 03.
 - **Result:** free-wheel trot, 4.34 / 4.69 m/s at commands 5 / 6, with wheels around 20 rad/s (the legs do the work).
+- **Code:** `../../code/`, with this stage's own versions of the files it changed in `changed_code/`.

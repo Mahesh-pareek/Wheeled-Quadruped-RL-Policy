@@ -37,8 +37,8 @@ reverse, pose commands .................... Stride branch, as in version 9
 
 | file in `policy/nets` | in this build | from |
 |---|---|---|
-| `trot_2p8_to_6_ms.pt` | **new**: trot, middle band below a 5.9 m/s command | `trot_gallop_chain/stages/09t_trot_roll_lock_step_reward/checkpoints/model_50.pt` |
-| `gallop_6_to_6p5_ms.pt` | **new**: gallop, middle band from a 6.0 m/s command | `trot_gallop_chain/stages/11_gallop_hip_band/checkpoints/model_100.pt` (also `submission/final_weights.pt`) |
+| `trot_2p8_to_6_ms.pt` | **new**: trot, middle band below a 5.9 m/s command | `trot_gallop_chain/stages/09a_trot_roll_lock_step_reward/checkpoints/model_50.pt` |
+| `gallop_6_to_6p5_ms.pt` | **new**: gallop, middle band from a 6.0 m/s command | `submission/final_weights.pt` (stage 11 of `trot_gallop_chain/`, checkpoint 100) (also `submission/final_weights.pt`) |
 | `slow_rolling_below_3_ms.pt`, `slow_shove_recovery_below_3_ms.pt` | as version 9 | `wheel_limit_chain/` |
 | `gallop_3_to_6p5_ms.pt` | as version 9, now only as the Stride branch's nominal slot (reverse, pose, below its terrain band) | `wheel_limit_chain/` |
 | `stride_robust_6_to_6p25_ms.pt`, `stride_sprint_above_6p25_ms.pt`, `stride_recovery.pt`, `stride_grip_*.pt` | as version 9 | `wheel_limit_chain/`, `multi_net_policy_training/` |
@@ -88,7 +88,7 @@ No falls; tracking error above 6 (|v - 6.5|) 0.408, the best of the gallop check
 saturation above 6 m/s 0.306 (gate 0.21); hip tuck-in p95 0.294 rad (gate 0.20). The gait is mixed (bound / gallop
 phases), not a clean gallop.
 
-**Roll lock** (`rolllock_suite.json` on the realistic floor and `rolllock_suite_orgflat.json` on the organisers' flat
+**Roll lock** (`rolllock_suite.json` on the realistic floor and, with the `scene_flat.xml` floor argument, on the organisers' flat
 floor, 12 standstill starts each at 0 / 6 / 12 kg): **not run on this exact build.** Builds with the same trot in the
 same slot and the same switching (another gallop above 6 m/s, which does not drive in these cases below 6) locked in
 **2 of 12 cases on each floor**, with no falls: a stick ramp from 0 to 4 m/s over 4 s at 0 kg (rolls at 2.42 m/s) and a
@@ -105,7 +105,7 @@ then it trotted up and galloped at 5.2-6.3 m/s.
 - the organisers'-floor loop at 0 and 12 kg over commands 3-8 m/s with wheel share above 33 rad/s, leg saturation
   and hip tuck-in;
 - the full stress arena;
-- the 0 -> 8.5 m/s dash (`j85.json`). In earlier builds of this tree family the dash ended at 6.5-6.7 m/s.
+- the 0 -> 8.5 m/s dash (`dash_0_to_8p5_ms.json`). In earlier builds of this tree family the dash ended at 6.5-6.7 m/s.
 
 ## Known limitations
 
