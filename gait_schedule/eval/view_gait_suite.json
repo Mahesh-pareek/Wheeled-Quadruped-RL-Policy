@@ -1,0 +1,137 @@
+{
+ "name": "gait_sched",
+ "schema_version": 1,
+ "split": "holdout",
+ "scenarios": [
+  {
+   "category": "loop",
+   "sim_timestep": 0.005,
+   "terminate_on_safety": false,
+   "payload_kg": 0,
+   "friction_scale": 1.0,
+   "id": "gait_steps",
+   "model": "../xterra_loco/mjlab/assets/dhav1w/xmls/zz_view_roll.xml",
+   "cmd_vel": [
+    0,
+    0,
+    0
+   ],
+   "duration_s": 38,
+   "command_timeline": [
+    {
+     "time_s": 0,
+     "cmd_vel": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "time_s": 1,
+     "cmd_vel": [
+      3,
+      0,
+      0
+     ]
+    },
+    {
+     "time_s": 4,
+     "cmd_vel": [
+      5,
+      0,
+      0
+     ]
+    },
+    {
+     "time_s": 8,
+     "cmd_vel": [
+      6,
+      0,
+      0
+     ]
+    },
+    {
+     "time_s": 12,
+     "cmd_vel": [
+      6.25,
+      0,
+      0
+     ]
+    },
+    {
+     "time_s": 16,
+     "cmd_vel": [
+      6.5,
+      0,
+      0
+     ]
+    },
+    {
+     "time_s": 20,
+     "cmd_vel": [
+      6.75,
+      0,
+      0
+     ]
+    },
+    {
+     "time_s": 24,
+     "cmd_vel": [
+      7,
+      0,
+      0
+     ]
+    },
+    {
+     "time_s": 30,
+     "cmd_vel": [
+      6,
+      0,
+      0
+     ]
+    },
+    {
+     "time_s": 34,
+     "cmd_vel": [
+      5,
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "category": "loop",
+   "sim_timestep": 0.005,
+   "terminate_on_safety": false,
+   "payload_kg": 0,
+   "friction_scale": 1.0,
+   "id": "gait_sudden7",
+   "model": "../xterra_loco/mjlab/assets/dhav1w/xmls/zz_view_roll.xml",
+   "cmd_vel": [
+    0,
+    0,
+    0
+   ],
+   "duration_s": 16,
+   "command_timeline": [
+    {
+     "time_s": 0,
+     "cmd_vel": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "time_s": 1,
+     "cmd_vel": [
+      7,
+      0,
+      0
+     ]
+    }
+   ]
+  }
+ ]
+}
