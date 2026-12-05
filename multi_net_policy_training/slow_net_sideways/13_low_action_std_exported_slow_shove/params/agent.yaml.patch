@@ -1,5 +1,5 @@
---- a/outer_policy_training/slow_net_sideways/12_low_action_std_exported_slow_calm/params/agent.yaml
-+++ b/outer_policy_training/slow_net_sideways/13_low_action_std_exported_slow_shove/params/agent.yaml
+--- a/multi_net_policy_training/slow_net_sideways/12_low_action_std_exported_slow_calm/params/agent.yaml
++++ b/multi_net_policy_training/slow_net_sideways/13_low_action_std_exported_slow_shove/params/agent.yaml
 @@ -8,7 +8,7 @@
    - critic
  save_interval: 100

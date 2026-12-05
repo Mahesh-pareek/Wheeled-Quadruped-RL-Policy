@@ -1,5 +1,5 @@
 --- a/iterations/self_clearance.py
-+++ b/outer_policy_training/slow_net/04_spike_thigh_clearance/code_overrides/iterations/self_clearance.py
++++ b/multi_net_policy_training/slow_net/04_spike_thigh_clearance/code_overrides/iterations/self_clearance.py
 @@ -19,6 +19,7 @@
    XTC_D0     gap the penalty starts at [m], default 0.020 (1.5 cm + 0.5 cm for approximation error)
    XTC_SCALE  gap per unit of penalty [m], default 0.010

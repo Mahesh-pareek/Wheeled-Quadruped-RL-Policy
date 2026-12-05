@@ -1,5 +1,5 @@
---- a/outer_policy_training/stride_v3/iterations/stride_control/runner.py
-+++ b/outer_policy_training/stride_v3/lineage/prior_control/control_checkpoint_399/source_snapshot/stride_control/runner.py
+--- a/multi_net_policy_training/stride_v3/iterations/stride_control/runner.py
++++ b/multi_net_policy_training/stride_v3/lineage/prior_control/control_checkpoint_399/source_snapshot/stride_control/runner.py
 @@ -13,13 +13,13 @@
  def runner_cfg():
      cfg = dhav1w_phase1_ppo_runner_cfg()

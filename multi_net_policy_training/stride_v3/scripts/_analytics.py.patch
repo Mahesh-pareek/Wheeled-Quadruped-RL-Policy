@@ -1,5 +1,5 @@
 --- a/realism_backtest/scripts/_analytics.py
-+++ b/outer_policy_training/stride_v3/scripts/_analytics.py
++++ b/multi_net_policy_training/stride_v3/scripts/_analytics.py
 @@ -67,12 +67,6 @@
          self._a[self._n] = row
          self._n += 1

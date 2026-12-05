@@ -1,5 +1,5 @@
 --- a/realism_backtest/scripts/_analytics.py
-+++ b/outer_policy_training/scripts/_analytics.py
++++ b/multi_net_policy_training/scripts/_analytics.py
 @@ -1667,14 +1667,9 @@
          sat, v_nl = float(self.act.sat[i]), float(self.act.v_nl[i])
          vc = float(self.act.v_corner[i])

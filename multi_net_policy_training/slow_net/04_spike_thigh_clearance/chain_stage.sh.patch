@@ -1,5 +1,5 @@
---- a/outer_policy_training/slow_net/03_wheels_heading_sprint_chain/code_overrides/scripts/chain/chain_stage.sh
-+++ b/outer_policy_training/slow_net/04_spike_thigh_clearance/code_overrides/scripts/chain/chain_stage.sh
+--- a/multi_net_policy_training/slow_net/03_wheels_heading_sprint_chain/chain_stage.sh
++++ b/multi_net_policy_training/slow_net/04_spike_thigh_clearance/chain_stage.sh
 @@ -45,7 +45,7 @@
    it16_c)
      MOD=it16_sprint TASK=xTerra-Mjlab-Velocity-Sprint-Dhav1w-Phase1 PICK=1500 WARM=$PREV

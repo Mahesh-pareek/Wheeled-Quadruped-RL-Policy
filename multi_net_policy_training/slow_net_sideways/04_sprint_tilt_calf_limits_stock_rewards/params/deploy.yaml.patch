@@ -1,5 +1,5 @@
 --- a/policy/training/slow_shove_02_final/params/deploy.yaml
-+++ b/outer_policy_training/slow_net_sideways/04_sprint_tilt_calf_limits_stock_rewards/params/deploy.yaml
++++ b/multi_net_policy_training/slow_net_sideways/04_sprint_tilt_calf_limits_stock_rewards/params/deploy.yaml
 @@ -337,8 +337,8 @@
    - 0.2
  twist_command:

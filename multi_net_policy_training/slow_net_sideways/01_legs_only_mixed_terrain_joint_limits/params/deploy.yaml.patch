@@ -1,5 +1,5 @@
---- a/outer_policy_training/slow_net/01_legs_only_mixed_terrain_joint_limits/params/deploy.yaml
-+++ b/outer_policy_training/slow_net_sideways/01_legs_only_mixed_terrain_joint_limits/params/deploy.yaml
+--- a/multi_net_policy_training/slow_net/01_legs_only_mixed_terrain_joint_limits/params/deploy.yaml
++++ b/multi_net_policy_training/slow_net_sideways/01_legs_only_mixed_terrain_joint_limits/params/deploy.yaml
 @@ -328,7 +328,7 @@
  twist_command:
    lin_vel_x:

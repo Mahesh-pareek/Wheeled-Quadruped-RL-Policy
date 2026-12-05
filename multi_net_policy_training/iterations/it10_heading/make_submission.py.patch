@@ -1,5 +1,5 @@
 --- a/initial_iterations/it10_heading/make_submission.py
-+++ b/outer_policy_training/iterations/it10_heading/make_submission.py
++++ b/multi_net_policy_training/iterations/it10_heading/make_submission.py
 @@ -30,25 +30,24 @@
  from iterations.it10_heading.features import SCALE_I  # noqa: E402
  

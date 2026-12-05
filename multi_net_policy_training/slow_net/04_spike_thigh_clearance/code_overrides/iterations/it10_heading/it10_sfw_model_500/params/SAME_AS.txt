@@ -1,0 +1,1 @@
+Same files as ../../../../../../03_wheels_heading_sprint_chain/code_overrides/iterations/it10_heading/it10_sfw_model_500/params/ (deploy.yaml as a small patch); `bash scripts/restore_copies.sh multi_net_policy_training/slow_net/04_spike_thigh_clearance/code_overrides/iterations/it10_heading/it10_sfw_model_500/params/` puts them back here and checks each sha256.

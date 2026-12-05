@@ -1,4 +1,4 @@
-# v6w5: model, params and the code that trained it
+# 02 legs only, no veering (slow net, run v6w5)
 
 | path | what |
 |---|---|

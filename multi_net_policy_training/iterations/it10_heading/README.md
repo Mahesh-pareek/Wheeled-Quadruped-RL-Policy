@@ -34,7 +34,7 @@ Starting point: it9_e model_1499 (`submissions/it9_e_model1499_REPORT.md`). Fold
 
 ## Reproduce
 
-This section records the original 5 Nov chain (legs v5lim -> it9_e -> it10_sfw -> it11_b), which produced an earlier submission. Its warm-start checkpoints (it9_e model_1499, it10_sfw model_500) are not in this repo: the final policy's chain skips it9_e and starts from legs-only v6w5 (`scripts/chain/chain_stage.sh`; the exact training tree is rebuilt by `outer_policy_training/slow_net/rebuild_tree.sh 03_wheels_heading_sprint_chain`). That run's checkpoints are not in this repo either.
+This section records the original 5 Nov chain (legs v5lim -> it9_e -> it10_sfw -> it11_b), which produced an earlier submission. Its warm-start checkpoints (it9_e model_1499, it10_sfw model_500) are not in this repo: the final policy's chain skips it9_e and starts from legs-only v6w5 (`scripts/chain/chain_stage.sh`; the exact training tree is rebuilt by `multi_net_policy_training/slow_net/rebuild_tree.sh 03_wheels_heading_sprint_chain`). That run's checkpoints are not in this repo either.
 
 ```bash
 W=iterations/it10_heading/warm

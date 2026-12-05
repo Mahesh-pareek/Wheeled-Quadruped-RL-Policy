@@ -1,5 +1,5 @@
---- a/outer_policy_training/slow_net/03_wheels_heading_sprint_chain/params/agent.yaml
-+++ b/outer_policy_training/slow_net_sideways/10_rolling_up_to_4_exported_slow_calm/params/agent.yaml
+--- a/multi_net_policy_training/slow_net/03_wheels_heading_sprint_chain/params/agent.yaml
++++ b/multi_net_policy_training/slow_net_sideways/10_rolling_up_to_4_exported_slow_calm/params/agent.yaml
 @@ -1,6 +1,6 @@
  seed: 42
  num_steps_per_env: 24

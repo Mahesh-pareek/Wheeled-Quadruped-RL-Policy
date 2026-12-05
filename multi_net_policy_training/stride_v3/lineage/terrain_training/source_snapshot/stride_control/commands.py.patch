@@ -1,5 +1,5 @@
---- a/outer_policy_training/stride_v3/iterations/stride_control/commands.py
-+++ b/outer_policy_training/stride_v3/lineage/prior_control/control_checkpoint_399/source_snapshot/stride_control/commands.py
+--- a/multi_net_policy_training/stride_v3/iterations/stride_control/commands.py
++++ b/multi_net_policy_training/stride_v3/lineage/prior_control/control_checkpoint_399/source_snapshot/stride_control/commands.py
 @@ -34,21 +34,20 @@
              self.vel_command_b[bridge, 1:] = 0.0
              self.vel_command_w[env_ids] = self.vel_command_b[env_ids]

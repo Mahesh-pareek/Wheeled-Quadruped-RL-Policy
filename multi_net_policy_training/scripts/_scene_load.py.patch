@@ -1,5 +1,5 @@
 --- a/realism_backtest/scripts/_scene_load.py
-+++ b/outer_policy_training/scripts/_scene_load.py
++++ b/multi_net_policy_training/scripts/_scene_load.py
 @@ -203,11 +203,10 @@
                               "decimation is re-derived from this, so the "
                               "policy still runs at its own rate. Changes "

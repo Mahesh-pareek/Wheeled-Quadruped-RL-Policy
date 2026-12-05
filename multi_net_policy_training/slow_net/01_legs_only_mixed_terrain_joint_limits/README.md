@@ -1,4 +1,4 @@
-# v5lim: model, params and the code that trained it
+# 01 legs only, mixed terrain, joint limits (slow net, run v5lim)
 
 | path | what |
 |---|---|

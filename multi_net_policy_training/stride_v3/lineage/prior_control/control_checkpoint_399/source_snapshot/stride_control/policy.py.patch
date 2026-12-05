@@ -1,5 +1,5 @@
---- a/outer_policy_training/stride_v3/iterations/stride_control/policy.py
-+++ b/outer_policy_training/stride_v3/lineage/prior_control/control_checkpoint_399/source_snapshot/stride_control/policy.py
+--- a/multi_net_policy_training/stride_v3/iterations/stride_control/policy.py
++++ b/multi_net_policy_training/stride_v3/lineage/prior_control/control_checkpoint_399/source_snapshot/stride_control/policy.py
 @@ -84,13 +84,6 @@
      return integral, filtered
  

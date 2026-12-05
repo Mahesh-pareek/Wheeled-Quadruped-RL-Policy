@@ -1,5 +1,5 @@
 --- a/scripts/_actuator.py
-+++ b/outer_policy_training/stride_v3/scripts/_actuator.py
++++ b/multi_net_policy_training/stride_v3/scripts/_actuator.py
 @@ -50,6 +50,45 @@
          "--actuator-report", action="store_true",
          help="Print the resolved per-joint torque-speed parameters and exit "

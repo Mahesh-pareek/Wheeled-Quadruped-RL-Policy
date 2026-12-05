@@ -1,5 +1,5 @@
---- a/outer_policy_training/gallop_robust/01_robust_from_sideways_gallop_exported_stride_robust/params/agent.yaml
-+++ b/outer_policy_training/gallop_sprint/01_sprint_from_sideways_gallop/params/agent.yaml
+--- a/multi_net_policy_training/gallop_robust/01_robust_from_sideways_gallop_exported_stride_robust/params/agent.yaml
++++ b/multi_net_policy_training/gallop_sprint/01_sprint_from_sideways_gallop/params/agent.yaml
 @@ -8,7 +8,7 @@
    - critic
  save_interval: 25

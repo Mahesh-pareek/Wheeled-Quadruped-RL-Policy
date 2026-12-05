@@ -1,5 +1,5 @@
---- a/outer_policy_training/stride_v3/iterations/stride_control/rewards.py
-+++ b/outer_policy_training/stride_v3/lineage/prior_control/control_checkpoint_399/source_snapshot/stride_control/rewards.py
+--- a/multi_net_policy_training/stride_v3/iterations/stride_control/rewards.py
++++ b/multi_net_policy_training/stride_v3/lineage/prior_control/control_checkpoint_399/source_snapshot/stride_control/rewards.py
 @@ -9,7 +9,7 @@
      direction = command / magnitude.clamp(min=0.1).unsqueeze(1)
      velocity = env.scene["robot"].data.root_link_lin_vel_b[:, :2]

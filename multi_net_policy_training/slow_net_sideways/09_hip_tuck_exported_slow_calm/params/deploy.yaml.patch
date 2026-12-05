@@ -1,5 +1,5 @@
---- a/outer_policy_training/slow_net/03_wheels_heading_sprint_chain/code_overrides/iterations/it10_heading/warm/it10_sfw_model_500/params/deploy.yaml
-+++ b/outer_policy_training/slow_net_sideways/08_wheel_rolling_up_to_3/params/deploy.yaml
+--- a/multi_net_policy_training/slow_net/03_wheels_heading_sprint_chain/code_overrides/iterations/it10_heading/it10_sfw_model_500/params/deploy.yaml
++++ b/multi_net_policy_training/slow_net_sideways/08_wheel_rolling_up_to_3/params/deploy.yaml
 @@ -314,6 +314,7 @@
      command_name: twist
      tau_i: 4.0

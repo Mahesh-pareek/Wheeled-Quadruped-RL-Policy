@@ -1,5 +1,5 @@
---- a/outer_policy_training/stride_v3/lineage/prior_control/control_checkpoint_399/source_snapshot/stride_control/env_cfg.py
-+++ b/outer_policy_training/stride_v3/lineage/prior_control/mixed_commands_checkpoint_199/source_snapshot/stride_control/env_cfg.py
+--- a/multi_net_policy_training/stride_v3/lineage/prior_control/control_checkpoint_399/source_snapshot/stride_control/env_cfg.py
++++ b/multi_net_policy_training/stride_v3/lineage/prior_control/mixed_commands_checkpoint_199/source_snapshot/stride_control/env_cfg.py
 @@ -19,12 +19,6 @@
  def env_cfg(play=False):
      cfg = dhav1w_phase1_env_cfg(play=play)

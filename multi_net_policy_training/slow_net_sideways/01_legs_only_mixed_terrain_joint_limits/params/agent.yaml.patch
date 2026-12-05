@@ -1,5 +1,5 @@
---- a/outer_policy_training/slow_net/02_legs_only_no_veering/params/agent.yaml
-+++ b/outer_policy_training/slow_net_sideways/01_legs_only_mixed_terrain_joint_limits/params/agent.yaml
+--- a/multi_net_policy_training/slow_net/02_legs_only_no_veering/params/agent.yaml
++++ b/multi_net_policy_training/slow_net_sideways/01_legs_only_mixed_terrain_joint_limits/params/agent.yaml
 @@ -1,6 +1,6 @@
  seed: 42
  num_steps_per_env: 24
