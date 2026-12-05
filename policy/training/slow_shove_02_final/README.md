@@ -1,14 +1,14 @@
 # hh400: the shove net
 
 The shove net of speed bands v3-v4 (`policy/nets/slow_shove.pt` until v5, which replaced it with
-`outer_policy_training/slow_net_sideways/11_force_shoves_exported_slow_shove/`). It is the new-XML spikepush600 net (`../slow_shove_01_retrained_current_robot/model_600.pt`) trained for 400 more iterations with **one** change: the `heading_hold` reward weight goes from -2.5 to -4.0.
+`multi_net_policy_training/slow_net_sideways/11_force_shoves_exported_slow_shove/`). It is the new-XML spikepush600 net (`../slow_shove_01_retrained_current_robot/model_600.pt`) trained for 400 more iterations with **one** change: the `heading_hold` reward weight goes from -2.5 to -4.0.
 
 **Why.** The new-XML net survives shoves better than the original spikepush600, but after a hard shove at low speed it keeps yawing and then rolls over. A stronger heading-hold term targets that roll-over directly.
 
 **Recipe.** `chain_stage.sh` stage `spike_push`, exactly as the new-XML spikepush600 was trained (hard terrain on, `CLEAR_KNOBS=XTC_W=-1.0`, 4,096 environments, random pushes up to ±1.6 m/s, current `dhav1w.xml`), warm-started from and anchored to the parent `model_600.pt`. `heading_w.patch` makes two numbers in that script settable, with the old values as defaults: the heading weight (`CHAIN_W_HEADING`) and the stage length (`CHAIN_PICK`).
 
 ```bash
-# in a spikepush600 training tree (outer_policy_training/README.md, "Rebuilding a slow-net training tree")
+# in a spikepush600 training tree (multi_net_policy_training/README.md, "Rebuilding a slow-net training tree")
 patch -p1 < policy/training/slow_shove_02_final/heading_w.patch      # path relative to this repo
 cp policy/training/slow_shove_01_retrained_current_robot/model_600.pt logs/warm/spikepush600_model_600.pt
 HARD=1 CHAIN_TAG=headhold_v1 CLEAR_KNOBS=XTC_W=-1.0 CHAIN_W_HEADING=-4.0 CHAIN_PICK=400 \

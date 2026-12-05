@@ -7,4 +7,4 @@
 - `agent.yaml` – the gallop run's training parameters; `deploy.yaml` – the whole tree's deployment contract (version 9's).
 - `MODEL_CARD.md` – full description of the policy.
 
-Latency profiling code and report: `latency_tester/`.
+Latency profiling code and report: `testers/latency_tester/`.

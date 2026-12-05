@@ -41,13 +41,13 @@ reverse, pose commands .................... Stride branch, as in version 9
 | `gallop_6_to_6p5_ms.pt` | **new**: gallop, middle band from a 6.0 m/s command | `trot_gallop_chain/stages/11_gallop_hip_band/checkpoints/model_100.pt` (also `submission/final_weights.pt`) |
 | `slow_rolling_below_3_ms.pt`, `slow_shove_recovery_below_3_ms.pt` | as version 9 | `wheel_limit_chain/` |
 | `gallop_3_to_6p5_ms.pt` | as version 9, now only as the Stride branch's nominal slot (reverse, pose, below its terrain band) | `wheel_limit_chain/` |
-| `stride_robust_6_to_6p25_ms.pt`, `stride_sprint_above_6p25_ms.pt`, `stride_recovery.pt`, `stride_grip_*.pt` | as version 9 | `wheel_limit_chain/`, `outer_policy_training/` |
+| `stride_robust_6_to_6p25_ms.pt`, `stride_sprint_above_6p25_ms.pt`, `stride_recovery.pt`, `stride_grip_*.pt` | as version 9 | `wheel_limit_chain/`, `multi_net_policy_training/` |
 | `tilt_est.pt` | as version 9 | as version 9 |
 | `gallop_recovery_4p75_to_5p5_ms.pt` | **not used** (its middle-band slot now holds the trot); kept so the version 9 layout still builds | `wheel_limit_chain/` |
 
 Both new networks are 1024-512-256 actors (16 actions). Each file is the trained actor written into the nominal slot of
 a copy of Stride v3's composition by `trot_gallop_chain/code/build_candidate.py --control` (Stride v3's `final.pt` from
-`outer_policy_training/stride_v3/submission/` as `code/submission/`): it takes the tree's 360 observations, adds the
+`multi_net_policy_training/stride_v3/submission/` as `code/submission/`): it takes the tree's 360 observations, adds the
 heading-filter inputs the actor was trained with (62 values per step instead of 60), and keeps Stride's pose, robust,
 sprint and recovery experts, which only blend in from a measured 7 m/s (the middle band hands over at 6.5). Both come from one lineage that starts from a net trained from scratch with the wheels locked; the whole chain, with code,
 parameters and checkpoints for every stage, is in `trot_gallop_chain/` (see its `README.md`). In short:
@@ -468,7 +468,7 @@ slow nets. Changes relative to v4:
    filter) instead of the true tilt; it tracks the command from both sides up to 9 m/s with a heading-drift penalty;
    and it keeps its knees at least 0.13 m up. Stage 18 (item 11) lowers its training action noise; its checkpoint is
    `final_weights.pt`.
-2. **New slow nets.** `slow_calm.pt` (`outer_policy_training/slow_net_sideways/10_rolling_up_to_4_exported_slow_calm/`,
+2. **New slow nets.** `slow_calm.pt` (`multi_net_policy_training/slow_net_sideways/10_rolling_up_to_4_exported_slow_calm/`,
    then stage 12, item 11) is v4's rolling slow net trained to roll up to 4 m/s, so that it, not the gallop, drives a 3 m/s command (2.88 m/s
    on its own, legs still). `slow_shove.pt` (`.../11_force_shoves_exported_slow_shove/`, then stage 13) is that net trained under
    100-300 N force shoves; it drives during shoves and in the hole escape, replacing v4's shove net
@@ -667,7 +667,7 @@ standing still before the command; flat 8.5 dash, sideways offset and heading at
 | v5 before | 16.23 / 16.10 s | -1.4 / -6.7 m | +5.9° / -3.7° | 21 / 21, 20 / 21 |
 | v4 | 21.17 / 21.47 s | -7.9 / -9.7 m | -11.4° / -12.1° | 20 / 21, 21 / 21 |
 
-**Steep ramps** (the uphill cases of `realism_backtest/cases/slope_push.json`: 12 s from standing on the ramp, the realistic
+**Steep ramps** (the uphill cases of `testers/backtester/cases/slope_push.json`: 12 s from standing on the ramp, the realistic
 sensing and motors of the gate; mean forward speed over the run, m/s, negative = slid back). "Without item 10" is the
 tree without the steep-climb block.
 
@@ -715,4 +715,4 @@ Downhill is unchanged: the block acts only uphill.
   Pi above). `python -I policy/build.py <out> --check submission/final.pt` rebuilds the plain tree from `policy/nets/` and
   prints max action difference 0 over 3,072 stateful steps.
 - `final_weights.pt`: `2a7b842f8271cc34696ccf9c6130e7b507989ded98be202dbef3a810731d7caf`, the gallop's raw checkpoint (`gallop_chain/stages/18_low_action_std_exported_gallop`, `model_200`). `agent.yaml` is that stage's own.
-- Latency: run `final.pt` with oneDNN off, 1 thread and `inference_mode` (`submission/load_low_latency.py`). On a Raspberry Pi 4 that took p50 from about 35 ms to 8.6 ms in the profiling in `latency_tester/REPORT.md`. These settings live in the runner; they cannot be stored inside the TorchScript file.
+- Latency: run `final.pt` with oneDNN off, 1 thread and `inference_mode` (`submission/load_low_latency.py`). On a Raspberry Pi 4 that took p50 from about 35 ms to 8.6 ms in the profiling in `testers/latency_tester/REPORT.md`. These settings live in the runner; they cannot be stored inside the TorchScript file.

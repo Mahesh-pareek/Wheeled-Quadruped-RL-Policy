@@ -3,7 +3,7 @@
 Stages 04-13 in `gallop_chain/stages/` ran their stage's own code, driver and settings plus the sideways tracking
 here, with the sideways-velocity reward raised. This folder holds that addition; each stage's `STAGE.md` lists the
 `XTY_*` knobs it ran with. `side_track.py` is also used by the sideways slow net
-(`outer_policy_training/slow_net_sideways/`).
+(`multi_net_policy_training/slow_net_sideways/`).
 
 ## The sideways knobs
 `side_track.py` (it goes in `initial_iterations/`) reads them from the environment. With none set it does nothing.

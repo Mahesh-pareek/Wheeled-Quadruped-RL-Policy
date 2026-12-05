@@ -19,10 +19,10 @@ round4_1_self_collision_x1p5 -> round5_1_handover_from_round4_1 (hand-over train
 |---|---|
 | gallop_3_to_6p5_ms | `submission/final_weights.pt` of version 5 (gallop chain stage 18) |
 | gallop_recovery_4p75_to_5p5_ms | `gallop_chain/stages/19_gallop_band_recovery_exported_gallop_lo/model_600.pt` |
-| slow_rolling_below_3_ms | `outer_policy_training/slow_net_sideways/12_low_action_std_exported_slow_calm/model_200.pt` |
-| slow_shove_recovery_below_3_ms | `outer_policy_training/slow_net_sideways/13_low_action_std_exported_slow_shove/model_200.pt` |
-| stride_robust_above_7_ms | `outer_policy_training/gallop_robust/01_robust_from_sideways_gallop_exported_stride_robust/model_599.pt` |
-| stride_sprint_above_7p5_ms | `outer_policy_training/gallop_sprint/02_sprint_longer_calf_free_exported_stride_sprint/model_1999.pt` |
+| slow_rolling_below_3_ms | `multi_net_policy_training/slow_net_sideways/12_low_action_std_exported_slow_calm/model_200.pt` |
+| slow_shove_recovery_below_3_ms | `multi_net_policy_training/slow_net_sideways/13_low_action_std_exported_slow_shove/model_200.pt` |
+| stride_robust_above_7_ms | `multi_net_policy_training/gallop_robust/01_robust_from_sideways_gallop_exported_stride_robust/model_599.pt` |
+| stride_sprint_above_7p5_ms | `multi_net_policy_training/gallop_sprint/02_sprint_longer_calf_free_exported_stride_sprint/model_1999.pt` |
 
 Rounds 4 and 4.1 each start from the previous round's checkpoint of the same net.
 
@@ -75,7 +75,7 @@ run's checkpoint and `training_log.csv`; `gallop_recovery_4p75_to_5p5_ms` has tw
 | `stride_robust.pt` | `stride_robust_above_7_ms.pt` | Stride's robust expert, blended in from 7 m/s and at the start of a dash |
 | `stride_sprint.pt` | `stride_sprint_above_7p5_ms.pt` | Stride's sprint expert, blended in from 7 to 7.5 m/s |
 
-Documents of earlier versions (`gallop_chain/`, `outer_policy_training/`) keep the old names. In version 9 the two Stride
+Documents of earlier versions (`gallop_chain/`, `multi_net_policy_training/`) keep the old names. In version 9 the two Stride
 files are named for their new band, `stride_robust_6_to_6p25_ms.pt` and `stride_sprint_above_6p25_ms.pt`; their training folders here keep the names
 `stride_robust_above_7_ms` and `stride_sprint_above_7p5_ms`, the bands they were trained for.
 
