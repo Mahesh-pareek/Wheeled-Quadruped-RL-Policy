@@ -1,0 +1,66 @@
+--- a/trot_gallop_chain/code/iterations/gate.py
++++ b/trot_gallop_chain/stages/02_free_wheels_leg_anchor/code/iterations/gate.py
+@@ -47,11 +47,6 @@
+                   The top-speed heading creep (9-30 deg over 15 s, 2-3 m/s of world sideways speed at 7 m/s) costs ~500x
+                   less than the progress reward at stock weight.                                     e.g. -40
+   GATE_HEADING_VMIN  default 6.0 m/s
+-  GATE_W_FREACH   4 Dec: weight of front_reach = sum over the two front wheels of clamp((GATE_FREACH_MIN - d) / 0.03 m, 0, 3)^2,
+-                  d = wheel centre ahead of the whole-body COM along the heading, world horizontal (pitch counts). The free-wheel
+-                  trot (bigger net, 900) swings its front wheels back to 0.7 cm ahead of the COM at 6 m/s (standing: 27 cm), so a
+-                  stop or a bump tips it over the front.                                              e.g. -2.0
+-  GATE_FREACH_MIN  default 0.10 m
+   GATE_W_FEETAIR  weight given to the existing feet_air_time reward (the gallop chain pays +0.5 for air time)  e.g. 0
+ 
+ Used by the gallop chain (iterations/hard_conditions.apply) and the Stride stack (stride_control/env_cfg.py).
+@@ -85,8 +80,6 @@
+ W_ROLL = float(E("GATE_W_ROLL", "0"))
+ ROLL_DEAD = float(E("GATE_ROLL_DEAD_DEG", "5"))
+ HFLOOR_DROP = float(E("GATE_HFLOOR_DROP", "0.03"))
+-W_FREACH = float(E("GATE_W_FREACH", "0"))
+-FREACH_MIN = float(E("GATE_FREACH_MIN", "0.10"))
+ 
+ 
+ def leg_joint_acc(env):
+@@ -164,23 +157,6 @@
+     return torch.square(((kmin - clear) / 0.03).clamp(min=0.0, max=3.0)).sum(-1)
+ 
+ 
+-def front_reach(env, xmin: float = FREACH_MIN):
+-    """Sum over the two front wheels of clamp((xmin - d) / 0.03 m, 0, 3)^2, d = wheel centre ahead of the whole-body COM
+-    along the heading, in the world horizontal plane (gravity-aligned, so body pitch counts)."""
+-    robot = env.scene["robot"]
+-    st = getattr(env, "_gate_freach", None)
+-    if st is None:
+-        wid, _ = robot.find_bodies(["FL_wheel", "FR_wheel"], preserve_order=True)
+-        st = env._gate_freach = list(wid)
+-    com = robot.data.data.subtree_com[:, robot.indexing.root_body_id]
+-    q = robot.data.root_link_quat_w
+-    w, x, y, z = q[:, 0], q[:, 1], q[:, 2], q[:, 3]
+-    h = torch.stack([1.0 - 2.0 * (y * y + z * z), 2.0 * (x * y + w * z)], -1)
+-    h = h / h.norm(dim=-1, keepdim=True).clamp(min=1e-6)
+-    d = ((robot.data.body_link_pos_w[:, st, :2] - com[:, None, :2]) * h[:, None, :]).sum(-1)
+-    return torch.square(((xmin - d) / 0.03).clamp(min=0.0, max=3.0)).sum(-1)
+-
+-
+ def body_roll(env, dead_deg: float = ROLL_DEAD):
+     g = env.scene["robot"].data.projected_gravity_b
+     roll = torch.rad2deg(torch.atan2(g[:, 1], -g[:, 2])).abs()
+@@ -209,7 +185,7 @@
+ 
+ 
+ def active() -> bool:
+-    return any((W_ACC, W_AIR, W_GAP, W_VY is not None, W_HIP is not None, W_FEETAIR is not None, W_HIPACC, W_HIPVEL, W_HIPBAND, VY_SCALE, W_HEADING is not None, W_HFLOOR, W_KNEE, W_ROLL, W_FREACH,
++    return any((W_ACC, W_AIR, W_GAP, W_VY is not None, W_HIP is not None, W_FEETAIR is not None, W_HIPACC, W_HIPVEL, W_HIPBAND, VY_SCALE, W_HEADING is not None, W_HFLOOR, W_KNEE, W_ROLL,
+                 W_HEADING_HI is not None))
+ 
+ 
+@@ -277,9 +253,6 @@
+     if W_KNEE:
+         rw["gate_knee_floor"] = RewardTermCfg(func=knee_floor, weight=W_KNEE, params={"kmin": KNEE_MIN})
+         print(f"[gate] knee_floor weight {W_KNEE}, knees kept above {KNEE_MIN} m", flush=True)
+-    if W_FREACH:
+-        rw["gate_front_reach"] = RewardTermCfg(func=front_reach, weight=W_FREACH, params={"xmin": FREACH_MIN})
+-        print(f"[gate] front_reach weight {W_FREACH}, front wheels kept >= {FREACH_MIN} m ahead of the COM", flush=True)
+     if W_ROLL:
+         rw["gate_body_roll"] = RewardTermCfg(func=body_roll, weight=W_ROLL, params={"dead_deg": ROLL_DEAD})
+         print(f"[gate] body_roll weight {W_ROLL}, free within {ROLL_DEAD} deg", flush=True)

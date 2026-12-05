@@ -1,0 +1,79 @@
+--- a/realism_backtest/scripts/_scene_builder.py
++++ b/outer_policy_training/scripts/_scene_builder.py
+@@ -541,61 +541,6 @@
+     return f"scene_drop_h{int(round(drop_height*100)):03d}.xml"
+ 
+ 
+-SOFT_SOILS = ("dry_sand", "soft_sand", "wet_sand", "gravel_loose", "gravel_packed",
+-              "mud", "mud_firm", "snow_fresh", "snow_packed")
+-
+-
+-def build_soft_scene(soil: str, *, seed: int = 0, length: float = 40.0,
+-                     half_width: float = 4.0, ripple_m: float = 0.015,
+-                     robot: str = "dhav1w") -> str:
+-    """Hard start pad, then a soft-ground strip with terramechanics (scripts/_media.py).
+-
+-    The strip is a VISUAL heightfield with no MuJoCo contact; scripts/_media.py
+-    computes Bekker-Wong sinkage, compaction resistance and slip-dependent
+-    traction for every wheel (and ploughing forces for any other part) against
+-    it. A contact plane 0.20 m below is only a backstop. Soil values are
+-    textbook (Wong) sets, not measurements of any real field.
+-    """
+-    import json
+-    from xml.sax.saxutils import quoteattr
+-
+-    if soil not in SOFT_SOILS:
+-        raise ValueError(f"unknown soil {soil!r}; choose from {', '.join(SOFT_SOILS)}")
+-    rng = np.random.default_rng(seed)
+-    res = 0.08
+-    x0, x1 = 2.0, 2.0 + float(length)
+-    xs = np.arange(x0, x1 + 1e-9, res)
+-    ys = np.arange(-half_width, half_width + 1e-9, res)
+-    X, Y = np.meshgrid(xs, ys)
+-    ph = rng.uniform(0, 2 * math.pi, 4)
+-    Z = ripple_m * (0.6 * np.sin(2 * math.pi * X / 0.9 + ph[0] + 0.4 * np.sin(2 * math.pi * Y / 3.1 + ph[1]))
+-                    + 0.4 * np.sin(2 * math.pi * (0.6 * X + 0.8 * Y) / 2.3 + ph[2]))
+-    ramp = np.clip((X - x0) / 1.5, 0.0, 1.0)          # meets the pad level at x0
+-    Z = Z * ramp
+-    zmin, zmax = float(Z.min()), float(Z.max())
+-    top = max(zmax - zmin, 1e-4)
+-    elev = " ".join(f"{v:.4f}" for v in ((Z - zmin) / top).ravel())
+-    spec = {"name": f"soft_{soil}", "sand": [{"geom": "soil", "soil": soil, "label": soil}]}
+-    media = quoteattr(json.dumps(spec, separators=(",", ":")))
+-    bedrock = zmin - 0.20
+-    assets = (f'  <asset>\n    <hfield name="soil" nrow="{Z.shape[0]}" ncol="{Z.shape[1]}" '
+-              f'size="{(x1 - x0) / 2:.4f} {half_width:.4f} {top:.5f} 0.05" elevation="{elev}"/>\n'
+-              f'  </asset>\n')
+-    return (
+-        _scene_header(f"{robot}_soft_{soil}", robot)
+-        + f'  <custom>\n    <text name="drivelab_media" data={media}/>\n  </custom>\n'
+-        + assets
+-        + "  <worldbody>\n" + _SCENE_LIGHT
+-        + f'    <geom name="bedrock" type="plane" pos="0 0 {bedrock:.4f}" size="0 0 0.05" '
+-          f'rgba="0.35 0.32 0.28 1" {_TERRAIN_DEFAULT} contype="1" conaffinity="1"/>\n'
+-        + f'    <geom name="start_pad" type="box" pos="-1.0 0 -0.25" size="3.0 {half_width:.4f} 0.25" '
+-          f'material="groundplane" {_TERRAIN_DEFAULT} contype="1" conaffinity="1"/>\n'
+-        + f'    <geom name="soil" type="hfield" hfield="soil" pos="{(x0 + x1) / 2:.4f} 0 {zmin:.5f}" '
+-          f'rgba="0.86 0.76 0.55 1" contype="0" conaffinity="0"/>\n'
+-        + "  </worldbody>\n</mujoco>\n"
+-    )
+-
+-
+ def write_scene(content: str, name: str, out_dir: Path | None = None,
+                 robot: str = "dhav1w") -> Path:
+     """Write a scene MJCF into the robot's ``xmls/`` (default) and return its path."""
+@@ -646,14 +591,6 @@
+         return write_scene(build_surface_scene(surface, seed=seed, robot=robot),
+                            name, robot=robot)
+ 
+-    if token.startswith("soft:"):
+-        parts = token.split(":")
+-        if len(parts) not in (2, 3):
+-            raise ValueError("soft token must be soft:<soil>[:seed]")
+-        seed = int(parts[2]) if len(parts) == 3 else 0
+-        return write_scene(build_soft_scene(parts[1], seed=seed, robot=robot),
+-                           f"scene_soft_{parts[1]}_s{seed}.xml", robot=robot)
+-
+     if token.startswith("transition:"):
+         from backtester.terrain_catalog import surface_profile
+ 

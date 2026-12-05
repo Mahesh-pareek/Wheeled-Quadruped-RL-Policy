@@ -1,0 +1,25 @@
+--- a/trot_gallop_chain/code/iterations/stride_control/commands.py
++++ b/trot_gallop_chain/stages/04_payload_shoves/source_snapshot/stride_control/commands.py
+@@ -21,10 +21,6 @@
+ _MIX = [0, 1, 2, 3, 4, 0, 1, 5, 6, 19, 5, 6, 19, 5, 6, 7, 8, 13, 14, 16]
+ TOP_LO = float(os.environ.get("STRIDE_TOP_LO", "3.0"))
+ ACS_LO = os.environ.get("STRIDE_ACS_LO")
+-# 5 Dec (turning at speed): the top-band lanes are straight (wz = 0). STRIDE_TOP_WZ_FRAC=f gives that share of them a yaw-rate
+-# command of +-U(STRIDE_TOP_WZ, e.g. "0.3:0.8") rad/s, the protocol's weakest case (payloads at 4-7 m/s while turning).
+-TOP_WZ_FRAC = float(os.environ.get("STRIDE_TOP_WZ_FRAC", "0"))
+-TOP_WZ = tuple(float(x) for x in os.environ.get("STRIDE_TOP_WZ", "0.3:0.8").split(":"))
+ 
+ 
+ class StrideCommand(XTerraVelocityCommand):
+@@ -140,11 +136,6 @@
+         if len(top):
+             self.vel_command_b[top, 0] = torch.empty(len(top), device=self.device).uniform_(min(TOP_LO, hi), hi)
+             self.vel_command_b[top, 1:] = 0.0
+-            if TOP_WZ_FRAC > 0:
+-                tw = top[torch.rand(len(top), device=self.device) < TOP_WZ_FRAC]
+-                if len(tw):
+-                    mag = torch.empty(len(tw), device=self.device).uniform_(*TOP_WZ)
+-                    self.vel_command_b[tw, 2] = torch.where(torch.rand(len(tw), device=self.device) < 0.5, -mag, mag)
+         moving = torch.cat([acs[torch.rand(len(acs), device=self.device) < self.cfg.acs_frac],
+                             lateral[torch.rand(len(lateral), device=self.device) < 0.5]])
+         if len(moving):

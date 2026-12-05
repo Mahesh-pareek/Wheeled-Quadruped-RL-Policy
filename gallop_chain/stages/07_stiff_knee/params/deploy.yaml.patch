@@ -1,0 +1,22 @@
+--- a/gallop_chain/stages/04_wheels_freed_heading_features/params/deploy.yaml
++++ b/gallop_chain/stages/06_sprint_tilt_calf_limits/params/deploy.yaml
+@@ -314,7 +314,7 @@
+     command_name: twist
+     tau_i: 4.0
+     tau_e: 0.5
+-    gate_v0: 0.0
++    gate_v0: 0.3
+ policy_dt: 0.02
+ decimation: 4
+ sim_dt: 0.005
+@@ -337,8 +337,8 @@
+   - 0.2
+ twist_command:
+   lin_vel_x:
+-  - -6.0
+-  - 6.0
++  - -6.5
++  - 6.5
+   lin_vel_y:
+   - -0.5
+   - 0.5

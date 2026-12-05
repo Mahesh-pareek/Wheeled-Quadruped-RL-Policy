@@ -1,0 +1,11 @@
+--- a/trot_gallop_chain/stages/04_payload_shoves/params/deploy.yaml
++++ b/trot_gallop_chain/stages/05_speed/params/deploy.yaml
+@@ -332,7 +332,7 @@
+ twist_command:
+   lin_vel_x:
+   - -1.0
+-  - 7.0
++  - 7.5
+   lin_vel_y:
+   - -0.5
+   - 0.5

@@ -1,0 +1,21 @@
+--- a/trot_gallop_chain/code/iterations/stride_control/env_cfg.py
++++ b/trot_gallop_chain/stages/04_payload_shoves/source_snapshot/stride_control/env_cfg.py
+@@ -327,18 +327,6 @@
+             if name in rw:
+                 rw[name].params["asset_cfg"] = SceneEntityCfg("robot", joint_names=(".*_hip_joint", ".*_thigh_joint"))
+         print("[stride] STRIDE_FREE_CALF=1: calf out of joint_torques, joint_position_limits, joint_speed_margin", flush=True)
+-    step_w = float(os.environ.get("STRIDE_STEP_W", "0"))   # 5 Dec: pay for steps (air time > STRIDE_STEP_AIR s) above STRIDE_STEP_VMIN m/s
+-    if step_w and not play:                                # command, so the free-wheel trot steps instead of locking into rolling
+-        from xterra_loco.mjlab.tasks.velocity.mdp import go2_parity_rewards as gpr
+-        rw["feet_air_time"] = RewardTermCfg(func=gpr.feet_air_time, weight=step_w, params={
+-            "sensor_name": "wheels_ground_contact", "command_name": "twist",
+-            "threshold": float(os.environ.get("STRIDE_STEP_AIR", "0.1")),
+-            "command_threshold": float(os.environ.get("STRIDE_STEP_VMIN", "2.8"))})
+-        print(f"[stride] step reward {step_w} for air time > {rw['feet_air_time'].params['threshold']} s above "
+-              f"{rw['feet_air_time'].params['command_threshold']} m/s command", flush=True)
+-    if not play:                                           # 5 Dec: trot -> bound -> gallop schedule (STRIDE_GAIT_W, off unset)
+-        from .gait_sched import apply as gait_apply
+-        gait_apply(cfg.rewards, RewardTermCfg)
+     w_trq90 = float(os.environ.get("STRIDE_W_TRQ90", "0"))
+     if w_trq90 and not play:                               # torque above 90 % of the measured curve
+         from .bench_motor import torque_over_90

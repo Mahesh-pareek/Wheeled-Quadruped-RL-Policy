@@ -1,0 +1,176 @@
+--- a/outer_policy_training/scripts/scorecard_dhav1w.py
++++ b/outer_policy_training/stride_v3/scripts/scorecard_dhav1w.py
+@@ -218,13 +218,19 @@
+     di = np.asarray(idx.dof_idx, dtype=int)
+     base = idx.base_id
+     trunk_gid = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_GEOM, "trunk_collision")
+-    pose_cmd = rt.cmd_pose
++    pose_cmd = np.asarray(job.get("pose", rt.cmd_pose), dtype=np.float32)
+ 
+     mujoco.mj_resetData(model, data)
++    if hasattr(rt.policy, "reset"):
++        rt.policy.reset()
+     qa = idx.floating_base_qadr
+     data.qpos[qa + 2] = rt.spawn_z
+     data.qpos[qa + 3] = 1.0
+     data.qpos[qi] = rt.default_joint_pos
++    if job.get("initial_joint_jitter", 0.0):
++        jitter = float(job["initial_joint_jitter"])
++        data.qpos[qi[pos_mask]] += rng.uniform(-jitter, jitter, int(pos_mask.sum()))
++        data.qpos[qa + 2] += rng.uniform(0.0, 0.005)
+     mujoco.mj_forward(model, data)
+ 
+     hist = np.zeros(rt.num_obs_history, dtype=np.float32)
+@@ -255,11 +261,22 @@
+     finish_energy_abs = None
+     finish_energy_signed = None
+     log_t, log_vx, log_vy, log_wz, log_x, log_y = [], [], [], [], [], []
++    diagnostics = bool(job.get("gait_diagnostics", False))
++    joint_work_abs = np.zeros(NUM_JOINTS)
++    joint_work_signed = np.zeros(NUM_JOINTS)
++    diagnostic_q, diagnostic_dq, diagnostic_contacts = [], [], []
++    log_pose = []
++    guard_observations = []
++    wheel_geoms = {mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_GEOM, f"{leg}_wheel_collision")
++                   for leg in ("FL", "FR", "RL", "RR")} if diagnostics else set()
+     cmd = np.zeros(3, dtype=np.float32)
+ 
+     for step in range(steps):
+         t = step * sim_dt
+         if step % dec == 0:
++            for t0, t1, pose_value in job.get("pose_events", []):
++                if t0 <= t < t1:
++                    pose_cmd = np.asarray(pose_value, dtype=np.float32)
+             jpos = data.qpos[qi].astype(np.float32)
+             jvel = data.qvel[di].astype(np.float32)
+             rot = drv._rot_from_quat(data.xquat[base])
+@@ -277,6 +294,9 @@
+                 vx = job["cmd_vx"] * (t - stand) / ramp
+             else:
+                 vx = job["cmd_vx"]
++            for (t0, t1, commanded_vx) in job.get("vx_events", []):
++                if t0 <= t < t1:
++                    vx = commanded_vx
+             wz = 0.0
+             if job.get("steer"):
+                 # Hold the x-axis lane: aim back toward y=0, P on heading.
+@@ -290,6 +310,19 @@
+ 
+             log_t.append(t); log_vx.append(float(linv[0])); log_vy.append(float(linv[1]))
+             log_wz.append(float(angv[2])); log_x.append(float(px)); log_y.append(float(py))
++            if "pose" in job or "pose_events" in job:
++                roll_deg_now, pitch_deg_now = _roll_pitch_deg(rot)
++                log_pose.append([float(pz), math.radians(pitch_deg_now), math.radians(roll_deg_now)])
++            if diagnostics:
++                diagnostic_q.append(jpos.copy())
++                diagnostic_dq.append(jvel.copy())
++                touching = set()
++                for contact in data.contact[:data.ncon]:
++                    if contact.geom1 in wheel_geoms and model.geom_bodyid[contact.geom2] == 0:
++                        touching.add(contact.geom1)
++                    if contact.geom2 in wheel_geoms and model.geom_bodyid[contact.geom1] == 0:
++                        touching.add(contact.geom2)
++                diagnostic_contacts.append(len(touching))
+             if job.get("stop_at_x"):
+                 if abs(py) > LANE_HALF:
+                     lost_lane = True
+@@ -327,6 +360,12 @@
+                 hist = np.clip(hist, -100, 100)
+             net_in = drv._policy_input(hist.astype(np.float32), rt.history_layout,
+                                        rt.num_one_step_obs, rt.has_pose_cmd)
++            if job.get("guard_diagnostics"):
++                gravity_history = net_in[36:54].reshape(6,3)
++                gyro_history = net_in[18:36].reshape(6,3) / .25
++                prediction = gravity_history[:-1] + .02 * np.cross(gravity_history[:-1], gyro_history[:-1])
++                guard_observations.append([float(np.linalg.norm(prediction-gravity_history[1:],axis=1).max()),
++                    float(np.linalg.norm(gravity_history[-1,:2])), float(np.linalg.norm(gyro_history[-1,:2]))])
+             with torch.no_grad():
+                 x = torch.from_numpy(net_in).unsqueeze(0)
+                 # Stock rsl-rl MLP checkpoint or a TorchScript policy export.
+@@ -370,6 +409,9 @@
+         if np.isfinite(energy).all():
+             energy_abs += float(np.abs(energy).sum()) * sim_dt
+             energy_signed += float(energy.sum()) * sim_dt
++            if diagnostics:
++                joint_work_abs += np.abs(energy) * sim_dt
++                joint_work_signed += energy * sim_dt
+         else:
+             energy_finite = False
+ 
+@@ -427,6 +469,10 @@
+                     if energy_finite and finish_energy_abs is not None else None)
+     cot_signed_100m = (finish_energy_signed / (idx.mass * 9.81 * DASH_DIST)
+                        if energy_finite and finish_energy_signed is not None else None)
++    res["self_contact_pairs"] = [[mujoco.mj_id2name(model, mujoco.mjtObj.mjOBJ_GEOM, c.geom1),
++                                   mujoco.mj_id2name(model, mujoco.mjtObj.mjOBJ_GEOM, c.geom2)]
++                                  for c in data.contact[:data.ncon]
++                                  if self_collision and model.geom_bodyid[c.geom1] != 0 and model.geom_bodyid[c.geom2] != 0]
+     res.update(fell=fell, fall_t=fall_t, fall_reason=fall_reason,
+                self_collision=self_collision, peak_tilt_deg=peak_tilt,
+                max_roll_abs_deg=max_roll_abs, max_pitch_abs_deg=max_pitch_abs,
+@@ -441,6 +487,46 @@
+     # steady window: last 4 s of logged data
+     w = tt >= (tt[-1] - 4.0) if len(tt) else np.array([], bool)
+     res["steady_vx"] = float(np.mean(vx[w])) if w.any() else 0.0
++    forward_velocity = np.diff(np.asarray(log_x)) / np.maximum(np.diff(tt), 1e-9)
++    world_window = tt[1:] >= (tt[-1] - 4.0) if len(tt) > 1 else np.array([], bool)
++    res["steady_forward_world_mps"] = float(np.mean(forward_velocity[world_window])) if world_window.any() else 0.0
++    res["elapsed_sim_s"] = float(data.time)
++    window = max(1, int(round(1.0 / rt.policy_dt)))
++    res["top_forward_1s_mps"] = (float(np.max(np.convolve(forward_velocity,
++        np.ones(window) / window, mode="valid"))) if len(forward_velocity) >= window else None)
++    res["terminal_lateral_m"] = float(data.xpos[base, 1])
++    res["terminal_yaw_rad"] = float(_yaw_of(data.xquat[base]))
++    res["sim_dt"] = float(sim_dt)
++    if guard_observations:
++        res["guard_observation_quantiles"] = {"columns":["innovation","tilt","angular_rate"],
++            "quantiles":[.5,.9,.99,1.0], "values":np.quantile(guard_observations,[.5,.9,.99,1.0],axis=0).tolist()}
++    if "pose" in job and w.any():
++        res["pose_command"] = pose_cmd.tolist()
++        res["mean_pose_z_pitch_roll"] = np.mean(np.asarray(log_pose)[w], axis=0).tolist()
++    if "pose_events" in job:
++        res["pose_segments"] = []
++        for t0, t1, target in job["pose_events"]:
++            mask = (tt >= t0 + 1.0) & (tt < t1)
++            res["pose_segments"].append({"start_s": t0, "end_s": t1, "command": target,
++                "mean_pose_z_pitch_roll": np.mean(np.asarray(log_pose)[mask], axis=0).tolist() if mask.any() else None})
++    if diagnostics and w.any():
++        dq = np.asarray(diagnostic_dq)[w]
++        q = np.asarray(diagnostic_q)[w]
++        contacts = np.asarray(diagnostic_contacts)[w]
++        res["gait_diagnostics"] = {
++            "window": "last four seconds for kinematics and contacts; whole episode for work",
++            "leg_joint_velocity_rms_rad_s": float(np.sqrt(np.mean(dq[:, pos_mask] ** 2))),
++            "leg_joint_range_rad": np.ptp(q[:, pos_mask], axis=0).tolist(),
++            "wheel_joint_velocity_rms_rad_s": float(np.sqrt(np.mean(dq[:, ~pos_mask] ** 2))),
++            "leg_abs_work_J": float(joint_work_abs[pos_mask].sum()),
++            "wheel_abs_work_J": float(joint_work_abs[~pos_mask].sum()),
++            "leg_signed_work_J": float(joint_work_signed[pos_mask].sum()),
++            "wheel_signed_work_J": float(joint_work_signed[~pos_mask].sum()),
++            "leg_abs_work_fraction": float(joint_work_abs[pos_mask].sum() / max(joint_work_abs.sum(), 1e-9)),
++            "all_wheels_airborne_fraction": float(np.mean(contacts == 0)),
++            "mean_wheels_touching_ground": float(np.mean(contacts)),
++            "work_note": "Mechanical joint work; not electrical energy or a direct measure of propulsive contribution",
++        }
+     if job["kind"] == "dash":
+         res["dash_time"] = t_cross
+         res["lost_lane"] = lost_lane
+@@ -459,6 +545,18 @@
+         lin = float(np.mean(np.exp(-(ex ** 2 + ey ** 2) / 0.25))) if m.any() else 0.0
+         ang = float(np.mean(np.exp(-(ez ** 2) / 0.25))) if m.any() else 0.0
+         res["track_score"] = 0.0 if fell else 0.5 * (lin + ang)
++        res["tracking_mean_velocity_b"] = ([float(np.mean(vx[m])), float(np.mean(vyl[m])), float(np.mean(wzl[m]))]
++                                          if m.any() else None)
++        res["tracking_rmse"] = ([float(np.sqrt(np.mean(error ** 2))) for error in (ex, ey, ez)]
++                                if m.any() else None)
++    if job["kind"] == "transition":
++        segments = []
++        for t0, t1, commanded_vx in job["vx_events"]:
++            mask = (tt >= t0 + min(1.0, (t1 - t0) / 2.0)) & (tt < t1)
++            segments.append({"start_s": t0, "end_s": t1, "command_mps": commanded_vx,
++                "vx_rmse": float(np.sqrt(np.mean((vx[mask] - commanded_vx) ** 2))) if mask.any() else None,
++                "vy_rms": float(np.sqrt(np.mean(vyl[mask] ** 2))) if mask.any() else None})
++        res["transition_segments"] = segments
+     return res
+ 
+ 

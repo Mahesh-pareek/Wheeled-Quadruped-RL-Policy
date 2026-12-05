@@ -1,0 +1,19 @@
+--- a/trot_gallop_chain/code/iterations/stride_control/runner.py
++++ b/trot_gallop_chain/stages/03_wide_net_rolling_starts/code/iterations/stride_control/runner.py
+@@ -100,7 +100,7 @@
+         temporary = str(Path(path).with_suffix(".pending"))
+         super().save(temporary, infos)
+         checkpoint = torch.load(temporary, map_location="cpu", weights_only=False)
+-        if hasattr(self.alg.symmetry, "teacher") and not getattr(self.alg.symmetry, "external", False):
++        if hasattr(self.alg.symmetry, "teacher"):
+             checkpoint["stride_teacher"] = self.alg.symmetry.teacher.state_dict()
+         torch.save(checkpoint, temporary)
+         os.replace(temporary, path)
+@@ -109,6 +109,6 @@
+         result = super().load(path, load_cfg, strict, map_location)
+         if load_cfg is None or load_cfg.get("iteration", False):
+             checkpoint = torch.load(path, map_location=self.device, weights_only=False)
+-            if "stride_teacher" in checkpoint and hasattr(self.alg.symmetry, "teacher") and not getattr(self.alg.symmetry, "external", False):
++            if "stride_teacher" in checkpoint and hasattr(self.alg.symmetry, "teacher"):
+                 self.alg.symmetry.teacher.load_state_dict(checkpoint["stride_teacher"])
+         return result
