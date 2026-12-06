@@ -16,15 +16,111 @@ describes version 10, the build in `final.pt`.
 | see how the wheels were limited to 35 rad/s | [`TRANSITIONING.md`](TRANSITIONING.md), then [`wheel_limit_chain/README.md`](wheel_limit_chain/README.md) |
 | retrain a stage | its folder's `README.md` or `STAGE.md`: parent checkpoint, exact settings, changed code, command |
 | look up an experiment name (`it10_heading`, `it17_a`, `v6w5`, …) | [Names](#names) below |
-| find a file that seems missing | `COPIES.tsv` and `NEAR_COPIES.tsv`; `bash scripts/restore_copies.sh [folder]` puts copies back ([below](#files-that-seem-to-be-missing)) |
 
 ## What `final.pt` is made of
 
+```mermaid
+flowchart TB
+
+  %% ---------- top row: input and wrappers, left to right ----------
+  subgraph S1["1 - Input"]
+    IN["o_t in R^360<br/>6-frame history<br/>c_t = (vx, vy, wz) + pose"]
+  end
+
+  subgraph S2["2 - Wrappers, outside in, 50 Hz"]
+    direction LR
+    RISE["RiseRamp<br/>2.5 m/s2 to 3 m/s, hold 0.5 s,<br/>1.0 m/s2 to 6, 3.5 m/s2 above"]
+    TILT["TiltFix<br/>GRU tilt estimate<br/>6.0-6.25 m/s"]
+    GYRO["GyroCal<br/>gyro bias,<br/>tilt kp 0.5"]
+    UNST["Unstick<br/>hole escape<br/>with the shove net*"]
+    HEAD["HeadHold<br/>heading + lateral,<br/>up to 6.125 m/s"]
+    SB["SpeedBands<br/>band speed s_t, slope,<br/>heavy-load flag"]
+    RISE --> TILT --> GYRO --> UNST --> HEAD --> SB
+  end
+
+  IN --> RISE
+
+  %% ---------- outer path ----------
+  subgraph S3["3 - Outer path"]
+    OUTER["BrakeRamp 6 m/s2 - InputClip - SlowOrFast<br/>slow nets below 3.05 m/s, fast path above 3.5 m/s;<br/>reverse and pose always the fast path"]
+  end
+
+  %% ---------- middle band ----------
+  subgraph S5["5 - Middle band"]
+    MID["trot-gallop net<br/>2.8 to 6.5 m/s<br/>trots, gallops from about 6 m/s"]
+  end
+
+  SB -->|"outer: s below 2.8 or s at least 6.5<br/>hand-back 2.6 / 6.25, heavy load hands up"| OUTER
+  SB -->|"2.8 to 6.5 m/s, brake ramp 2.5 m/s2"| MID
+
+  %% ---------- slow nets ----------
+  subgraph S4["4 - Slow nets"]
+    direction LR
+    CALM["calm"]
+    SHOVE["shove*"]
+    LATCH["disturbance score d_t, latch<br/>shove while yaw-rate error or roll rate is high;<br/>cleared while idle and in ramped brakes"]
+    CALM --> LATCH
+    SHOVE --> LATCH
+  end
+
+  %% ---------- fast path ----------
+  subgraph S6["6 - Fast path, Stride v3 arbitration"]
+    direction LR
+    NOM["nominal<br/>(the gallop net)"]
+    ROB["robust"]
+    GRIP["grip x3"]
+    SPR["sprint"]
+    REC["recovery"]
+    ARB["smooth-step arbitration in c_x: nominal to robust over 6.0-6.25 m/s, robust to sprint<br/>over 7-7.5 m/s; reverse and pose stay on nominal; grip caps robust at 5.5 m/s;<br/>tilt, rate and gravity-innovation guards select recovery above 6 m/s"]
+    NOM --> ARB
+    ROB --> ARB
+    GRIP -.-> ARB
+    SPR --> ARB
+    REC --> ARB
+  end
+
+  OUTER -->|"s below 3.05"| CALM
+  OUTER -->|"s below 3.05"| SHOVE
+  OUTER -->|"s at least 3.5"| NOM
+
+  %% ---------- output ----------
+  subgraph S7["7 - Output"]
+    direction LR
+    XF["crossfades<br/>0.2 s"]
+    CLAMP["Clamp<br/>measured motor<br/>curve + one plateau"]
+    OUT["12 leg targets<br/>4 wheel speeds<br/>(clipped to 33 rad/s<br/>by deploy.yaml)"]
+    NOTE["* one set of weights:<br/>Unstick's escape net is the shove net"]
+    XF --> CLAMP --> OUT
+  end
+
+  LATCH --> XF
+  ARB --> XF
+  MID --> XF
+
+  %% ---------- colours: blue PPO actors, orange supervised, white rules, green Clamp ----------
+  classDef ppo fill:#dbe8f7,stroke:#1f3b5c,color:#000000
+  classDef sup fill:#fbe0d0,stroke:#7a3b12,color:#000000
+  classDef rule fill:#ffffff,stroke:#000000,color:#000000
+  classDef clamp fill:#ffffff,stroke:#2e7d32,stroke-width:3px,color:#000000
+  classDef note fill:#ffffff,stroke:#ffffff,color:#666666
+  classDef io fill:#ffffff,stroke:#999999,stroke-dasharray:3 3,color:#000000
+
+  class CALM,SHOVE,MID,NOM,ROB,SPR,REC ppo
+  class TILT,GRIP sup
+  class RISE,GYRO,UNST,HEAD,SB,OUTER,LATCH,ARB,XF rule
+  class CLAMP clamp
+  class IN,OUT io
+  class NOTE note
+```
+
+Blue: networks trained with reinforcement learning; orange: supervised networks; white: switching rules (no trained
+weights); green: the torque clamp. The same tree as text:
+
 ```
 final.pt
-└─ Clamp: torque backstop on the measured actuator curve, wheel targets clipped to +-33 rad/s ... final_policy/blocks.py
+└─ Clamp: torque backstop on the measured actuator curve (wheel targets clipped to +-33 rad/s by deploy.yaml) ... final_policy/blocks.py
    └─ RiseRamp: a rising command climbs at 2.5 m/s^2 to 3 m/s, holds 0.5 s, 1.0 m/s^2 to 6 m/s, 3.5 m/s^2 above
-      └─ TiltFix: learned tilt estimate in place of the filter's from 7 m/s ......... final_policy/nets/tilt_est.pt
+      └─ TiltFix: learned tilt estimate in place of the filter's, 6.0-6.25 m/s ...... final_policy/nets/tilt_est.pt
          └─ GyroCal: gyro bias learned while standing; filter tilt corrected
             └─ Unstick (hole escape, charges with the shove net)
                └─ HeadHold: heading + sideways hold on the turn command
@@ -37,7 +133,7 @@ final.pt
                      └─ above 6.5 m/s, reverse, pose, heavy-load hand-up: Stride branch
                         ├─ nominal (reverse, pose, below its terrain band) final_policy/nets/gallop_3_to_6p5_ms.pt
                         ├─ robust ................................ final_policy/nets/stride_robust_6_to_6p25_ms.pt
-                        ├─ sprint (alone from 6.25 m/s) .......... final_policy/nets/stride_sprint_above_6p25_ms.pt
+                        ├─ sprint (blended in over 7-7.5 m/s) .... final_policy/nets/stride_sprint_above_6p25_ms.pt
                         ├─ recovery (while the sprint guard trips) final_policy/nets/stride_recovery.pt
                         └─ grip classifiers ...................... final_policy/nets/stride_grip_{0,1,2}.pt
 ```
@@ -74,10 +170,9 @@ layout still builds (`trot_gallop.json` emptied to `{}`).
 | `logs/training/` | TensorBoard event files and console output of the training runs ([`logs/README.md`](logs/README.md)) |
 | `report/` | the technical report, `report/<team_code>_technical_report.pdf` (end-term guidelines) |
 | `presentation/` | the novelty presentation, `presentation/<team_code>_novelty_presentation.pdf` (end-term guidelines) |
-| `scripts/` | starter scripts (training, evaluation, `sim2sim_mujoco_dhav1w.py`, `export_final.py`), `chain/chain_stage.sh` (the driver of the chain stages), `restore_copies.sh` |
+| `scripts/` | starter scripts (training, evaluation, `sim2sim_mujoco_dhav1w.py`, `export_final.py`), `chain/chain_stage.sh` (the driver of the chain stages) |
 | `xterra_loco/` | the starter code: robot model (`mjlab/assets/dhav1w/`), runner, task configs, rewards, terrains |
 | `TRANSITIONING.md` | the move from 45 rad/s to 33-35 rad/s wheel speed: the constraint, every attempt in order and its result |
-| `COPIES.tsv`, `NEAR_COPIES.tsv` | files stored once, and files stored as a patch against a shared file ([below](#files-that-seem-to-be-missing)) |
 | `README.md` | this submission's overview |
 | `docs/starter_code_README.md`, `xTerra Robotics.pdf`, `docs/wheel_legged_rl_research.md`, `TEST.md`, `LICENSE`, `licenses/` | the organisers' starter material: problem statement, reading list, contract |
 
@@ -221,17 +316,10 @@ Code folders keep their experiment names (`iterations/it10_heading/`, `it16_spri
 files name this code `iterations.<folder>.<module>`, which loads from `iterations/` directly. The stage folders inside `multi_net_policy_training/stride_v3/lineage/` are numbered in training
 order; their saved run records keep the original run names.
 
-## Files that seem to be missing
+## Copies of shared files
 
-Byte-identical copies are stored once and listed in `COPIES.tsv` (each copy, its sha256 and the file it equals).
-Near-copies (per-trainer code that differs in a few lines) are stored as a patch next to the file's
-place (`<file>.patch`) and listed in `NEAR_COPIES.tsv` (sha256, shared file, patch, mode). Some folders therefore hold
-only an empty `__init__.py`, and a few documents name a file that is not on disk:
-
-- `bash scripts/restore_copies.sh` puts every copy and near-copy back (near-copies need GNU `patch`) and checks each
-  against its sha256; with a folder (for example `multi_net_policy_training/stride_v3/`) it restores only that folder;
-  `--clean` takes them out again;
-- `multi_net_policy_training/slow_net/rebuild_tree.sh`, `wheel_limit_chain/tools/build_tree.py` and
-  `wheel_limit_chain/tools/restore_params.py` read the manifests themselves.
+Every file is stored where it belongs, as a full file, even when it equals a file elsewhere (git stores identical
+content once). The `.patch` files that remain are records of what a training stage changed (`code.patch` in the gallop
+chain, `side_track*.patch`, `heading_w.patch`), not files to rebuild.
 
 Every stage's settings are stored as real `params/agent.yaml`, `env.yaml` and `deploy.yaml` files.

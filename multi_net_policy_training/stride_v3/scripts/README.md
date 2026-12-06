@@ -18,14 +18,9 @@ Command-line tools used to train, export and check Stride.
 | [scorecard_dhav1w.py](scorecard_dhav1w.py) | Team scorecard for DHAV-1W high-speed policies. |
 | [sim2sim_mujoco_dhav1w.py](sim2sim_mujoco_dhav1w.py) | Sim2sim driver for DHAV-1W (wheeled) PPO policies in MuJoCo. |
 
-## Additional inherited folders
+## Files equal to other files of the repository
 
-- [mjlab/](mjlab/README.md): see its guide for contents and restoration.
-
-## Files restored from COPIES
-
-These files belong here but are stored once elsewhere. The restore command in
-the Stride entry guide recreates them at these paths with verified bytes.
+These files are byte-identical to the files named next to them.
 
 | Restored filename | Stored copy |
 |---|---|

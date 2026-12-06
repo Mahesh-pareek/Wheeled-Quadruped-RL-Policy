@@ -14,4 +14,4 @@ Policy and training-task implementations preserved from Stride development.
 
 ## Additional inherited folders
 
-- [xterra_baseline_package/](xterra_baseline_package/README.md): see its guide for contents and restoration.
+- [xterra_baseline_package/](xterra_baseline_package/README.md): where the baseline scenes are.

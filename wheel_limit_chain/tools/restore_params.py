@@ -26,25 +26,7 @@ def apply(text, patch):
     return "".join(res + src[pos:])
 
 def read_base(ref):
-    """A base file; one stored once (repo root COPIES.tsv) or as a patch (NEAR_COPIES.tsv) is read from those."""
-    p = stages / ref
-    if p.exists():
-        return p.read_bytes()
-    top = stages.parent.parent; rel = p.resolve().relative_to(top.resolve()).as_posix()
-    for row in (top / "COPIES.tsv").read_text().splitlines():
-        c = row.split("\t")
-        if len(c) == 3 and c[1] == rel:
-            return (top / c[2]).read_bytes()
-    import shutil, subprocess, tempfile
-    for row in (top / "NEAR_COPIES.tsv").read_text().splitlines():
-        c = row.split("\t")
-        if len(c) == 5 and c[1] == rel:
-            with tempfile.TemporaryDirectory() as t:
-                f = pathlib.Path(t) / "f"; shutil.copy(top / c[2], f)
-                subprocess.run(["patch", "--quiet", "--no-backup-if-mismatch", "-r", "/dev/null", str(f)],
-                               stdin=open(top / c[3], "rb"), check=True)
-                return f.read_bytes()
-    raise FileNotFoundError(p)
+    return (stages / ref).read_bytes()
 
 out.mkdir(parents=True, exist_ok=True); bad = 0
 for f, ref in base.items():

@@ -601,7 +601,7 @@ def write_scene(content: str, name: str, out_dir: Path | None = None,
     """Write a scene MJCF into the robot's ``xmls/`` (default) and return its path.
 
     An existing file is never overwritten: ``xmls/`` also holds the organisers' scenes and the test scenes kept in the
-    repository (restore the stored copies first with ``bash scripts/restore_copies.sh``). Delete a scene to rebuild it."""
+    repository. Delete a scene to rebuild it."""
     out_dir = Path(out_dir) if out_dir is not None else ROBOTS[robot][0]
     out_dir.mkdir(parents=True, exist_ok=True)
     path = out_dir / name

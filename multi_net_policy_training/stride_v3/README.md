@@ -26,11 +26,7 @@ folder is how those networks were trained and how they can be retrained or re-ex
 | [stride_v3_release/](stride_v3_release/README.md) | Stride v3's own release package: model card and actor settings (pose, robust) |
 
 This folder is an overlay (added or changed files only) on the starter code, not a standalone checkout. To train,
-lay it over a separate checkout of `main`, then restore the files stored once elsewhere:
-
-```bash
-bash scripts/restore_copies.sh multi_net_policy_training/stride_v3/   # from the repository root
-```
+lay it over a separate checkout of `main`.
 
 ## What was left out
 The training records of the networks `final.pt` does not use (the control actor in the nominal slot, the original
@@ -38,9 +34,9 @@ sprint line, the sprint-confidence classifiers, and the recovery actor's trainin
 backtester copy, unit tests and recorded benchmark results. None of them is needed to retrain or re-export the
 networks above.
 
-## Files restored from COPIES
+## Files equal to other files of the repository
 
-These files belong here but are stored once elsewhere; the restore command above recreates them with verified bytes.
+These files are byte-identical to the files named next to them.
 
 | Restored filename | Stored copy |
 |---|---|

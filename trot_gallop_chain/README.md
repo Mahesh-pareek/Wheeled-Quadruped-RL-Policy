@@ -104,7 +104,5 @@ stage 14 its own bank as `bank_handup_round1.pt`). The sprint teacher of stages 
   `../multi_net_policy_training/stride_v3/stride_v3_release/` (restored). It writes the actor into the nominal slot of
   Stride v3's composition; `final_policy/nets/trot_gallop_2p8_to_6p5_ms.pt` is that export of stage 14 `model_99` with its
   TorchScript debug records removed.
-- **Stored once:** files that are byte-identical copies of another tracked file are kept once; `../COPIES.tsv` lists each
-  with its sha256 and the kept file (for example stage 14's `checkpoints/model_99.pt` = `../submission/final_weights.pt`
-  and stage 09b's `teacher/` = `final_policy/nets/stride_sprint_above_6p25_ms.pt`). `bash ../scripts/restore_copies.sh
-  trot_gallop_chain/` puts them back.
+- **Copies:** some files are byte-identical to files elsewhere (for example stage 14's `checkpoints/model_99.pt` =
+  `../submission/final_weights.pt` and stage 09b's `teacher/` = `final_policy/nets/stride_sprint_above_6p25_ms.pt`).

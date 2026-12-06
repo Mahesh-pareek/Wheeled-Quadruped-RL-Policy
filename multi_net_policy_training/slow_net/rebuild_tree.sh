@@ -6,15 +6,7 @@ here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd); root=$(cd "$here/.." && pwd)
 m=$1 out=$2
 d=$here/$m
 [ -f "$d/TREE.sha256" ] || { echo "unknown model $m"; exit 1; }
-# copies stored once (repo root COPIES.tsv): a listed path is read from the kept file it equals
-declare -A kept
-while IFS=$'\t' read -r sha copy k; do case "$sha" in '#'*|'') ;; *) kept[$copy]=$k ;; esac; done < "$top/COPIES.tsv"
-at() { local p=${1#"$top"/}; [ -f "$1" ] && echo "$1" || { [ -n "${kept[$p]:-}" ] && echo "$top/${kept[$p]}"; } || true; }
-# near-copies (repo root NEAR_COPIES.tsv): a listed path is rebuilt from its base file and patch
-declare -A nbase npatch
-while IFS=$'\t' read -r sha copy b pf _; do case "$sha" in '#'*|'') ;; *) nbase[$copy]=$b; npatch[$copy]=$pf ;; esac; done < "$top/NEAR_COPIES.tsv"
-near() { local p=${1#"$top"/}; [ -n "${nbase[$p]:-}" ] || return 1
-  cp "$top/${nbase[$p]}" "$2" && patch --quiet --no-backup-if-mismatch -r /dev/null "$2" < "$top/${npatch[$p]}"; }
+at() { [ -f "$1" ] && echo "$1" || true; }
 # where a tree file is stored now: the warm-start params lost their warm/ level, the chain script sits in the stage folder
 stored() { case "$1" in
   iterations/it10_heading/warm/*) echo "$d/code_overrides/iterations/it10_heading/${1#iterations/it10_heading/warm/}" ;;
@@ -29,13 +21,10 @@ while read -r _ f; do
   s=$(stored "$f")
   src=$(at "$s")
   if [ -n "$src" ]; then cp "$src" "$out/$f"; continue; fi
-  near "$s" "$out/$f" && continue
   src=$(at "$root/$f")
   if [ -n "$src" ]; then cp "$src" "$out/$f"; continue; fi
-  near "$root/$f" "$out/$f" && continue
   src=$(at "$top/$f")   # files equal to the repo root's (shared robot model, meshes, package markers)
   if [ -n "$src" ]; then cp "$src" "$out/$f"; continue; fi
-  near "$top/$f" "$out/$f" && continue
   echo "missing: $f"; exit 1
 done < "$list"
 (cd "$out" && sha256sum --quiet -c "$list") && echo "$m: $(wc -l < "$list") files, all match TREE.sha256 -> $out"

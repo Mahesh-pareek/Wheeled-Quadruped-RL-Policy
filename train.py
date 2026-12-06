@@ -213,26 +213,14 @@ def materialize(ops, dest, log=print):
 
 def rebuild_slow_tree(name, dest):
     """multi_net_policy_training/slow_net/rebuild_tree.sh in Python (same file lookup, same TREE.sha256 check), so the
-    tree builds the same with any shell. Needs the stored-once copies restored (main() does that first). A file that
+    tree builds the same with any shell. A file that
     cannot be found is an error; a file whose sha256 differs from TREE.sha256 is reported."""
     top, root = REPO, REPO / "multi_net_policy_training"
     d = root / "slow_net" / name
     if not (d / "TREE.sha256").is_file():
         raise TreeError(f"rebuild_tree: unknown model {name}")
-    kept = {}
-    for line in (REPO / "COPIES.tsv").read_text().splitlines():
-        if line and not line.startswith("#"):
-            f = line.split("\t")
-            kept[f[1]] = f[2]
-
     def at(p):
-        if p.is_file():
-            return p
-        try:
-            k = kept.get(p.relative_to(top).as_posix())
-        except ValueError:
-            k = None
-        return top / k if k and (top / k).is_file() else None
+        return p if p.is_file() else None
 
     def stored(f):
         w = "iterations/it10_heading/warm/"
@@ -262,39 +250,6 @@ def rebuild_slow_tree(name, dest):
     if missing:
         raise TreeError(f"rebuild_tree {name}: not found in the repository: {', '.join(missing[:10])}")
     return [f"rebuild_tree {name}: differs from TREE.sha256: {', '.join(bad)}"] if bad else []
-
-
-# ------------------------------------------------------------------------------------------------ copies
-def listed_copies():
-    out = []
-    for name, col in (("COPIES.tsv", 1), ("NEAR_COPIES.tsv", 1)):
-        for line in (REPO / name).read_text().splitlines():
-            if line and not line.startswith("#"):
-                f = line.split("\t")
-                out.append((f[col], f[0]))
-    return out
-
-
-def restore_copies(log):
-    """Restore the copies stored once (scripts/restore_copies.sh); return the ones this call added."""
-    missing = [(p, h) for p, h in listed_copies() if not (REPO / p).exists()]
-    if missing:
-        rc, out = run_quiet(["bash", str(REPO / "scripts/restore_copies.sh")], REPO)
-        log(f"[copies] {out.strip().splitlines()[-1] if out.strip() else ''}")
-        if rc:
-            raise SystemExit(f"scripts/restore_copies.sh failed:\n{out}")
-    return missing
-
-
-def clean_copies(added, log):
-    n = 0
-    for p, h in added:
-        f = REPO / p
-        if f.is_file() and sha256(f) == h:
-            f.unlink()
-            n += 1
-    if added:
-        log(f"[copies] removed the {n} copies this run restored")
 
 
 # ------------------------------------------------------------------------------------------------ running
@@ -743,16 +698,12 @@ def main():
     out = Path(a.out).resolve()
     if out == REPO or (REPO in out.parents and out.relative_to(REPO).parts[0] in STORED_DIRS):
         raise SystemExit(f"--out {out} is inside a stored folder of the repository; choose another place")
-    added = restore_copies(print)
-    try:
-        if a.dry_run:
-            return dry_run(man, a, chosen)
-        r = Runner(man, a)
-        for s in chosen:
-            {"train": r.run_train, "export": r.run_export, "assemble": r.run_assemble}[s["kind"]](s)
-        return 0
-    finally:
-        clean_copies(added, print)
+    if a.dry_run:
+        return dry_run(man, a, chosen)
+    r = Runner(man, a)
+    for s in chosen:
+        {"train": r.run_train, "export": r.run_export, "assemble": r.run_assemble}[s["kind"]](s)
+    return 0
 
 
 if __name__ == "__main__":

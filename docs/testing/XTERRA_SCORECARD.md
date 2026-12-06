@@ -7,7 +7,7 @@ produce a competing mission or suite score. The scorecard uses the battery
 from `xterra_scorecard.zip`, with a revised formula that includes COT and
 matches the official category split as far as simulation can represent it.
 
-From `multi_net_policy_training/`, after `bash scripts/restore_copies.sh` at the repository root:
+From `multi_net_policy_training/`:
 
 ```bash
 python scripts/scorecard_dhav1w.py --policy /path/to/policy.pt

@@ -40,8 +40,6 @@ Each step also follows these rules:
 - **Interruptions:** an interrupted stage reruns in its existing tree, where `chain_stage.sh` and `gate_stage.sh` resume
   their own run.
 - **Missing outputs:** a step whose input is not in `--out` (with `--from`, or a gap) uses the stored checkpoint and says so.
-- **Repository copies:** `train.py` restores the copies the repository stores once (`scripts/restore_copies.sh`) and
-  removes them again when it ends.
 
 ## Order
 
@@ -126,8 +124,7 @@ It trains nothing and needs no GPU. It runs one helper process at a time.
 4. **Knob lines:** every knob line parses as `KEY=VALUE`. Every `warm/` or `logs/warm/` file that a knob line or command
    names is put in place, or made by a pre-step.
 5. **Code trees:** every distinct tree is built in a temporary folder. This covers the copies, `git apply` of every
-   patch, `build_tree.py` and the slow-net tree rebuild. The dry run passes in a fresh clone (it restores the
-   stored-once copies itself).
+   patch, `build_tree.py` and the slow-net tree rebuild. The dry run passes in a fresh clone.
 6. **Entry points:** every training, pre-step and export script exists in its tree.
 7. **Task registration:** the task module is imported in every tree, with the stage's knobs set, `CUDA_VISIBLE_DEVICES`
    empty and `PYTHONPATH` set to the tree. The task must then be registered with mjlab. `--skip-imports` leaves this

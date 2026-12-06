@@ -2,9 +2,8 @@
 
 The same experiment folders as the repo root's [`iterations/`](../../iterations/README.md), in the versions the slow
 net's chain trained with. That table describes each folder; the names cannot change, because the saved `env.yaml` files
-and the training trees (`slow_net/*/TREE.sha256`) refer to them by path. Files equal to the root's are stored once (see
-the repo root's `COPIES.tsv`), so some folders here hold only their `__init__.py` until
-`bash scripts/restore_copies.sh multi_net_policy_training/` (from the repo root) puts the rest back.
+and the training trees (`slow_net/*/TREE.sha256`) refer to them by path. Every file is stored here in full, including those equal to the
+root's.
 
 Only here:
 

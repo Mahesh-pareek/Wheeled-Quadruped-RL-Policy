@@ -52,5 +52,3 @@ The starter code's
 own README, with the submission contract, setup, training and evaluation guidance, is kept as
 [`docs/starter_code_README.md`](docs/starter_code_README.md); the problem statement is `xTerra Robotics.pdf`.
 
-Some files are stored once and listed in `COPIES.tsv` / `NEAR_COPIES.tsv`; `bash scripts/restore_copies.sh [folder]`
-puts them back (see `NAVIGATING_ACROSS_REPOSITORY.md`).

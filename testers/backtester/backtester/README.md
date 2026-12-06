@@ -54,8 +54,7 @@ the current directory is `testers/backtester/`; scene paths in suites are relati
 to it. The suite generators write scenes into the repository's
 `xterra_loco/mjlab/assets/dhav1w/xmls/` and never overwrite a file there (that
 folder also holds the organisers' scenes and the test scenes kept in the
-repository): run `bash scripts/restore_copies.sh` at the repository root first,
-and delete a scene to rebuild it.
+repository); delete a scene to rebuild it.
 
 ## Supported setup
 
