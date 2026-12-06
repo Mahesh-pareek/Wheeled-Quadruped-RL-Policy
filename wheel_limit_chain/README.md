@@ -46,6 +46,11 @@ The exact knobs are in the stage scripts: `code/gallop_training/scripts/chain/wh
   the repository's robot model. Run the stage scripts from the rebuilt tree, e.g.
   `python wheel_limit_chain/tools/build_tree.py gallop_training /tmp/gallop_training && cd /tmp/gallop_training && WC_ROUND=41 bash scripts/chain/wheelcap_stage.sh gallop 4096 cuda:0 601`.
   Text files are compared with LF line ends, as git stores them.
+  Five stored files differ from the trained copies only where a pull-request number was replaced by a version name (one
+  comment or file name each). The manifests carry the stored files' sha256; the trained copies' sha256 were
+  `iterations/wheel_cap.py` `94f2f30e…` (gallop and Stride trees) and `297c9324…` (slow tree), Stride
+  `iterations/gallop_ft.py` `96f59523…` and Stride `scripts/wheelcap_stage.sh` `c2ac038d…`. In that script the warm-start
+  file is now `warm/v4_robust_model_599.pt`; the code runs unchanged otherwise.
 - `stages/<network>/`: `params/` holds the config of the exported round; `history.yaml` lists every round with its run
   name, iterations, checkpoint, sha256 and the exact line changes of `agent.yaml`, `deploy.yaml` and `env.yaml` against
   `params/`; `<round>/` holds that round's checkpoint and `training_log.csv`. Config files that are byte-identical between
