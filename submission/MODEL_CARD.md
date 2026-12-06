@@ -119,7 +119,7 @@ the Raspberry Pi 4B latency run (laptop: median 1.0-1.3 ms per step after paddin
   tested above.
 - `submission/final.pt` is that build after `final_policy/optimize_pi.py`; `final_policy/eqcheck.py`: max |diff| 0 over
   2,650 steps.
-- `python -I final_policy/build.py <out> --check final.pt` (the README's rebuild command): max action difference 0.
+- `python -I final_policy/build.py <out> --check submission/final.pt` (the README's rebuild command): max action difference 0.
 - `submission/agent.yaml` is stage 14's (`stages/14_trot_gallop_handup_bank_round1/params/agent.yaml`).
   `submission/deploy.yaml` is version 9's, unchanged (commands vx -1..8.5): it is the whole tree's contract, not the
   stage 14 run's `params/deploy.yaml` (one actor as trained: physics step 2.5 ms with decimation 8, same 0.02 s

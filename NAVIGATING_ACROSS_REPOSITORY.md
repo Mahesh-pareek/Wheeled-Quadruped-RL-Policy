@@ -7,9 +7,9 @@ describes version 10, the build in `final.pt`.
 
 | I want to… | Open |
 |---|---|
-| use the policy | `final.pt` (TorchScript; the same file as `submission/final.pt`) with `submission/deploy.yaml`; what it is and cannot do: `submission/MODEL_CARD.md` |
+| use the policy | `submission/final.pt` (TorchScript) with `submission/deploy.yaml`; what it is and cannot do: `submission/MODEL_CARD.md` |
 | see how the policy is put together | `final_policy/README.md` (the tree of networks and switches), `final_policy/tree.py` (every number in `SETTINGS`), `final_policy/trot_gallop.json` (version 10's settings) |
-| rebuild `final.pt` and check it | `python -I final_policy/build.py /tmp/out --check final.pt` (prints the largest action difference, 0) |
+| rebuild `final.pt` and check it | `python -I final_policy/build.py /tmp/out --check submission/final.pt` (prints the largest action difference, 0) |
 | know where a network was trained | [What `final.pt` is made of](#what-finalpt-is-made-of) below, then the training folder it names |
 | see the training logs | `logs/training/` (TensorBoard event files and console output; [`logs/README.md`](logs/README.md)); each stage folder's `training_log.csv` |
 | test a policy | `testers/backtester/` (real sensing and motors, safety suites), `drivelab_simulator/` (interactive test bench), `docs/testing/` (what the tests measure) |
@@ -59,7 +59,6 @@ layout still builds (`trot_gallop.json` emptied to `{}`).
 
 | path | what it is |
 |---|---|
-| `final.pt` | the policy (TorchScript); byte-identical to `submission/final.pt` |
 | `submission/` | the starter code's submission layout: `final.pt`, `final_weights.pt` (the middle-band trot-gallop net's raw checkpoint), `deploy.yaml`, `agent.yaml`, `MODEL_CARD.md`, `load_low_latency.py` |
 | `final_policy/` | the policy's source: `nets/` (each network once), `blocks.py` (switching), `tree.py` (layout and settings), `trot_gallop.json` (version 10's settings), `build.py` (rebuild and check), `clamp_consts.py` / `.json` (the measured actuator curve), `eqcheck.py` (same-actions check and latency), `training/` (an earlier shove net, no longer in `final.pt`; kept because the tilt estimator's data policies used it) ([`README.md`](final_policy/README.md)) |
 | `trot_gallop_chain/` | how the middle-band trot-gallop net (and the previous build's trot and gallop) were trained: `code/` (the chain's own code), `stages/01_…` to `14_…` (each with `STAGE.md`, from 04 `params/`, and `changed_code/` where the stage changed code), `eval/` (the chain's test suites) ([`README.md`](trot_gallop_chain/README.md)) |

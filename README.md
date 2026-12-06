@@ -1,7 +1,7 @@
 # DHAV-1W high-speed locomotion: the team's submission
 
 A blind locomotion policy for the DHAV-1W wheeled quadruped (xTerra Robotics' high-speed challenge). The policy is
-`final.pt` (TorchScript; the same file is `submission/final.pt`, the starter code's submission layout), version 10 of the
+`submission/final.pt` (TorchScript, in the starter code's submission layout), version 10 of the
 team's speed-bands policy: several trained networks, each driving the speed band it is best at, joined by switching
 rules with no trained weights.
 
@@ -17,9 +17,9 @@ keeps the leg torques inside the measured actuator curve. What the policy does a
 
 ## Where to start
 
-- **Use it:** `final.pt` with `submission/deploy.yaml`.
-- **Check it:** `python scripts/export_final.py --check final.pt` (loads as TorchScript, 360 observations -> 16 actions).
-- **Rebuild it from its parts:** `python -I final_policy/build.py /tmp/out --check final.pt` (prints the largest action
+- **Use it:** `submission/final.pt` with `submission/deploy.yaml`.
+- **Check it:** `python scripts/export_final.py --check submission/final.pt` (loads as TorchScript, 360 observations -> 16 actions).
+- **Rebuild it from its parts:** `python -I final_policy/build.py /tmp/out --check submission/final.pt` (prints the largest action
   difference from the shipped file: 0). How it is put together: [`final_policy/README.md`](final_policy/README.md).
 - **Find anything else:** [`NAVIGATING_ACROSS_REPOSITORY.md`](NAVIGATING_ACROSS_REPOSITORY.md) lists every folder, where
   each network was trained, the lineages and the old run names.

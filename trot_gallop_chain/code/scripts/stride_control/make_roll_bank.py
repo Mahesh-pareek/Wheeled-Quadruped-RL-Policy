@@ -17,7 +17,10 @@ import mujoco
 import numpy as np
 import torch
 
-XML = os.path.expanduser("~/Downloads/xterra-central-sbv6/xterra_loco/mjlab/assets/dhav1w/xmls/zz_view_roll.xml")
+# robot model for the forward kinematics: the repo's dhav1w.xml (the run used zz_view_roll.xml, a local copy of the model not kept here);
+# BANK_XML overrides it
+XML = os.environ.get("BANK_XML", os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                              "../../../../xterra_loco/mjlab/assets/dhav1w/xmls/dhav1w.xml"))
 NAMES = [f"{l}_{j}_joint" for l in ("FL", "FR", "RL", "RR") for j in ("hip", "thigh", "calf", "wheel")]
 WHEEL_R = 0.086
 

@@ -1,6 +1,6 @@
 # final_policy: everything that makes `final.pt` (version 10)
 
-`final.pt` (the same file as `submission/final.pt`) is 11 trained networks (`nets/`) joined by switching rules that hold
+`submission/final.pt` is 11 trained networks (`nets/`) joined by switching rules that hold
 no trained weights (`blocks.py`). `tree.py` shows the whole tree in one place and holds every number it uses (`SETTINGS`);
 version 10's settings are in `trot_gallop.json`, which `tree.py` reads as its defaults (emptied to `{}`, the tree is
 version 9). Each network is stored once, in `nets/` and inside `final.pt`; where the tree uses a network twice (the
@@ -142,14 +142,14 @@ removes it.
 ## Rebuild
 From the repo root, in the project venv:
 ```bash
-python -I final_policy/build.py /tmp/out --check final.pt
+python -I final_policy/build.py /tmp/out --check submission/final.pt
 ```
 It writes `/tmp/out/final.pt` and `deploy.yaml` and prints the largest action difference from the shipped file over 3,072 stateful steps (commands 0-9 m/s with reverse, sideways, turn, pose and gyro-shove segments): 0.
 
-The shipped `final.pt` (= `submission/final.pt`) is that build passed through `optimize_pi.py` for the Raspberry Pi 4B:
+The shipped `submission/final.pt` is that build passed through `optimize_pi.py` for the Raspberry Pi 4B:
 ```bash
-python final_policy/optimize_pi.py /tmp/out/final.pt final.pt
-python final_policy/eqcheck.py /tmp/out/final.pt final.pt     # max |diff| 0
+python final_policy/optimize_pi.py /tmp/out/final.pt submission/final.pt
+python final_policy/eqcheck.py /tmp/out/final.pt submission/final.pt     # max |diff| 0
 ```
 It stores each dense weight matrix with at least 128 inputs with 8 unused floats at the end of every row (same
 coefficients and shapes; the padded stride avoids a slow matrix-multiply path on the Pi's CPU), freezes the graph with
