@@ -53,15 +53,16 @@
          self.inner.reset()
  
  
-@@ -1708,6 +1709,7 @@
+@@ -1708,6 +1709,8 @@
          self.lgflag.fill_(0.0); self.lgn.fill_(0.0); self.lgi.fill_(0.0); self.lgc.fill_(0.0); self.lgs.fill_(0.0); self.lgb.fill_(0.0); self.lg2n.fill_(0.0); self.lg2i.fill_(0.0); self.lg2c.fill_(0.0); self.shist.zero_()
          self.hu.zero_(); self.hucnt.zero_(); self.huv.zero_(); self.huc.zero_(); self.hus1.zero_(); self.mbl.zero_()
          self.gk.zero_(); self.gkcnt.zero_(); self.gkv.zero_(); self.gkva.zero_(); self.gkc.zero_()
 +        self.spf.zero_(); self.lgbuf.zero_(); self.lg2buf.zero_()   # 6 Dec: reset == fresh load
++        self.s.zero_(); self.sel.zero_(); self.w.zero_(); self.turn.zero_(); self.ti.zero_(); self.tcnt.zero_(); self.dnv.zero_()
          self.outer.reset(); self.mid.reset()
  
  
-@@ -2087,6 +2089,7 @@
+@@ -2087,6 +2090,7 @@
  
      @torch.jit.export
      def reset(self):
@@ -69,7 +70,7 @@
          self.inner.reset()
  
  
-@@ -2312,7 +2315,7 @@
+@@ -2312,7 +2316,7 @@
  
      @torch.jit.export
      def reset(self):
