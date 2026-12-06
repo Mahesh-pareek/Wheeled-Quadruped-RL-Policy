@@ -1,0 +1,1 @@
+{"pr": 58, "label": "PR #58 subnet slow_shove_recovery_below_3_ms alone, wheel clip +-33 rad/s (head 2025961), protocol v8 P2", "commit": "2025961-slow_shove_recovery_below_3_ms-w33", "bands": [{"name": "slow_shove_recovery_below_3_ms (alone)"}]}
