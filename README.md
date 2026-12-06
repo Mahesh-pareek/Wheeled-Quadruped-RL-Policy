@@ -33,7 +33,7 @@ keeps the leg torques inside the measured actuator curve. What the policy does a
 | `gallop_chain/` | training of the 3-6.5 m/s gallop (now Stride's nominal network) |
 | `wheel_limit_chain/` | the wheel-speed-limit fine-tunes of the gallop, slow and Stride networks |
 | `multi_net_policy_training/` | training of the slow networks, Stride v3, the robust and sprint networks and the tilt estimator |
-| `initial_iterations/` | the first training experiments, whose code later stages still use |
+| `iterations/` | the first training experiments, whose code later stages still use |
 | `testers/`, `drivelab_simulator/`, `docs/testing/` | the back-tester, a latency tester, the DriveLab test bench and the testing documents |
 | `logs/training/` | training logs (TensorBoard event files and console output) |
 | `report/`, `presentation/` | the technical report (`report/<team_code>_technical_report.pdf`) and the novelty presentation (`presentation/<team_code>_novelty_presentation.pdf`), as the end-term guidelines name them |

@@ -1,7 +1,7 @@
-diff --git a/initial_iterations/gallop_terms.py b/initial_iterations/gallop_terms.py
+diff --git a/iterations/gallop_terms.py b/iterations/gallop_terms.py
 index 90f3d61..28d1da6 100644
---- a/initial_iterations/gallop_terms.py
-+++ b/initial_iterations/gallop_terms.py
+--- a/iterations/gallop_terms.py
++++ b/iterations/gallop_terms.py
 @@ -4,7 +4,6 @@ pair_rewards.py / yaw_rewards.py). No-op unless the XTG_* knobs are set.
    XTG_GALLOP=1   pair_similarity (XTG_W_PAIR 0.5) + gallop_gap (XTG_W_GALLOP 2.0, 40 ms);
                   drops flat_orientation, ang_vel_xy, lin_vel_z (no tilt / wobble terms)
@@ -34,10 +34,10 @@ index 90f3d61..28d1da6 100644
      if os.environ.get("XTG_TILT", "0") == "1":
          rw["tilt_over"] = RewardTermCfg(func=tilt_over,
              params={"limit_deg": float(os.environ.get("XTG_TILT_DEG", "20"))},
-diff --git a/initial_iterations/hard_conditions.py b/initial_iterations/hard_conditions.py
+diff --git a/iterations/hard_conditions.py b/iterations/hard_conditions.py
 index 21a83cf..44b5952 100644
---- a/initial_iterations/hard_conditions.py
-+++ b/initial_iterations/hard_conditions.py
+--- a/iterations/hard_conditions.py
++++ b/iterations/hard_conditions.py
 @@ -124,15 +124,8 @@ def apply(cfg, play: bool = False):
      gallop_terms.apply(cfg, play)
      from iterations import motor_limits    # DC-curve torque / hard-stop / speed penalties, XTM_* knobs
@@ -54,10 +54,10 @@ index 21a83cf..44b5952 100644
      if not active():
          return cfg
      from mjlab.managers import EventTermCfg, RewardTermCfg
-diff --git a/initial_iterations/motor_limits.py b/initial_iterations/motor_limits.py
+diff --git a/iterations/motor_limits.py b/iterations/motor_limits.py
 index 5113464..607e102 100644
---- a/initial_iterations/motor_limits.py
-+++ b/initial_iterations/motor_limits.py
+--- a/iterations/motor_limits.py
++++ b/iterations/motor_limits.py
 @@ -7,10 +7,6 @@ DC curve, which the sim does not charge for. No-op unless XTM=1.
                                                                                     weight XTM_W_STOP  (-5.0)
    joint_speed   sum over 12 leg joints of clamp((|w| - 0.9 w_nl) / (0.1 w_nl), 0, 4)^2
@@ -106,10 +106,10 @@ index 5113464..607e102 100644
 -        cfg.rewards["calf_speed"] = RewardTermCfg(func=calf_speed, weight=f("XTM_W_CALFV", "-3.0"))
 -        cfg.rewards["motor_sat"] = RewardTermCfg(func=motor_sat, weight=f("XTM_W_SAT", "-0.5"))
      return cfg
-diff --git a56a4f0/initial_iterations/sim_dt.py a56a4f0/initial_iterations/sim_dt.py
+diff --git a56a4f0/iterations/sim_dt.py a56a4f0/iterations/sim_dt.py
 deleted file mode 100644
 index 3008fc5..0000000
---- a/initial_iterations/sim_dt.py
+--- a/iterations/sim_dt.py
 +++ /dev/null
 @@ -1,30 +0,0 @@
 -"""Finer training physics (XT_DT knob).
@@ -142,10 +142,10 @@ index 3008fc5..0000000
 -            s.history_length = new_dec
 -    print(f"[sim_dt] timestep {dt} decimation {old_dec} -> {new_dec} (policy dt {policy_dt})", flush=True)
 -    return cfg
-diff --git a56a4f0/initial_iterations/stiff_knee.py a56a4f0/initial_iterations/stiff_knee.py
+diff --git a56a4f0/iterations/stiff_knee.py a56a4f0/iterations/stiff_knee.py
 deleted file mode 100644
 index 6f2cf9b..0000000
---- a/initial_iterations/stiff_knee.py
+--- a/iterations/stiff_knee.py
 +++ /dev/null
 @@ -1,52 +0,0 @@
 -"""Stiff-knee gait (18 Nov): swing the leg from the thigh (19 rad/s no-load) instead of the calf

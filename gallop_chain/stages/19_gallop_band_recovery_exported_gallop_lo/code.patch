@@ -1,6 +1,6 @@
 diff -ruN a/iterations/bench_motor.py b/iterations/bench_motor.py
---- a/initial_iterations/bench_motor.py
-+++ b/initial_iterations/bench_motor.py
+--- a/iterations/bench_motor.py
++++ b/iterations/bench_motor.py
 @@ -0,0 +1,105 @@
 +"""Measured leg-actuator torque-speed curve for training (26 Nov, user: "use the new motor curve ... use the mirror of that
 +curve for braking / lower cap", "add penalty for exceeding the torque limits by 90%").
@@ -108,8 +108,8 @@ diff -ruN a/iterations/bench_motor.py b/iterations/bench_motor.py
 +        from mjlab.managers import RewardTermCfg
 +        cfg.rewards["torque_over_90"] = RewardTermCfg(func=torque_over_90, weight=float(os.environ["LEGS_W_TRQ90"]))
 diff -ruN a/iterations/brake_start.py b/iterations/brake_start.py
---- a/initial_iterations/brake_start.py
-+++ b/initial_iterations/brake_start.py
+--- a/iterations/brake_start.py
++++ b/iterations/brake_start.py
 @@ -0,0 +1,92 @@
 +"""Brake starts for a recovery-net retrain from the gallop (XTB_* knobs, off unless XTB_FRAC > 0).
 +
@@ -204,8 +204,8 @@ diff -ruN a/iterations/brake_start.py b/iterations/brake_start.py
 +    cfg.events["xtb_brake_start"] = EventTermCfg(func=brake_start, mode="reset", params={"frac": FRAC})
 +    return cfg
 diff -ruN a/iterations/hard_conditions.py b/iterations/hard_conditions.py
---- a/initial_iterations/hard_conditions.py
-+++ b/initial_iterations/hard_conditions.py
+--- a/iterations/hard_conditions.py
++++ b/iterations/hard_conditions.py
 @@ -3,7 +3,7 @@
  `apply(cfg)` is a no-op unless an XTH_* knob is set, so the original chain stays reproducible.
  Hooked into the it16_sprint, it17_fastcap and it20_cheetah registers (chain stages 4-7).
@@ -419,8 +419,8 @@ diff -ruN a/iterations/hard_conditions.py b/iterations/hard_conditions.py
          cfg.events["low_grip"] = EventTermCfg(
              func=low_grip, mode="reset", params={"share": LOWGRIP, "low_range": LOWGRIP_RANGE})
 diff -ruN a/iterations/posture_guard.py b/iterations/posture_guard.py
---- a/initial_iterations/posture_guard.py
-+++ b/initial_iterations/posture_guard.py
+--- a/iterations/posture_guard.py
++++ b/iterations/posture_guard.py
 @@ -0,0 +1,86 @@
 +"""Ported from the slow tree 30 Nov for the gallop chain. 29 Nov (user: "make sure there is no weird dive or the knees coming too close to the ground"): posture guard for
 +the wheel-only slow net. Three penalties, each zero in normal driving (stand pose: knees 0.25-0.28 m above their wheel's
@@ -509,8 +509,8 @@ diff -ruN a/iterations/posture_guard.py b/iterations/posture_guard.py
 +            print(f"[posture_guard] {name} weight {w}", flush=True)
 +    return cfg
 diff -ruN a/iterations/recover_start.py b/iterations/recover_start.py
---- a/initial_iterations/recover_start.py
-+++ b/initial_iterations/recover_start.py
+--- a/iterations/recover_start.py
++++ b/iterations/recover_start.py
 @@ -0,0 +1,112 @@
 +"""Disturbed starts in the gallop band, for a gallop-band recovery net (XTR_* knobs, off unless XTR_FRAC > 0).
 +

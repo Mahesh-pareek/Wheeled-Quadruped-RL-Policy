@@ -1,6 +1,6 @@
 diff -ruN a/iterations/gate.py b/iterations/gate.py
---- a/initial_iterations/gate.py	1970-01-01 05:30:00.000000000 +0530
-+++ b/initial_iterations/gate.py	2026-11-30 22:58:38.540425665 +0530
+--- a/iterations/gate.py	1970-01-01 05:30:00.000000000 +0530
++++ b/iterations/gate.py	2026-11-30 22:58:38.540425665 +0530
 @@ -0,0 +1,135 @@
 +"""Review-meet gate terms (24 Nov): calm, smooth wheel-legged motion with a safe self-gap and sideways tracking.
 +
@@ -138,8 +138,8 @@ diff -ruN a/iterations/gate.py b/iterations/gate.py
 +        rw["feet_air_time"].weight = float(W_FEETAIR)
 +    return cfg
 diff -ruN a/iterations/hard_conditions.py b/iterations/hard_conditions.py
---- a/initial_iterations/hard_conditions.py	2026-11-30 22:57:42.332381917 +0530
-+++ b/initial_iterations/hard_conditions.py	2026-11-30 22:58:27.906370134 +0530
+--- a/iterations/hard_conditions.py	2026-11-30 22:57:42.332381917 +0530
++++ b/iterations/hard_conditions.py	2026-11-30 22:58:27.906370134 +0530
 @@ -130,6 +130,10 @@
      self_clearance.apply(cfg, play)
      from iterations import imu_robust      # IMU latency / bias / gain, XTI_* knobs (training only)
@@ -152,8 +152,8 @@ diff -ruN a/iterations/hard_conditions.py b/iterations/hard_conditions.py
      reward_weights.apply(cfg, play)
      from iterations import sim_dt          # finer training physics, XT_DT knob (last: resizes sensor histories)
 diff -ruN a/iterations/posture_guard.py b/iterations/posture_guard.py
---- a/initial_iterations/posture_guard.py	1970-01-01 05:30:00.000000000 +0530
-+++ b/initial_iterations/posture_guard.py	2026-11-30 22:58:38.538855067 +0530
+--- a/iterations/posture_guard.py	1970-01-01 05:30:00.000000000 +0530
++++ b/iterations/posture_guard.py	2026-11-30 22:58:38.538855067 +0530
 @@ -0,0 +1,86 @@
 +"""Copy of outer_policy_training/slow_net_sideways/posture_guard.py for the gallop chain. 29 Nov (user: "make sure there is no weird dive or the knees coming too close to the ground"): posture guard for
 +the wheel-only slow net. Three penalties, each zero in normal driving (stand pose: knees 0.25-0.28 m above their wheel's

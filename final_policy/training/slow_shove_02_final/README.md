@@ -18,8 +18,8 @@ HARD=1 CHAIN_TAG=headhold_v1 CLEAR_KNOBS=XTC_W=-1.0 CHAIN_W_HEADING=-4.0 CHAIN_P
 
 **Export** (the same command as the parent's; rebuild difference 0.0 on 1,024 random inputs):
 ```bash
-python initial_iterations/it10_heading/make_submission.py final_policy/training/slow_shove_02_final/model_400.pt final_policy/training/slow_shove_02_final/params hh400 --add_gI 12 --vx 7.0
-python initial_iterations/it10_heading/strip_debug.py submissions/final/hh400/policy.pt final_policy/nets/slow_shove.pt
+python iterations/it10_heading/make_submission.py final_policy/training/slow_shove_02_final/model_400.pt final_policy/training/slow_shove_02_final/params hh400 --add_gI 12 --vx 7.0
+python iterations/it10_heading/strip_debug.py submissions/final/hh400/policy.pt final_policy/nets/slow_shove.pt
 ```
 
 **How it was picked.** Checks on the slow pair, 8 trials at each of two seeds, against the same pair with the new-XML net as the shove net:

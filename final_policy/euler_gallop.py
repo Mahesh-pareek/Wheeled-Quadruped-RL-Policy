@@ -1,5 +1,5 @@
 """euler_gallop.py <in policy dir> <out dir> <blend> [clip_i]: the gallop's heading feature fed the Euler yaw rate, as trained
-from gallop stage 14 on (XT10_YAW_RATE, initial_iterations/it10_heading/features.py).
+from gallop stage 14 on (XT10_YAW_RATE, iterations/it10_heading/features.py).
 
 The input is hip_clamp.py's output: HipClamp around the gallop's HeadingWrapper (make_submission.py). The output is the same
 network and the same hip clamp, with the heading integrator fed
@@ -18,7 +18,7 @@ clip_i = float(sys.argv[4]) if len(sys.argv) > 4 else 1.5
 
 
 class EulerHeading(torch.nn.Module):
-    """HeadingWrapper (initial_iterations/it10_heading/features.py) with the Euler-rate blend. Same state, reset and update rule."""
+    """HeadingWrapper (iterations/it10_heading/features.py) with the Euler-rate blend. Same state, reset and update rule."""
 
     def __init__(self, hw, blend: float, clip_i: float):
         super().__init__()

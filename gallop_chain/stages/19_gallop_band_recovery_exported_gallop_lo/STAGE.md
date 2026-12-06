@@ -4,14 +4,14 @@ A recovery version of stage 18's gallop for the 4-7 m/s band. The tree had a rec
 and on the hardware-strength leg motors most falls in the stress tests came from forward commands between 5 and 7 m/s.
 This stage keeps stage 18's rewards and conditions and adds:
 
-- **Disturbed starts** (`initial_iterations/recover_start.py`, `XTR_*`): half of the episode resets start already disturbed at gallop
+- **Disturbed starts** (`iterations/recover_start.py`, `XTR_*`): half of the episode resets start already disturbed at gallop
   speed. The base drives forward at 4-7 m/s with the wheels spinning to match, rolled and pitched by up to 20 deg each, with
   angular-rate kicks up to 2.5 rad/s about all three axes and a sideways slide up to 1 m/s. It gets a forward command of 3-7 m/s
   for 3-5 s, then the normal command sampling resumes.
 - **Force shoves of 150-300 N** every 1.5-3 s, with a rise time of 0-0.08 s (`XTH_SHOVE_RISE`, a trapezoid force ramp in
-  `initial_iterations/hard_conditions.py`), so the net sees both instant and ramped pushes.
+  `iterations/hard_conditions.py`), so the net sees both instant and ramped pushes.
 - **Tilt penalty** from 12 deg (`XTG_TILT_DEG=12`, weight -10) and a **body floor** of 0.30 m (`XTP_HMIN=0.30`, weight -2).
-- **Hardware-strength leg motors** in training (`LEGS_BENCH_MOTOR=1`, `initial_iterations/bench_motor.py`: the bench-measured
+- **Hardware-strength leg motors** in training (`LEGS_BENCH_MOTOR=1`, `iterations/bench_motor.py`: the bench-measured
   leg-actuator curve).
 - An anchor to the parent's actions (weight 1.0, falling to 0.3 over 400 iterations), action std capped at 0.28, entropy 0.0005,
   adaptive learning rate from 1e-4.
@@ -24,7 +24,7 @@ over to the gallop before 6.25 m/s. Its motor usage on the flat-ground speed tes
 
 - **Parent:** 18_low_action_std_exported_gallop/model_200.pt (`submission/final_weights.pt` of version 5), through
   `python gallop_chain/stages/18_low_action_std_exported_gallop/make_warm.py <stage 18 model_200.pt> logs/warm/gallop18_lr4.pt 0.28 1e-4`
-- **Code:** `code.patch` against this repository's `initial_iterations/` (adds `recover_start.py`, `brake_start.py` (off here),
+- **Code:** `code.patch` against this repository's `iterations/` (adds `recover_start.py`, `brake_start.py` (off here),
   `bench_motor.py`, `posture_guard.py`; `hard_conditions.py` gains the shove rise time and the hooks). Every new knob is off unless set.
 - **Driver stage:** `it17_a` with 601 iterations, 4096 environments, picked `model_600`
 - **Run folder:** `2026-12-03_01-56-28_GR_a_it17_a`
@@ -34,11 +34,11 @@ over to the gallop before 6.25 m/s. Its motor usage on the flat-ground speed tes
 - **Export** (`final_policy/nets/gallop_lo.pt`): stage 18's commands with this stage's checkpoint and params:
 
 ```bash
-python initial_iterations/it10_heading/make_submission.py gallop_chain/stages/19_gallop_band_recovery_exported_gallop_lo/model_600.pt \
+python iterations/it10_heading/make_submission.py gallop_chain/stages/19_gallop_band_recovery_exported_gallop_lo/model_600.pt \
   gallop_chain/stages/19_gallop_band_recovery_exported_gallop_lo/params gallop_lo --sym 0 --vx 8.5
 python final_policy/hip_clamp.py submissions/final/gallop_lo <hc dir> 25
 python final_policy/euler_gallop.py <hc dir> <eu dir> 1.0 1.5
-python initial_iterations/it10_heading/strip_debug.py <eu dir>/policy.pt final_policy/nets/gallop_lo.pt
+python iterations/it10_heading/strip_debug.py <eu dir>/policy.pt final_policy/nets/gallop_lo.pt
 ```
   The same commands on stage 18's `model_200` give `final_policy/nets/gallop.pt` exactly (max action difference 0), which checks the recipe.
 - **Exact knobs** (as printed by the driver stage, last value wins):

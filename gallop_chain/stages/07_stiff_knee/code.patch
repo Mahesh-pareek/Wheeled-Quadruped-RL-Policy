@@ -1,7 +1,7 @@
-diff --git a/initial_iterations/gallop_terms.py b/initial_iterations/gallop_terms.py
+diff --git a/iterations/gallop_terms.py b/iterations/gallop_terms.py
 index 90f3d61..28d1da6 100644
---- a/initial_iterations/gallop_terms.py
-+++ b/initial_iterations/gallop_terms.py
+--- a/iterations/gallop_terms.py
++++ b/iterations/gallop_terms.py
 @@ -4,7 +4,6 @@ pair_rewards.py / yaw_rewards.py). No-op unless the XTG_* knobs are set.
    XTG_GALLOP=1   pair_similarity (XTG_W_PAIR 0.5) + gallop_gap (XTG_W_GALLOP 2.0, 40 ms);
                   drops flat_orientation, ang_vel_xy, lin_vel_z (no tilt / wobble terms)
@@ -34,10 +34,10 @@ index 90f3d61..28d1da6 100644
      if os.environ.get("XTG_TILT", "0") == "1":
          rw["tilt_over"] = RewardTermCfg(func=tilt_over,
              params={"limit_deg": float(os.environ.get("XTG_TILT_DEG", "20"))},
-diff --git a/initial_iterations/hard_conditions.py b/initial_iterations/hard_conditions.py
+diff --git a/iterations/hard_conditions.py b/iterations/hard_conditions.py
 index 21a83cf..7f015f3 100644
---- a/initial_iterations/hard_conditions.py
-+++ b/initial_iterations/hard_conditions.py
+--- a/iterations/hard_conditions.py
++++ b/iterations/hard_conditions.py
 @@ -128,11 +128,6 @@ def apply(cfg, play: bool = False):
      stiff_knee.apply(cfg, play)
      from iterations import self_clearance  # 1.5 cm self-clearance penalty, XTC_* knobs
@@ -50,10 +50,10 @@ index 21a83cf..7f015f3 100644
      if not active():
          return cfg
      from mjlab.managers import EventTermCfg, RewardTermCfg
-diff --git a56a4f0/initial_iterations/sim_dt.py a56a4f0/initial_iterations/sim_dt.py
+diff --git a56a4f0/iterations/sim_dt.py a56a4f0/iterations/sim_dt.py
 deleted file mode 100644
 index 3008fc5..0000000
---- a/initial_iterations/sim_dt.py
+--- a/iterations/sim_dt.py
 +++ /dev/null
 @@ -1,30 +0,0 @@
 -"""Finer training physics (XT_DT knob).

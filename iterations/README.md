@@ -1,13 +1,12 @@
-# initial_iterations: the first training experiments
+# iterations: the first training experiments
 
 The first experiments of this project, one folder per iteration. Later stages (the gallop chain, the slow nets, the
 wheel-limit rounds) still train with their reward and environment code, so it is kept here. Each folder holds only the
 training code an iteration's later users load (`env_cfg.py`, `rewards.py`, `register.py`, `rl.py`, ...).
 
-**The old name `iterations`.** Saved `params/env.yaml` files and this code itself name these modules
-`iterations.<folder>.<module>` (for example `iterations.it9_straight.rewards.heading_hold_long`, in about 500 places).
-`iterations.py` at the repo root maps that name here, to the same module objects, so recorded settings load unchanged and
-nothing in this folder needed editing.
+**Module names.** Saved `params/env.yaml` files and this code itself name these modules
+`iterations.<folder>.<module>` (for example `iterations.it9_straight.rewards.heading_hold_long`, in about 500 places),
+so they load from this folder directly.
 
 ## Iterations
 Uses: how many saved `env.yaml` files name the folder's code.
@@ -42,8 +41,8 @@ Each is switched on by environment knobs and is a no-op otherwise. Uses: files t
 `train.py` is the entry point: it registers an iteration's task and runs the trainer.
 
 ```bash
-python initial_iterations/train.py <folder> --task <task id> --num_envs 4096 --max_iterations <n> --headless
-# e.g. python initial_iterations/train.py it9_straight --task xTerra-Mjlab-Velocity-Straight-Dhav1w-Phase1 \
+python iterations/train.py <folder> --task <task id> --num_envs 4096 --max_iterations <n> --headless
+# e.g. python iterations/train.py it9_straight --task xTerra-Mjlab-Velocity-Straight-Dhav1w-Phase1 \
 #        --warm_start <legs_v5lim model_3999.pt> --num_envs 4096 --max_iterations 1500 --headless
 ```
 The chain stages run it through `scripts/chain/chain_stage.sh`, which sets the knobs of each stage.
@@ -59,5 +58,5 @@ other trees that need it list it in the root `COPIES.tsv`.
    `register.py` (registers the task with `register_mjlab_task`), and `rl.py` if it has its own runner. Tests, if any, go
    in the same folder.
 2. Make every new term or switch an environment knob that is off by default, so earlier stages keep training unchanged.
-3. Train it with `python initial_iterations/train.py itNN_<what> --task <its task id> ...`.
+3. Train it with `python iterations/train.py itNN_<what> --task <its task id> ...`.
 4. Add its row to the table above: parent, the one change, what later stages use, key result.

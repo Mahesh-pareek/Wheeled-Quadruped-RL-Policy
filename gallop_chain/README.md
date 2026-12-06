@@ -51,7 +51,7 @@ From the repo root, in the project venv. Stage 13, for example:
 
 ```bash
 git apply gallop_chain/stages/13_pushes_1p6_exported_gallop/code.patch
-cp gallop_chain/sideways_retrain/side_track.py initial_iterations/
+cp gallop_chain/sideways_retrain/side_track.py iterations/
 git apply gallop_chain/sideways_retrain/side_track.patch
 export PYTHONPATH=$PWD CHAIN_TAG=<tag> HARD=1 ZERO_WHEELS=1 GALLOP=1 MOTOR=1 CLEAR_KNOBS=XTC_W=-1.0
 export XTY_W=1.5 XTY_ENVS=0.2 XTY_W_HIP=-1.0 XTY_VSCALE=1.0:7.0:0.1 XTY_STOCK_STRAIGHT=1
@@ -62,6 +62,6 @@ The driver prints its full settings line (`[stage] knobs:`); each `STAGE.md` has
 `params/` the run writes can be compared with the restored files.
 
 ## Export
-`initial_iterations/it10_heading/make_submission.py <model.pt> <params dir> <name> --sym 0 --vx 8.5` builds the gallop's
+`iterations/it10_heading/make_submission.py <model.pt> <params dir> <name> --sym 0 --vx 8.5` builds the gallop's
 TorchScript policy and its deploy contract (restore the stage's params first). `stages/18_*/STAGE.md` and
 `stages/19_*/STAGE.md` have the full export commands, which reproduce their exported nets exactly.

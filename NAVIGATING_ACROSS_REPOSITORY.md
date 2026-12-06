@@ -65,7 +65,7 @@ layout still builds (`trot_gallop.json` emptied to `{}`).
 | `gallop_chain/` | how the 3-6.5 m/s gallop was trained: `stages/01_…` to `19_…`, `sideways_retrain/` (the sideways-tracking code of stages 04-18), `legs_only_trainer/` (stages 01-03) ([`README.md`](gallop_chain/README.md)) |
 | `wheel_limit_chain/` | the networks fine-tuned so on-ground wheel speed stays at or below 35 rad/s: `stages/<network>/` with round folders `1_round3_wheel_clip34/`, `2_round4_wheel_clip33/`, `3_round4p1_self_collision_x1p5/`, `4_round5p1_handover/`; `code/` (each training tree's own files, with a manifest; `code/round5p1_handover/`), `tools/` (`build_tree.py`, `restore_params.py`, export records) ([`README.md`](wheel_limit_chain/README.md)) |
 | `multi_net_policy_training/` | how the slow nets, Stride v3, the robust and sprint nets and the tilt estimator were trained; treat it as its own repo root for the commands in its documents ([below](#inside-multi_net_policy_training)) |
-| `initial_iterations/` | the first training experiments, one folder per iteration; later stages still train with their code ([`README.md`](initial_iterations/README.md)); `iterations.py` at the repo root maps the old module name `iterations.*` to it |
+| `iterations/` | the first training experiments, one folder per iteration; later stages still train with their code, and saved `params/env.yaml` files import it as `iterations.<folder>.<module>` ([`README.md`](iterations/README.md)) |
 | `testers/backtester/` | the back-tester with the robot's real sensing and motors (Mahony filter, delays, hardware noise, measured leg curve), its safety and yaw / lateral suites, scenes and run scripts ([`README.md`](testers/backtester/README.md)) |
 | `testers/latency_tester/` | latency profiling of `final.pt` on a Raspberry Pi 4B class CPU ([`REPORT.md`](testers/latency_tester/REPORT.md)) |
 | `drivelab_simulator/` | DriveLab: an interactive MuJoCo test bench for any `final.pt` (browser UI, test worlds, payloads, event and joint-limit recorder, short evaluation protocol in `evaluation/`); a tool only ([`README.md`](drivelab_simulator/README.md)) |
@@ -216,11 +216,9 @@ Folders are named for what they hold. Older documents, logs and saved configs us
 | stride_v3_training | `multi_net_policy_training/stride_v3/` |
 | legs_only (repo root) | `gallop_chain/legs_only_trainer/` |
 | policy/ | `final_policy/` |
-| iterations/ (repo root) | `initial_iterations/` |
 
-Code folders keep their experiment names (`initial_iterations/it10_heading/`, `it16_sprint/`, …). Saved `params/env.yaml`
-files name this code by its old name, `iterations.<folder>.<module>`; `iterations.py` at the repo root maps that name to
-`initial_iterations/`. The stage folders inside `multi_net_policy_training/stride_v3/lineage/` are numbered in training
+Code folders keep their experiment names (`iterations/it10_heading/`, `it16_sprint/`, …). Saved `params/env.yaml`
+files name this code `iterations.<folder>.<module>`, which loads from `iterations/` directly. The stage folders inside `multi_net_policy_training/stride_v3/lineage/` are numbered in training
 order; their saved run records keep the original run names.
 
 ## Files that seem to be missing

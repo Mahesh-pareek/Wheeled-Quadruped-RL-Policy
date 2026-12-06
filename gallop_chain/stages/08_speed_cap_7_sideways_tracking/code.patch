@@ -1,7 +1,7 @@
-diff --git a/initial_iterations/hard_conditions.py b/initial_iterations/hard_conditions.py
+diff --git a/iterations/hard_conditions.py b/iterations/hard_conditions.py
 index 21a83cf..7f015f3 100644
---- a/initial_iterations/hard_conditions.py
-+++ b/initial_iterations/hard_conditions.py
+--- a/iterations/hard_conditions.py
++++ b/iterations/hard_conditions.py
 @@ -128,11 +128,6 @@ def apply(cfg, play: bool = False):
      stiff_knee.apply(cfg, play)
      from iterations import self_clearance  # 1.5 cm self-clearance penalty, XTC_* knobs
@@ -14,10 +14,10 @@ index 21a83cf..7f015f3 100644
      if not active():
          return cfg
      from mjlab.managers import EventTermCfg, RewardTermCfg
-diff --git a56a4f0/initial_iterations/sim_dt.py a56a4f0/initial_iterations/sim_dt.py
+diff --git a56a4f0/iterations/sim_dt.py a56a4f0/iterations/sim_dt.py
 deleted file mode 100644
 index 3008fc5..0000000
---- a/initial_iterations/sim_dt.py
+--- a/iterations/sim_dt.py
 +++ /dev/null
 @@ -1,30 +0,0 @@
 -"""Finer training physics (XT_DT knob).

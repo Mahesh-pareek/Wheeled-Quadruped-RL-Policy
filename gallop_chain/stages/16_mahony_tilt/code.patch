@@ -1,7 +1,7 @@
-diff --git a/initial_iterations/imu_robust.py b/initial_iterations/imu_robust.py
+diff --git a/iterations/imu_robust.py b/iterations/imu_robust.py
 index 777770f..db8a249 100644
---- a/initial_iterations/imu_robust.py
-+++ b/initial_iterations/imu_robust.py
+--- a/iterations/imu_robust.py
++++ b/iterations/imu_robust.py
 @@ -7,6 +7,13 @@
      XTI_GGAIN     per-episode gyro gain error, uniform 1 +- XTI_GGAIN                           e.g. 0.05
      XTI_PBIAS     per-episode projected-gravity offset, uniform +-XTI_PBIAS per axis, renormalised

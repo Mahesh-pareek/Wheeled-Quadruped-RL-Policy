@@ -6,7 +6,7 @@ comes from a Mahony filter run on the simulated IMU (`XTI_MAHONY_KP=0.5`) with a
 (`XTI_GBIAS=0.01`). Nothing else changed.
 
 - **Parent:** 15_speed_terms/model_600.pt
-- **Code:** stage 15's code + `code.patch` (the Mahony filter in `initial_iterations/imu_robust.py`). Apply stage 15's patch first, then `git apply gallop_chain/stages/16_mahony_tilt/code.patch`.
+- **Code:** stage 15's code + `code.patch` (the Mahony filter in `iterations/imu_robust.py`). Apply stage 15's patch first, then `git apply gallop_chain/stages/16_mahony_tilt/code.patch`.
 - **Driver stage:** `it17_a`, 601 iterations, picked `model_600`
 - **Run folder:** `2026-11-30_15-11-15_SM_a_it17_a`
 - **Checkpoint:** `model_600.pt`, sha256 `9eb47776c98da6ae782dc5393d5245d110f5246fea8d1da09ec67e69c7c4e858`

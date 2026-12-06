@@ -1,7 +1,7 @@
-diff --git a/initial_iterations/hard_conditions.py b/initial_iterations/hard_conditions.py
+diff --git a/iterations/hard_conditions.py b/iterations/hard_conditions.py
 index 21a83cf..9ecfcc2 100644
---- a/initial_iterations/hard_conditions.py
-+++ b/initial_iterations/hard_conditions.py
+--- a/iterations/hard_conditions.py
++++ b/iterations/hard_conditions.py
 @@ -120,6 +120,8 @@ def active() -> bool:
  
  
