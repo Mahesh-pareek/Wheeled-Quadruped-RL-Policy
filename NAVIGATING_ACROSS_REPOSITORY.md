@@ -75,8 +75,8 @@ layout still builds (`trot_gallop.json` emptied to `{}`).
 | `docs/testing/` | the testing documents: back-tester scope, velocity metrics, the scorecard and the simulator's assumptions ([`README.md`](docs/testing/README.md)) |
 | `docs/GLOSSARY.md` | terms used across the documents |
 | `logs/training/` | TensorBoard event files and console output of the training runs ([`logs/README.md`](logs/README.md)) |
-| `report/` | the technical report, `report/<team_code>_technical_report.pdf` (end-term guidelines) ([`README.md`](report/README.md)) |
-| `presentation/` | the novelty presentation, `presentation/<team_code>_novelty_presentation.pdf` (end-term guidelines) ([`README.md`](presentation/README.md)) |
+| `report/` | the technical report, `report/<team_code>_technical_report.pdf` (end-term guidelines) |
+| `presentation/` | the novelty presentation, `presentation/<team_code>_novelty_presentation.pdf` (end-term guidelines) |
 | `scripts/` | starter scripts (training, evaluation, `sim2sim_mujoco_dhav1w.py`, `export_final.py`), `chain/chain_stage.sh` (the driver of the chain stages), `restore_copies.sh` |
 | `xterra_loco/` | the starter code: robot model (`mjlab/assets/dhav1w/`), runner, task configs, rewards, terrains |
 | `TRANSITIONING.md` | the move from 45 rad/s to 33-35 rad/s wheel speed: the constraint, every attempt in order and its result |
