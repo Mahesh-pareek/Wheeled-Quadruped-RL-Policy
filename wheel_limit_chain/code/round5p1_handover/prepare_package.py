@@ -4,7 +4,7 @@
   warm/r41_<net>.pt          round 4.1's checkpoints (wheel_limit_chain/stages/<network>/3_round4p1_self_collision_x1p5/)
   handover_nets/<name>.pt    the frozen neighbours: version 7's final_policy/nets under the names handover.py uses
   handover/, scripts/        this folder
-Then, on a CUDA machine with requirements.txt installed: WORK=<dir> bash scripts/colab_run.sh <gallop|gallop_lo|robust|sprint> full"""
+Then, on a CUDA machine with requirements.txt installed: WORK=<dir> bash scripts/run_round5p1.sh <gallop|gallop_lo|robust|sprint> full"""
 import pathlib, shutil, subprocess, sys
 
 HERE = pathlib.Path(__file__).resolve().parent; CHAIN = HERE.parent.parent; REPO = CHAIN.parent

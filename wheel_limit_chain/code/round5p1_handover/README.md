@@ -25,7 +25,7 @@ than one gait cycle, brakes and the recovery net switch at once, and no network 
 Stride networks, 601 iterations (sprint 801), each from its round 4.1 checkpoint:
 ```bash
 python wheel_limit_chain/code/round5p1_handover/prepare_package.py /tmp/r51 && cd /tmp/r51
-WORK=/tmp/r51/work bash scripts/colab_run.sh gallop full        # and gallop_lo, robust, sprint
+WORK=/tmp/r51/work bash scripts/run_round5p1.sh gallop full        # and gallop_lo, robust, sprint
 ```
 - **Interruption:** `gallop_recovery_4p75_to_5p5_ms` was stopped at iteration 308 (time limit, while the GPU was shared
   with another job). It resumed from its checkpoint 300, keeping the iteration counter and optimizer state.

@@ -15,7 +15,7 @@
 [INFO][benchmark] sim.dt=0.0025, decimation=8, control period=0.0200s
 [INFO] sensor 'wheels_ground_contact': history_length 4 -> 8 (decimation window)
 [INFO] sensor 'trunk_ground_touch': history_length 4 -> 8 (decimation window)
-[INFO] warm start requested: /root/trot_colab/warm/RT_model_100.pt
+[INFO] warm start requested: /workspace/trot_gallop_chain/warm/RT_model_100.pt
 [WARN] clip_actions=100.0: deploy applies per-joint clips from deploy.yaml, NOT this global box — sim and robot will differ unless the controller mirrors it.
 [INFO] substrate: mjlab=1.5.3, mujoco-warp=3.10.0.3, warp-lang=1.15.0, rsl-rl-lib=5.4.0
 [INFO] Training with: device=cuda:0, seed=42, rank=0
@@ -335,7 +335,7 @@ Critic Model: MLPModel(
   )
 )
 [INFO] Wrote deploy descriptor: logs/him_rsl_rl/mjlab/stride_control/2026-12-05_01-59-27_L1pay_ft/params/deploy.yaml
-[INFO] warm start from /root/trot_colab/warm/RT_model_100.pt
+[INFO] warm start from /workspace/trot_gallop_chain/warm/RT_model_100.pt
 [INFO] warm start: actor + critic transferred; optimizer, iteration counter and curriculum start fresh
 Warning: EPA horizon = 24 isn't large enough.
 ################################################################################

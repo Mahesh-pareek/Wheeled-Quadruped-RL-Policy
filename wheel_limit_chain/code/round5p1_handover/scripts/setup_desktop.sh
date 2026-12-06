@@ -1,7 +1,7 @@
 #!/bin/bash
 # One-time setup on a desktop with an NVIDIA GPU (Linux, or WSL2 on Windows: mujoco-warp needs CUDA and a Linux python).
 #   bash scripts/setup_desktop.sh            # creates ./.venv with the training container's package versions
-# Then: source .venv/bin/activate && bash scripts/colab_run.sh gallop time
+# Then: source .venv/bin/activate && bash scripts/run_round5p1.sh gallop time
 set -euo pipefail
 PKG="$(cd "$(dirname "$0")/.." && pwd)"
 PY=${PYTHON:-python3}

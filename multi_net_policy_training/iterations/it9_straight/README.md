@@ -139,4 +139,4 @@ Fix (`rewards.heading_hold_long`):
 
 A unit check with a fake env confirms all three: a 0.03 rad/s bias settles near 0.23, a 1.5 rad kick decays to 0.05 over 28 s, and turning in place costs 0. The next run should use the fixed term at a middle weight: `XT_HEADING_LONG=1 XT_W_HEADING=-1.5 XT_W_YAW=-1.0`, with the it9_c self-collision knobs.
 
-**Physics update:** training must use the challenge's 4 Nov 22:40 assets (platipusperry13/xterra-central 7b83d29): lower wheel inertia in `dhav1w.xml`, and URDF masses and inertias updated to total 22.914 kg. They are now copied in. Every checkpoint before this date trained on the old wheel inertia. Submissions must also be TorchScript, built with `scripts/export_final.py`.
+**Physics update:** training must use the challenge's 4 Nov 22:40 assets: lower wheel inertia in `dhav1w.xml`, and URDF masses and inertias updated to total 22.914 kg. They are now copied in. Every checkpoint before this date trained on the old wheel inertia. Submissions must also be TorchScript, built with `scripts/export_final.py`.

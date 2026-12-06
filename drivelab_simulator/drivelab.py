@@ -67,7 +67,7 @@ WEB = HERE / "web"
 LOGS = HERE / "logs"
 
 # ---------------------------------------------------------------- recordings browser (4 Dec 2026)
-WHEEL_ARMATURE = None       # --wheel-armature: wheel joint armature (e.g. 20 = wheels effectively locked, as in pc-b's locked-wheel trot training)
+WHEEL_ARMATURE = None       # --wheel-armature: wheel joint armature (e.g. 20 = wheels effectively locked, as in the locked-wheel trot training)
 REC_JOBS: dict = {}          # "<session>/<clip>" -> "rendering" | "done" | "error: ..."
 REC_EXT = {".html": "text/html; charset=utf-8", ".png": "image/png", ".mp4": "video/mp4", ".json": "application/json",
            ".csv": "text/csv; charset=utf-8"}
