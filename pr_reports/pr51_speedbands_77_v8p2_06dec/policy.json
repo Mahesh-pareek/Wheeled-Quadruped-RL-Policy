@@ -1,0 +1,1 @@
+{"pr": 51, "label": "speedbands_77_trot_19_handover_dagger_b_round3_gallop_h4h_ckpt100 (comms 6bb6bb22), protocol v8 P2", "commit": "6bb6bb22", "bands": [{"name": "slow nets", "below": 2.8}, {"name": "trot_19 (handover DAgger round 3)", "below": 6.0}, {"name": "H4h ckpt 100", "below": 6.5}, {"name": "Stride sprint"}]}

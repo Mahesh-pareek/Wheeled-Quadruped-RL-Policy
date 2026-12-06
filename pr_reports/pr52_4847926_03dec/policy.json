@@ -1,0 +1,1 @@
+{"pr": 52, "commit": "4847926", "bands": [{"below": 3.05, "name": "slow"}, {"below": 4.25, "name": "gallop"}, {"below": 4.75, "name": "gallop / recovery (hysteresis)"}, {"below": 5.5, "name": "gallop-band recovery net"}, {"below": 5.75, "name": "recovery / gallop (hysteresis)"}, {"upto": 6.5, "name": "gallop"}, {"name": "sprint (outer)"}]}

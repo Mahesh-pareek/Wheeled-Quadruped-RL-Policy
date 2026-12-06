@@ -1,0 +1,1 @@
+{"pr": 51, "label": "speedbands_ee77A (speedbands_77 + brake fix, comms aef3e4cb), protocol v8 P2", "commit": "aef3e4cb", "bands": [{"name": "slow nets (brake-trained)", "below": 2.8}, {"name": "trot (brake-trained)", "below": 6.0}, {"name": "H4h ckpt 100", "below": 6.5}, {"name": "Stride sprint"}]}

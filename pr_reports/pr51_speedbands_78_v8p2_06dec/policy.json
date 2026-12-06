@@ -1,0 +1,1 @@
+{"pr": 51, "label": "speedbands_78_wv100_whole_trot_and_trot_gallop_band_no_6ms_switch (comms bc727aff), protocol v8 P2", "commit": "bc727aff", "bands": [{"name": "slow nets", "below": 2.8}, {"name": "WV_100 (whole 2.8-6.5 band)", "below": 6.5}, {"name": "Stride sprint"}]}
