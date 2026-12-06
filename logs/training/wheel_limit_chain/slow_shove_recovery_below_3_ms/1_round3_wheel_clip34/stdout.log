@@ -21,7 +21,7 @@
 [wheel_cap] failed-terrain surfaces: marble / wet patches / grass / plain, 25 % each
 [wheel_cap] target clip +-34.0 rad/s, limit 35.0, shoulder from 31.0, weight -3.0, over-limit weight -10.0
 [wheel_cap] target clip +-34.0 rad/s, limit 35.0, shoulder from 31.0, weight -3.0, over-limit weight -10.0
-[INFO] warm start requested: /workspace/xterra/logs/warm/wc34_slow_shove.pt
+[INFO] warm start requested: /workspace/wheel_limit_chain/logs/warm/wc34_slow_shove.pt
 [WARN] clip_actions=100.0: deploy applies per-joint clips from deploy.yaml, NOT this global box — sim and robot will differ unless the controller mirrors it.
 [INFO] substrate: mjlab=1.5.3, mujoco-warp=3.10.0.3, warp-lang=1.15.0, rsl-rl-lib=5.4.0
 [INFO] Training with: device=cuda:0, seed=42, rank=0
@@ -356,7 +356,7 @@ Critic Model: MLPModel(
   )
 )
 [INFO] Wrote deploy descriptor: logs/him_rsl_rl/mjlab/it20/phase1/2026-12-04_00-31-15_wc34mr3_slow_shove_spike_push/params/deploy.yaml
-[INFO] warm start from /workspace/xterra/logs/warm/wc34_slow_shove.pt
+[INFO] warm start from /workspace/wheel_limit_chain/logs/warm/wc34_slow_shove.pt
 [INFO] warm start: actor + critic transferred; optimizer, iteration counter and curriculum start fresh
 [cat] calf joints ['FL_calf_joint', 'FR_calf_joint', 'RL_calf_joint', 'RR_calf_joint'], vlim 9.992 rad/s, p 0.25->1.0 over 100 it, tau 0.99
 [cat] constraints ('wheel_speed',), wheel vlim 35.0 rad/s
@@ -60525,16 +60525,16 @@ Module mujoco_warp._src.bvh f2c5137 load on device 'cuda:0' took 96.03 ms  (cach
 
 Warp CUDA error 2: out of memory (in function wp_cuda_graph_create_exec, /builds/omniverse/warp/warp/native/warp.cu:3617)
 Traceback (most recent call last):
-  File "/workspace/xterra/iterations/train.py", line 12, in <module>
+  File "/workspace/wheel_limit_chain/iterations/train.py", line 12, in <module>
     runpy.run_path(sys.argv[0], run_name="__main__")
   File "<frozen runpy>", line 287, in run_path
   File "<frozen runpy>", line 98, in _run_module_code
   File "<frozen runpy>", line 88, in _run_code
-  File "/workspace/xterra/scripts/mjlab/train.py", line 522, in <module>
+  File "/workspace/wheel_limit_chain/scripts/mjlab/train.py", line 522, in <module>
     _parity_main(argv)
-  File "/workspace/xterra/scripts/mjlab/train.py", line 486, in _parity_main
+  File "/workspace/wheel_limit_chain/scripts/mjlab/train.py", line 486, in _parity_main
     _launch(args.task, cfg)
-  File "/workspace/xterra/scripts/mjlab/train.py", line 370, in _launch
+  File "/workspace/wheel_limit_chain/scripts/mjlab/train.py", line 370, in _launch
     run_train(task_id, cfg, log_dir)
   File "/opt/dhav/venv/lib/python3.12/site-packages/mjlab/scripts/train.py", line 148, in run_train
     env = RslRlVecEnvWrapper(env, clip_actions=cfg.agent.clip_actions)

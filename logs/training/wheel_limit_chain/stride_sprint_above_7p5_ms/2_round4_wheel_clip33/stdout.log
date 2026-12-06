@@ -15,7 +15,7 @@
 [INFO][benchmark] sim.dt=0.0025, decimation=8, control period=0.0200s
 [INFO] sensor 'wheels_ground_contact': history_length 4 -> 8 (decimation window)
 [INFO] sensor 'trunk_ground_touch': history_length 4 -> 8 (decimation window)
-[INFO] warm start requested: /workspace/xterra/logs/him_rsl_rl/mjlab/stride_control/2026-12-04_00-31-15_wc34r3_sprint/model_800.pt
+[INFO] warm start requested: /workspace/wheel_limit_chain/logs/him_rsl_rl/mjlab/stride_control/2026-12-04_00-31-15_wc34r3_sprint/model_800.pt
 [WARN] clip_actions=100.0: deploy applies per-joint clips from deploy.yaml, NOT this global box — sim and robot will differ unless the controller mirrors it.
 [INFO] substrate: mjlab=1.5.3, mujoco-warp=3.10.0.3, warp-lang=1.15.0, rsl-rl-lib=5.4.0
 [INFO] Training with: device=cuda:0, seed=42, rank=0
@@ -329,7 +329,7 @@ Critic Model: MLPModel(
   )
 )
 [INFO] Wrote deploy descriptor: logs/him_rsl_rl/mjlab/stride_control/2026-12-04_03-51-15_wc34r40_sprint/params/deploy.yaml
-[INFO] warm start from /workspace/xterra/logs/him_rsl_rl/mjlab/stride_control/2026-12-04_00-31-15_wc34r3_sprint/model_800.pt
+[INFO] warm start from /workspace/wheel_limit_chain/logs/him_rsl_rl/mjlab/stride_control/2026-12-04_00-31-15_wc34r3_sprint/model_800.pt
 [INFO] warm start: actor + critic transferred; optimizer, iteration counter and curriculum start fresh
 ################################################################################
 [1m                            Learning iteration 0/801                            [0m

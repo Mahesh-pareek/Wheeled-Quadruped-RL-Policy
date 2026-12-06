@@ -33,7 +33,7 @@
 [reward_weights] track_lin_vel_x=3 track_lin_vel_x_lin=1
 [wheel_cap] target clip +-33.0 rad/s, limit 35.0, shoulder from 31.0, weight -3.0, over-limit weight -10.0
 [sim_dt] timestep 0.0025 decimation 4 -> 8 (policy dt 0.02)
-[INFO] warm start requested: /workspace/xterra/logs/warm/wc34r40_gallop.pt
+[INFO] warm start requested: /workspace/wheel_limit_chain/logs/warm/wc34r40_gallop.pt
 [WARN] clip_actions=100.0: deploy applies per-joint clips from deploy.yaml, NOT this global box — sim and robot will differ unless the controller mirrors it.
 [INFO] substrate: mjlab=1.5.3, mujoco-warp=3.10.0.3, warp-lang=1.15.0, rsl-rl-lib=5.4.0
 [INFO] Training with: device=cuda:0, seed=42, rank=0
@@ -370,7 +370,7 @@ Critic Model: MLPModel(
   )
 )
 [INFO] Wrote deploy descriptor: logs/him_rsl_rl/mjlab/it17/phase1/2026-12-04_03-57-57_wc34mr40_gallop_gallop_it17_a/params/deploy.yaml
-[INFO] warm start from /workspace/xterra/logs/warm/wc34r40_gallop.pt
+[INFO] warm start from /workspace/wheel_limit_chain/logs/warm/wc34r40_gallop.pt
 [INFO] warm start: actor + critic transferred; optimizer, iteration counter and curriculum start fresh
 [cat] calf joints ['FL_calf_joint', 'FR_calf_joint', 'RL_calf_joint', 'RR_calf_joint'], vlim 9.992 rad/s, p 0.25->1.0 over 100 it, tau 0.99
 [cat] constraints ('wheel_speed',), wheel vlim 35.0 rad/s
