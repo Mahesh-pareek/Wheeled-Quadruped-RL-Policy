@@ -1,0 +1,93 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Evaluation flowchart: speedbands_79 (PR #58)</title>
+<style>
+:root{--bg:#fafaf7;--ink:#1d1d1b;--mut:#6b6b64;--line:#b9b8ae;--card:#fff;--bad:#c0392b;--warn:#b7791f;--ok:#2f855a;--acc:#2b5d8a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.4 system-ui,Segoe UI,sans-serif;padding:24px}
+h1{font-size:18px;margin:0 0 4px}p.s{color:var(--mut);margin:0 0 18px}
+.legend{display:flex;gap:14px;margin-bottom:14px;color:var(--mut)}.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.root{width:max-content;max-width:640px;margin:0 auto;background:var(--acc);color:#fff;border-radius:8px;padding:12px 18px;text-align:center}
+.root b{font-size:16px;display:block}.root span{opacity:.9}
+.stem{width:2px;height:22px;background:var(--line);margin:0 auto}
+.row{display:flex;gap:12px;align-items:flex-start;justify-content:center;border-top:2px solid var(--line);padding-top:0;margin:0 40px;position:relative}
+.col{flex:1 1 0;min-width:170px;max-width:230px;display:flex;flex-direction:column;align-items:stretch}
+.col>.tick{width:2px;height:18px;background:var(--line);margin:0 auto}
+.top{background:var(--card);border:2px solid var(--acc);border-radius:8px;padding:8px 10px;text-align:center;font-weight:600}
+.top small{display:block;font-weight:400;color:var(--mut)}
+.kids{margin:0;padding:0 0 0 12px;list-style:none;border-left:2px solid var(--line);margin-left:16px}
+.kids li{position:relative;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--line);border-radius:6px;padding:6px 8px;margin:8px 0 0 10px}
+.kids li:before{content:"";position:absolute;left:-24px;top:50%;width:20px;height:2px;background:var(--line)}
+.kids li b{display:block}.kids li span{color:var(--mut)}
+.kids li.bad{border-left-color:var(--bad)}.kids li.warn{border-left-color:var(--warn)}.kids li.ok{border-left-color:var(--ok)}
+.sub{margin:5px 0 0;padding:0;list-style:none;color:var(--mut);font-size:12px}.sub li{background:none;border:0;padding:1px 0 1px 10px;margin:0;position:relative}.sub li:before{all:unset;content:"\2514";position:absolute;left:0;color:var(--line)}
+.sec{float:right;color:var(--mut);font-weight:400;font-size:11px}
+</style></head><body>
+<h1>Evaluation flowchart: <code>speedbands_79</code> from PR #58 (head e798e39f), v8 Protocol 2</h1>
+<p class="s">Built from pc-c's <code>OPEN_THIS_REPORT.html</code>. Simulation only, bench leg motors, organisers' physics. Section numbers in grey point to the report.</p>
+<div class="legend"><span><i style="background:var(--bad)"></i>weak spot</span><span><i style="background:var(--warn)"></i>watch</span><span><i style="background:var(--ok)"></i>clean</span><span><i style="background:var(--line)"></i>info</span></div>
+
+<div class="root"><b>EVALUATIONS</b><span>15,985 of 15,986 runs, 0 errors &middot; 977 tipped (6.1 %) &middot; 2,016 any fall &middot; 1,440 self-collisions</span></div>
+<div class="stem"></div>
+<div class="row">
+
+<div class="col"><div class="tick"></div><div class="top">1. Events<small>what went wrong, and where</small></div>
+<ul class="kids">
+<li class="bad"><b>By terrain <em class="sec">1.1</em></b><span>tipped: cobblestone 386 / 3,569, gravel 302, flat 125, grass 56</span>
+ <ul class="sub"><li>square waves I1: 86 / 330</li><li>sine I2: 8 / 329, ground changes J: 6 / 132</li></ul></li>
+<li class="ok"><b>Undisturbed blocks <em class="sec">0.0</em></b><span>A1-A3 0 tipped, A5 low-friction 0 / 330, runways 0 / 66</span></li>
+<li><b>By command <em class="sec">1.2</em></b><span>speed x turn, speed x sideways matrices per terrain</span></li>
+<li><b>When and how <em class="sec">1.3</em></b><ul class="sub"><li>by phase of the run</li><li>by driving network</li><li>which parts touch in self-collision</li></ul></li>
+<li><b>Worst conditions <em class="sec">1.4, 12.1</em></b><span>event views: low body 85, tipped 26, self-collision 33, roll 43, pitch 31</span></li>
+</ul></div>
+
+<div class="col"><div class="tick"></div><div class="top">2. Stability<small>braking, clearance, tracking</small></div>
+<ul class="kids">
+<li class="bad"><b>Braking <em class="sec">2.1-2.2</em></b><span>606 pitch warnings in the 4 s stop, worst 88&deg; nose-down, 62 tipped</span></li>
+<li class="bad"><b>Speed reached <em class="sec">2.4</em></b><span>flat: cmd 6 &rarr; 4.3, 7 &rarr; 6.1, 8 &rarr; 7.3, 8.5 &rarr; 7.3 m/s</span>
+ <ul class="sub"><li>time to 90 % and overshoot (vx, vy, wz)</li><li>how long speed is held, by terrain</li></ul></li>
+<li><b>Ground clearance <em class="sec">2.3</em></b><span>lowest joint, 1st pct: flat 6.6 cm, cobblestone 1.9 cm</span></li>
+<li><b>Posture <em class="sec">2.5-2.8</em></b><ul class="sub"><li>point of contact (not measurable on gravel)</li><li>wobble (roll / pitch peak-to-peak)</li><li>nose dive at start</li><li>joint offset from hip line</li></ul></li>
+<li class="warn"><b>Self clearance <em class="sec">2.9</em></b><span>counted as events; smallest 2.9 cm on I1</span></li>
+</ul></div>
+
+<div class="col"><div class="tick"></div><div class="top">3-5. Signal quality<small>what the policy asks, what physics does</small></div>
+<ul class="kids">
+<li><b>Erraticness <em class="sec">3</em></b><span>FFT of intended torque, position, wheel-speed targets</span><ul class="sub"><li>cutoff by the 1/e rule</li><li>worst joint per terrain group</li></ul></li>
+<li><b>Vibration <em class="sec">4</em></b><span>same on feedback: joint, wheel, torque, body rate, acceleration</span></li>
+<li class="warn"><b>Noise accumulation <em class="sec">4.1</em></b><span>not in v8 (no 30 s random-driving block)</span></li>
+<li><b>Jerk <em class="sec">5</em></b><span>raw and 100 Hz filtered, signal x speed</span></li>
+</ul></div>
+
+<div class="col"><div class="tick"></div><div class="top">6-7. Gait and path<small>how it moves</small></div>
+<ul class="kids">
+<li><b>Gait by speed <em class="sec">6.0-6.4</em></b><span>flat: trot 3-6, mixed 7, bound/gallop 8</span>
+ <ul class="sub"><li>wheel loop shape, contact share</li><li>phase diagrams, 12 terrain groups</li><li>regime browser (6.6)</li></ul></li>
+<li class="warn"><b>Cobblestone and sine <em class="sec">6.4</em></b><span>irregular or hop at several speeds</span></li>
+<li><b>Path <em class="sec">7</em></b><span>actual against intended radius, drift, radius tables</span></li>
+<li><b>Cost of transport <em class="sec">7.1</em></b></li>
+</ul></div>
+
+<div class="col"><div class="tick"></div><div class="top">8-10. Robustness<small>payload, delay, pushes</small></div>
+<ul class="kids">
+<li class="bad"><b>Payload B1 <em class="sec">8.1</em></b><span>662 / 5,312 tipped (12.5 %): the main weakness</span>
+ <ul class="sub"><li>none at P0, 12 at P1, even from P2 up</li><li>&lt;4 m/s 136 / 2,432</li><li>4-6 m/s 253 / 1,408</li><li>&gt;6 m/s 273 / 1,472</li></ul></li>
+<li class="warn"><b>Pushes C1 <em class="sec">10</em></b><span>105 / 5,312 tipped</span><ul class="sub"><li>left 36, right 38</li><li>front 9, behind 22</li><li>by strength, side, ground</li></ul></li>
+<li class="warn"><b>Latency D1, D2, F <em class="sec">9</em></b><ul class="sub"><li>motor delay 77 / 1,660</li><li>sensor delay 17 / 996</li><li>filtered tilt 4 / 332</li></ul></li>
+<li><b>Cost with payload / push <em class="sec">8.2</em></b></li>
+</ul></div>
+
+<div class="col"><div class="tick"></div><div class="top">11. Motors and torque<small>limits and saturation</small></div>
+<ul class="kids">
+<li><b>Torque limits <em class="sec">11</em></b></li>
+<li><b>Torque against speed <em class="sec">11</em></b><span>all joints, per terrain, per command band</span></li>
+<li><b>Saturation <em class="sec">11</em></b><ul class="sub"><li>request clipped %, joint x speed band</li><li>time at maximum torque %</li></ul></li>
+<li><b>One gait cycle <em class="sec">11</em></b><span>joint paths at vx 1, 3, 5</span></li>
+</ul></div>
+
+<div class="col"><div class="tick"></div><div class="top">12-15. Evidence<small>pictures, clips, method</small></div>
+<ul class="kids">
+<li><b>DriveLab pictures <em class="sec">12</em></b><span>100 m dashes, event views</span></li>
+<li><b>Video clips <em class="sec">13</em></b><span>235 clips (not downloaded here)</span></li>
+<li><b>Method and limits <em class="sec">14</em></b><span>no pass/fail limits given yet</span></li>
+<li><b>Appendices <em class="sec">15</em></b><ul class="sub"><li>A: all 977 tipped runs</li><li>B: events by command</li><li>C-D: gait and contact maps</li></ul></li>
+</ul></div>
+
+</div></body></html>
