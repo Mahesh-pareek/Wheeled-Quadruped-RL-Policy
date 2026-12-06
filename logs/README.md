@@ -15,8 +15,8 @@ tensorboard --logdir logs/training
 | `gallop_sprint/02_sprint_longer_calf_free_exported_stride_sprint/` | `stride_sprint_above_6p25_ms.pt` (before the wheel-limit rounds) | `multi_net_policy_training/gallop_sprint/` stage 02, `model_1999` |
 | `wheel_limit_chain/<network>/<round>/` | the gallop, robust, sprint and both slow nets | `wheel_limit_chain/stages/<network>/<round>/` |
 
-Each folder holds the run's event file (`events.out.tfevents.*`), its `params/` (`agent.yaml`, `deploy.yaml`, `env.yaml`)
-and its console output (`stdout.log`). The trot-gallop stages have no `params/` here; theirs are in the stage folders.
+Each folder holds the run's event file (`events.out.tfevents.*`) and its console output (`stdout.log`). The run's settings
+(`agent.yaml`, `deploy.yaml`, `env.yaml`) are in its stage folder's own `params/`.
 Each run's last checkpoint was checked against the stored one (sha256 in the stage's `STAGE.md` or `history.yaml`);
 the checkpoints themselves are not repeated here. Where a run's `training_log.csv` is stored, it is in the stage folder.
 
