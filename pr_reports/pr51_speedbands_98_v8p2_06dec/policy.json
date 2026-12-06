@@ -1,0 +1,1 @@
+{"pr": 51, "label": "speedbands_98_payload_trot_loadlatch_brake_ramp (comms c4a73acf), protocol v8 P2", "commit": "c4a73acf", "bands": [{"name": "slow networks", "below": 2.8}, {"name": "payload trot net + load latch (middle band)", "below": 6.5}, {"name": "Stride branch"}]}
