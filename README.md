@@ -36,6 +36,7 @@ keeps the leg torques inside the measured actuator curve. What the policy does a
 | `initial_iterations/` | the first training experiments, whose code later stages still use |
 | `testers/`, `drivelab_simulator/`, `docs/testing/` | the back-tester, a latency tester, the DriveLab test bench and the testing documents |
 | `logs/training/` | training logs (TensorBoard event files and console output) |
+| `report/`, `presentation/` | the technical report (`report/<team_code>_technical_report.pdf`) and the novelty presentation (`presentation/<team_code>_novelty_presentation.pdf`), as the end-term guidelines name them |
 | `submission/`, `scripts/`, `xterra_loco/` | the starter code's submission layout, scripts and robot model |
 
 ## Setup
