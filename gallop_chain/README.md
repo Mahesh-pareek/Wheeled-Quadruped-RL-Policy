@@ -6,9 +6,9 @@ How the gallop was trained: 19 stages, each warm-started from a checkpoint of th
 - **Stage 18, the gallop** (`stages/18_low_action_std_exported_gallop/model_200.pt`; `submission/final_weights.pt` of version 5). `wheel_limit_chain/` retrains it under the wheel-speed
   cap into `final_policy/nets/gallop_3_to_6p5_ms.pt`, the gallop band (3.05-6.5 m/s) of the earlier trees. In `final.pt` it now
   fills only the Stride branch's nominal slot (reverse, pose, below its terrain band).
-- **Stage 19, the gallop-band recovery**, a branch from stage 18. `wheel_limit_chain/` retrains it into
+- **Stage 19, the gallop-band recovery**, a branch from stage 18. Its wheel-limit retraining gave
   `final_policy/nets/gallop_recovery_4p75_to_5p5_ms.pt` (4.75-5.5 m/s in the earlier trees). `final.pt` keeps it but does not
-  use it: the trot now holds that band (`trot_gallop_chain/`).
+  use it: the trot now holds that band (`trot_gallop_chain/`). Its wheel-limit training is not stored because version 10 does not use it.
 
 ## Flow
 ```
@@ -17,7 +17,7 @@ How the gallop was trained: 19 stages, each warm-started from a checkpoint of th
 → 07 stiff knee → 08 speed cap 7, sideways → 09 calf limits, anchor off → 10-11 physics 2.5 ms
 → 12 commands to 8.5 → 13 pushes 1.6 → 14 heading from Euler yaw rate → 15 speed terms → 16 Mahony tilt
 → 17 tracking, knee floor → 18 low action noise  ⇒  gallop (→ wheel_limit_chain → gallop_3_to_6p5_ms.pt)
-                                └→ 19 gallop-band recovery  ⇒  (→ wheel_limit_chain → gallop_recovery_4p75_to_5p5_ms.pt)
+                                └→ 19 gallop-band recovery  ⇒  (→ wheel limit, not stored → gallop_recovery_4p75_to_5p5_ms.pt)
 ```
 
 ## Iterations

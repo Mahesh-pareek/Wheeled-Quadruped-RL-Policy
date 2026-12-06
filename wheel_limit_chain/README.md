@@ -13,12 +13,14 @@ slow_rolling_below_3_ms and slow_shove_recovery_below_3_ms stop at round 3.
 3_round4p1_self_collision_x1p5 -> 4_round5p1_handover (hand-over training of the same four networks; version 9)
 ```
 
+`gallop_recovery_4p75_to_5p5_ms` went through every round, but its wheel-limit training is not stored because version 10 does not use it; `stages/` holds the other five networks.
+
 ## Parents of round 3
 
 | network | parent |
 |---|---|
 | gallop_3_to_6p5_ms | `submission/final_weights.pt` of version 5 (gallop chain stage 18) |
-| gallop_recovery_4p75_to_5p5_ms | `gallop_chain/stages/19_gallop_band_recovery_exported_gallop_lo/model_600.pt` |
+| gallop_recovery_4p75_to_5p5_ms | `gallop_chain/stages/19_gallop_band_recovery_exported_gallop_lo/model_600.pt` (its wheel-limit training is not stored because version 10 does not use it) |
 | slow_rolling_below_3_ms | `multi_net_policy_training/slow_net_sideways/12_low_action_std_exported_slow_calm/model_200.pt` |
 | slow_shove_recovery_below_3_ms | `multi_net_policy_training/slow_net_sideways/13_low_action_std_exported_slow_shove/model_200.pt` |
 | stride_robust_above_7_ms | `multi_net_policy_training/gallop_robust/model_599.pt` |
@@ -66,29 +68,24 @@ The exact knobs are in the stage scripts: `code/gallop_training/scripts/chain/wh
 
 The four round 4.1 networks trained on hand-overs from their neighbours; code, method and how it was run in
 [`code/round5p1_handover/README.md`](code/round5p1_handover/README.md). Each network folder has `params/`, `history.yaml` and the
-run's checkpoint and `training_log.csv`; `gallop_recovery_4p75_to_5p5_ms` has two runs (cut at 308, then resumed from 300).
+run's checkpoint and `training_log.csv`; `gallop_recovery_4p75_to_5p5_ms` has no folder (its wheel-limit training is not stored because version 10 does not use it).
 
 ## Checkpoints (sha256)
 
 | file | sha256 |
 |---|---|
 | `stages/gallop_3_to_6p5_ms/1_round3_wheel_clip34/model_800.pt` | `dadd61ac4d34ca96a1f038f6e762ce7e0b6ec0fecacd63e2dacd70ccaa9f36e0` |
-| `stages/gallop_recovery_4p75_to_5p5_ms/1_round3_wheel_clip34/model_600.pt` | `fed6d58d77c53e88619de60fdb89e561a393fcf393fcc84a3a418a533154bf3a` |
 | `stages/slow_rolling_below_3_ms/1_round3_wheel_clip34/model_600.pt` | `81a1f9c39965e1ba3e84ba897a854a8e75fd3db32cf8b98363887a33361fdb28` |
 | `stages/slow_shove_recovery_below_3_ms/1_round3_wheel_clip34/model_600.pt` | `6f6f74d6292882f22b947c3ecc46212fd56440c08fea355c1c0026c11a306e6a` |
 | `stages/stride_robust_above_7_ms/1_round3_wheel_clip34/model_600.pt` | `fc1f34b6010970127da144a17ea06ed8e6b0a5375d8bb8349ceadf9b304d3d1c` |
 | `stages/stride_sprint_above_7p5_ms/1_round3_wheel_clip34/model_800.pt` | `1a28285a1a917c6b31101912e3d4f4603aca0684d4741aae13685e173049ed2a` |
 | `stages/gallop_3_to_6p5_ms/2_round4_wheel_clip33/model_600.pt` | `6697ad2dd9256867d367284cde33de0bea79142763f2c94d31ee5d62c85797c4` |
-| `stages/gallop_recovery_4p75_to_5p5_ms/2_round4_wheel_clip33/model_600.pt` | `cfeeb9d2589c0e74177c41a67ab6216279a958144eb0df994ea19083ec53124f` |
 | `stages/stride_robust_above_7_ms/2_round4_wheel_clip33/model_600.pt` | `ba9778d4a2d422b193a93834bc4454f9d90de327f8283c4a5250507a649ca632` |
 | `stages/stride_sprint_above_7p5_ms/2_round4_wheel_clip33/model_800.pt` | `ec62e70b6c7f0ad5a6b72bddca8705f0c77f8c84a75c34525b543a314b65087d` |
 | `stages/gallop_3_to_6p5_ms/3_round4p1_self_collision_x1p5/model_600.pt` | `006baf6f84f17357998dc589c8616a5c38338251c69542015af16d60e5bdc1b7` |
-| `stages/gallop_recovery_4p75_to_5p5_ms/3_round4p1_self_collision_x1p5/model_600.pt` | `a0cf36dcb5868e6f5c270671f5970364b78729fc7a1ed3f6c96bdc0f74caf18c` |
 | `stages/stride_robust_above_7_ms/3_round4p1_self_collision_x1p5/model_600.pt` | `e8d4a83877d328110fb38ef1ce426ea753462085c6f506f0a35ee70f11c7e7d5` |
 | `stages/stride_sprint_above_7p5_ms/3_round4p1_self_collision_x1p5/model_800.pt` | `6bac1bbecbacf18cd41a623bc280b8ff9767cef65aef2ea3265a381c494e8154` |
 | `stages/gallop_3_to_6p5_ms/4_round5p1_handover/full_run/model_600.pt` | `30eb2ff8bad7880eec49940839e6720f9b7309c93e86ee6372b44adc324aa837` |
-| `stages/gallop_recovery_4p75_to_5p5_ms/4_round5p1_handover/first_run_cut_at_308/model_300.pt` | `493d9c3b74cf0a060cc27355a69e3ef8b5287589c1e67773a721362bcc49ea64` |
-| `stages/gallop_recovery_4p75_to_5p5_ms/4_round5p1_handover/resumed_300_to_600/model_600.pt` | `8667f4cfffe87d0af3e43b7a4de38853f724b2201217cecdd2d9be34c93a6640` |
 | `stages/stride_robust_above_7_ms/4_round5p1_handover/full_run/model_600.pt` | `753b9ecac11045325e7fd9249dca8c89419a1af0ca7919ed4a9f5276d977a6a6` |
 | `stages/stride_sprint_above_7p5_ms/4_round5p1_handover/full_run/model_800.pt` | `260c954d9b8b168d29b5b336277c131fffe90704224571a423003c7f236b8885` |
 
@@ -103,7 +100,7 @@ Version 6's `submission/final.pt` (the parents' build): `59c136ea9ea1a590d471779
 | `gallop_3_to_6p5_ms.pt` (only the Stride branch's nominal slot: reverse, pose, below its terrain band) | `stages/gallop_3_to_6p5_ms/4_round5p1_handover/full_run/model_600.pt` |
 | `stride_robust_6_to_6p25_ms.pt` | `stages/stride_robust_above_7_ms/4_round5p1_handover/full_run/model_600.pt` |
 | `stride_sprint_above_6p25_ms.pt` | `stages/stride_sprint_above_7p5_ms/4_round5p1_handover/full_run/model_800.pt` |
-| `gallop_recovery_4p75_to_5p5_ms.pt`: **not used** (its slot holds the trot); kept so the older layout still builds | `stages/gallop_recovery_4p75_to_5p5_ms/4_round5p1_handover/resumed_300_to_600/model_600.pt` |
+| `gallop_recovery_4p75_to_5p5_ms.pt`: **not used** (its slot holds the trot); kept so the older layout still builds | none: its wheel-limit training is not stored because version 10 does not use it |
 
 The other networks in `final_policy/nets/` (trot, the 6-6.5 m/s gallop, Stride's recovery, grip and tilt nets) come from
 `trot_gallop_chain/` and `multi_net_policy_training/`. Rounds 3, 4 and 4.1 of the four larger networks feed no network of

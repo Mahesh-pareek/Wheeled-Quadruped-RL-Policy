@@ -50,7 +50,7 @@ reverse, pose commands .................... Stride branch, as in version 9
 | `gallop_3_to_6p5_ms.pt` | as version 9, now only as the Stride branch's nominal slot (reverse, pose, below its terrain band) | `wheel_limit_chain/` |
 | `stride_robust_6_to_6p25_ms.pt`, `stride_sprint_above_6p25_ms.pt`, `stride_recovery.pt`, `stride_grip_*.pt` | as version 9 | `wheel_limit_chain/`, `multi_net_policy_training/` |
 | `tilt_est.pt` | as version 9 | as version 9 |
-| `gallop_recovery_4p75_to_5p5_ms.pt` | **not used**; kept so the version 9 layout still builds | `wheel_limit_chain/` |
+| `gallop_recovery_4p75_to_5p5_ms.pt` | **not used**; kept so the version 9 layout still builds | gallop chain stage 19, then the wheel-limit rounds (its wheel-limit training is not stored because version 10 does not use it) |
 
 The new network is a 1024-512-256 actor (16 actions), written into the nominal slot of a copy of Stride v3's composition
 by `trot_gallop_chain/code/build_candidate.py --control` (360 tree observations plus the heading-filter inputs it was
@@ -156,7 +156,7 @@ networks and `deploy.yaml` are version 7's. Everything not listed here is as in 
 | network in `final_policy/nets` | now | training |
 |---|---|---|
 | `gallop_3_to_6p5_ms.pt` | round 5.1, 600 iterations | `wheel_limit_chain/stages/gallop_3_to_6p5_ms/4_round5p1_handover` (also `submission/final_weights.pt`) |
-| `gallop_recovery_4p75_to_5p5_ms.pt` | round 5.1, 600 iterations (resumed at 300) | `wheel_limit_chain/stages/gallop_recovery_4p75_to_5p5_ms/4_round5p1_handover` |
+| `gallop_recovery_4p75_to_5p5_ms.pt` | round 5.1, 600 iterations (resumed at 300) | not stored: version 10 does not use it |
 | `stride_robust_6_to_6p25_ms.pt` | round 5.1, 600 iterations | `wheel_limit_chain/stages/stride_robust_above_7_ms/4_round5p1_handover` |
 | `stride_sprint_above_6p25_ms.pt` | round 5.1, 800 iterations | `wheel_limit_chain/stages/stride_sprint_above_7p5_ms/4_round5p1_handover` |
 | `slow_rolling_below_3_ms.pt`, `slow_shove_recovery_below_3_ms.pt` | round 3 (unchanged) | |
@@ -230,7 +230,7 @@ the heavy-load detectors, the tilt guard at the sprint hand-over, the network re
 | net in `final_policy/nets` | rounds | checkpoint |
 |---|---|---|
 | `gallop_3_to_6p5_ms.pt` | 3, 4, 4.1 | `wheel_limit_chain/stages/gallop_3_to_6p5_ms/3_round4p1_self_collision_x1p5` (also `submission/final_weights.pt`) |
-| `gallop_recovery_4p75_to_5p5_ms.pt` | 3, 4, 4.1 | `wheel_limit_chain/stages/gallop_recovery_4p75_to_5p5_ms/3_round4p1_self_collision_x1p5` |
+| `gallop_recovery_4p75_to_5p5_ms.pt` | 3, 4, 4.1 | not stored: version 10 does not use it |
 | `stride_robust_above_7_ms.pt` | 3, 4, 4.1 | `wheel_limit_chain/stages/stride_robust_above_7_ms/3_round4p1_self_collision_x1p5` |
 | `stride_sprint_above_7p5_ms.pt` | 3, 4, 4.1 | `wheel_limit_chain/stages/stride_sprint_above_7p5_ms/3_round4p1_self_collision_x1p5` |
 | `slow_rolling_below_3_ms.pt`, `slow_shove_recovery_below_3_ms.pt` | 3 | `wheel_limit_chain/stages/{slow_rolling_below_3_ms,slow_shove_recovery_below_3_ms}/1_round3_wheel_clip34` |

@@ -140,7 +140,7 @@ final.pt
 ```
 The switching rules hold no trained weights; they are all in `final_policy/blocks.py`. `final_policy/nets/` also holds
 `gallop_recovery_4p75_to_5p5_ms.pt`, which version 10 does not use (its slot holds the trot-gallop net); it is kept so the version 9
-layout still builds (`trot_gallop.json` emptied to `{}`).
+layout still builds (`trot_gallop.json` emptied to `{}`); its wheel-limit training is not stored because version 10 does not use it.
 
 | network file | trained in |
 |---|---|
@@ -214,7 +214,7 @@ ways. Run its documented commands from inside it (`cd multi_net_policy_training`
 → 09_calf_limits_and_anchor_removed → 10_physics_2p5ms → 11_physics_2p5ms_continued → 12_commands_up_to_8p5
 → 13_pushes_1p6_exported_gallop → 14_euler_yaw_rate_heading → 15_speed_terms → 16_mahony_tilt
 → 17_tracking_knee_floor_exported_gallop → 18_low_action_std_exported_gallop (parent of wheel_limit_chain's gallop)
-18 → 19_gallop_band_recovery_exported_gallop_lo (parent of wheel_limit_chain's gallop recovery net)
+18 → 19_gallop_band_recovery_exported_gallop_lo (parent of the gallop recovery net; its wheel-limit training is not stored because version 10 does not use it)
 ```
 Stages 04-18 ran with sideways tracking (`gallop_chain/sideways_retrain/`).
 
@@ -245,6 +245,7 @@ parents -> 1_round3_wheel_clip34 (all six networks, clip 34)
 -> 4_round5p1_handover (hand-over training of the same four)
 The two slow networks stop at round 3.
 ```
+`gallop_recovery_4p75_to_5p5_ms` has no folder there: its wheel-limit training is not stored because version 10 does not use it.
 
 ## Names
 

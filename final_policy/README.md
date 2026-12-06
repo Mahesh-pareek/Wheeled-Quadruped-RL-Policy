@@ -7,7 +7,7 @@ version 9). Each network is stored once, in `nets/` and inside `final.pt`; where
 3-6.5 m/s gallop also fills Stride's nominal slot, the shove net also drives the hole escape) the second copy shares the
 first one's weights (the same holds for the middle band's two command slots, which both hold
 `nets/trot_gallop_2p8_to_6p5_ms.pt`). `nets/gallop_recovery_4p75_to_5p5_ms.pt` is not used by version 10 and is kept so the version 9
-layout still builds.
+layout still builds; its wheel-limit training is not stored because version 10 does not use it.
 
 ```
 final.pt
