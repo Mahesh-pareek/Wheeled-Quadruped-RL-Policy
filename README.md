@@ -163,12 +163,12 @@ used it.
 Measured on a Raspberry Pi 4B with this `final.pt` (sha256 `140c0efd...`), torch 2.13.0 (CPU), through
 `submission/load_low_latency.py`, pinned to one core, on a recorded flat run with speed changes, no thermal throttling:
 
-| | p50 | p99 | max | calls over 20 ms |
-|---|---|---|---|---|
-| 3,000 calls back to back | 11.46 ms | 13.19 ms | 15.17 ms | 0 |
-| 1,500 calls paced at 50 Hz | 11.58 ms | 14.17 ms | 15.20 ms | 0 |
-| plain `torch.jit.load` + call, torch defaults, 3,000 back to back | 36.5 ms | 51.9 ms | 73.8 ms | all |
-| plain, 1,500 paced at 50 Hz | 36.6 ms | 58.9 ms | 66.4 ms | all |
+| | p50 | p99 | p99.9 | max | calls over 20 ms |
+|---|---|---|---|---|---|
+| 3,000 calls back to back | 11.46 ms | 13.19 ms | 15.08 ms | 15.17 ms | 0 |
+| 1,500 calls paced at 50 Hz | 11.58 ms | 14.17 ms | 15.18 ms | 15.20 ms | 0 |
+| plain `torch.jit.load` + call, torch defaults, 3,000 back to back | 36.5 ms | 51.9 ms | 64.4 ms | 73.8 ms | all |
+| plain, 1,500 paced at 50 Hz | 36.6 ms | 58.9 ms | 62.8 ms | 66.4 ms | all |
 
 "Plain" means torch's defaults: four threads, oneDNN on, gradients enabled, no warm-up, no core pinning.
 

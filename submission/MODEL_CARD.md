@@ -102,9 +102,9 @@ branch drives about 3.5 m/s. Mean speed 3.12 m/s, best 2 s 4.77 m/s.
 
 **Latency on a Raspberry Pi 4B** (this `final.pt`, torch 2.13.0 CPU, `submission/load_low_latency.py`: oneDNN off,
 one thread, warm-up, `reset()`; pinned to one core; recorded flat run with speed changes; no thermal throttling, peak 54.5 C):
-3,000 calls back to back p50 11.46 ms, p99 13.19 ms, max 15.17 ms; 1,500 calls paced at 50 Hz p50 11.58 ms, p99 14.17 ms,
-max 15.20 ms; no call over 20 ms. Without these settings (torch defaults: four threads, oneDNN on, gradients
-enabled, no warm-up) the same file took p50 36.5 ms, p99 51.9 ms, every call over 20 ms. Laptop: median 1.0-1.3 ms per step.
+3,000 calls back to back p50 11.46 ms, p99 13.19 ms, p99.9 15.08 ms, max 15.17 ms; 1,500 calls paced at 50 Hz p50 11.58 ms,
+p99 14.17 ms, p99.9 15.18 ms, max 15.20 ms; no call over 20 ms. Without these settings (torch defaults: four threads, oneDNN on, gradients
+enabled, no warm-up) the same file took p50 36.5 ms, p99 51.9 ms, p99.9 64.4 ms, every call over 20 ms. Laptop: median 1.0-1.3 ms per step.
 
 ## Known limitations
 
