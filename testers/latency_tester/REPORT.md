@@ -2,7 +2,7 @@
 
 This report profiles version 5's build. For the final `final.pt` on the Pi 4B (torch 2.13: p50 11.46 ms, p99 13.19 ms) see the repository README, "Low-latency run".
 
-Target: Raspberry Pi 4 (Cortex-A72, torch 2.15 cpu, 1 thread), 50 Hz control, budget 20 ms.
+Target: Raspberry Pi 4 (Cortex-A72, 1 thread), 50 Hz control, budget 20 ms.
 Policy: `submission/final.pt`. The measured numbers below come from an earlier op-cut build whose op cuts this policy already contains; the speedup comes from the runner settings, not from a different file.
 
 ## Result on the Pi (measured)

@@ -103,9 +103,8 @@ branch drives about 3.5 m/s. Mean speed 3.12 m/s, best 2 s 4.77 m/s.
 **Latency on a Raspberry Pi 4B** (this `final.pt`, torch 2.13.0 CPU, `submission/load_low_latency.py`: oneDNN off,
 one thread, warm-up, `reset()`; pinned to one core; recorded flat run with speed changes; no thermal throttling, peak 54.5 C):
 3,000 calls back to back p50 11.46 ms, p99 13.19 ms, max 15.17 ms; 1,500 calls paced at 50 Hz p50 11.58 ms, p99 14.17 ms,
-max 15.20 ms; no call over 20 ms. On the Pi's older torch 2.1.2 the same file took p50 39.3 ms, p99 44.6 ms, every call over
-20 ms, so run it with torch 2.13. Actions on torch 2.13 and 2.15 are identical; against 2.1.2 they differ by at most 0.0066
-over 6,100 steps. Laptop: median 1.0-1.3 ms per step.
+max 15.20 ms; no call over 20 ms. Without these settings (torch defaults: four threads, oneDNN on, gradients
+enabled, no warm-up) the same file took p50 36.5 ms, p99 51.9 ms, every call over 20 ms. Laptop: median 1.0-1.3 ms per step.
 
 ## Known limitations
 
@@ -429,7 +428,7 @@ torque RMS, mean absolute power, unmet torque, share of steps past the motor cur
 
 **10 cm curb at 4 m/s** (8 trials): lowest body height above the ground 0.27-0.34 m, the same as v5.
 
-**Latency on a Raspberry Pi 4B** (Torch 2.1.2, one thread, `submission/load_low_latency.py`, the eqcheck observation
+**Latency on a Raspberry Pi 4B** (one thread, `submission/load_low_latency.py`, the eqcheck observation
 stream, 4,950 timed steps per fresh process, two processes, no thermal throttling). `final.pt` is the built tree passed
 through `final_policy/optimize_pi.py`: every dense weight matrix with at least 128 inputs is stored with 8 unused floats at the
 end of each row (same coefficients and shapes; the padded row stride avoids a slow matrix-multiply path on the Pi's CPU),

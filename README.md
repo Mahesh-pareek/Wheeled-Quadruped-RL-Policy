@@ -172,6 +172,5 @@ Measured on a Raspberry Pi 4B with this `final.pt` (sha256 `140c0efd...`), torch
 
 "Plain" means torch's defaults: four threads, oneDNN on, gradients enabled, no warm-up, no core pinning.
 
-Use torch 2.13 (the version in `requirements.txt`) on the Pi. The same file on torch 2.1.2 took p50 39.3 ms, p99 44.6 ms,
-with every call over the 20 ms budget. Actions on torch 2.13 and 2.15 are identical; against torch 2.1.2 they differ by
-at most 0.0066 over 6,100 steps. The 8.6 ms in `testers/latency_tester/REPORT.md` is version 5's build.
+Use torch 2.13 (the version in `requirements.txt`) on the Pi. The 8.6 ms in `testers/latency_tester/REPORT.md` is
+version 5's build.
