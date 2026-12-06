@@ -2,6 +2,24 @@
 
 How policies are tested in simulation, and what the tests assume.
 
+```mermaid
+flowchart TB
+  FP["submission/final.pt"] --> EX["export check<br/>each net's sha256 against final_policy/nets/SHA256SUMS"]
+  EX --> RB["rebuild check<br/>final_policy/build.py --check (max action difference 0)<br/>final_policy/eqcheck.py (old vs new, latency)"]
+  RB --> BT["back-tester<br/>testers/backtester/, 84-case protocol, real + hard sensing"]
+  BT --> DL["DriveLab protocol<br/>drivelab_simulator/ evaluation, cases in evaluation/protocol_cases.csv"]
+  DL --> PI["Pi 4B latency<br/>testers/latency_tester/, 50 Hz budget 20 ms"]
+  PI --> CH["champion"]
+
+  classDef ppo fill:#dbe8f7,stroke:#1f3b5c,color:#000000
+  classDef sup fill:#fbe0d0,stroke:#7a3b12,color:#000000
+  classDef rule fill:#ffffff,stroke:#000000,color:#000000
+  classDef unused fill:#eeeeee,stroke:#999999,stroke-dasharray:3 3,color:#666666
+  classDef io fill:#ffffff,stroke:#999999,stroke-dasharray:3 3,color:#000000
+  class EX,RB,BT,DL,PI rule
+  class FP,CH io
+```
+
 | file | what it is |
 |---|---|
 | [BACKTESTER_SPEC.md](BACKTESTER_SPEC.md) | the back-tester's scope, modes, suites and limits ([`testers/backtester/`](../../testers/backtester/)) |

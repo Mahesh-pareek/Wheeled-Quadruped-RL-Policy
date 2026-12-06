@@ -9,6 +9,102 @@ first one's weights (the same holds for the middle band's two command slots, whi
 `nets/trot_gallop_2p8_to_6p5_ms.pt`). `nets/gallop_recovery_4p75_to_5p5_ms.pt` is not used by version 10 and is kept so the version 9
 layout still builds; its wheel-limit training is not stored because version 10 does not use it.
 
+```mermaid
+flowchart TB
+
+  %% ---------- top row: input and wrappers, left to right ----------
+  subgraph S1["1 - Input"]
+    IN["o_t in R^360<br/>6-frame history<br/>c_t = (vx, vy, wz) + pose"]
+  end
+
+  subgraph S2["2 - Wrappers, outside in, 50 Hz"]
+    direction LR
+    RISE["RiseRamp<br/>2.5 m/s2 to 3 m/s, hold 0.5 s,<br/>1.0 m/s2 to 6, 3.5 m/s2 above"]
+    TILT["TiltFix<br/>GRU tilt estimate<br/>6.0-6.25 m/s"]
+    GYRO["GyroCal<br/>gyro bias,<br/>tilt kp 0.5"]
+    UNST["Unstick<br/>hole escape<br/>with the shove net*"]
+    HEAD["HeadHold<br/>heading + lateral,<br/>up to 6.125 m/s"]
+    SB["SpeedBands<br/>band speed s_t, slope,<br/>heavy-load flag"]
+    RISE --> TILT --> GYRO --> UNST --> HEAD --> SB
+  end
+
+  IN --> RISE
+
+  %% ---------- outer path ----------
+  subgraph S3["3 - Outer path"]
+    OUTER["BrakeRamp 6 m/s2 - InputClip - SlowOrFast<br/>slow nets below 3.05 m/s, fast path above 3.5 m/s;<br/>reverse and pose always the fast path"]
+  end
+
+  %% ---------- middle band ----------
+  subgraph S5["5 - Middle band"]
+    MID["trot-gallop net<br/>2.8 to 6.5 m/s<br/>trots, gallops from about 6 m/s"]
+  end
+
+  SB -->|"outer: s below 2.8 or s at least 6.5<br/>hand-back 2.6 / 6.25, heavy load hands up"| OUTER
+  SB -->|"2.8 to 6.5 m/s, brake ramp 2.5 m/s2"| MID
+
+  %% ---------- slow nets ----------
+  subgraph S4["4 - Slow nets"]
+    direction LR
+    CALM["calm"]
+    SHOVE["shove*"]
+    LATCH["disturbance score d_t, latch<br/>shove while yaw-rate error or roll rate is high;<br/>cleared while idle and in ramped brakes"]
+    CALM --> LATCH
+    SHOVE --> LATCH
+  end
+
+  %% ---------- fast path ----------
+  subgraph S6["6 - Fast path, Stride v3 arbitration"]
+    direction LR
+    NOM["nominal<br/>(the gallop net)"]
+    ROB["robust"]
+    GRIP["grip x3"]
+    SPR["sprint"]
+    REC["recovery"]
+    ARB["smooth-step arbitration in c_x: nominal to robust over 6.0-6.25 m/s, robust to sprint<br/>over 7-7.5 m/s; reverse and pose stay on nominal; grip caps robust at 5.5 m/s;<br/>tilt, rate and gravity-innovation guards select recovery above 6 m/s"]
+    NOM --> ARB
+    ROB --> ARB
+    GRIP -.-> ARB
+    SPR --> ARB
+    REC --> ARB
+  end
+
+  OUTER -->|"s below 3.05"| CALM
+  OUTER -->|"s below 3.05"| SHOVE
+  OUTER -->|"s at least 3.5"| NOM
+
+  %% ---------- output ----------
+  subgraph S7["7 - Output"]
+    direction LR
+    XF["crossfades<br/>0.2 s"]
+    CLAMP["Clamp<br/>measured motor<br/>curve + one plateau"]
+    OUT["12 leg targets<br/>4 wheel speeds<br/>(clipped to 33 rad/s<br/>by deploy.yaml)"]
+    NOTE["* one set of weights:<br/>Unstick's escape net is the shove net"]
+    XF --> CLAMP --> OUT
+  end
+
+  LATCH --> XF
+  ARB --> XF
+  MID --> XF
+
+  %% ---------- colours: blue PPO actors, orange supervised, white rules, green Clamp ----------
+  classDef ppo fill:#dbe8f7,stroke:#1f3b5c,color:#000000
+  classDef sup fill:#fbe0d0,stroke:#7a3b12,color:#000000
+  classDef rule fill:#ffffff,stroke:#000000,color:#000000
+  classDef clamp fill:#ffffff,stroke:#2e7d32,stroke-width:3px,color:#000000
+  classDef note fill:#ffffff,stroke:#ffffff,color:#666666
+  classDef io fill:#ffffff,stroke:#999999,stroke-dasharray:3 3,color:#000000
+
+  class CALM,SHOVE,MID,NOM,ROB,SPR,REC ppo
+  class TILT,GRIP sup
+  class RISE,GYRO,UNST,HEAD,SB,OUTER,LATCH,ARB,XF rule
+  class CLAMP clamp
+  class IN,OUT io
+  class NOTE note
+```
+
+Blue: networks trained with reinforcement learning; orange: supervised networks; white: switching rules (no trained
+weights); green: the torque clamp. The same tree as text:
 ```
 final.pt
 └─ Clamp: torque backstop on the measured actuator curve, window widened by one plateau (cap 2.0), wheel speeds

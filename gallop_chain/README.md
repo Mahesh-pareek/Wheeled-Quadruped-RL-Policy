@@ -11,14 +11,39 @@ How the gallop was trained: 19 stages, each warm-started from a checkpoint of th
   use it: the trot now holds that band (`trot_gallop_chain/`). Its wheel-limit training is not stored because version 10 does not use it.
 
 ## Flow
+```mermaid
+flowchart TB
+  G01["01_bound_from_scratch"] --> G02["02_bound_to_gallop"] --> G03["03_yaw_tracking"]
+  G03 --> G04["04_wheels_freed_heading_features"] --> G05["05_hard_conditions_motor_limits"]
+  G05 --> G06["06_sprint_tilt_calf_limits"] --> G07["07_stiff_knee"]
+  G07 --> G08["08_speed_cap_7_sideways_tracking"] --> G09["09_calf_limits_and_anchor_removed"]
+  G09 --> G10["10_physics_2p5ms"] --> G11["11_physics_2p5ms_continued"] --> G12["12_commands_up_to_8p5"]
+  G12 --> G13["13_pushes_1p6_exported_gallop<br/>model_2400"]
+  G13 --> G14["14_euler_yaw_rate_heading"] --> G15["15_speed_terms"] --> G16["16_mahony_tilt"]
+  G16 --> G17["17_tracking_knee_floor_exported_gallop"]
+  G17 --> G18["18_low_action_std_exported_gallop<br/>model_200 (version 5's final_weights.pt)"]
+  G18 --> G19["19_gallop_band_recovery_exported_gallop_lo<br/>model_600"]
+
+  G13 -->|"gain-12 export"| ROB["multi_net_policy_training/gallop_robust/"]
+  G13 -->|"gain-12 export"| SPR["multi_net_policy_training/gallop_sprint/"]
+  G18 --> WL["wheel_limit_chain/<br/>rounds 3, 4, 4.1, 5.1"]
+  WL --> NET["final_policy/nets/gallop_3_to_6p5_ms.pt<br/>(Stride's nominal slot in version 10)"]
+  ROB --> WLR["wheel_limit_chain/ → stride_robust_6_to_6p25_ms.pt"]
+  SPR --> WLS["wheel_limit_chain/ → stride_sprint_above_6p25_ms.pt"]
+  G19 -.->|"wheel limit, not stored"| LO["final_policy/nets/gallop_recovery_4p75_to_5p5_ms.pt<br/>not used in version 10"]
+
+  classDef ppo fill:#dbe8f7,stroke:#1f3b5c,color:#000000
+  classDef sup fill:#fbe0d0,stroke:#7a3b12,color:#000000
+  classDef rule fill:#ffffff,stroke:#000000,color:#000000
+  classDef unused fill:#eeeeee,stroke:#999999,stroke-dasharray:3 3,color:#666666
+  classDef io fill:#ffffff,stroke:#999999,stroke-dasharray:3 3,color:#000000
+  class G01,G02,G03,G04,G05,G06,G07,G08,G09,G10,G11,G12,G13,G14,G15,G16,G17,G18,ROB,SPR,WL ppo
+  class G19,LO unused
+  class NET,WLR,WLS io
 ```
-01 bound from scratch (legs only) → 02 bound → gallop → 03 yaw tracking
-→ 04 wheels freed + heading features → 05 hard conditions, motor limits → 06 sprint, tilt / calf limits
-→ 07 stiff knee → 08 speed cap 7, sideways → 09 calf limits, anchor off → 10-11 physics 2.5 ms
-→ 12 commands to 8.5 → 13 pushes 1.6 → 14 heading from Euler yaw rate → 15 speed terms → 16 Mahony tilt
-→ 17 tracking, knee floor → 18 low action noise  ⇒  gallop (→ wheel_limit_chain → gallop_3_to_6p5_ms.pt)
-                                └→ 19 gallop-band recovery  ⇒  (→ wheel limit, not stored → gallop_recovery_4p75_to_5p5_ms.pt)
-```
+
+Blue: training stages and the lines that start from them; grey: stage 19 and its net, which version 10 does not use
+(its wheel-limit training is not stored).
 
 ## Iterations
 | stage | warm start | the one change | iterations | checkpoint |

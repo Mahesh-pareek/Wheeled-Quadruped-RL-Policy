@@ -14,15 +14,33 @@ stage's checkpoint file.
 
 ## Lineage
 
+```mermaid
+flowchart TB
+  S01["01_locked_legs_from_scratch<br/>model_2999"] --> S02["02_free_wheels_leg_anchor<br/>model_250"]
+  S02 --> S03["03_wide_net_rolling_starts"] --> S04["04_payload_shoves"] --> S05["05_speed"]
+  S05 --> S06["06_tracking_3_to_5"] --> S07["07_payload_more_often"]
+  S07 --> S08["08_surfaces<br/>model_299, the initial trot"]
+  S08 --> S09A["09a_trot_roll_lock_step_reward<br/>model_50: previous build's trot,<br/>low teacher of 12-14"]
+  S08 --> S09B["09b_gait_schedule_sprint_teacher<br/>model_299"]
+  S09B --> S10["10_gallop_handover_bank_starts<br/>model_200"]
+  S10 --> S11["11_gallop_hip_band<br/>model_100: previous build's gallop"]
+  S11 --> S12["12_gallop_forward_tracking_low_teacher<br/>model_150"]
+  S12 --> S13["13_gallop_tracking_low_band_5p5<br/>model_100"]
+  S13 --> S14["14_trot_gallop_handup_bank_round1<br/>model_99"]
+  S09A -.->|"low teacher"| S12
+  S14 -->|"export"| NET["final_policy/nets/trot_gallop_2p8_to_6p5_ms.pt<br/>(also submission/final_weights.pt)"]
+
+  classDef ppo fill:#dbe8f7,stroke:#1f3b5c,color:#000000
+  classDef sup fill:#fbe0d0,stroke:#7a3b12,color:#000000
+  classDef rule fill:#ffffff,stroke:#000000,color:#000000
+  classDef unused fill:#eeeeee,stroke:#999999,stroke-dasharray:3 3,color:#666666
+  classDef io fill:#ffffff,stroke:#999999,stroke-dasharray:3 3,color:#000000
+  class S01,S02,S03,S04,S05,S06,S07,S08,S09A,S09B,S10,S11,S12,S13,S14 ppo
+  class NET io
 ```
-01 locked legs (scratch) -> 02 free wheels -> 03 wide net -> 04 payload + shoves -> 05 speed -> 06 tracking 3-5
-  -> 07 payload more often -> 08 surfaces (model_299, "the initial trot")
-       |-> 09a step reward (model_50) ...................... previous build's trot; low teacher of 12-14
-       '-> 09b gait schedule + sprint teacher (model_299)
-             -> 10 hand-over bank starts (model_200) -> 11 hip band (model_100) ... previous build's gallop
-             -> 12 forward tracking + low teacher (model_150) -> 13 low teacher to 5.5 m/s (model_100)
-             -> 14 hand-up bank starts (model_99) ....................... trot_gallop_2p8_to_6p5_ms.pt
-```
+
+Blue: training stages (09a and 11 were the previous build's trot and gallop); dashed arrow: 09a's net is the low-speed
+teacher of stages 12-14.
 
 | stage | parent (warm start) | change | checkpoints | result |
 |---|---|---|---|---|

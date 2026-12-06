@@ -4,16 +4,54 @@ Every network of version 6 that has a stored training checkpoint and drives the 
 under load stays at or below 35 rad/s. The motor model keeps its 45 rad/s no-load speed. Network shapes and the policy
 tree are unchanged.
 
-```
-v6 / v5 parents (already in this repository)
-  -> 1_round3_wheel_clip34   all six networks
-  -> 2_round4_wheel_clip33               gallop_3_to_6p5_ms, gallop_recovery_4p75_to_5p5_ms, stride_robust_above_7_ms, stride_sprint_above_7p5_ms
-  -> 3_round4p1_self_collision_x1p5      the same four, self-collision and clearance penalties x1.5
-slow_rolling_below_3_ms and slow_shove_recovery_below_3_ms stop at round 3.
-3_round4p1_self_collision_x1p5 -> 4_round5p1_handover (hand-over training of the same four networks; version 9)
+```mermaid
+flowchart LR
+  subgraph P["Parents"]
+    direction TB
+    PG["gallop_chain stage 18"]
+    PC["slow_net_sideways stage 12 (calm)"]
+    PS["slow_net_sideways stage 13 (shove)"]
+    PR["gallop_robust model_599"]
+    PP["gallop_sprint stage 02"]
+  end
+  subgraph R["stages/#lt;network#gt;/"]
+    direction TB
+    G3["gallop_3_to_6p5_ms<br/>1_round3_wheel_clip34"] --> G4["2_round4_wheel_clip33"] --> G41["3_round4p1_self_collision_x1p5"] --> G51["4_round5p1_handover"]
+    C3["slow_rolling_below_3_ms<br/>1_round3_wheel_clip34"]
+    S3["slow_shove_recovery_below_3_ms<br/>1_round3_wheel_clip34"]
+    R3["stride_robust_above_7_ms<br/>1_round3_wheel_clip34"] --> R4["2_round4_wheel_clip33"] --> R41["3_round4p1_self_collision_x1p5"] --> R51["4_round5p1_handover"]
+    P3["stride_sprint_above_7p5_ms<br/>1_round3_wheel_clip34"] --> P4["2_round4_wheel_clip33"] --> P41["3_round4p1_self_collision_x1p5"] --> P51["4_round5p1_handover"]
+  end
+  subgraph N["final_policy/nets/"]
+    direction TB
+    NG["gallop_3_to_6p5_ms.pt"]
+    NC["slow_rolling_below_3_ms.pt"]
+    NS["slow_shove_recovery_below_3_ms.pt"]
+    NR["stride_robust_6_to_6p25_ms.pt"]
+    NP["stride_sprint_above_6p25_ms.pt"]
+  end
+  PG --> G3
+  PC --> C3
+  PS --> S3
+  PR --> R3
+  PP --> P3
+  G51 --> NG
+  C3 --> NC
+  S3 --> NS
+  R51 --> NR
+  P51 --> NP
+
+  classDef ppo fill:#dbe8f7,stroke:#1f3b5c,color:#000000
+  classDef sup fill:#fbe0d0,stroke:#7a3b12,color:#000000
+  classDef rule fill:#ffffff,stroke:#000000,color:#000000
+  classDef unused fill:#eeeeee,stroke:#999999,stroke-dasharray:3 3,color:#666666
+  classDef io fill:#ffffff,stroke:#999999,stroke-dasharray:3 3,color:#000000
+  class G3,G4,G41,G51,C3,S3,R3,R4,R41,R51,P3,P4,P41,P51 ppo
+  class PG,PC,PS,PR,PP,NG,NC,NS,NR,NP io
 ```
 
-`gallop_recovery_4p75_to_5p5_ms` went through every round, but its wheel-limit training is not stored because version 10 does not use it; `stages/` holds the other five networks.
+The slow nets stop at round 3. `gallop_recovery_4p75_to_5p5_ms` also went through every round, but its wheel-limit
+training is not stored because version 10 does not use it.
 
 ## Parents of round 3
 
