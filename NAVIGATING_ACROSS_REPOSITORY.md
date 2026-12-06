@@ -32,9 +32,8 @@ final.pt
                      ├─ below 2.8 m/s: slow networks
                      │  ├─ calm .................................. final_policy/nets/slow_rolling_below_3_ms.pt
                      │  └─ shove (only while the gyro reports one) final_policy/nets/slow_shove_recovery_below_3_ms.pt
-                     ├─ 2.8-6.5 m/s: middle band, split by forward command, 0.2 s crossfade
-                     │  ├─ command below 5.9 m/s: trot ............ final_policy/nets/trot_2p8_to_6_ms.pt
-                     │  └─ command from 6.0 m/s: gallop ........... final_policy/nets/gallop_6_to_6p5_ms.pt
+                     ├─ 2.8-6.5 m/s: middle band, one net (trots, gallops from ~6 m/s)
+                     │  └─ both command slots ..................... final_policy/nets/trot_gallop_2p8_to_6p5_ms.pt
                      └─ above 6.5 m/s, reverse, pose, heavy-load hand-up: Stride branch
                         ├─ nominal (reverse, pose, below its terrain band) final_policy/nets/gallop_3_to_6p5_ms.pt
                         ├─ robust ................................ final_policy/nets/stride_robust_6_to_6p25_ms.pt
@@ -43,13 +42,12 @@ final.pt
                         └─ grip classifiers ...................... final_policy/nets/stride_grip_{0,1,2}.pt
 ```
 The switching rules hold no trained weights; they are all in `final_policy/blocks.py`. `final_policy/nets/` also holds
-`gallop_recovery_4p75_to_5p5_ms.pt`, which version 10 does not use (its slot holds the trot); it is kept so the version 9
+`gallop_recovery_4p75_to_5p5_ms.pt`, which version 10 does not use (its slot holds the trot-gallop net); it is kept so the version 9
 layout still builds (`trot_gallop.json` emptied to `{}`).
 
 | network file | trained in |
 |---|---|
-| `trot_2p8_to_6_ms.pt` | `trot_gallop_chain/stages/01_…` to `08_…`, then `09a_trot_roll_lock_step_reward/` (checkpoint 50) |
-| `gallop_6_to_6p5_ms.pt` | `trot_gallop_chain/stages/01_…` to `08_…`, then `09b_…`, `10_…`, `11_gallop_hip_band/` (checkpoint 100; also `submission/final_weights.pt`) |
+| `trot_gallop_2p8_to_6p5_ms.pt` | `trot_gallop_chain/stages/01_…` to `08_…`, then `09b_…` to `13_…`, `14_trot_gallop_handup_bank_round1/` (checkpoint 99; also `submission/final_weights.pt`) |
 | `slow_rolling_below_3_ms.pt`, `slow_shove_recovery_below_3_ms.pt` | `multi_net_policy_training/slow_net_sideways/` stages 12 and 13, then round 3 of `wheel_limit_chain/` |
 | `gallop_3_to_6p5_ms.pt` | `gallop_chain/stages/` (01-18), then rounds 3 to 5.1 of `wheel_limit_chain/` |
 | `stride_robust_6_to_6p25_ms.pt` | `multi_net_policy_training/gallop_robust/`, then rounds 3 to 5.1 of `wheel_limit_chain/` |
@@ -62,9 +60,9 @@ layout still builds (`trot_gallop.json` emptied to `{}`).
 | path | what it is |
 |---|---|
 | `final.pt` | the policy (TorchScript); byte-identical to `submission/final.pt` |
-| `submission/` | the starter code's submission layout: `final.pt`, `final_weights.pt` (the 6-6.5 m/s gallop's raw checkpoint), `deploy.yaml`, `agent.yaml`, `MODEL_CARD.md`, `load_low_latency.py` |
+| `submission/` | the starter code's submission layout: `final.pt`, `final_weights.pt` (the middle-band trot-gallop net's raw checkpoint), `deploy.yaml`, `agent.yaml`, `MODEL_CARD.md`, `load_low_latency.py` |
 | `final_policy/` | the policy's source: `nets/` (each network once), `blocks.py` (switching), `tree.py` (layout and settings), `trot_gallop.json` (version 10's settings), `build.py` (rebuild and check), `clamp_consts.py` / `.json` (the measured actuator curve), `eqcheck.py` (same-actions check and latency), `training/` (an earlier shove net, no longer in `final.pt`; kept because the tilt estimator's data policies used it) ([`README.md`](final_policy/README.md)) |
-| `trot_gallop_chain/` | how the trot and the 6-6.5 m/s gallop were trained: `code/` (the chain's own code), `stages/01_…` to `11_…` (each with `STAGE.md`, from 04 `params/`, and `changed_code/` where the stage changed code), `eval/` (the chain's test suites) ([`README.md`](trot_gallop_chain/README.md)) |
+| `trot_gallop_chain/` | how the middle-band trot-gallop net (and the previous build's trot and gallop) were trained: `code/` (the chain's own code), `stages/01_…` to `14_…` (each with `STAGE.md`, from 04 `params/`, and `changed_code/` where the stage changed code), `eval/` (the chain's test suites) ([`README.md`](trot_gallop_chain/README.md)) |
 | `gallop_chain/` | how the 3-6.5 m/s gallop was trained: `stages/01_…` to `19_…`, `sideways_retrain/` (the sideways-tracking code of stages 04-18), `legs_only_trainer/` (stages 01-03) ([`README.md`](gallop_chain/README.md)) |
 | `wheel_limit_chain/` | the networks fine-tuned so on-ground wheel speed stays at or below 35 rad/s: `stages/<network>/` with round folders `1_round3_wheel_clip34/`, `2_round4_wheel_clip33/`, `3_round4p1_self_collision_x1p5/`, `4_round5p1_handover/`; `code/` (each training tree's own files, with a manifest; `code/round5p1_handover/`), `tools/` (`build_tree.py`, `restore_params.py`, export records) ([`README.md`](wheel_limit_chain/README.md)) |
 | `multi_net_policy_training/` | how the slow nets, Stride v3, the robust and sprint nets and the tilt estimator were trained; treat it as its own repo root for the commands in its documents ([below](#inside-multi_net_policy_training)) |
@@ -102,13 +100,15 @@ ways. Run its documented commands from inside it (`cd multi_net_policy_training`
 
 ## Lineages
 
-**Trot and 6-6.5 m/s gallop** (`trot_gallop_chain/stages/`):
+**Trot-gallop middle-band net** (`trot_gallop_chain/stages/`):
 ```
 01_locked_legs_from_scratch → 02_free_wheels_leg_anchor → 03_wide_net_rolling_starts → 04_payload_shoves → 05_speed
 → 06_tracking_3_to_5 → 07_payload_more_often → 08_surfaces (model_299)
-   ├→ 09a_trot_roll_lock_step_reward (model_50 = final_policy/nets/trot_2p8_to_6_ms.pt)
+   ├→ 09a_trot_roll_lock_step_reward (model_50; the previous build's trot; low teacher of stages 12-14)
    └→ 09b_gait_schedule_sprint_teacher (model_299) → 10_gallop_handover_bank_starts (model_200) → 11_gallop_hip_band
-      (model_100 = submission/final_weights.pt, exported as final_policy/nets/gallop_6_to_6p5_ms.pt)
+      (model_100; the previous build's gallop) → 12_gallop_forward_tracking_low_teacher (model_150)
+      → 13_gallop_tracking_low_band_5p5 (model_100) → 14_trot_gallop_handup_bank_round1
+      (model_99 = submission/final_weights.pt, exported as final_policy/nets/trot_gallop_2p8_to_6p5_ms.pt)
 ```
 
 **Gallop, 3-6.5 m/s** (`gallop_chain/stages/`), each stage warm-started from the one before:
@@ -191,12 +191,15 @@ Folders are named for what they hold. Older documents, logs and saved configs us
 | sg2_sfw … sg2_skp16 (sg2 = sideways gallop) | `gallop_chain/stages/04_…` to `13_…` (each `STAGE.md` names its run) |
 | AT_sprint_skp16_s1, AT_sprint2_skp16_s2 | `multi_net_policy_training/gallop_sprint/01_…`, `02_…` |
 | RB_gal | `multi_net_policy_training/gallop_robust/` |
-| **Trot and 6-6.5 m/s gallop** | |
+| **Trot and gallop chain** | |
 | RA_ft, RS_ft, RT_ft, L1pay_ft, L5surf_ft | `trot_gallop_chain/stages/04_…` to `08_…` |
 | RLa_ft, trot_19 | `trot_gallop_chain/stages/09a_trot_roll_lock_step_reward/` |
 | GT_ft | `trot_gallop_chain/stages/09b_gait_schedule_sprint_teacher/` |
 | H4_ft | `trot_gallop_chain/stages/10_gallop_handover_bank_starts/` |
 | H4h_ft, h4h | `trot_gallop_chain/stages/11_gallop_hip_band/` |
+| r1_TC_ft, TC_150 | `trot_gallop_chain/stages/12_gallop_forward_tracking_low_teacher/` |
+| r2_WV_ft, WV_100 | `trot_gallop_chain/stages/13_gallop_tracking_low_band_5p5/` |
+| huWr1_ft, Wr1_99, trotgallop_Wr1_99 | `trot_gallop_chain/stages/14_trot_gallop_handup_bank_round1/` |
 | **Wheel-speed limit** | |
 | wc34mr3_*, wc34r3_* | `wheel_limit_chain/stages/<network>/1_round3_wheel_clip34/` |
 | wc34mr40_*, wc34r40_* | `wheel_limit_chain/stages/<network>/2_round4_wheel_clip33/` |

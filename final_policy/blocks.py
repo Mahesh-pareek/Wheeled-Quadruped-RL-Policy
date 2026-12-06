@@ -539,6 +539,87 @@ class LazyTP(nn.Module):
         self.net.reset()
 
 
+class StripTP(nn.Module):
+    """6 Dec: a TractionPolicy net with only its baseline kept (nominal + pose); robust, sprint, recovery and the six classifiers
+    are dropped. Below a 7 m/s forward command those experts get blend weight exactly 0 (terrain band 7-7.5, sprint from 7,
+    recovery above recovery_min_speed 7) and the classifiers only steer them, so this gives LazyTP's output bit for bit. It keeps
+    the state the baseline path reads: the backfill reset, the noisy-IMU fallback (command <= 5.5 for 150 ticks after an
+    innovation > 0.1) and the tilt/rate guard (recovery_baseline: command <= recovery_forward_cap while guarded above 7).
+    Above 7 m/s it still drives the baseline alone (LazyTP would blend in robust / sprint / recovery); policy/eqcheck.py and the
+    tree's own command limits decide whether a slot ever sees that."""
+
+    def __init__(self, net):
+        super().__init__()
+        self.bn = LazyHAT(net.baseline.nominal)
+        self.bp = LazyHAT(net.baseline.pose)
+        self.crouch_only = bool(net.baseline.crouch_only)
+        self.register_buffer("pose_scales", net.baseline.pose_scales.detach().clone())
+        self.reset_on_backfill = bool(net.reset_on_backfill)
+        self.noise_fallback = bool(net.noise_fallback)
+        self.recovery_use_baseline = bool(net.recovery_use_baseline)
+        self.recovery_forward_cap = float(net.recovery_forward_cap)
+        self.register_buffer("noisy_ticks", torch.zeros(1))
+        self.register_buffer("guard_ticks", torch.zeros(1))
+
+    def _state(self, obs: torch.Tensor) -> torch.Tensor:
+        if self.reset_on_backfill:
+            backfilled = True
+            offset = 0
+            for width in [3, 3, 3, 16, 16, 16, 3]:
+                block = obs[:, offset:offset + 6 * width].reshape(6, width)
+                backfilled = backfilled and bool(torch.all(block == block[-1:]))
+                offset += 6 * width
+            if backfilled:
+                self.reset()
+        gravity = obs[:, 36:54].reshape(-1, 6, 3)
+        gyro = obs[:, 18:36].reshape(-1, 6, 3) / .25
+        pred = gravity[:, :-1] + .02 * torch.cross(gravity[:, :-1], gyro[:, :-1], dim=2)
+        innovation = (pred - gravity[:, 1:]).square().sum(2).sqrt().amax(1)
+        tilt = gravity[:, -1, :2].square().sum(1).sqrt()
+        rate = gyro[:, -1, :2].square().sum(1).sqrt()
+        unsafe = (innovation > .085) | (tilt > .3) | (rate > 8.)   # the sprint's wider limits apply only at >= 7.5 m/s
+        self.noisy_ticks.copy_(torch.where(innovation > .10, 150., (self.noisy_ticks - 1.).clamp(min=0.)))
+        self.guard_ticks.copy_(torch.where(unsafe, 150., (self.guard_ticks - 1.).clamp(min=0.)))
+        guarded = self.guard_ticks > 0.
+        base_obs = obs.clone()
+        base_obs[:, :18:3].clamp_(max=7.)
+        recovery_baseline = guarded & (obs[:, 15] > 7.)
+        if self.recovery_use_baseline:
+            base_obs[:, :18:3] = torch.minimum(base_obs[:, :18:3],
+                                               torch.where(recovery_baseline, self.recovery_forward_cap, 7.).reshape(-1, 1))
+        if self.noise_fallback:
+            base_obs[:, :18:3] = torch.minimum(base_obs[:, :18:3], torch.where(self.noisy_ticks > 0., 5.5, 7.).reshape(-1, 1))
+        return base_obs
+
+    def forward(self, obs: torch.Tensor) -> torch.Tensor:
+        base_obs = self._state(obs)
+        requested_pose = base_obs[:, 357:360].abs()
+        if self.crouch_only:
+            requested_pose[:, 0] = (-base_obs[:, 357]).clamp(min=0.0)
+        amount = torch.amax(requested_pose / self.pose_scales, dim=1, keepdim=True).clamp(0.0, 1.0)
+        pweight = amount.square() * (3.0 - 2.0 * amount)
+        nominal_action = self.bn.net(base_obs)
+        if bool((pweight > 0.0).any()):
+            pose_action = self.bp.net(base_obs)
+        else:
+            self.bp.tick(base_obs)
+            pose_action = torch.zeros_like(nominal_action)
+        return (1.0 - pweight) * nominal_action + pweight * pose_action
+
+    @torch.jit.export
+    def tick(self, obs: torch.Tensor):
+        base_obs = self._state(obs)
+        self.bn.tick(base_obs)
+        self.bp.tick(base_obs)
+
+    @torch.jit.export
+    def reset(self):
+        self.bn.net.reset()
+        self.bp.net.reset()
+        self.noisy_ticks.zero_()
+        self.guard_ticks.zero_()
+
+
 def lazy(net) -> nn.Module:
     """Wrap a loaded net so its parent can skip it (tick) on steps where its output is unused."""
     inner = net.m if hasattr(net, "m") else net
@@ -562,9 +643,19 @@ class SlowNet(nn.Module):
     the latch rises at 1/in_s and falls at 1/out_s per second."""
 
     def __init__(self, calm, shove, on_lo: float = 1.4, on_hi: float = 2.2, roll_k: float = 0.7,
-                 hold_s: float = 1.0, in_s: float = 0.1, out_s: float = 0.4):
+                 hold_s: float = 1.0, in_s: float = 0.1, out_s: float = 0.4, idle_reset: bool = False,
+                 brake_calm: bool = False):
         super().__init__()
         self.calm, self.shove = calm, shove
+        # idle_reset (6 Dec, braking nose dive): while the slow nets' output is unused (need 0: the gallop slot or the fast
+        #   path drives) the shove latch is held clear, so it starts fresh when the slow nets take over. Before, the gait's
+        #   roll rate at 5-8 m/s kept the latch set, and a brake handed down at ~4.5 m/s went to the shove net, which stops
+        #   hard on a 0 command and pitched the nose down ~34 deg (phone sim). False: unchanged.
+        self.idle_reset = bool(idle_reset)
+        # brake_calm (6 Dec): while the forward command falls over the 6-frame history (a ramped brake, e.g. SpeedBands'
+        #   band speed with mb_outer_below) and is >= 0, the shove latch is held clear: the stop itself pitches and rolls the
+        #   body enough to trip the detector, and the shove net stops hard. False: unchanged.
+        self.brake_calm = bool(brake_calm)
         self.lo, self.hi, self.rk = on_lo, on_hi, roll_k
         self.hold_n = int(round(hold_s / DT))
         self.up, self.dn = DT / max(in_s, DT), DT / max(out_s, DT)
@@ -593,8 +684,15 @@ class SlowNet(nn.Module):
         u = float(self.u.item())
         u = min(u + self.up, tgt) if tgt > u else max(u - self.dn, tgt)
         u = max(u, s) if s > 0.0 else u
-        self.u.fill_(u)
         need = float(self.need.item()) >= 0.5
+        brk = False
+        if self.brake_calm:
+            c_new, c_old = float(obs[0, self.wzc - 2]), float(obs[0, 0])
+            brk = c_new >= 0.0 and c_new < c_old - 1e-4
+        if (self.idle_reset and not need) or brk:
+            u = 0.0
+            self.cnt.fill_(0.0); self.lat.fill_(0.0)
+        self.u.fill_(u)
         run_c = need and u < 1.0
         run_s = need and u > 0.0
         if run_c:
@@ -1011,9 +1109,41 @@ class SpeedBands(nn.Module):
                  load_wheel_margin: float = -1.0, load_outer_below: float = 99.0, load_spec: str = "",
                  load_spec2: str = "", load_min_cmd2: float = 5.0, mid_brake: bool = False,
                  handup_lag: float = 99.0, handup_s: float = 1.5, handup_vmin: float = 3.5, handup_flag: bool = True,
-                 handup_stage1_s: float = 0.0, handup_direct_lo: float = 99.0, handup_direct_hi: float = 99.0):
+                 handup_stage1_s: float = 0.0, handup_direct_lo: float = 99.0, handup_direct_hi: float = 99.0,
+                 dn_vmax: float = 99.0, mb_outer_below: float = -1.0, decel_lo: float = -1.0, mb_gate: float = -1.0,
+                 gal_keep_s: float = 0.0, gal_lag: float = 1.0, gal_try_s: float = 3.0, gal_margin: float = 0.3):
         super().__init__()
         assert lo_dn < lo_up < hi_dn < hi_up
+        # gal_keep (6 Dec, user: "handover to the outer net after some time if it is not able to manage velocity in the
+        #   gallop part of the net under payloads"): above hi_up the middle (gallop-band) net keeps driving for gal_keep_s.
+        #   Speed = stance-leg odometry (two lowest wheels by leg kinematics: r (wheel + thigh + calf rate) minus the wheel
+        #   centre's sagittal velocity in the body), low-passed over 0.5 s; it reads ~0.6-1.1 m/s low at 12 kg, so it is
+        #   used as a relative signal. After gal_keep_s, if it is >= command - gal_lag the middle net stays (latched); else
+        #   the outer path is tried for gal_try_s and, if its odometry speed is below the middle net's by more than
+        #   gal_margin, control goes back to the middle net (latched), otherwise the outer path stays (latched). Re-armed when
+        #   the command moves by > 0.5 m/s, falls below hi_dn, a pose command, or reset. gal_keep_s 0: off.
+        self.gk_on = gal_keep_s > 0.0
+        self.gk_n, self.gk_tn = int(round(gal_keep_s / DT)), int(round(gal_try_s / DT))
+        self.gk_lag, self.gk_mg = float(gal_lag), float(gal_margin)
+        for b_ in ("gk", "gkcnt", "gkv", "gkva", "gkc"):
+            self.register_buffer(b_, torch.zeros(1))
+        # mb_outer_below (6 Dec, braking nose dive): during a brake (band speed above a forward command >= 0, no steep climb)
+        #   the outer policy also sees the band speed as its forward command while the band speed is below this (99: at
+        #   every speed), as mid_brake does for the gallop slot. Before, the outer path saw its own 6 m/s^2 ramp (sprint
+        #   nets) and, after the hand-down below lo_dn, a raw 0 that the slow nets stop on hard from ~4 m/s. -1: off.
+        self.mbo = float(mb_outer_below)
+        # decel_lo >= 0: below lo_dn the band speed falls at decel_lo instead of decel (the slow nets' stop ramp). -1: off.
+        self.dv_lo = float(decel_lo) * DT if decel_lo >= 0.0 else -1.0
+        # mb_gate >= 0: mb_outer_below and decel_lo act only in a brake that started at a band speed >= mb_gate (latched at
+        #   the brake's first step, cleared when the band speed meets the command), so low-speed stops are unchanged. -1: always.
+        self.mb_gate = float(mb_gate)
+        self.register_buffer("mbl", torch.zeros(1))   # 0 not braking, 1 gated brake (ramps act), 2 brake below the gate
+        # dn_vmax (6 Dec, braking nose dive): the gallop slot gives back to the outer (slow) branch below lo_dn only once the
+        #   wheel-speed estimate (wheel joint velocities x 0.086 m, low-passed over 0.5 s) is also below dn_vmax; before, a full
+        #   brake from 8.5 handed the robot to the slow net at ~4.5 m/s (band speed falls faster than the robot). 99: off.
+        self.dn_vmax = float(dn_vmax)
+        self.dn_a = DT / 0.5
+        self.register_buffer("dnv", torch.zeros(1))
         # mid_brake (5 Dec, trot in the gallop slot): during a brake (band speed above the command) the gallop slot sees the
         #   band speed as its forward command (falling at decel / decel_hi) instead of the raw command. The version 6 gallop nets
         #   brake gently by themselves on a raw 0; the trot net stops hard. Off: unchanged.
@@ -1201,6 +1331,9 @@ class SpeedBands(nn.Module):
         if self.lg_on:
             self.load_update(xl, c, first)
         dvs = self.dv_hi if st[3] > self.dv_split else self.dv
+        mb_act = self.mb_gate < 0.0 or float(self.mbl.item()) == 1.0
+        if self.dv_lo >= 0.0 and st[3] < self.lo_dn and mb_act:
+            dvs = self.dv_lo
         if self.lg_on and float(self.lgflag.item()) > 0.0:
             dvs = self.dv_load
         s = c if first else max(c, st[3] - dvs)
@@ -1212,8 +1345,14 @@ class SpeedBands(nn.Module):
                     self.lgb.fill_(1.0)
             else:
                 self.lgb.fill_(0.0)
+        if self.mb_gate >= 0.0:
+            if first or not (s > c + 1e-6):
+                self.mbl.fill_(0.0)
+            elif float(self.mbl.item()) == 0.0:
+                self.mbl.fill_(1.0 if st[3] >= self.mb_gate else 2.0)
+            mb_act = float(self.mbl.item()) == 1.0
         self.s.fill_(s)
-        if self.lg_on or self.mb_on:
+        if self.lg_on or self.mb_on or self.mbo > 0.0:
             if first:
                 self.shist.copy_(obs[0, 0:18:3])
             else:
@@ -1342,6 +1481,9 @@ class SpeedBands(nn.Module):
             self.tcnt.fill_(0.0)
             if wz < 0.5 * self.turn_wz or abs(c) >= self.turn_vx + 0.5:
                 self.turn.fill_(0.0)
+        if self.dn_vmax < 90.0:
+            vd = (xl[233] + xl[237] + xl[241] + xl[245]) / 4.0 / 0.05 * 0.086
+            self.dnv.fill_(vd if first else float(self.dnv.item()) + self.dn_a * (vd - float(self.dnv.item())))
         if self.hu_on:
             vw = (xl[233] + xl[237] + xl[241] + xl[245]) / 4.0 / 0.05 * 0.086
             hv = vw if first else float(self.huv.item()) + self.hu_a * (vw - float(self.huv.item()))
@@ -1368,15 +1510,61 @@ class SpeedBands(nn.Module):
                         self.hus1.fill_(float(self.hu_s1))   # reached the command on stage 1: stay
             if hasattr(self.mid, "force"):
                 self.mid.force.fill_(1.0 if float(self.hu.item()) == 1.0 else 0.0)
-        if pose_on or s >= self.hi_up or (self.hu_on and float(self.hu.item()) >= 2.0 and c >= 0.0):
+        gk_mid = False
+        if self.gk_on:
+            vsum = [0.0, 0.0, 0.0, 0.0]
+            zs = [0.0, 0.0, 0.0, 0.0]
+            for l in range(4):
+                t1 = self.q0l[4 * l + 1] + xl[134 + 4 * l + 1]
+                t12 = t1 + self.q0l[4 * l + 2] + xl[134 + 4 * l + 2]
+                d1 = xl[230 + 4 * l + 1] / 0.05
+                d2 = xl[230 + 4 * l + 2] / 0.05
+                dw = xl[230 + 4 * l + 3] / 0.05
+                zs[l] = -0.25 * math.cos(t1) - 0.22088 * math.cos(t12)
+                vl = -(0.25 * math.cos(t1) * d1 + 0.22088 * math.cos(t12) * (d1 + d2))
+                vsum[l] = 0.086 * (dw + d1 + d2) - vl
+            i0 = 0
+            for l in range(1, 4):
+                if zs[l] < zs[i0]:
+                    i0 = l
+            i1 = 1 if i0 == 0 else 0
+            for l in range(4):
+                if l != i0 and zs[l] < zs[i1]:
+                    i1 = l
+            vo = 0.5 * (vsum[i0] + vsum[i1])
+            gv = vo if first else float(self.gkv.item()) + self.hu_a * (vo - float(self.gkv.item()))
+            self.gkv.fill_(gv)
+            ph = float(self.gk.item())
+            if first or pose_on or c < self.hi_dn or abs(c - float(self.gkc.item())) > 0.5:
+                self.gk.fill_(0.0); self.gkcnt.fill_(0.0); self.gkc.fill_(c)
+                ph = 0.0
+            if s >= self.hi_up and c >= self.hi_dn and not pose_on:
+                if ph == 0.0:
+                    self.gk.fill_(1.0); self.gkcnt.fill_(0.0); self.gkc.fill_(c)
+                elif ph == 1.0:
+                    self.gkcnt.add_(1.0)
+                    if float(self.gkcnt.item()) >= float(self.gk_n):
+                        if gv >= c - self.gk_lag:
+                            self.gk.fill_(3.0)
+                        else:
+                            self.gkva.fill_(gv); self.gk.fill_(2.0); self.gkcnt.fill_(0.0)
+                elif ph == 2.0:
+                    self.gkcnt.add_(1.0)
+                    if float(self.gkcnt.item()) >= float(self.gk_tn):
+                        self.gk.fill_(3.0 if gv < float(self.gkva.item()) - self.gk_mg else 4.0)
+            ph = float(self.gk.item())
+            gk_mid = ph == 1.0 or ph == 3.0
+        if pose_on or (s >= self.hi_up and not gk_mid) or (self.hu_on and float(self.hu.item()) >= 2.0 and c >= 0.0):
             self.sel.fill_(0.0)
+        elif gk_mid and c >= 0.0:
+            self.sel.fill_(1.0)
         elif float(self.turn.item()) > 0.0 and s < self.lo_up:
             self.sel.fill_(1.0)
         elif slope > 0.0 and s < self.lo_up:
             self.sel.fill_(1.0)
         elif c < 0.0:
             self.sel.fill_(0.0)
-        elif s < self.lo_dn:
+        elif s < self.lo_dn and float(self.dnv.item()) < self.dn_vmax:
             self.sel.fill_(0.0)
         elif self.lo_up <= s < self.hi_dn:
             self.sel.fill_(1.0)
@@ -1413,6 +1601,9 @@ class SpeedBands(nn.Module):
         if self.lg_outer and float(self.lgflag.item()) > 0.0 and s > c + 1e-6 and s < self.lg_outer_below and slope == 0.0 and not first:
             o_obs = obs.clone()
             o_obs[0, 0:18:3] = torch.maximum(self.shist, obs[0, 0:18:3])
+        if self.mbo > 0.0 and mb_act and s > c + 1e-6 and s < self.mbo and slope == 0.0 and not first and c >= 0.0 and not pose_on:
+            o_obs = o_obs.clone()                         # mb_outer_below: the outer path brakes along the band ramp
+            o_obs[0, 0:18:3] = torch.maximum(self.shist, o_obs[0, 0:18:3])
         a_o = self.outer(o_obs)
         if self.lg_on and float(self.lgflag.item()) > 0.0 and s > c + 1e-6 and slope == 0.0 and not first:
             mid_obs = mid_obs.clone()                     # flagged load: the gallop slot brakes along the band ramp
@@ -1515,7 +1706,8 @@ class SpeedBands(nn.Module):
         self.started.fill_(0.0); self.slope.fill_(0.0); self.scnt.fill_(0.0); self.shold.fill_(0.0); self.rmem.fill_(0.0)
         self.shl.fill_(0.0); self.shc.fill_(0.0); self.shr.fill_(0.0); self.shsg.fill_(0.0); self.shrc.fill_(0.0)
         self.lgflag.fill_(0.0); self.lgn.fill_(0.0); self.lgi.fill_(0.0); self.lgc.fill_(0.0); self.lgs.fill_(0.0); self.lgb.fill_(0.0); self.lg2n.fill_(0.0); self.lg2i.fill_(0.0); self.lg2c.fill_(0.0); self.shist.zero_()
-        self.hu.zero_(); self.hucnt.zero_(); self.huv.zero_(); self.huc.zero_(); self.hus1.zero_()
+        self.hu.zero_(); self.hucnt.zero_(); self.huv.zero_(); self.huc.zero_(); self.hus1.zero_(); self.mbl.zero_()
+        self.gk.zero_(); self.gkcnt.zero_(); self.gkv.zero_(); self.gkva.zero_(); self.gkc.zero_()
         self.outer.reset(); self.mid.reset()
 
 
@@ -1556,6 +1748,50 @@ class CmdMap(nn.Module):
         self.net.reset()
 
 
+class HandKick(nn.Module):
+    """6 Dec: hand-over kick for the trot slot. When the net's output is used again after steps where it was only ticked
+    (the slow nets drove), its six forward-command frames are raised to at least `v` for `s` seconds, but only while the
+    newest forward command is >= `cmin`, so a trot net that would keep rolling at a command it can meet by rolling (under
+    the 33 rad/s wheel clip rolling tops out near 2.7 m/s) breaks into its trot. Stateless otherwise; tick/reset pass through."""
+
+    def __init__(self, net, v: float = 3.2, s: float = 0.5, cmin: float = 2.6):
+        super().__init__()
+        self.net = net
+        self.v, self.cmin = float(v), float(cmin)
+        self.n = int(round(s / DT))
+        self.c0 = CMD
+        self.register_buffer("left", torch.zeros(1))
+        self.register_buffer("idle", torch.ones(1))   # 1 = the previous step only ticked this net (or start)
+
+    def forward(self, obs: torch.Tensor) -> torch.Tensor:
+        if float(self.idle.item()) > 0.5:
+            self.left.fill_(float(self.n))
+        self.idle.fill_(0.0)
+        o = obs
+        if float(self.left.item()) > 0.0:
+            self.left.sub_(1.0)
+            if float(obs[0, self.c0]) >= self.cmin:
+                o = obs.clone()
+                o[0, 0:18:3] = o[0, 0:18:3].clamp(min=self.v)
+        return self.net(o)
+
+    @torch.jit.export
+    def tick(self, obs: torch.Tensor):
+        self.idle.fill_(1.0)
+        self.left.fill_(0.0)
+        self.net.tick(obs)
+
+    @torch.jit.export
+    def reset(self):
+        self.idle.fill_(1.0)
+        self.left.fill_(0.0)
+        self.net.reset()
+
+    @torch.jit.export
+    def reset(self):
+        self.net.reset()
+
+
 class CmdSplit(nn.Module):
     """Version 6: recovery (the gallop-band recovery net, nets/gallop_recovery.pt) and gallop (nets/gallop.pt) share the
     gallop slot by forward command.
@@ -1570,9 +1806,15 @@ class CmdSplit(nn.Module):
 
     def __init__(self, recovery, gallop, c_lo: float = 5.75, c_hi: float = 6.25, g_lo: float = 0.0, g_hi: float = 0.0,
                  brake_drop: float = 0.0, brake_hold_s: float = 1.5, switch: bool = False, fade_s: float = 0.2,
-                 brake_instant: bool = False):
+                 brake_instant: bool = False, v_min_hi: float = 0.0):
         super().__init__()
         self.recovery, self.gallop = recovery, gallop
+        # v_min_hi (6 Dec, user: "the handover to the 6-6.5 net only when its velocity is above 5.5"): switch=True only; the hi
+        #   net is selected at c >= c_hi only once the wheel-speed estimate (wheel joint velocities x 0.086 m, low-passed over
+        #   0.5 s) is >= v_min_hi. Hand-back, brakes and SpeedBands' forced hand-up are unchanged. 0: off.
+        self.vmh = float(v_min_hi)
+        self.va = DT / 0.5
+        self.register_buffer("vest", torch.zeros(1))
         self.c0, self.c1 = float(c_lo), float(c_hi)
         self.ci = CMD
         self.g0, self.g1 = float(g_lo), float(g_hi)
@@ -1609,12 +1851,17 @@ class CmdSplit(nn.Module):
         first = backfilled(obs) or float(self.started.item()) == 0.0
         self.started.fill_(1.0)
         s = float(self.sel.item())
-        if c >= self.c1 or (self.g1 > 0.0 and c <= self.g0):
+        v_ok = True
+        if self.vmh > 0.0:
+            vd = float((obs[0, 233] + obs[0, 237] + obs[0, 241] + obs[0, 245]) / 4.0 / 0.05 * 0.086)
+            self.vest.fill_(vd if first else float(self.vest.item()) + self.va * (vd - float(self.vest.item())))
+            v_ok = float(self.vest.item()) >= self.vmh
+        if (c >= self.c1 and v_ok) or (self.g1 > 0.0 and c <= self.g0):
             s = 1.0
         elif c <= self.c0 and (self.g1 <= 0.0 or c >= self.g1):
             s = 0.0
         if first:
-            s = 1.0 if (c >= 0.5 * (self.c0 + self.c1) or (self.g1 > 0.0 and c < 0.5 * (self.g0 + self.g1))) else 0.0
+            s = 1.0 if ((c >= 0.5 * (self.c0 + self.c1) and v_ok) or (self.g1 > 0.0 and c < 0.5 * (self.g0 + self.g1))) else 0.0
         self.sel.fill_(s)
         brk = self.braking(obs, c)
         if brk or float(self.force.item()) > 0.0:
@@ -1647,7 +1894,7 @@ class CmdSplit(nn.Module):
 
     @torch.jit.export
     def reset(self):
-        self.bcnt.fill_(0.0); self.sel.fill_(0.0); self.w.fill_(0.0); self.started.fill_(0.0)
+        self.bcnt.fill_(0.0); self.sel.fill_(0.0); self.w.fill_(0.0); self.started.fill_(0.0); self.vest.fill_(0.0)
         self.recovery.reset(); self.gallop.reset()
 
 
@@ -2085,6 +2332,25 @@ class HipTuckOut(nn.Module):
     @torch.jit.export
     def tick(self, obs: torch.Tensor):
         self.inner.tick(obs)
+
+    @torch.jit.export
+    def reset(self):
+        self.inner.reset()
+
+
+class HipTuckAll(nn.Module):
+    """6 Dec (arena loop, user: hip tuck-in p95 <= 0.20 rad is a gate in every band): clamp the whole speed-band tree's hip
+    side-joint actions so no hip target tucks inward past t rad (left legs tuck at negative angle, right at positive), like
+    HipTuckOut but around SpeedBands (no tick: nothing outside SpeedBands ticks it). Tree option "hip_tuck_all"; off: absent."""
+
+    def __init__(self, inner, lo: List[float], hi: List[float]):
+        super().__init__()
+        self.inner = inner
+        self.register_buffer("lo", torch.tensor(lo).view(1, -1))
+        self.register_buffer("hi", torch.tensor(hi).view(1, -1))
+
+    def forward(self, obs: torch.Tensor) -> torch.Tensor:
+        return torch.maximum(torch.minimum(self.inner(obs), self.hi), self.lo)
 
     @torch.jit.export
     def reset(self):

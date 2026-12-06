@@ -45,12 +45,13 @@ from typing import Dict
 import torch
 import yaml
 
-from blocks import CmdMap, H, HipTuckOut
+from blocks import CmdMap, H, HipTuckOut, HipTuckAll
 from blocks import (CmdSplit, BrakeRamp, Clamp, InputClip, SlowNet, SlowOrFast, SpeedBands, FastMixerRetry,
-                    FastMixer, GyroCal, TiltFix, Unstick, RiseRamp, HeadHold, input_clip_ranges, lazy)
+                    FastMixer, GyroCal, TiltFix, Unstick, RiseRamp, HeadHold, input_clip_ranges, lazy, StripTP, HandKick)
 
 SETTINGS = {
-    "slow_net": {"on_lo": 1.0, "on_hi": 1.8, "roll_k": 0.7, "hold_s": 1.0, "in_s": 0.1, "out_s": 0.4},
+    "slow_net": {"on_lo": 1.0, "on_hi": 1.8, "roll_k": 0.7, "hold_s": 1.0, "in_s": 0.1, "out_s": 0.4,
+                 "idle_reset": False},   # True: shove latch held clear while the slow nets are unused (6 Dec braking dive)
     "fast_mixer": {"threshold": -1.0, "warmup_s": 1.5, "terrain_low": 6.0, "terrain_high": 6.25, "low_grip_cap": 5.5,
                "sprint_rise": 0.05, "sprint_guard_tilt": 0.4, "sprint_guard_rate": 10.5,
                "sprint_guard_innovation": 0.095, "recovery_forward_cap": 3.0, "recovery_min_speed": 6.0,
@@ -105,6 +106,11 @@ SETTINGS = {
     # 5 Dec trot/gallop build: the gallop slot's two nets and an optional forward-command map on the low one.
     # Defaults reproduce version 9 (recovery net low, gallop high, no map).
     "mid_lo_net": "gallop_recovery_4p75_to_5p5_ms", "mid_hi_net": "gallop_3_to_6p5_ms", "mid_lo_map": None,
+    # 6 Dec: gallop-slot nets ("lo" / "hi") kept as baseline only (blocks.StripTP: Stride's robust / sprint / recovery experts and
+    # classifiers dropped; they get weight 0 below a 7 m/s command). Default off = version 9 / the 5 Dec builds.
+    "mid_strip": [],
+    # 6 Dec: hand-over kick on the low gallop-slot net (blocks.HandKick): {"v": 3.2, "s": 0.5, "cmin": 2.6}; {} = off
+    "mid_lo_kick": {},
     # 5 Dec user: "replace the slownet with the trot net completely": nets for SlowNet's calm / shove slots and Unstick's escape
     # slot, and per-net forward-command maps (net name -> [[x, y], ...], applied wherever that net is loaded through LM)
     "slow_calm_net": "slow_rolling_below_3_ms", "slow_shove_net": "slow_shove_recovery_below_3_ms",
@@ -183,7 +189,8 @@ def build(nets: Path, deploy: Dict, consts: Dict, over: Dict = None) -> torch.nn
         vx_hi = min(vx_hi, float(s["outer_vx_max"]))
         icr["hi"][icr["c0"]:icr["c0"] + 3 * H:3] = torch.clamp(icr["hi"][icr["c0"]:icr["c0"] + 3 * H:3], max=vx_hi)
     outer = BrakeRamp(InputClip(router, **icr), float(vx[0]), vx_hi, **s["brake_ramp"])
-    mid = lazy(L(s["mid_hi_net"]))
+    strip = s.get("mid_strip", [])
+    mid = StripTP(L(s["mid_hi_net"])) if "hi" in strip else lazy(L(s["mid_hi_net"]))
     tk = s.get("net_hiptuck", {}).get(s["mid_hi_net"])
     if tk is not None:   # hip tuck-in clamp for a net trained under GATE_HIP_TUCK_MAX (target <= tk rad inward)
         order = deploy["action_joint_order"]; sc = {}
@@ -197,15 +204,28 @@ def build(nets: Path, deploy: Dict, consts: Dict, over: Dict = None) -> torch.nn
             else: hi[i] = float(tk) / sc[j]
         mid = HipTuckOut(mid, lo, hi)
     if s["gallop_split_on"]:
-        lo = lazy(L(s["mid_lo_net"]))
+        lo = StripTP(L(s["mid_lo_net"])) if "lo" in strip else lazy(L(s["mid_lo_net"]))
         if s["mid_lo_map"]:
             lo = CmdMap(lo, [float(k[0]) for k in s["mid_lo_map"]], [float(k[1]) for k in s["mid_lo_map"]])
+        if s.get("mid_lo_kick"):
+            lo = HandKick(lo, **s["mid_lo_kick"])
         mid = CmdSplit(lo, mid, **s["gallop_split"])
     sb = dict(s["speed_bands"])
     for key in ("load_spec", "load_spec2"):
         if sb.get(key) and not Path(sb[key]).is_absolute():
             sb[key] = str(Path(__file__).resolve().parent / sb[key])
     bands = SpeedBands(outer, mid, **sb)
+    if s.get("hip_tuck_all") is not None:   # 6 Dec arena loop: hip tuck-in clamp on every net's output (off when absent)
+        order = deploy["action_joint_order"]; sc = {}
+        for a in deploy["actions"].values():
+            for j, v in zip(a["joint_names"], a["scale"]):
+                sc[j] = float(v)
+        lo, hi = [-1e9] * len(order), [1e9] * len(order)
+        for l in ("FL", "FR", "RL", "RR"):
+            j = f"{l}_hip_joint"; i = order.index(j)
+            if l[1] == "L": lo[i] = -float(s["hip_tuck_all"]) / sc[j]
+            else: hi[i] = float(s["hip_tuck_all"]) / sc[j]
+        bands = HipTuckAll(bands, lo, hi)
     if s["head_hold_on"]:   # inside Unstick: its back-up command resets the hold, and its escape net is never steered
         bands = HeadHold(bands, **s["head_hold"])
     if s["unstick_on"]:

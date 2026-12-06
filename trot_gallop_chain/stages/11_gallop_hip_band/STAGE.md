@@ -1,6 +1,6 @@
 # 11: gallop hip band
 
-**The gallop of version 10** (`final_policy/nets/gallop_6_to_6p5_ms.pt`; the checkpoint is stored as `submission/final_weights.pt`). Fine-tune of
+**The gallop of the previous version 10 build** (then `final_policy/nets/gallop_6_to_6p5_ms.pt`; warm start of stage 12). Fine-tune of
 stage 10 `model_200`, stage 10's knobs plus a hip-angle band penalty against hip tuck-in (`GATE_W_HIPBAND` -10, band 9
 degrees).
 

@@ -1,22 +1,27 @@
-# Trot and gallop chain: the two networks version 10 adds to the speed-bands tree
+# Trot and gallop chain: the middle-band network of version 10
 
-Version 10 puts two new networks into the speed-bands tree's middle band (see `../submission/MODEL_CARD.md`):
+Version 10 drives the speed-bands tree's middle band (2.8-6.5 m/s) with one network from this chain (see
+`../submission/MODEL_CARD.md`):
 
-- `final_policy/nets/trot_2p8_to_6_ms.pt`: the trot, `stages/09a_trot_roll_lock_step_reward/checkpoints/model_50.pt`;
-- `final_policy/nets/gallop_6_to_6p5_ms.pt`: the gallop, stage 11's checkpoint 100, stored as `../submission/final_weights.pt`.
+- `final_policy/nets/trot_gallop_2p8_to_6p5_ms.pt`: stage 14's checkpoint 99, stored as `../submission/final_weights.pt`;
+  it trots at low speed and gallops from about 6 m/s.
 
-Both come from one lineage that starts from a net trained from random initialisation with the wheels locked. This folder
-holds every stage of it: checkpoints, training code and parameters. For stages 03-11 the recorded warm-start sha256 in
-each `experiment.json` equals the previous stage's checkpoint file.
+The previous version 10 build used two networks from the same chain: the trot of stage 09a (`model_50`) below a 5.9 m/s
+command and the gallop of stage 11 (`model_100`) from 6.0 m/s. All of them come from one lineage that starts from a net
+trained from random initialisation with the wheels locked. This folder holds every stage of it: checkpoints, training
+code and parameters. For stages 03-14 the recorded warm-start sha256 in each `experiment.json` equals the previous
+stage's checkpoint file.
 
 ## Lineage
 
 ```
 01 locked legs (scratch) -> 02 free wheels -> 03 wide net -> 04 payload + shoves -> 05 speed -> 06 tracking 3-5
   -> 07 payload more often -> 08 surfaces (model_299, "the initial trot")
-       |-> 09a step reward (model_50) ............................... trot_2p8_to_6_ms.pt
+       |-> 09a step reward (model_50) ...................... previous build's trot; low teacher of 12-14
        '-> 09b gait schedule + sprint teacher (model_299)
-             -> 10 hand-over bank starts (model_200) -> 11 hip band (model_100) ... gallop_6_to_6p5_ms.pt
+             -> 10 hand-over bank starts (model_200) -> 11 hip band (model_100) ... previous build's gallop
+             -> 12 forward tracking + low teacher (model_150) -> 13 low teacher to 5.5 m/s (model_100)
+             -> 14 hand-up bank starts (model_99) ....................... trot_gallop_2p8_to_6p5_ms.pt
 ```
 
 | stage | parent (warm start) | change | checkpoints | result |
@@ -29,22 +34,27 @@ each `experiment.json` equals the previous stage's checkpoint file.
 | 06 tracking 3-5 | 05 `model_350` | top command band 3-7.5 (was 5-7.5) | `model_100` | better tracking at 3-5 |
 | 07 payload more often | 06 `model_100` | payload on 60 % of resets (was 35 %) | `model_299` | 12 kg sudden starts drive instead of locking |
 | 08 surfaces | 07 `model_299` | grass / gravel / ice / sand surface mix | `model_299` | **the initial trot**: 5.9-6.0 m/s at commands 6-7 |
-| 09a step reward (trot) | 08 `model_299` | stepping reward at forward commands >= 2.8 m/s (`STRIDE_STEP_W` 2.0, `STRIDE_STEP_AIR` 0.05, `STRIDE_STEP_VMIN` 2.8), against the rolling lock (wheels near their 33 rad/s cap, no stepping) at about 2.4 m/s | `model_50` (**trot in this build**) | standstill starts (net with the trot command map and a 7 m/s cap): 12 kg with a slow stick to 7 m/s now trots (5.74 m/s); one lock left (12 kg, sudden jump to 7) |
+| 09a step reward (trot) | 08 `model_299` | stepping reward at forward commands >= 2.8 m/s (`STRIDE_STEP_W` 2.0, `STRIDE_STEP_AIR` 0.05, `STRIDE_STEP_VMIN` 2.8), against the rolling lock (wheels near their 33 rad/s cap, no stepping) at about 2.4 m/s | `model_50` (the previous build's trot) | standstill starts (net with the trot command map and a 7 m/s cap): 12 kg with a slow stick to 7 m/s now trots (5.74 m/s); one lock left (12 kg, sudden jump to 7) |
 | 09b gait schedule + sprint teacher | 08 `model_299` | gait-phase rewards from touchdown events (trot -> bound -> gallop over 6.0-6.6 m/s, flight reward); action anchor to version 9's sprint net at commands >= 6.5 (`final_policy/nets/stride_sprint_above_6p25_ms.pt`) | `model_100`, `model_150`, `model_299` (parent of 10) | bounds with flight from 6 m/s; `model_299`: 5.6-5.8 m/s at commands 6-6.75 |
 | 10 hand-over bank starts (gallop) | 09b `model_299` | 30 % of resets start from recorded states of the initial trot at 5.4-6.4 m/s (`bank/bank_trot_handover.pt`: 1,759 states of stage 08 `model_299` recorded on the gait suite, in the format of `code/scripts/stride_control/make_roll_bank.py`), with commands 6.2-7.0 | `model_200` (parent of 11) | gallop from a trot hand-over: 6.2-6.4 m/s at commands 6.25-7 |
-| 11 hip band (gallop) | 10 `model_200` | hip-angle band penalty (`GATE_W_HIPBAND` -10, band 9°) against hip tuck-in | `model_100` (**gallop in this build**) | 5.82 m/s at command 6, 6.26-6.63 at 6.25-7; hip tuck-in p95 0.294 rad |
+| 11 hip band (gallop) | 10 `model_200` | hip-angle band penalty (`GATE_W_HIPBAND` -10, band 9°) against hip tuck-in | `model_100` (the previous build's gallop) | 5.82 m/s at command 6, 6.26-6.63 at 6.25-7; hip tuck-in p95 0.294 rad |
+| 12 forward tracking, low teacher | 11 `model_100` | forward-tracking weight 8 (was 4); action anchor to stage 09a `model_50` below the gallop band (`STRIDE_LOW_TEACHER`) | `model_150` | tracking loop: falls 1 / 31 (was 3), leg saturation 0.157 / 0.228, hip tuck-in p95 0.291 rad (was 0.701); 4.64 m/s at command 6.5, 6.25 at 7 |
+| 13 low teacher to 5.5 m/s | 12 `model_150` | low-teacher anchor only up to 5.5 m/s (`STRIDE_LOW_VMAX` 5.5) | `model_100` | tracking loop: falls 2 / 31; 5.53 m/s at command 6.5, 6.53 at 6.75, 6.60 at 7; hip tuck-in p95 0.329 rad |
+| 14 hand-up bank starts | 13 `model_100` | 100 iterations; 30 % of resets from 2,664 recorded hand-up states of the tree with stage 13's net (5.8-6.9 m/s, `bank/bank_handup_round1.pt`), commands 6.3-7.0 | `model_99` (**middle-band net in this build**) | hand-up suite (66 cases, tree): falls 9 (was 12); alone 6.41 m/s at command 6.5, 6.60 at 7, 4.44 at 6.0; action std 0.48 |
 
 Results in the last column are from the gait loop (`eval/`): each net alone, built with a 1.2 m/s² command rise limiter,
 a 7 m/s cap and the ±33 rad/s wheel clip; organisers physics, bench leg curve with mirrored braking, Mahony attitude,
-5 ms delays, IMU noise off. The 09a row is from the roll-lock suite (`eval/suites/rolllock_suite.json`).
+5 ms delays, IMU noise off. The 09a row is from the roll-lock suite (`eval/suites/rolllock_suite.json`). Rows 12-13 are
+from the tracking loop (gait steps plus the 31-case robustness suite `eval/suites/robust_suite.json`: curbs, pushes,
+payloads) and row 14 from the hand-up suite (`stages/14_…/bank/handup_suite.json`).
 
 Each stage folder holds:
 - `STAGE.md`: what the stage changed, its knobs (stages 01-03) and checkpoints;
 - `checkpoints/`;
-- `params/` (`agent.yaml`, `env.yaml`, `deploy.yaml`) and `experiment.json`, with the knobs and the source sha256s (stages 04-11);
-- `knobs.txt` (stages 09a-11): the launch line and the full knob line of the run;
+- `params/` (`agent.yaml`, `env.yaml`, `deploy.yaml`) and `experiment.json`, with the knobs and the source sha256s (stages 04-14);
+- `knobs.txt` (stages 09a-14): the launch line and the full knob line of the run;
 - `changed_code/`: the files the stage ran that differ from `code/` (same layout as `code/`); everything else it ran is
-  `code/`. Stages 09a and 10 ran exactly `code/`. In every stage, comments naming internal machines, review threads or agents
+  `code/`. Stages 09a and 10 ran exactly `code/`; stages 13 and 14 ran stage 12's `changed_code/` (14 adds its own). In every stage, comments naming internal machines, review threads or agents
   were reworded, so files can differ from the sha256 in `experiment.json` in comment lines only.
 
 `code/` is this chain's own code: `iterations/` (`stride_control/`, `gate.py`, `wheel_cap.py`), `gate_stage.sh`,
@@ -55,17 +65,19 @@ hand-over-bank and hip-band terms are off unless their knobs are set.
 
 ## Training
 
-Fine-tune stages (04-11) run with:
+Fine-tune stages (04-14) run with:
 ```
 cd code
 env <knobs from the stage's knobs.txt or experiment.json campaign_variables> SG_TAG=<tag> SG_WARM=<previous checkpoint> \
     bash gate_stage.sh ft <iterations> <envs> cuda:0
 ```
-Every fine-tune stage from 09 on ran 300 iterations with 2048 environments, physics step 2.5 ms, decimation 8.
+Every fine-tune stage from 09 on ran 300 iterations (stage 14: 100) with 2048 environments, physics step 2.5 ms, decimation 8.
 `code/run_gait.sh` holds stage 09b's knob set (case `GT`); stages 09a, 10 and 11 were launched with the knob lines
-in their `knobs.txt` (stage 10 = stage 09b's knobs plus the bank knobs, stage 11 = stage 10's plus the hip band).
+in their `knobs.txt` (stage 10 = stage 09b's knobs plus the bank knobs, stage 11 = stage 10's plus the hip band,
+12 = 11's plus tracking weight and low teacher, 13 = 12's plus `STRIDE_LOW_VMAX`, 14 = 13's plus its bank).
 `gate_stage.sh` reads warm-start files from `code/warm/`, which is not stored: create it and put stage 10's bank there
-as `bank_trot_handover.pt`. The sprint teacher of stages 09b-11 is `final_policy/nets/stride_sprint_above_6p25_ms.pt` (point
+as `bank_trot_handover.pt` (stages 12-14 also need stage 09a's `model_50` there as `RLa_50.pt`, the low teacher, and
+stage 14 its own bank as `bank_handup_round1.pt`). The sprint teacher of stages 09b-14 is `final_policy/nets/stride_sprint_above_6p25_ms.pt` (point
 `STRIDE_TEACHER_TS` at it).
 
 ## Evaluation
@@ -90,9 +102,9 @@ as `bank_trot_handover.pt`. The sprint teacher of stages 09b-11 is `final_policy
 - **Exporting a net for the tree:** `python -I build_candidate.py <out_dir> --control <checkpoint>` in `code/`. It reads
   Stride v3's release from `code/submission/`, which is not stored: create it from
   `../multi_net_policy_training/stride_v3/stride_v3_release/` (restored). It writes the actor into the nominal slot of
-  Stride v3's composition; `final_policy/nets/trot_2p8_to_6_ms.pt` and `gallop_6_to_6p5_ms.pt` are those exports with their
+  Stride v3's composition; `final_policy/nets/trot_gallop_2p8_to_6p5_ms.pt` is that export of stage 14 `model_99` with its
   TorchScript debug records removed.
 - **Stored once:** files that are byte-identical copies of another tracked file are kept once; `../COPIES.tsv` lists each
-  with its sha256 and the kept file (for example stage 11's `checkpoints/model_100.pt` = `../submission/final_weights.pt`
+  with its sha256 and the kept file (for example stage 14's `checkpoints/model_99.pt` = `../submission/final_weights.pt`
   and stage 09b's `teacher/` = `final_policy/nets/stride_sprint_above_6p25_ms.pt`). `bash ../scripts/restore_copies.sh
   trot_gallop_chain/` puts them back.

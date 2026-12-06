@@ -1,12 +1,22 @@
-# Model card: speed bands v10, trot and gallop in the middle band (`final.pt`)
+# Model card: speed bands v10, one trot-gallop network in the middle band (`final.pt`)
 
-Build name: `speedbands_74_trot_gallop_trot_19_roll_lock_fix_ckpt50_gallop_h4h_ckpt100_no_direct_handup`.
+Build name: `speedbands_79_trot_gallop_wr1_99_brake_k2`.
 
-Version 9's tree with its middle speed band driven by two new networks: a **trot** from 2.8 to 6 m/s and a **gallop**
-from 6 m/s. Below 2.8 m/s the slow networks drive as in version 9; above 6.5 m/s the robot is handed to version 9's
-Stride sprint branch. The switching rules are version 9's blocks with new options; every new number is in
-`final_policy/trot_gallop.json`, which `final_policy/tree.py` reads as its defaults. With that file emptied to `{}` the tree is
-version 9 again.
+Version 9's tree with its middle speed band (2.8-6.5 m/s) driven by **one new network** that trots at low speed and
+gallops from about 6 m/s, plus braking changes against the nose dive. Below 2.8 m/s the slow networks drive as in
+version 9; above 6.5 m/s the robot is handed to version 9's Stride sprint branch. Every new number is in
+`final_policy/trot_gallop.json`, which `final_policy/tree.py` reads as its defaults. With that file emptied to `{}` the
+tree is version 9 again.
+
+## Changes from the previous version 10 build
+
+| | previous build (`speedbands_74_…`, `final.pt` `fdd535c7…`) | this build |
+|---|---|---|
+| middle band, command below 5.9 m/s | trot (`trot_2p8_to_6_ms`, stage 09a) through a command map | `trot_gallop_2p8_to_6p5_ms` (stage 14), no command map |
+| middle band, command from 6.0 m/s | gallop (`gallop_6_to_6p5_ms`, stage 11) | the same `trot_gallop_2p8_to_6p5_ms` (one file, weights shared) |
+| middle-band nets | full Stride composition, experts blend in from 7 m/s | baseline path only (`mid_strip`); the experts had weight 0 below 7 m/s, so outputs are unchanged by this |
+| braking | band speed falls at 3 m/s², outer path ramps on its own | band speed falls at 2.5 m/s² (3 m/s² below 2.6); in a brake that starts at 4 m/s or more the outer path follows the band speed too (`mb_outer_below`, `decel_lo`, `mb_gate`); the slow nets' shove latch is held clear while they are unused and during a ramped brake (`slow_net.idle_reset`, `brake_calm`) |
+| `submission/final_weights.pt` | stage 11 `model_100` | stage 14 `model_99` |
 
 ## How it drives
 
@@ -14,22 +24,20 @@ version 9 again.
 forward command / speed                     network that drives
 -------------------------------------------------------------------------------------------------------------
 below 2.8 m/s (back below 2.6) ............ slow networks (version 9): slow_rolling_below_3_ms, shove net under shoves
-2.8 - 6.5 m/s (back below 6.25) ........... middle band, split by forward command:
-   command below 5.9 ...................... trot  (trot_2p8_to_6_ms; command map, below)
-   command from 6.0 ....................... gallop (gallop_6_to_6p5_ms), 0.2 s crossfade between them
+2.8 - 6.5 m/s (back below 6.25) ........... middle band: trot_gallop_2p8_to_6p5_ms (both command slots, 5.9 / 6.0 split
+                                            kept; with the same network in both it has no effect)
 above 6.5 m/s ............................. Stride branch (version 9): robust 6.0-6.25 blended into the sprint above
                                             6.25 (stride_sprint_above_6p25_ms), recovery net under the sprint guard
 reverse, pose commands .................... Stride branch, as in version 9
 ```
 
-- **Trot command map** (the trot was trained to overshoot slightly; this keeps its speed on the command): command 0, 1, 2,
-  3, 4, 5, 6 m/s reaches the trot as 0, 0.79, 1.66, 2.48, 3.26, 4.10, 6.0 m/s (linear in between).
 - **Start ramp** (`rise_ramp`): a rising forward command climbs at 2.5 m/s² to 3 m/s, holds 0.5 s, then climbs at
   1.0 m/s² up to 6 m/s and at 3.5 m/s² above. Falls, reverse and lowering the command are not slowed.
 - **Hand-up to the Stride branch** (`handup_*`): while the middle band drives at a command of 3.5 m/s or more, a set
-  heavy-load flag hands control to the Stride branch (staged: the gallop drives 1 s first). The speed-lag trigger is
-  off in practice (`handup_lag` 50 m/s). The direct hand-up for commands 6.0-6.5 is **off** (`handup_direct_lo/hi` 99):
-  with it on, a constant 6 m/s command held only 4.7 m/s (below).
+  heavy-load flag hands control to the Stride branch (staged: the middle net drives 1 s first). The speed-lag trigger
+  is off in practice (`handup_lag` 50 m/s); the direct hand-up for commands 6.0-6.5 is off.
+- **Braking** (`speed_bands`, `slow_net`): see the table above. The middle net brakes along the band speed
+  (`mid_brake`, as before).
 - Everything else (input clip, heading hold, unstick, gyro calibration, tilt estimate, torque backstop on the measured
   actuator curve, wheel clip ±33 rad/s) is version 9's.
 
@@ -37,110 +45,95 @@ reverse, pose commands .................... Stride branch, as in version 9
 
 | file in `final_policy/nets` | in this build | from |
 |---|---|---|
-| `trot_2p8_to_6_ms.pt` | **new**: trot, middle band below a 5.9 m/s command | `trot_gallop_chain/stages/09a_trot_roll_lock_step_reward/checkpoints/model_50.pt` |
-| `gallop_6_to_6p5_ms.pt` | **new**: gallop, middle band from a 6.0 m/s command | `submission/final_weights.pt` (stage 11 of `trot_gallop_chain/`, checkpoint 100) (also `submission/final_weights.pt`) |
+| `trot_gallop_2p8_to_6p5_ms.pt` | **new**: the whole middle band | `submission/final_weights.pt` (stage 14 of `trot_gallop_chain/`, checkpoint 99) |
 | `slow_rolling_below_3_ms.pt`, `slow_shove_recovery_below_3_ms.pt` | as version 9 | `wheel_limit_chain/` |
 | `gallop_3_to_6p5_ms.pt` | as version 9, now only as the Stride branch's nominal slot (reverse, pose, below its terrain band) | `wheel_limit_chain/` |
 | `stride_robust_6_to_6p25_ms.pt`, `stride_sprint_above_6p25_ms.pt`, `stride_recovery.pt`, `stride_grip_*.pt` | as version 9 | `wheel_limit_chain/`, `multi_net_policy_training/` |
 | `tilt_est.pt` | as version 9 | as version 9 |
-| `gallop_recovery_4p75_to_5p5_ms.pt` | **not used** (its middle-band slot now holds the trot); kept so the version 9 layout still builds | `wheel_limit_chain/` |
+| `gallop_recovery_4p75_to_5p5_ms.pt` | **not used**; kept so the version 9 layout still builds | `wheel_limit_chain/` |
 
-Both new networks are 1024-512-256 actors (16 actions). Each file is the trained actor written into the nominal slot of
-a copy of Stride v3's composition by `trot_gallop_chain/code/build_candidate.py --control` (Stride v3's `final.pt` from
-`multi_net_policy_training/stride_v3/stride_v3_release/` as `code/submission/`): it takes the tree's 360 observations, adds the
-heading-filter inputs the actor was trained with (62 values per step instead of 60), and keeps Stride's pose, robust,
-sprint and recovery experts, which only blend in from a measured 7 m/s (the middle band hands over at 6.5). Both come from one lineage that starts from a net trained from scratch with the wheels locked; the whole chain, with code,
-parameters and checkpoints for every stage, is in `trot_gallop_chain/` (see its `README.md`). In short:
+The new network is a 1024-512-256 actor (16 actions), written into the nominal slot of a copy of Stride v3's composition
+by `trot_gallop_chain/code/build_candidate.py --control` (360 tree observations plus the heading-filter inputs it was
+trained with). It comes from the trot-gallop lineage (`trot_gallop_chain/`, see its `README.md`): a net trained from
+scratch with the wheels locked, then free wheels, payloads, shoves, speed, tracking and surfaces (stages 01-08), then
+the gallop stages (09b gait schedule and sprint teacher, 10 hand-over bank starts, 11 hip band), then:
 
-- **Trot** (stage 09a): the initial trot (stage 08 `model_299`: payloads, shoves, surfaces, wheel-speed cap) fine-tuned
-  50 iterations with a stepping reward at forward commands of 2.8 m/s and up, against the rolling lock (wheels near
-  their 33 rad/s cap, no stepping, about 2.4 m/s).
-- **Gallop** (stages 09b -> 10 -> 11): the initial trot fine-tuned with gait-phase rewards (trot -> bound -> gallop over
-  6.0-6.6 m/s, flight reward) and an action anchor to version 9's sprint net at commands of 6.5 and up (`model_299`);
-  then 30 % of resets started from recorded trot states at 5.4-6.4 m/s with commands 6.2-7 (`model_200`); then a
-  hip-angle band penalty against hip tuck-in (`model_100`).
+- **12:** forward-tracking weight 8 (was 4) and an action anchor to the stage 09a trot below the gallop band (`model_150`);
+- **13:** that anchor only up to 5.5 m/s (`model_100`);
+- **14:** 100 iterations with 30 % of resets started from 2,664 recorded hand-up states (5.8-6.9 m/s, commands >= 6.3)
+  of the tree with stage 13's net in the middle band (`model_99`).
 
 ## Results
 
-Simulation only. Settings for everything below unless noted: organisers physics, bench leg-motor curve with mirrored
-braking, Mahony attitude (kp 0.5), 5 ms action delays, IMU noise off, seed 42. Test files: `trot_gallop_chain/eval/`.
+Simulation only. Settings unless noted: organisers physics, bench leg-motor curve with mirrored braking, Mahony attitude
+(kp 0.5), 5 ms action delays, seed 42.
 
-**This build, constant forward command from standstill** (`load_suite.json` cases; best speed held for 2 s; leg motor
-saturation = worst leg joint's share of time with the requested torque outside the measured window):
+**Realistic arena, three candidates on the same 14,431 runs** (randomised terrain, payload <= 12 kg, pushes <= 300 N,
+weak motors, sensor noise; `multi_net_policy_training/testing_arena/`). The other two are the same tree with other
+middle-band nets and without the braking changes (`speedbands_76`: a sibling of stage 13 trained from stage 12 with
+fewer nominal resets below a 6 m/s command and stage 11's gallop from 6; `speedbands_78`: stage 13's net in both slots):
 
-| case | speed held | leg motor saturation | fell |
+| | speedbands_76 | speedbands_78 | **this build (79)** |
 |---|---|---|---|
-| 0 kg, command 5 | 5.15 m/s | 0.057 | no |
-| 0 kg, command 6 | **6.34 m/s** | 0.158 | no |
-| 0 kg, command 7 | 6.44 m/s | 0.124 | no |
-| 6 kg, command 6 | **5.75 m/s** | 0.176 | no |
+| falls | 774 | 670 | **590** |
+| fail events (all kinds) | 2,554 | 2,730 | 2,703 |
+| self-collisions | 1,782 | 2,064 | 2,116 |
+| mean progress | 0.746 | 0.745 | **0.752** |
 
-With the direct 6.0-6.5 hand-up switched on (everything else equal) the same cases give 5.15 / **4.71** / 6.44 / **4.76**
-m/s: at a 6 m/s command the Stride branch took over and held only about 4.7 m/s. That is why it is off.
+This build: lateral drift mean / p90 1.24 / 3.21 m; nose-down p90 14.9°; leg saturation p95 0.143 (middle band) /
+0.165 (above); settled forward-speed error under randomisation -2.92 m/s at commands 6-7 and -3.51 above 7. Most
+remaining falls: 300 N lateral pushes at 3-6 m/s and pushes during a brake.
 
-**The gallop alone** (gait loop, `eval/score.py`; built with a 1.2 m/s² rise limiter, 7 m/s cap, wheel clip ±33):
+**Hand-up suite** (`trot_gallop_chain/stages/14_…/bank/handup_suite.json`, 66 cases: ramps, holds and steps through
+5.5-7 m/s at 0-12 kg), tree with the net in both middle slots: falls 9 / 66 with this net, 12 / 66 with stage 13's;
+lateral drift at the sprint hand-up 0.14 / 0.57 m mean / p90 (was 0.17 / 0.62).
 
-| command (m/s) | 6.0 | 6.25 | 6.5 | 6.75 | 7.0 | back to 6.0 | sudden 0 -> 7 |
-|---|---|---|---|---|---|---|---|
-| speed (m/s) | 5.82 | 6.63 | 6.35 | 6.26 | 6.32 | 5.93 | 5.17 |
+**Braking** (phone-driven sim, simulator motor law): with the braking changes the worst nose-down in a full brake went
+from 42.9° to 20.7° (measured on `speedbands_78` with and without them). One fall left in the realism back-tester:
+a brake from 8.5 to 0 m/s with a sideways command.
 
-No falls; tracking error above 6 (|v - 6.5|) 0.408, the best of the gallop checkpoints that never fell; leg motor
-saturation above 6 m/s 0.306 (gate 0.21); hip tuck-in p95 0.294 rad (gate 0.20). The gait is mixed (bound / gallop
-phases), not a clean gallop.
+**12 kg, stick ramp 0 -> 7 m/s:** no fall. The middle net holds about 5.0 m/s at command 6.5; at command 7 the Stride
+branch drives about 3.5 m/s. Mean speed 3.12 m/s, best 2 s 4.77 m/s.
 
-**Roll lock** (`rolllock_suite.json` on the realistic floor and, with the `scene_flat.xml` floor argument, on the organisers' flat
-floor, 12 standstill starts each at 0 / 6 / 12 kg): **not run on this exact build.** Builds with the same trot in the
-same slot and the same switching (another gallop above 6 m/s, which does not drive in these cases below 6) locked in
-**2 of 12 cases on each floor**, with no falls: a stick ramp from 0 to 4 m/s over 4 s at 0 kg (rolls at 2.42 m/s) and a
-12 kg start held at 2 m/s then raised to 5 (rolls at 2.39 m/s). The same tree with an alternative trot (the stage 08
-trot fine-tuned against rolling at the lock speed, not in this build) had 0 locks on the realistic floor and 1 on the
-organisers' floor.
+**The middle net alone** (constant commands): 6.41 m/s at command 6.5, 6.60 at 7, 6.76 at 8 (peak 7.40), but only
+4.44 at command 6.0.
 
-**Interactive check** (phone-driven sim; simulator motor law, not the bench curve; 0.5 ms RK4 physics): a full-stick
-start from standstill rolled at 2.36-2.45 m/s (wheels about 29.4 rad/s) until the stick was released and pushed again;
-then it trotted up and galloped at 5.2-6.3 m/s.
-
-**Not run on this build:**
-- the team's 886-case protocol;
-- the organisers'-floor loop at 0 and 12 kg over commands 3-8 m/s with wheel share above 33 rad/s, leg saturation
-  and hip tuck-in;
-- the full stress arena;
-- the 0 -> 8.5 m/s dash (`dash_0_to_8p5_ms.json`). In earlier builds of this tree family the dash ended at 6.5-6.7 m/s.
+**Not run on this build:** the team's 886-case protocol; the roll-lock suite; the 0 -> 8.5 m/s dash; hip tuck-in p95;
+the Raspberry Pi 4B latency run (laptop: median 1.0-1.3 ms per step after padding, 1.2-1.5 ms before).
 
 ## Known limitations
 
-- **Rolling lock of the trot** at about 2.4 m/s on slow stick ramps to about 4 m/s and on some loaded starts (above).
-- **Top speed about 6.3-6.5 m/s.** The Stride sprint only takes over once the speed passes 6.5 m/s, and the gallop
-  alone holds about 6.3 m/s, so at commands of 7-8.5 m/s the robot mostly stays on the gallop.
-- The gallop's leg motor saturation above 6 m/s (0.306 alone) and hip tuck-in (0.294 rad) are above the gait loop's
-  gates (0.21 and 0.20). In this build at a constant 6-7 m/s command the saturation measured 0.12-0.18.
-- The trot command map and the switching thresholds were set by hand from the tests above, not tuned on a large suite.
+- **Action std about 0.48** in the middle net's last training run (the organisers ask for mean action std below 0.3).
+- **Settled speed under randomisation is low at 6+ m/s** (-2.9 / -3.5 m/s error above), and the net alone holds only
+  4.44 m/s at a 6.0 m/s command.
+- **Self-collisions** are higher than in `speedbands_76` (2,116 vs 1,782 on the same runs).
+- **With 12 kg** the Stride branch holds only about 3.5 m/s at command 7.
+- **Lateral 300 N pushes at 3-6 m/s** and pushes during brakes are the most common falls.
+- Hip tuck-in was 0.33 rad p95 for stage 13's net alone (gate 0.20); not measured on this build.
+- The braking settings were set by hand from the tests above.
 
 ## Checks done for this build
 
-- `python -I final_policy/build.py <out> --check <tested build>`: max action difference 0 over 3,072 stateful steps between
-  this build (made from the exported networks before their debug records were removed) and the build tested above.
-- `submission/final.pt` is that build after `final_policy/optimize_pi.py` (Raspberry Pi row padding).
-- **Not run:** a rebuild from this commit's `final_policy/` (with the debug-stripped network files) compared against
-  `submission/final.pt`.
-- `submission/agent.yaml` is the gallop run's (`stages/11_gallop_hip_band/params/agent.yaml`). `submission/deploy.yaml`
-  is version 9's, unchanged: it is the whole tree's contract (observation layout, ±33 rad/s wheel clip, commands
-  vx -1..8.5, vy and yaw as version 9). It is **not** the gallop run's `params/deploy.yaml`, so check 1 of the PR rules
-  does not hold literally: the run's file describes one actor as trained (physics step 2.5 ms with decimation 8, same
-  0.02 s policy step; a `heading_feat` term, 62 values per step; forward command up to 7.5 m/s), while the tree's file
-  describes what `final.pt` takes and returns (360 observations, the Stride-format state). Joints, action scales, PD
+- `python -I final_policy/build.py <out> --check <tested build>` from this commit's `final_policy/` (debug-stripped
+  network files, one file in both middle slots): max action difference 0 over 3,072 stateful steps against the build
+  tested above.
+- `submission/final.pt` is that build after `final_policy/optimize_pi.py`; `final_policy/eqcheck.py`: max |diff| 0 over
+  2,650 steps.
+- `python -I final_policy/build.py <out> --check final.pt` (the README's rebuild command): max action difference 0.
+- `submission/agent.yaml` is stage 14's (`stages/14_trot_gallop_handup_bank_round1/params/agent.yaml`).
+  `submission/deploy.yaml` is version 9's, unchanged (commands vx -1..8.5): it is the whole tree's contract, not the
+  stage 14 run's `params/deploy.yaml` (one actor as trained: physics step 2.5 ms with decimation 8, same 0.02 s
+  policy step, 62 values per step with the heading feature, forward command up to 7.5 m/s). Joints, action scales, PD
   gains and the shared observation terms and scales are the same in both.
 
 ## Checksums
 
-- `submission/final.pt` (padded): `fdd535c7e140b8411a72bdbe30721bd03a0383e29558829722ad02f403964b60`
-- the same build before padding: `69508e2ad8eaca6a15e52f5d15c0583d02f4c74ac12bd7826951ff6be0fd29fe`
-- `submission/final_weights.pt` (gallop, stage 11 `model_100`): `0d2f71f92cf3970f603291aa42b449082d8720233b857cc907ef0823d0bc9af7`
-- `final_policy/nets/trot_2p8_to_6_ms.pt`: `84e6c5e081843a2f5fd93410e6a7c2f63f88c1b3ec54891609643744143728a0`
-- `final_policy/nets/gallop_6_to_6p5_ms.pt`: `f4d6707967f9e22dc3969ef162e95ddd9cf49d3790ab6bd1395c3550fc671a91`
-
-The two new network files are the exported actors with their TorchScript debug records removed; a
-build from them has not been re-checked (above).
+- `submission/final.pt` (padded): `140c0efd355157d7d66e6194a96312b907a9e4ed42a22c0c5761e3bfdd3791e8`
+- the same build before padding: `2c6f3e1a9924c220a91fc6cbf2f937b3abea9b69a81016deb051d8754aaaa155`
+- `submission/final_weights.pt` (stage 14 `model_99`): `77f8574b22d29a59c81b1747d340f484e85a7356dbba2be53c5989df6099c307`
+- `final_policy/nets/trot_gallop_2p8_to_6p5_ms.pt`: `87656b871455870d057944598a9702b700fba9c7369d8a512952301755b6d627`
+- previous version 10 build: `final.pt` `fdd535c7e140b8411a72bdbe30721bd03a0383e29558829722ad02f403964b60`, trot
+  `84e6c5e0…` and gallop `f4d67079…` (both now only in `trot_gallop_chain/`: stages 09a and 11)
 
 ---
 

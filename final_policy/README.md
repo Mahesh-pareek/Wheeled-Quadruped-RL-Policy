@@ -1,11 +1,12 @@
 # final_policy: everything that makes `final.pt` (version 10)
 
-`final.pt` (the same file as `submission/final.pt`) is 12 trained networks (`nets/`) joined by switching rules that hold
+`final.pt` (the same file as `submission/final.pt`) is 11 trained networks (`nets/`) joined by switching rules that hold
 no trained weights (`blocks.py`). `tree.py` shows the whole tree in one place and holds every number it uses (`SETTINGS`);
 version 10's settings are in `trot_gallop.json`, which `tree.py` reads as its defaults (emptied to `{}`, the tree is
 version 9). Each network is stored once, in `nets/` and inside `final.pt`; where the tree uses a network twice (the
 3-6.5 m/s gallop also fills Stride's nominal slot, the shove net also drives the hole escape) the second copy shares the
-first one's weights. `nets/gallop_recovery_4p75_to_5p5_ms.pt` is not used by version 10 and is kept so the version 9
+first one's weights (the same holds for the middle band's two command slots, which both hold
+`nets/trot_gallop_2p8_to_6p5_ms.pt`). `nets/gallop_recovery_4p75_to_5p5_ms.pt` is not used by version 10 and is kept so the version 9
 layout still builds.
 
 ```
@@ -19,9 +20,8 @@ final.pt
      └─ HeadHold: no-leak heading + lateral hold on the turn command up to 7.25 m/s, released after a shove ... off: {"head_hold_on": false}
       └─ SpeedBands: middle band 2.8-6.5 m/s (back below 2.6 / 6.25), outer elsewhere and for reverse / pose; heavy-load
          hand-up from the middle band to the Stride branch at commands of 3.5 m/s and up (staged: the gallop drives 1 s first)
-       ├─ middle band = CmdSplit by forward command, 0.2 s crossfade
-       │  ├─ command below 5.9 m/s ............................ nets/trot_2p8_to_6_ms.pt (trot; command map, see below)
-       │  └─ command from 6.0 m/s ............................. nets/gallop_6_to_6p5_ms.pt (gallop)
+       ├─ middle band = CmdSplit by forward command (5.9 / 6.0 m/s, 0.2 s crossfade), the same net in both slots,
+       │  baseline path only (StripTP) ......................... nets/trot_gallop_2p8_to_6p5_ms.pt (trots, gallops from ~6 m/s)
        └─ outer = BrakeRamp (6 m/s^2, no span limit) > InputClip > SlowOrStride (slow below 3.05, Stride above 3.5, reverse < -0.5, pose)
           ├─ SlowNet
           │  ├─ calm .............................................. nets/slow_rolling_below_3_ms.pt  (rolling slow net to 4 m/s)
@@ -34,12 +34,16 @@ final.pt
              └─ grip (min of these; low grip caps robust's speed) .. nets/stride_grip_*.pt
 ```
 
-**Middle band (version 10).** From 2.8 m/s (back below 2.6) to 6.5 m/s (back below 6.25) two networks share the band,
-chosen by the forward command: the trot below 5.9 m/s and the gallop from 6.0 m/s, with a 0.2 s crossfade (`gallop_split`).
-The trot was trained to overshoot slightly, so its command goes through a map (`mid_lo_map`): 0, 1, 2, 3, 4, 5, 6 m/s
-reach it as 0, 0.79, 1.66, 2.48, 3.26, 4.10, 6.0 m/s. A set heavy-load flag hands the robot to the Stride branch at
-commands of 3.5 m/s and up (`handup_*`); the direct hand-up for 6.0-6.5 m/s commands is off. Above 6.5 m/s the Stride
-branch drives as in version 9. Both networks were trained in `../trot_gallop_chain/`.
+**Middle band (version 10).** From 2.8 m/s (back below 2.6) to 6.5 m/s (back below 6.25) one network drives the band:
+`trot_gallop_2p8_to_6p5_ms`, which trots at low speed and gallops from about 6 m/s. It fills both command slots of the
+5.9 / 6.0 m/s split (`gallop_split`; with the same net in both, the split has no effect) with no command map
+(`mid_lo_map` null), and only its baseline path is kept (`mid_strip`: Stride's robust / sprint / recovery experts inside
+the export get weight 0 below a 7 m/s command, so the output is unchanged). A set heavy-load flag hands the robot to the
+Stride branch at commands of 3.5 m/s and up (`handup_*`); the direct hand-up for 6.0-6.5 m/s commands is off. Braking:
+the band speed falls at 2.5 m/s² (3 m/s² below 2.6), and in a brake that starts at 4 m/s or more the outer path also
+follows the band speed (`mb_outer_below`, `decel_lo`, `mb_gate`); the slow nets' shove latch is held clear while they are
+unused and during a ramped brake (`slow_net`: `idle_reset`, `brake_calm`). Above 6.5 m/s the Stride branch drives as in
+version 9. The network was trained in `../trot_gallop_chain/` (stage 14).
 
 The sections below describe each block. Those marked with an earlier version describe options that version 10 keeps
 but no longer reaches (the gallop-band recovery net) or that it changed (the bands).
@@ -109,7 +113,7 @@ the tree once as it is and once with `blocks.lazy` returning `LazyAny(net)` for 
 `python final_policy/eqcheck.py <exact final.pt> <lazy final.pt>` (varied commands 0-9 m/s, brake, turn in place, sideways,
 reverse, pose, gyro and tilt spikes; prints the largest action difference, which must stay near 1e-3, and the latency).
 
-**Gallop-band recovery net (versions 6-9; not used in version 10, whose middle band runs the trot and gallop).** Between 4 and 7 m/s the gallop drove alone, with no recovery net (Stride's
+**Gallop-band recovery net (versions 6-9; not used in version 10, whose middle band runs the trot-gallop net).** Between 4 and 7 m/s the gallop drove alone, with no recovery net (Stride's
 works only above 7 m/s), and most falls under shoves on the measured motor curve came from forward commands of 5-7 m/s.
 `nets/gallop_recovery_4p75_to_5p5_ms.pt` is the gallop trained on from disturbed starts at 4-7 m/s and 150-300 N shoves (gallop chain stage 19).
 It falls far less at 5-6 m/s but runs about 0.7 m/s under a 7 m/s command. `CmdSplit` lets one of the two drive at a
@@ -155,8 +159,7 @@ steps over 20 ms instead of about 23 % (`submission/MODEL_CARD.md`). The bytes d
 ## The networks
 | file | parameters | what it is | trained in |
 |---|---|---|---|
-| `trot_2p8_to_6_ms.pt` | 1024-512-256 | **version 10's trot** (middle band, commands below 5.9 m/s): a net trained from scratch with the wheels locked, then free wheels, payloads, shoves, speed, tracking and surfaces, then 50 iterations with a stepping reward against the rolling lock (checkpoint 50) | `trot_gallop_chain/stages/01_…` to `09a_trot_roll_lock_step_reward/` |
-| `gallop_6_to_6p5_ms.pt` | 1024-512-256 | **version 10's gallop** (middle band, commands from 6.0 m/s): the same trot lineage with gait-phase rewards and a sprint teacher, hand-over bank starts and a hip band (checkpoint 100 = `submission/final_weights.pt`) | `trot_gallop_chain/stages/09b_…` to `11_gallop_hip_band/` |
+| `trot_gallop_2p8_to_6p5_ms.pt` | 1024-512-256 | **version 10's middle-band net** (2.8-6.5 m/s, both command slots): a net trained from scratch with the wheels locked, then free wheels, payloads, shoves, speed, tracking and surfaces; then gait-phase rewards with a sprint teacher, hand-over bank starts and a hip band (the gallop); then forward tracking with an anchor to the stage 09a trot up to 5.5 m/s, and 100 iterations from recorded hand-up states (checkpoint 99 = `submission/final_weights.pt`) | `trot_gallop_chain/stages/01_…` to `08_…`, `09b_…` to `14_trot_gallop_handup_bank_round1/` |
 | `gallop_3_to_6p5_ms.pt` | 357k | in version 10 only Stride's nominal slot (reverse, pose, below its terrain band). Transverse gallop on the legs with driven wheels, sideways tracking; gallop chain stage 18: heading feature on the Euler yaw rate, trained on the Mahony filter's tilt, two-sided speed tracking to 9 m/s, knee floor, then 200 iterations with the training action std at 0.28; hips held to ±25°; then the wheel-speed limit rounds 3 to 5.1 | `gallop_chain/stages/` (stages 01-18), `wheel_limit_chain/` |
 | `gallop_recovery_4p75_to_5p5_ms.pt` | 357k | **not used in version 10.** Gallop-band recovery net: stage 18's gallop trained 600 iterations from disturbed starts at 4-7 m/s (tilt up to 20°, angular kicks, sideways slide), 150-300 N shoves with 0-0.08 s rise, tilt penalty from 12°, body floor 0.30 m, on the measured motor curve; action std 0.28; hips held to ±25° | `gallop_chain/stages/19_gallop_band_recovery_exported_gallop_lo/`, `wheel_limit_chain/` |
 | `slow_rolling_below_3_ms.pt` | 357k | the sideways slow net taught to roll on its wheels, with a posture guard (knees, pitch, body height) and a hip tuck-in penalty, its rolling band raised to 4 m/s so it rolls at a 3 m/s command, then 200 iterations with the training action std at 0.28; hips held to ±25° | `multi_net_policy_training/slow_net_sideways/` (stages 08-10, 12), `wheel_limit_chain/` (round 3) |
@@ -171,7 +174,7 @@ The actors keep a heading filter and have `reset()`, and so does the tilt estima
 
 **Where the Stride files come from.** Stride v3 was released as one TorchScript mixture of 11 networks; `blocks.StrideV3` re-implements its arbitration with the options it was released with (joined back, the 11 networks gave the release's actions exactly, 4,800 stateful steps, max difference 0). This tree keeps the four it runs: recovery and the three grip classifiers, as released, plus robust and sprint, which were retrained (`gallop_robust/`, `gallop_sprint/`). The control actor (the gallop takes its slot) and the three sprint-confidence classifiers (never read with both thresholds at -1) are not shipped.
 
-**Exports.** Each actor file is an export of a training checkpoint. The trot and the 6-6.5 m/s gallop: `trot_gallop_chain/README.md`, "How to rebuild". The six networks that went through `wheel_limit_chain/` were exported from its round checkpoints with the recipes below (the record is `wheel_limit_chain/tools/assemble.py`). The recipes, as first used on the parents (gallop stage params: run `python gallop_chain/restore_params.py` first):
+**Exports.** Each actor file is an export of a training checkpoint. The middle-band trot-gallop net: `trot_gallop_chain/README.md`, "How to rebuild". The six networks that went through `wheel_limit_chain/` were exported from its round checkpoints with the recipes below (the record is `wheel_limit_chain/tools/assemble.py`). The recipes, as first used on the parents (gallop stage params: run `python gallop_chain/restore_params.py` first):
 ```bash
 # gallop: gallop_chain/stages/18_low_action_std_exported_gallop/STAGE.md, "Export" (stage 13's params, then hip_clamp, euler_gallop.py, strip_debug)
 python initial_iterations/it10_heading/make_submission.py gallop_chain/stages/18_low_action_std_exported_gallop/model_200.pt gallop_chain/stages/13_pushes_1p6_exported_gallop/params gallop --sym 0 --vx 8.5
@@ -192,7 +195,7 @@ Each writes `submissions/final/<name>/policy.pt` (the Stride exports write `<dir
 |---|---|
 | `blocks.py` | the switching blocks; each wraps networks and keeps its own state |
 | `tree.py` | the tree above and `SETTINGS` |
-| `trot_gallop.json` | version 10's settings (middle-band networks, command map, split, bands, hand-up, start ramp) |
+| `trot_gallop.json` | version 10's settings (middle-band network, split, bands, hand-up, braking, start ramp) |
 | `build.py` | builds and checks `final.pt` |
 | `hip_clamp.py` | wraps an exported policy so the four hip side-joint targets stay within ±<deg> of the default |
 | `clamp_consts.json` | gains, scales and motor law the clamp needs; `clamp_consts.py` regenerates it identically from the simulator |

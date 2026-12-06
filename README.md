@@ -8,7 +8,7 @@ rules with no trained weights.
 | forward command | network that drives |
 |---|---|
 | below 2.8 m/s | the slow networks: a rolling net, and a shove-recovery net while the gyro reports a shove |
-| 2.8-6.5 m/s | a trot below a 5.9 m/s command, a gallop from 6.0 m/s (0.2 s crossfade) |
+| 2.8-6.5 m/s | one network that trots at low speed and gallops from about 6 m/s |
 | above 6.5 m/s, reverse, pose | Stride's branch: robust and sprint experts, recovery net, grip classifiers |
 
 Every network keeps on-ground wheel speed at or below 35 rad/s (wheel targets clipped to ±33 rad/s), and a torque backstop
@@ -29,7 +29,7 @@ keeps the leg torques inside the measured actuator curve. What the policy does a
 | path | what it is |
 |---|---|
 | `final_policy/` | the policy's networks (`nets/`), switching rules, settings and build |
-| `trot_gallop_chain/` | training of the trot and the 6-6.5 m/s gallop |
+| `trot_gallop_chain/` | training of the middle-band trot-gallop network |
 | `gallop_chain/` | training of the 3-6.5 m/s gallop (now Stride's nominal network) |
 | `wheel_limit_chain/` | the wheel-speed-limit fine-tunes of the gallop, slow and Stride networks |
 | `multi_net_policy_training/` | training of the slow networks, Stride v3, the robust and sprint networks and the tilt estimator |

@@ -60,9 +60,12 @@ def main():
     nets = P / "nets"
     if a.net:
         import tempfile
-        tmp = Path(tempfile.mkdtemp()); shutil.copytree(nets, tmp / "nets"); nets = tmp / "nets"
+        tmp = Path(tempfile.mkdtemp()); (tmp / "nets").mkdir()
+        import atexit; atexit.register(shutil.rmtree, tmp, True)   # 6 Dec: temp dirs used to pile up in /tmp (disk full)
+        for f in nets.iterdir(): (tmp / "nets" / f.name).symlink_to(f.resolve())
+        nets = tmp / "nets"
         for kv in a.net:
-            k, v = kv.split("=", 1); shutil.copy(v, nets / f"{k}.pt")
+            k, v = kv.split("=", 1); (nets / f"{k}.pt").unlink(missing_ok=True); shutil.copy(v, nets / f"{k}.pt")   # replace the link, never write through it
     m = torch.jit.script(build(nets, deploy, consts, json.loads(a.variant)))
     out = Path(a.out); out.mkdir(parents=True, exist_ok=True)
     m.save(str(out / "final_debug.pt")); strip(out / "final_debug.pt", out / "final.pt"); (out / "final_debug.pt").unlink()
