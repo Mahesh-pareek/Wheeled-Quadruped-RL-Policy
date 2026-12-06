@@ -7,11 +7,12 @@ dist/
 .DS_Store
 # training runs: checkpoints, tensorboard events, params/
 logs/
-# ...except the stored training logs of the runs behind final.pt (logs/training/, logs/README.md)
+# ...except the stored training logs of the runs behind final.pt (logs/training/, logs/README.md) and the test report
 !/logs/
 /logs/*
 !/logs/README.md
 !/logs/training/
+!/logs/test_reports/
 
 # evaluation output: runs.csv, summary.csv, figures
 analysis/

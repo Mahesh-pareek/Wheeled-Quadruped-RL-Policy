@@ -7,6 +7,9 @@ the last stage of each lineage and the wheel-speed-limit rounds after it.
 tensorboard --logdir logs/training
 ```
 
+The test report of the final build (full v8 Protocol 2 evaluation) is described in
+[`test_reports/README.md`](test_reports/README.md).
+
 | folder in `training/` | network in `final_policy/nets/` | run |
 |---|---|---|
 | `trot_gallop_chain/04_…` to `14_…` | `trot_gallop_2p8_to_6p5_ms.pt` | stages 04-14 of `trot_gallop_chain/` |

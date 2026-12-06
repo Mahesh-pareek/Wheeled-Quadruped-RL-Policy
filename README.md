@@ -41,16 +41,93 @@ keeps the leg torques inside the measured actuator curve. What the policy does a
 
 ## Setup
 
-As in the starter code (Python 3.12, mjlab, MuJoCo, PyTorch):
+Tested with Python 3.12, mjlab 1.5.3, MuJoCo 3.10.0, rsl-rl-lib 5.4.0 and torch 2.13.0 (the versions in
+`requirements.txt`):
 
 ```bash
+conda create -n dhav -c conda-forge python=3.12 && conda activate dhav
 pip install -e .
 pip install -r requirements.txt   # install torch from the PyTorch index for your CUDA version
+python -c "import mjlab, torch, mujoco, xterra_loco; print('ok')"
 ```
 
-The starter code's
-own README, with the submission contract, setup, training and evaluation guidance, is kept as
-[`docs/starter_code_README.md`](docs/starter_code_README.md); the problem statement is `xTerra Robotics.pdf`.
+The DriveLab evaluation also needs `matplotlib scipy pillow imageio imageio-ffmpeg`. The starter code's own README, with
+the submission contract, is kept as [`docs/starter_code_README.md`](docs/starter_code_README.md); the problem statement
+is `xTerra Robotics.pdf`.
 
 Some files are stored once and listed in `COPIES.tsv` / `NEAR_COPIES.tsv`; `bash scripts/restore_copies.sh [folder]`
-puts them back (see `NAVIGATING_ACROSS_REPOSITORY.md`).
+puts them back (see `NAVIGATING_ACROSS_REPOSITORY.md`). `train.py` does this itself.
+
+## Training
+
+`train.py` trains every network behind `final.pt` in order, exports each one and builds `final.pt`. Run it from the
+repository root; [`TRAINING.md`](TRAINING.md) has every option, the order and what each step reproduces exactly.
+
+```bash
+python train.py --list                      # every step, its status and its warm start
+python -I train.py --dry-run                # checks the whole chain without training (no GPU needed)
+python train.py                             # trains everything into ./train_out, then builds final.pt
+python train.py --use-stored-checkpoints    # trains nothing: exports the stored checkpoints and builds final.pt
+```
+
+To rebuild `final.pt` from the stored networks alone and compare it with the shipped file (largest action difference 0):
+
+```bash
+python -I final_policy/build.py /tmp/out --check submission/final.pt
+```
+
+## Evaluation
+
+All in simulation. Run from the repository root.
+
+**Starter-code check** (command sweep on flat ground and terrain; output in `analysis/hs_dhav1w/`):
+
+```bash
+python scripts/export_final.py --check submission/final.pt
+scripts/eval_hs_dhav1w.sh submission/final.pt
+```
+
+**Back-tester** (the robot's real sensing and motors; 21 cases × `real`/`hard` sensing × seeds 42 and 7 = 84 cases;
+each run writes `summary.csv`, `summary.md` and `metrics.json` to the folder given last):
+
+```bash
+export REPO_ROOT=$PWD
+for s in 42 7; do for p in real hard; do
+  testers/backtester/scripts/run_realism.sh $PWD/submission $p $s real /tmp/bt_${p}_$s
+done; done
+testers/backtester/scripts/run_realism.sh $PWD/submission real 42 slope_push /tmp/bt_slope_push   # pushes on slopes
+```
+
+**Speed, cost of transport, pushes and payloads** (DriveLab evaluation; every policy gets the same cases and seeds;
+each run writes `REPORT.html` and `metrics_all.json` to `drivelab_simulator/eval_runs/<time>_<test>_<size>_<name>/`):
+
+```bash
+python drivelab_simulator/evaluation/evaluate.py --list       # tests, run counts, time estimates
+python drivelab_simulator/evaluation/evaluate.py dash         # 100 m dash on every terrain: time, top speed, path
+python drivelab_simulator/evaluation/evaluate.py commands     # every command on flat, grass, gravel, ramps: speed reached, cost of transport
+python drivelab_simulator/evaluation/evaluate.py pushes       # 150-300 N shoves for 0.1 s at 48 points
+python drivelab_simulator/evaluation/evaluate.py payload      # no load, 5-12 kg rigid loads, water, a loose box, a sandbag
+python drivelab_simulator/evaluation/evaluate.py full         # all short tests in one report
+```
+
+The full v8 Protocol 2 report of this build is in [`logs/test_reports/`](logs/test_reports/README.md).
+
+## Low-latency run
+
+The settings from `testers/latency_tester/REPORT.md`; `submission/load_low_latency.py` applies them to `final.pt`:
+
+```python
+import torch
+torch.set_num_threads(1)
+torch.backends.mkldnn.enabled = False          # oneDNN is about 4x slower on these small matrices on the Pi
+policy = torch.jit.load("submission/final.pt", map_location="cpu").eval()
+with torch.inference_mode():
+    for _ in range(3):                          # warm-up: the first TorchScript calls are slow
+        policy(torch.zeros(1, 360))
+    policy.reset()                              # clear the state the warm-up left
+    obs = torch.zeros(1, 360)                   # the robot's 360 observations each 20 ms step
+    action = policy(obs)                        # (1, 360) -> (1, 16), in the 50 Hz control loop
+```
+
+Measured on a Raspberry Pi 4 (one thread): p50 8.6 ms, p99 10.4 ms against the 20 ms budget. That measurement is of
+version 5's build (`testers/latency_tester/REPORT.md`), not of this `final.pt`.
