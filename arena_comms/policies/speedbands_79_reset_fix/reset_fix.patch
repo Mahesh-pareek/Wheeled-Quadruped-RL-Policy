@@ -1,0 +1,44 @@
+--- a/blocks.py	2026-12-06 08:09:57.073606439 +0530
++++ b/blocks.py	2026-12-06 08:09:57.084499134 +0530
+@@ -711,7 +711,7 @@
+ 
+     @torch.jit.export
+     def reset(self):
+-        self.started.fill_(0.0); self.u.fill_(0.0); self.cnt.fill_(0.0); self.lat.fill_(0.0)
++        self.started.fill_(0.0); self.u.fill_(0.0); self.cnt.fill_(0.0); self.lat.fill_(0.0); self.need.fill_(1.0)
+         self.calm.reset(); self.shove.reset()
+ 
+ 
+@@ -763,7 +763,7 @@
+     @torch.jit.export
+     def reset(self):
+         self.baseline.reset(); self.robust.reset(); self.sprint.reset(); self.recovery.reset()
+-        self.st.zero_(); self.gcnt.zero_()
++        self.st.zero_(); self.gcnt.zero_(); self.need.fill_(1.0)
+ 
+     def forward(self, obs):
+         backfill = True
+@@ -984,6 +984,7 @@
+     def reset(self):
+         self.started.fill_(0.0)
+         self.w_last.fill_(-1.0)
++        self.smem.zero_()   # 6 Dec: reset == fresh load
+         self.slow.reset(); self.fast.reset()
+ 
+ 
+@@ -1708,6 +1709,7 @@
+         self.lgflag.fill_(0.0); self.lgn.fill_(0.0); self.lgi.fill_(0.0); self.lgc.fill_(0.0); self.lgs.fill_(0.0); self.lgb.fill_(0.0); self.lg2n.fill_(0.0); self.lg2i.fill_(0.0); self.lg2c.fill_(0.0); self.shist.zero_()
+         self.hu.zero_(); self.hucnt.zero_(); self.huv.zero_(); self.huc.zero_(); self.hus1.zero_(); self.mbl.zero_()
+         self.gk.zero_(); self.gkcnt.zero_(); self.gkv.zero_(); self.gkva.zero_(); self.gkc.zero_()
++        self.spf.zero_(); self.lgbuf.zero_(); self.lg2buf.zero_()   # 6 Dec: reset == fresh load
+         self.outer.reset(); self.mid.reset()
+ 
+ 
+@@ -2087,6 +2089,7 @@
+ 
+     @torch.jit.export
+     def reset(self):
++        self.bias.zero_(); self.n.zero_(); self.tilt_e.zero_()   # 6 Dec: reset == fresh load
+         self.inner.reset()
+ 
+ 
