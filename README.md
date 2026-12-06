@@ -129,5 +129,14 @@ with torch.inference_mode():
     action = policy(obs)                        # (1, 360) -> (1, 16), in the 50 Hz control loop
 ```
 
-Measured on a Raspberry Pi 4 (one thread): p50 8.6 ms, p99 10.4 ms against the 20 ms budget. That measurement is of
-version 5's build (`testers/latency_tester/REPORT.md`), not of this `final.pt`.
+Measured on a Raspberry Pi 4B with this `final.pt` (sha256 `140c0efd...`), torch 2.13.0 (CPU), through
+`submission/load_low_latency.py`, pinned to one core, on a recorded flat run with speed changes, no thermal throttling:
+
+| | p50 | p99 | max | calls over 20 ms |
+|---|---|---|---|---|
+| 3,000 calls back to back | 11.46 ms | 13.19 ms | 15.17 ms | 0 |
+| 1,500 calls paced at 50 Hz | 11.58 ms | 14.17 ms | 15.20 ms | 0 |
+
+Use torch 2.13 (the version in `requirements.txt`) on the Pi. The same file on torch 2.1.2 took p50 39.3 ms, p99 44.6 ms,
+with every call over the 20 ms budget. Actions on torch 2.13 and 2.15 are identical; against torch 2.1.2 they differ by
+at most 0.0066 over 6,100 steps. The 8.6 ms in `testers/latency_tester/REPORT.md` is version 5's build.
