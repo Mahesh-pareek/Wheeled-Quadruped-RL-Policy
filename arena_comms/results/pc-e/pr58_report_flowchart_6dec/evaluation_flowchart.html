@@ -24,70 +24,56 @@ h1{font-size:18px;margin:0 0 4px}p.s{color:var(--mut);margin:0 0 18px}
 <p class="s">Built from pc-c's <code>OPEN_THIS_REPORT.html</code>. Simulation only, bench leg motors, organisers' physics. Section numbers in grey point to the report.</p>
 <div class="legend"><span><i style="background:var(--bad)"></i>weak spot</span><span><i style="background:var(--warn)"></i>watch</span><span><i style="background:var(--ok)"></i>clean</span><span><i style="background:var(--line)"></i>info</span></div>
 
-<div class="root"><b>EVALUATIONS</b><span>15,985 of 15,986 runs, 0 errors &middot; 977 tipped (6.1 %) &middot; 2,016 any fall &middot; 1,440 self-collisions</span></div>
+<div class="root"><b>EVALUATIONS</b></div>
 <div class="stem"></div>
 <div class="row">
 
-<div class="col"><div class="tick"></div><div class="top">1. Events<small>what went wrong, and where</small></div>
+<div class="col"><div class="tick"></div><div class="top">1. Events</div>
 <ul class="kids">
-<li class="bad"><b>By terrain <em class="sec">1.1</em></b><span>tipped: cobblestone 386 / 3,569, gravel 302, flat 125, grass 56</span>
- <ul class="sub"><li>square waves I1: 86 / 330</li><li>sine I2: 8 / 329, ground changes J: 6 / 132</li></ul></li>
-<li class="ok"><b>Undisturbed blocks <em class="sec">0.0</em></b><span>A1-A3 0 tipped, A5 low-friction 0 / 330, runways 0 / 66</span></li>
-<li><b>By command <em class="sec">1.2</em></b><span>speed x turn, speed x sideways matrices per terrain</span></li>
-<li><b>When and how <em class="sec">1.3</em></b><ul class="sub"><li>by phase of the run</li><li>by driving network</li><li>which parts touch in self-collision</li></ul></li>
-<li><b>Worst conditions <em class="sec">1.4, 12.1</em></b><span>event views: low body 85, tipped 26, self-collision 33, roll 43, pitch 31</span></li>
+<li class="bad"><b>By terrain <em class="sec">1.1</em></b></li>
+<li><b>By speed <em class="sec">App. B</em></b></li>
+<li><b>By command <em class="sec">1.2</em></b></li>
 </ul></div>
 
-<div class="col"><div class="tick"></div><div class="top">2. Stability<small>braking, clearance, tracking</small></div>
+<div class="col"><div class="tick"></div><div class="top">2. Stability</div>
 <ul class="kids">
-<li class="bad"><b>Braking <em class="sec">2.1-2.2</em></b><span>606 pitch warnings in the 4 s stop, worst 88&deg; nose-down, 62 tipped</span></li>
-<li class="bad"><b>Speed reached <em class="sec">2.4</em></b><span>flat: cmd 6 &rarr; 4.3, 7 &rarr; 6.1, 8 &rarr; 7.3, 8.5 &rarr; 7.3 m/s</span>
- <ul class="sub"><li>time to 90 % and overshoot (vx, vy, wz)</li><li>how long speed is held, by terrain</li></ul></li>
-<li><b>Ground clearance <em class="sec">2.3</em></b><span>lowest joint, 1st pct: flat 6.6 cm, cobblestone 1.9 cm</span></li>
-<li><b>Posture <em class="sec">2.5-2.8</em></b><ul class="sub"><li>point of contact (not measurable on gravel)</li><li>wobble (roll / pitch peak-to-peak)</li><li>nose dive at start</li><li>joint offset from hip line</li></ul></li>
-<li class="warn"><b>Self clearance <em class="sec">2.9</em></b><span>counted as events; smallest 2.9 cm on I1</span></li>
+<li class="bad"><b>Braking <em class="sec">2.1-2.2</em></b></li>
+<li class="bad"><b>Speed reached <em class="sec">2.4</em></b></li>
+<li><b>Ground clearance <em class="sec">2.3</em></b></li>
+<li><b>Posture <em class="sec">2.5-2.8</em></b></li>
+<li class="warn"><b>Self clearance <em class="sec">2.9</em></b></li>
 </ul></div>
 
-<div class="col"><div class="tick"></div><div class="top">3-5. Signal quality<small>what the policy asks, what physics does</small></div>
+<div class="col"><div class="tick"></div><div class="top">3-5, 7.1. Policy and system behaviour</div>
 <ul class="kids">
-<li><b>Erraticness <em class="sec">3</em></b><span>FFT of intended torque, position, wheel-speed targets</span><ul class="sub"><li>cutoff by the 1/e rule</li><li>worst joint per terrain group</li></ul></li>
-<li><b>Vibration <em class="sec">4</em></b><span>same on feedback: joint, wheel, torque, body rate, acceleration</span></li>
-<li class="warn"><b>Noise accumulation <em class="sec">4.1</em></b><span>not in v8 (no 30 s random-driving block)</span></li>
-<li><b>Jerk <em class="sec">5</em></b><span>raw and 100 Hz filtered, signal x speed</span></li>
-</ul></div>
-
-<div class="col"><div class="tick"></div><div class="top">6-7. Gait and path<small>how it moves</small></div>
-<ul class="kids">
-<li><b>Gait by speed <em class="sec">6.0-6.4</em></b><span>flat: trot 3-6, mixed 7, bound/gallop 8</span>
- <ul class="sub"><li>wheel loop shape, contact share</li><li>phase diagrams, 12 terrain groups</li><li>regime browser (6.6)</li></ul></li>
-<li class="warn"><b>Cobblestone and sine <em class="sec">6.4</em></b><span>irregular or hop at several speeds</span></li>
-<li><b>Path <em class="sec">7</em></b><span>actual against intended radius, drift, radius tables</span></li>
+<li><b>Erraticness <em class="sec">3</em></b></li>
+<li><b>Vibration <em class="sec">4</em></b></li>
+<li class="warn"><b>Noise accumulation <em class="sec">4.1</em></b></li>
+<li><b>Jerk <em class="sec">5</em></b></li>
 <li><b>Cost of transport <em class="sec">7.1</em></b></li>
 </ul></div>
 
-<div class="col"><div class="tick"></div><div class="top">8-10. Robustness<small>payload, delay, pushes</small></div>
+<div class="col"><div class="tick"></div><div class="top">6-7. Gait and path</div>
 <ul class="kids">
-<li class="bad"><b>Payload B1 <em class="sec">8.1</em></b><span>662 / 5,312 tipped (12.5 %): the main weakness</span>
- <ul class="sub"><li>none at P0, 12 at P1, even from P2 up</li><li>&lt;4 m/s 136 / 2,432</li><li>4-6 m/s 253 / 1,408</li><li>&gt;6 m/s 273 / 1,472</li></ul></li>
-<li class="warn"><b>Pushes C1 <em class="sec">10</em></b><span>105 / 5,312 tipped</span><ul class="sub"><li>left 36, right 38</li><li>front 9, behind 22</li><li>by strength, side, ground</li></ul></li>
-<li class="warn"><b>Latency D1, D2, F <em class="sec">9</em></b><ul class="sub"><li>motor delay 77 / 1,660</li><li>sensor delay 17 / 996</li><li>filtered tilt 4 / 332</li></ul></li>
+<li><b>Gait by speed <em class="sec">6.0-6.4</em></b></li>
+<li class="warn"><b>Cobblestone and sine <em class="sec">6.4</em></b></li>
+<li><b>Path <em class="sec">7</em></b></li>
+</ul></div>
+
+<div class="col"><div class="tick"></div><div class="top">8-10. Robustness</div>
+<ul class="kids">
+<li class="bad"><b>Payload B1 <em class="sec">8.1</em></b></li>
+<li class="warn"><b>Pushes C1 <em class="sec">10</em></b></li>
+<li class="warn"><b>Latency D1, D2, F <em class="sec">9</em></b></li>
 <li><b>Cost with payload / push <em class="sec">8.2</em></b></li>
 </ul></div>
 
-<div class="col"><div class="tick"></div><div class="top">11. Motors and torque<small>limits and saturation</small></div>
+<div class="col"><div class="tick"></div><div class="top">11. Motors and torque</div>
 <ul class="kids">
 <li><b>Torque limits <em class="sec">11</em></b></li>
-<li><b>Torque against speed <em class="sec">11</em></b><span>all joints, per terrain, per command band</span></li>
-<li><b>Saturation <em class="sec">11</em></b><ul class="sub"><li>request clipped %, joint x speed band</li><li>time at maximum torque %</li></ul></li>
-<li><b>One gait cycle <em class="sec">11</em></b><span>joint paths at vx 1, 3, 5</span></li>
-</ul></div>
-
-<div class="col"><div class="tick"></div><div class="top">12-15. Evidence<small>pictures, clips, method</small></div>
-<ul class="kids">
-<li><b>DriveLab pictures <em class="sec">12</em></b><span>100 m dashes, event views</span></li>
-<li><b>Video clips <em class="sec">13</em></b><span>235 clips (not downloaded here)</span></li>
-<li><b>Method and limits <em class="sec">14</em></b><span>no pass/fail limits given yet</span></li>
-<li><b>Appendices <em class="sec">15</em></b><ul class="sub"><li>A: all 977 tipped runs</li><li>B: events by command</li><li>C-D: gait and contact maps</li></ul></li>
+<li><b>Torque against speed <em class="sec">11</em></b></li>
+<li><b>Saturation <em class="sec">11</em></b></li>
+<li><b>One gait cycle <em class="sec">11</em></b></li>
 </ul></div>
 
 </div></body></html>
