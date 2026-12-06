@@ -1,5 +1,5 @@
---- a/blocks.py	2026-12-06 08:09:57.073606439 +0530
-+++ b/blocks.py	2026-12-06 08:09:57.084499134 +0530
+--- a/blocks.py
++++ b/blocks.py
 @@ -711,7 +711,7 @@
  
      @torch.jit.export
@@ -18,12 +18,39 @@
  
      def forward(self, obs):
          backfill = True
+@@ -921,7 +921,7 @@
+     @torch.jit.export
+     def reset(self):
+         self.m.reset()
+-        self.prev_cmd.zero_(); self.supp.zero_(); self.calm_lock.zero_(); self.retries.zero_()
++        self.prev_cmd.zero_(); self.supp.zero_(); self.calm_lock.zero_(); self.retries.zero_(); self.need.fill_(1.0)
+ 
+ 
+ class SlowOrFast(nn.Module):
 @@ -984,6 +984,7 @@
      def reset(self):
          self.started.fill_(0.0)
          self.w_last.fill_(-1.0)
-+        self.smem.zero_()   # 6 Dec: reset == fresh load
++        self.smem.zero_(); self.need.fill_(1.0); self.sel.zero_()   # 6 Dec: reset == fresh load
          self.slow.reset(); self.fast.reset()
+ 
+ 
+@@ -1015,7 +1016,7 @@
+ 
+     @torch.jit.export
+     def reset(self):
+-        self.m.reset()
++        self.m.reset(); self.need.fill_(1.0)
+ 
+ 
+ def input_clip_ranges(d: Dict) -> Dict:
+@@ -1086,7 +1087,7 @@
+ 
+     @torch.jit.export
+     def reset(self):
+-        self.started.fill_(0.0); self.rampon.fill_(1.0)
++        self.started.fill_(0.0); self.rampon.fill_(1.0); self.need.fill_(1.0); self.hist.zero_()
+         self.inner.reset()
  
  
 @@ -1708,6 +1709,7 @@
@@ -39,6 +66,15 @@
      @torch.jit.export
      def reset(self):
 +        self.bias.zero_(); self.n.zero_(); self.tilt_e.zero_()   # 6 Dec: reset == fresh load
+         self.inner.reset()
+ 
+ 
+@@ -2312,7 +2315,7 @@
+ 
+     @torch.jit.export
+     def reset(self):
+-        self.started.fill_(0.0); self.held.zero_()
++        self.started.fill_(0.0); self.held.zero_(); self.hist.zero_()
          self.inner.reset()
  
  
