@@ -19,7 +19,7 @@
 #
 # Tree ops: copy <repo path> [to] (file, or folder merged), link <repo path> [to] (symlink), patch <repo path>
 # (git apply in the tree), build_tree <name> [to] (wheel_limit_chain/tools/build_tree.py), rebuild_tree <name>
-# (multi_net_policy_training/slow_net/rebuild_tree.sh), write <tree path> + text, use <tree_parts entry>.
+# (multi_net_policy_training/slow_net/rebuild_tree.sh, done in Python by train.py), write <tree path> + text, use <tree_parts entry>.
 # Commands see {repo} (this repository), {tree}, {stage} (the stage folder under --out), {work} (scratch folder of
 # an export), {in} (an export's input checkpoint), {result} (an export's output file), {backtester}.
 
@@ -602,7 +602,7 @@ steps:
   kind: train
   network: slow_net_sideways
   status: caveat
-  note: rebuild_tree.sh reports two files that differ from TREE.sha256 at this commit (see TRAINING.md); the tree is used as built
+  note: the rebuilt slow_net/05 tree has two files that differ from TREE.sha256 at this commit (see TRAINING.md); the tree is used as built
   folder: multi_net_policy_training/slow_net_sideways/08_wheel_rolling_up_to_3
   parent: slow_net_sideways/07_pushes_1p6_exported_slow_calm
   tree: [{use: slow_rolling}]

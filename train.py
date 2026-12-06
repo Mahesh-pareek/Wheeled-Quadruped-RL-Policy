@@ -201,12 +201,7 @@ def materialize(ops, dest, log=print):
             if rc:
                 raise TreeError(f"build_tree {op['build_tree']}: {out.strip()[-500:]}")
         elif "rebuild_tree" in op:
-            rc, out = run_quiet(["bash", str(REPO / "multi_net_policy_training/slow_net/rebuild_tree.sh"), op["rebuild_tree"], str(dest)], REPO)
-            if "missing:" in out:
-                raise TreeError(f"rebuild_tree {op['rebuild_tree']}: {out.strip()[-500:]}")
-            if rc:
-                bad = sorted({l.split(":")[0] for l in out.splitlines() if l.endswith("FAILED")})
-                warn.append(f"rebuild_tree {op['rebuild_tree']}: differs from TREE.sha256: {', '.join(bad) or out.strip()[-200:]}")
+            warn += rebuild_slow_tree(op["rebuild_tree"], dest)
         elif "write" in op:
             p = dest / op["write"]
             p.parent.mkdir(parents=True, exist_ok=True)
@@ -214,6 +209,59 @@ def materialize(ops, dest, log=print):
         else:
             raise TreeError(f"unknown tree op {op}")
     return warn
+
+
+def rebuild_slow_tree(name, dest):
+    """multi_net_policy_training/slow_net/rebuild_tree.sh in Python (same file lookup, same TREE.sha256 check), so the
+    tree builds the same with any shell. Needs the stored-once copies restored (main() does that first). A file that
+    cannot be found is an error; a file whose sha256 differs from TREE.sha256 is reported."""
+    top, root = REPO, REPO / "multi_net_policy_training"
+    d = root / "slow_net" / name
+    if not (d / "TREE.sha256").is_file():
+        raise TreeError(f"rebuild_tree: unknown model {name}")
+    kept = {}
+    for line in (REPO / "COPIES.tsv").read_text().splitlines():
+        if line and not line.startswith("#"):
+            f = line.split("\t")
+            kept[f[1]] = f[2]
+
+    def at(p):
+        if p.is_file():
+            return p
+        try:
+            k = kept.get(p.relative_to(top).as_posix())
+        except ValueError:
+            k = None
+        return top / k if k and (top / k).is_file() else None
+
+    def stored(f):
+        w = "iterations/it10_heading/warm/"
+        if f.startswith(w):
+            return d / "code_overrides/iterations/it10_heading" / f[len(w):]
+        if f == "scripts/chain/chain_stage.sh":
+            return d / "chain_stage.sh"
+        return d / "code_overrides" / f
+
+    missing, bad = [], []
+    for line in (d / "TREE.sha256").read_text().splitlines():
+        if not line.strip():
+            continue
+        digest, f = line.split(None, 1)
+        f = f.strip()
+        if f in ("iterations/it10_heading/README.md", "iterations/it9_straight/README.md"):
+            continue
+        src = next((x for x in (at(stored(f)), at(root / f), at(top / f)) if x), None)
+        if src is None:
+            missing.append(f)
+            continue
+        dst = dest / f
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(src, dst)
+        if sha256(dst) != digest:
+            bad.append(f)
+    if missing:
+        raise TreeError(f"rebuild_tree {name}: not found in the repository: {', '.join(missing[:10])}")
+    return [f"rebuild_tree {name}: differs from TREE.sha256: {', '.join(bad)}"] if bad else []
 
 
 # ------------------------------------------------------------------------------------------------ copies

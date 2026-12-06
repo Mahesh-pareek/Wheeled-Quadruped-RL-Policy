@@ -92,8 +92,10 @@ Each step has a status in the manifest: `exact`, `caveat` or `gap`.
   not stored. They get an empty one, plus the complete printed knob line in the environment. `gate_stage.sh` skips
   recipe keys already set and passes every `STRIDE_`/`GATE_` variable, so the knob set is the same.
 - **Recorded banks:** the hand-over and hand-up banks are used as recorded.
-- **Slow rolling tree:** stages 08-13 run in the `slow_net/05` tree, and `rebuild_tree.sh` reports two files that differ
-  from its `TREE.sha256` at this commit: `iterations/it14_hwlimits/rewards.py` and `scripts/sim2sim_mujoco_dhav1w.py`.
+- **Slow rolling tree:** stages 08-13 run in the `slow_net/05` tree. `train.py` builds it with the same file lookup and
+  `TREE.sha256` check as `slow_net/rebuild_tree.sh`, in Python, so the build does not depend on the shell. Two files
+  differ from its `TREE.sha256` at this commit: `iterations/it14_hwlimits/rewards.py` and
+  `scripts/sim2sim_mujoco_dhav1w.py`. A file the lookup cannot find stops the build.
 - **Round 5.1 neighbours:** the frozen neighbours are this run's round 4.1 exports. Version 7's files are not stored, so
   they cannot be compared. `run_round5p1.sh` always trains on `cuda:0`.
 - **Resumed runs:** two wheel runs were cut and resumed. Here they train in one call.
@@ -124,7 +126,8 @@ It trains nothing and needs no GPU. It runs one helper process at a time.
 4. **Knob lines:** every knob line parses as `KEY=VALUE`. Every `warm/` or `logs/warm/` file that a knob line or command
    names is put in place, or made by a pre-step.
 5. **Code trees:** every distinct tree is built in a temporary folder. This covers the copies, `git apply` of every
-   patch, `build_tree.py` and `rebuild_tree.sh`.
+   patch, `build_tree.py` and the slow-net tree rebuild. The dry run passes in a fresh clone (it restores the
+   stored-once copies itself).
 6. **Entry points:** every training, pre-step and export script exists in its tree.
 7. **Task registration:** the task module is imported in every tree, with the stage's knobs set, `CUDA_VISIBLE_DEVICES`
    empty and `PYTHONPATH` set to the tree. The task must then be registered with mjlab. `--skip-imports` leaves this
