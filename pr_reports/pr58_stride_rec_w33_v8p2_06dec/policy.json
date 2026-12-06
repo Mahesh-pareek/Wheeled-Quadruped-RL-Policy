@@ -1,0 +1,1 @@
+{"pr": 58, "label": "PR #58 subnet stride_recovery alone, wheel clip +-33 rad/s (head 2025961), protocol v8 P2", "commit": "2025961-stride_recovery-w33", "bands": [{"name": "stride_recovery (alone)"}]}
