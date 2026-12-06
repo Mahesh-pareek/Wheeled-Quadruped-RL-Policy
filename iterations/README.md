@@ -50,7 +50,8 @@ The chain stages run it through `scripts/chain/chain_stage.sh`, which sets the k
 ## The it9 donor
 it9 starts from `legs_v5lim` model 3999, a legs-only model trained in an older, locked-wheel environment.
 `it9_straight/donor_env/` is that environment's code (`register.py`, `speed_curriculum.py`, `acs_command.py`,
-`yaw_rewards.py`), unchanged, so it9 trains the donor in its own environment. Other trees that need it hold their own copy.
+`yaw_rewards.py`), unchanged, so it9 trains the donor in its own environment. It is the one copy in the repository; the
+other trees that need it list it in the root `COPIES.tsv`.
 
 ## Adding an iteration
 1. A folder `itNN_<what>/` with an `__init__.py` and the files it needs: `env_cfg.py` (the environment), `rewards.py`,

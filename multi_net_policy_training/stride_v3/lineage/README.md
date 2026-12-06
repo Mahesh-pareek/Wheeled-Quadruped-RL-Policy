@@ -24,7 +24,9 @@ grip_classifiers/: three traction classifiers, trained on histories collected wi
 
 Each training stage has its saved settings (`params/`), its experiment record (`experiment.json`: warm start and its
 sha256, knobs, sha256 of every source file) and the source it ran (`source_snapshot/stride_control/`). Each export folder
-has `deploy.yaml`, `agent.yaml` and `manifest.json`. Paths inside the saved records (`analysis/stride_control/…`)
+has `deploy.yaml`, `agent.yaml` and `manifest.json`. Files equal to, or a few lines from, another stored file are kept once
+and listed in the repo root's `COPIES.tsv` / `NEAR_COPIES.tsv`; `bash scripts/restore_copies.sh
+multi_net_policy_training/stride_v3/lineage/` puts them back. Paths inside the saved records (`analysis/stride_control/…`)
 are the original run's and are kept as identifiers.
 
 The settings of the two starting checkpoints, it21 model 1400 and it11 model 600 (the pose actor's source), are

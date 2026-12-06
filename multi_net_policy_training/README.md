@@ -20,6 +20,12 @@ wheel-speed limit in `wheel_limit_chain/`, whose README lists each parent checkp
 `multi_net_policy_training/`. It is a folder of its own because this line and the gallop chain changed 31 of the same files
 (`iterations/hard_conditions.py`, `scripts/chain/chain_stage.sh`, scene XMLs and others) in different ways.
 
+## Copies
+Files byte-identical to another file of the repo are stored once: this folder's rows in the repo root's `COPIES.tsv` (and
+small near-copies in `NEAR_COPIES.tsv`) give each one's sha256 and the file it equals. `slow_net/rebuild_tree.sh` reads
+those lists itself; for anything else that expects the full layout, run `bash scripts/restore_copies.sh
+multi_net_policy_training/` from the repo root (`--clean` takes them out again).
+
 ## Rebuilding a slow-net training tree
 ```bash
 cd multi_net_policy_training
@@ -30,7 +36,8 @@ and 151 files, all checked against `TREE.sha256`.
 
 ## Running Stride v3's benchmarks
 Stride v3's suites (`iterations/stride_control/benchmarks/v3/surface_suite.json`, `terrain_suite.json`) use 7 generated
-scenes that are in `xterra_loco/mjlab/assets/dhav1w/xmls/` at the repo root. Copy them into the overlay checkout's same folder. The overlay holds only one back-tester file,
+scenes that are in `xterra_loco/mjlab/assets/dhav1w/xmls/` at the repo root (run `bash scripts/restore_copies.sh` first;
+two are stored as copies). Copy them into the overlay checkout's same folder. The overlay holds only one back-tester file,
 `stride_v3/backtester/terrain_catalog.py`: the surface catalog the scenes were generated with (rolling resistance 0.002;
 the back-tester's current catalog raised it). Copy the back-tester in, then that file over it:
 `cp -rn testers/backtester/backtester/. ../stride/backtester/ && cp multi_net_policy_training/stride_v3/backtester/terrain_catalog.py ../stride/backtester/`.

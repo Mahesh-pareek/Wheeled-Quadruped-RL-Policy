@@ -16,6 +16,7 @@ describes version 10, the build in `final.pt`.
 | see how the wheels were limited to 35 rad/s | [`TRANSITIONING.md`](TRANSITIONING.md), then [`wheel_limit_chain/README.md`](wheel_limit_chain/README.md) |
 | retrain a stage | its folder's `README.md` or `STAGE.md`: parent checkpoint, exact settings, changed code, command |
 | look up an experiment name (`it10_heading`, `it17_a`, `v6w5`, …) | [Names](#names) below |
+| find a file that seems missing | `COPIES.tsv` and `NEAR_COPIES.tsv`; `bash scripts/restore_copies.sh [folder]` puts copies back ([below](#files-that-seem-to-be-missing)) |
 
 ## What `final.pt` is made of
 
@@ -170,9 +171,10 @@ layout still builds (`trot_gallop.json` emptied to `{}`).
 | `logs/training/` | TensorBoard event files and console output of the training runs ([`logs/README.md`](logs/README.md)) |
 | `report/` | the technical report, `report/<team_code>_technical_report.pdf` (end-term guidelines) |
 | `presentation/` | the novelty presentation, `presentation/<team_code>_novelty_presentation.pdf` (end-term guidelines) |
-| `scripts/` | starter scripts (training, evaluation, `sim2sim_mujoco_dhav1w.py`, `export_final.py`), `chain/chain_stage.sh` (the driver of the chain stages) |
+| `scripts/` | starter scripts (training, evaluation, `sim2sim_mujoco_dhav1w.py`, `export_final.py`), `chain/chain_stage.sh` (the driver of the chain stages), `restore_copies.sh` |
 | `xterra_loco/` | the starter code: robot model (`mjlab/assets/dhav1w/`), runner, task configs, rewards, terrains |
 | `TRANSITIONING.md` | the move from 45 rad/s to 33-35 rad/s wheel speed: the constraint, every attempt in order and its result |
+| `COPIES.tsv`, `NEAR_COPIES.tsv` | files stored once, and files stored as a patch against a shared file ([below](#files-that-seem-to-be-missing)) |
 | `README.md` | this submission's overview |
 | `docs/starter_code_README.md`, `xTerra Robotics.pdf`, `docs/wheel_legged_rl_research.md`, `TEST.md`, `LICENSE`, `licenses/` | the organisers' starter material: problem statement, reading list, contract |
 
@@ -316,10 +318,17 @@ Code folders keep their experiment names (`iterations/it10_heading/`, `it16_spri
 files name this code `iterations.<folder>.<module>`, which loads from `iterations/` directly. The stage folders inside `multi_net_policy_training/stride_v3/lineage/` are numbered in training
 order; their saved run records keep the original run names.
 
-## Copies of shared files
+## Files that seem to be missing
 
-Every file is stored where it belongs, as a full file, even when it equals a file elsewhere (git stores identical
-content once). The `.patch` files that remain are records of what a training stage changed (`code.patch` in the gallop
-chain, `side_track*.patch`, `heading_w.patch`), not files to rebuild.
+Byte-identical copies are stored once and listed in `COPIES.tsv` (each copy, its sha256 and the file it equals).
+Near-copies (per-trainer code that differs in a few lines) are stored as a patch next to the file's
+place (`<file>.patch`) and listed in `NEAR_COPIES.tsv` (sha256, shared file, patch, mode). Some folders therefore hold
+only an empty `__init__.py`, and a few documents name a file that is not on disk:
+
+- `bash scripts/restore_copies.sh` puts every copy and near-copy back (near-copies need GNU `patch`) and checks each
+  against its sha256; with a folder (for example `multi_net_policy_training/stride_v3/`) it restores only that folder;
+  `--clean` takes them out again;
+- `multi_net_policy_training/slow_net/rebuild_tree.sh`, `wheel_limit_chain/tools/build_tree.py` and
+  `wheel_limit_chain/tools/restore_params.py` read the manifests themselves.
 
 Every stage's settings are stored as real `params/agent.yaml`, `env.yaml` and `deploy.yaml` files.

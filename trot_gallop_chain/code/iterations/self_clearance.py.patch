@@ -1,0 +1,96 @@
+--- a/iterations/self_clearance.py
++++ b/wheel_limit_chain/code/stride_training/iterations/self_clearance.py
+@@ -22,6 +22,10 @@
+   XTC_EVERY  recompute the gaps every N policy steps (default 2 = 40 ms; the backtester samples every
+              16 physics steps = 80 ms) and reuse them in between, to keep the GPU cost down
+ The term is  sum over pairs of clamp((XTC_D0 - gap) / XTC_SCALE, 0, XTC_CAP).
++XTC_W_ST   weight of spike_thigh_clearance (e.g. -1.0): the same penalty on the 4 trunk corner boxes
++           ("spikes") against every thigh geom (32 pairs, not in the backtester's clearance list). The
++           arena's most common self-collision for the gallop chain is spike|thigh contact, which no
++           other term covers. Off unless set; uses XTC_D0/SCALE/CAP/EVERY.
+ A second term, self_gap_violation (weight XTC_W_VIOL, default -0.1), is 1 on steps whose smallest
+ gap is under 1.5 cm, so the training log shows how often the rule is broken.
+ """
+@@ -38,6 +42,7 @@
+ CAP = float(E("XTC_CAP", "3.0"))
+ W_VIOL = float(E("XTC_W_VIOL", "-0.1"))
+ EVERY = int(E("XTC_EVERY", "2"))
++W_ST = float(E("XTC_W_ST", "0"))
+ RULE = 0.015
+ 
+ LEGS = ("FL", "FR", "RL", "RR")
+@@ -73,6 +78,14 @@
+     return out
+ 
+ 
++SPIKES = ("trunk_front_left_collision", "trunk_front_right_collision",
++          "trunk_rear_left_collision", "trunk_rear_right_collision")
++
++
++def spike_thigh_pairs():
++    return [(t, f"{leg}_{g}") for t in SPIKES for leg in LEGS for g in ("thigh_collision1", "thigh_collision2")]
++
++
+ # ---------------------------------------------------------------- primitives (batched, last dim 3)
+ 
+ def _dot(a, b):
+@@ -162,9 +175,9 @@
+ class Clearance:
+     """Precomputes the pair index lists for one geom-name ordering; `gaps(pos, mat)` -> [N, P]."""
+ 
+-    def __init__(self, names, device="cpu", dtype=torch.float32):
++    def __init__(self, names, device="cpu", dtype=torch.float32, pairs=None):
+         idx = {n: i for i, n in enumerate(names)}
+-        self.pairs = pair_names()
++        self.pairs = pair_names() if pairs is None else pairs
+         self.P = len(self.pairs)
+         kinds = {}
+         for leg in LEGS:
+@@ -235,16 +248,18 @@
+ 
+ # ---------------------------------------------------------------- reward terms
+ 
+-def _gaps(env):
++def _gaps(env, attr="_xtc", pairs_fn=None):
+     robot = env.scene["robot"]
+-    st = getattr(env, "_xtc", None)
++    st = getattr(env, attr, None)
+     if st is None:
+-        names = sorted({n for p in pair_names() for n in p})
++        pairs = (pairs_fn or pair_names)()
++        names = sorted({n for p in pairs for n in p})
+         ids, found = robot.find_geoms(names, preserve_order=True)
+         short = [f.split("/")[-1] for f in found]
+         assert short == names, (short, names)
+         gid = robot.indexing.geom_ids[torch.as_tensor(ids, device=env.device)]
+-        st = env._xtc = {"gid": gid, "clr": Clearance(names, device=env.device), "step": -1, "g": None}
++        st = {"gid": gid, "clr": Clearance(names, device=env.device, pairs=pairs), "step": -1, "g": None}
++        setattr(env, attr, st)
+     if st["g"] is None or (st["step"] != env.common_step_counter and env.common_step_counter % EVERY == 0):
+         d = env.sim.data
+         pos = d.geom_xpos[:, st["gid"]]
+@@ -259,14 +274,23 @@
+     return ((d0 - g) / scale).clamp(min=0.0, max=cap).sum(-1)
+ 
+ 
++def spike_thigh_clearance(env, d0=D0, scale=SCALE, cap=CAP):
++    g = _gaps(env, "_xtcst", spike_thigh_pairs)
++    return ((d0 - g) / scale).clamp(min=0.0, max=cap).sum(-1)
++
++
+ def self_gap_violation(env):
+     return (_gaps(env).amin(-1) < RULE).float()
+ 
+ 
+ def apply(cfg, play: bool = False):
+-    if not W or play:
++    if play or not (W or W_ST):
+         return cfg
+     from mjlab.managers import RewardTermCfg
++    if W_ST:
++        cfg.rewards["spike_thigh_clearance"] = RewardTermCfg(func=spike_thigh_clearance, weight=W_ST, params={})
++    if not W:
++        return cfg
+     cfg.rewards["self_clearance"] = RewardTermCfg(func=self_clearance, weight=W, params={})
+     if W_VIOL:
+         cfg.rewards["self_gap_violation"] = RewardTermCfg(func=self_gap_violation, weight=W_VIOL, params={})
