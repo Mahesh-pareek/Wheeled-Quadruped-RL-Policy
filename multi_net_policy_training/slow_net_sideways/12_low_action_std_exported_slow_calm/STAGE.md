@@ -10,7 +10,7 @@ iteration (`training_log.csv`); the largest change of any weight in the exported
 - **Driver:** `bash stage_rolling.sh lowstd_calm 4096 cuda:0` (stage `spike_push`, 201 iterations), picked `model_200`
 - **Run folder:** `2026-12-02_03-40-23_lsC_v1_spike_push`
 - **Checkpoint:** `model_200.pt`, sha256 `ac287ebb1452426b0ee9fdcbbea553bcce0cffeaeb2cfb81a2fe03f5d1a5a6ed`
-- **Params:** `params/overrides.yaml`: the run's agent / env / deploy yaml, stored as differences; `python multi_net_policy_training/slow_net_sideways/restore_params.py 12` writes them to `params/`
+- **Params:** `params/` (the run's `agent.yaml`, `env.yaml` and `deploy.yaml`)
 - **Export:** as stage 10 with `model_200.pt params` of this folder, written to `slow_calm.pt`; the same commands on the parent
   checkpoint give stage 10's export exactly (max action difference 0).
 - **Exact knobs** (as printed by the driver stage, last value wins):

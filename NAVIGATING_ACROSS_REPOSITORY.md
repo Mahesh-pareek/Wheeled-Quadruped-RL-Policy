@@ -65,7 +65,7 @@ layout still builds (`trot_gallop.json` emptied to `{}`).
 | `submission/` | the starter code's submission layout: `final.pt`, `final_weights.pt` (the 6-6.5 m/s gallop's raw checkpoint), `deploy.yaml`, `agent.yaml`, `MODEL_CARD.md`, `load_low_latency.py` |
 | `final_policy/` | the policy's source: `nets/` (each network once), `blocks.py` (switching), `tree.py` (layout and settings), `trot_gallop.json` (version 10's settings), `build.py` (rebuild and check), `clamp_consts.py` / `.json` (the measured actuator curve), `eqcheck.py` (same-actions check and latency), `training/` (an earlier shove net, no longer in `final.pt`; kept because the tilt estimator's data policies used it) ([`README.md`](final_policy/README.md)) |
 | `trot_gallop_chain/` | how the trot and the 6-6.5 m/s gallop were trained: `code/` (the chain's own code), `stages/01_…` to `11_…` (each with `STAGE.md`, from 04 `params/`, and `changed_code/` where the stage changed code), `eval/` (the chain's test suites) ([`README.md`](trot_gallop_chain/README.md)) |
-| `gallop_chain/` | how the 3-6.5 m/s gallop was trained: `stages/01_…` to `19_…`, `params_base/`, `restore_params.py`, `sideways_retrain/` (the sideways-tracking code of stages 04-18), `legs_only_trainer/` (stages 01-03) ([`README.md`](gallop_chain/README.md)) |
+| `gallop_chain/` | how the 3-6.5 m/s gallop was trained: `stages/01_…` to `19_…`, `sideways_retrain/` (the sideways-tracking code of stages 04-18), `legs_only_trainer/` (stages 01-03) ([`README.md`](gallop_chain/README.md)) |
 | `wheel_limit_chain/` | the networks fine-tuned so on-ground wheel speed stays at or below 35 rad/s: `stages/<network>/` with round folders `1_round3_wheel_clip34/`, `2_round4_wheel_clip33/`, `3_round4p1_self_collision_x1p5/`, `4_round5p1_handover/`; `code/` (each training tree's own files, with a manifest; `code/round5p1_handover/`), `tools/` (`build_tree.py`, `restore_params.py`, export records) ([`README.md`](wheel_limit_chain/README.md)) |
 | `multi_net_policy_training/` | how the slow nets, Stride v3, the robust and sprint nets and the tilt estimator were trained; treat it as its own repo root for the commands in its documents ([below](#inside-multi_net_policy_training)) |
 | `initial_iterations/` | the first training experiments, one folder per iteration; later stages still train with their code ([`README.md`](initial_iterations/README.md)); `iterations.py` at the repo root maps the old module name `iterations.*` to it |
@@ -222,13 +222,14 @@ order; their saved run records keep the original run names.
 ## Files that seem to be missing
 
 Byte-identical copies are stored once and listed in `COPIES.tsv` (each copy, its sha256 and the file it equals).
-Near-copies (stage `params/` and per-trainer code that differ in a few lines) are stored as a patch next to the file's
+Near-copies (per-trainer code that differs in a few lines) are stored as a patch next to the file's
 place (`<file>.patch`) and listed in `NEAR_COPIES.tsv` (sha256, shared file, patch, mode). Some folders therefore hold
 only an empty `__init__.py`, and a few documents name a file that is not on disk:
 
 - `bash scripts/restore_copies.sh` puts every copy and near-copy back (near-copies need GNU `patch`) and checks each
   against its sha256; with a folder (for example `multi_net_policy_training/stride_v3/`) it restores only that folder;
   `--clean` takes them out again;
-- `multi_net_policy_training/slow_net/rebuild_tree.sh`, `wheel_limit_chain/tools/build_tree.py` and the `restore_params.py`
-  scripts of `gallop_chain/`, `multi_net_policy_training/slow_net_sideways/` and `wheel_limit_chain/tools/` read the
-  manifests themselves.
+- `multi_net_policy_training/slow_net/rebuild_tree.sh`, `wheel_limit_chain/tools/build_tree.py` and
+  `wheel_limit_chain/tools/restore_params.py` read the manifests themselves.
+
+Every stage's settings are stored as real `params/agent.yaml`, `env.yaml` and `deploy.yaml` files.

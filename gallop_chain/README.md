@@ -44,38 +44,12 @@ How the gallop was trained: 19 stages, each warm-started from a checkpoint of th
 | 19_gallop_band_recovery_exported_gallop_lo | 18 | disturbed starts at 4-7 m/s, 150-300 N shoves | 601 | `model_600.pt` |
 
 Each stage folder holds its checkpoint, `STAGE.md` (parent, run folder, sha256s and the exact settings it printed),
-`params/overrides.yaml` and, where its code differed from this repository's, `code.patch`.
-
-## Settings: `params_base/` + `params/overrides.yaml`
-`params_base/` holds the full `agent.yaml`, `env.yaml` and `deploy.yaml` of stage 01, and `env_wheels_freed.yaml` (stage
-04's `env.yaml`; freeing the wheels changes ~950 lines). For each of a stage's three files, `params/overrides.yaml` gives
-what it is built from (a base file or an earlier stage's file), the settings that changed, the diff and the sha256 of the
-result.
-
-```bash
-python gallop_chain/restore_params.py            # write every stage's params/{agent,env,deploy}.yaml, check each sha256
-python gallop_chain/restore_params.py 13         # one stage
-python gallop_chain/restore_params.py --check    # check only, write nothing
-python gallop_chain/restore_params.py --clean    # remove the written files
-```
-The rebuilt files are byte-identical to the ones each run wrote; git ignores them.
-
-## Code
-- **Stages 01-03** ran the legs-only trainer in `legs_only_trainer/` (the code of stage 03); `stages/01_*/code.patch` and
-  `stages/02_*/code.patch` turn it into the code of those stages.
-- **Stages 04-19** ran `scripts/chain/chain_stage.sh` with the modules in `initial_iterations/`. This repository has the code of
-  stages 10-12; each other stage's `code.patch` turns it into that stage's code. Stage 14's applies on its own; stage 15's
-  includes it, and the patches of 16, 17 and 18 apply on top of 15's in that order (`STAGE.md` says which). New knobs are off unless set, so a later tree runs an earlier stage unchanged.
-- **Sideways tracking**, stages 04-19: `sideways_retrain/side_track.py` copied into `initial_iterations/` and
-  `sideways_retrain/side_track.patch` applied (`side_track_04.patch` for stage 04), with the `XTY_*` knobs from the
-  stage's `STAGE.md` (`sideways_retrain/README.md`).
-- Apply a patch from the repo root with `git apply <patch>`; undo it with `git apply -R` before applying another.
+`params/` (the run's `agent.yaml`, `env.yaml` and `deploy.yaml`) and, where its code differed from this repository's, `code.patch`.
 
 ## Train one stage
 From the repo root, in the project venv. Stage 13, for example:
 
 ```bash
-python gallop_chain/restore_params.py 13
 git apply gallop_chain/stages/13_pushes_1p6_exported_gallop/code.patch
 cp gallop_chain/sideways_retrain/side_track.py initial_iterations/
 git apply gallop_chain/sideways_retrain/side_track.patch

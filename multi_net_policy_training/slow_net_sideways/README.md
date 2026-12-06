@@ -27,16 +27,8 @@ roll on their wheels at 2-3 m/s commands instead of stepping. Stage 05 continues
 and no hip knob; the hips are held at deployment by the export clamp instead. The exported net rolls at 1-2 m/s
 commands (1.12 and 1.81 m/s, body height 0.46 m) and sidesteps from a standstill.
 
-## Settings: `params/overrides.yaml`
-Each stage's `params/overrides.yaml` stores its `agent.yaml`, `env.yaml` and `deploy.yaml` as differences from a
-`slow_net/` params file or an earlier stage's file (same format as `gallop_chain/`), with the sha256 of each result.
-```bash
-python multi_net_policy_training/slow_net_sideways/restore_params.py           # write every stage's params/*.yaml, check each sha256
-python multi_net_policy_training/slow_net_sideways/restore_params.py 12        # one stage
-python multi_net_policy_training/slow_net_sideways/restore_params.py --check   # check only, write nothing
-python multi_net_policy_training/slow_net_sideways/restore_params.py --clean   # remove the written files
-```
-The rebuilt files are byte-identical to the ones each run wrote; git ignores them.
+## Settings
+Each stage's `params/` holds the run's `agent.yaml`, `env.yaml` and `deploy.yaml`, byte-identical to the files the run wrote.
 
 ## Shared files
 `posture_guard.py`, `stage_rolling.sh`, `rolling_hooks.patch` and `shove_hooks.patch` are used by stages 08-13 (below)

@@ -13,7 +13,7 @@ shove and in the hole escape (Unstick). In the arena, using it as the shove net 
 - **Driver:** `bash stage_rolling.sh shoves 4096 cuda:0` (stage `spike_push`, 601 iterations), picked `model_600`
 - **Run folder:** `2026-11-30_15-08-50_ssA_v1_spike_push`
 - **Checkpoint:** `model_600.pt`, sha256 `5efc994184a22a2941bf18f31996910787782292cdee94c1f8dd4390374ddfd7`
-- **Params:** `params/overrides.yaml`: the run's agent / env / deploy yaml, stored as differences; `python multi_net_policy_training/slow_net_sideways/restore_params.py 11` writes them to `params/`
+- **Params:** `params/` (the run's `agent.yaml`, `env.yaml` and `deploy.yaml`)
 - **Export:** as stage 10 with `model_600.pt params` of this folder, written to `slow_shove.pt`; the result equals that
   net (checked: max action difference 0).
 - **Exact knobs** (as printed by the driver stage, last value wins):

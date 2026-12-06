@@ -10,7 +10,7 @@ the heading within 8° except at cmd 3.
 - **Driver stage:** `it17_a`, 601 iterations, picked `model_600`
 - **Run folder:** `2026-11-30_04-49-05_SP_b_it17_a`
 - **Checkpoint:** `model_600.pt`, sha256 `e765839274afb93685235804f1fcb6acc51b936aa9dc5a92fde7df10e884e32f`
-- **Params:** `params/overrides.yaml` (the run's own agent/env/deploy yaml, stored as differences; `python gallop_chain/restore_params.py 15` writes the full files here)
+- **Params:** `params/` (the run's `agent.yaml`, `env.yaml` and `deploy.yaml`)
 - **Exact knobs:**
 
 ```

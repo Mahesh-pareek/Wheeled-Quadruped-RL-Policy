@@ -10,7 +10,7 @@ of the run were no better: model_200 reached 3.04 m/s at cmd 3 but stepped. Expo
 - **Driver:** `bash stage_rolling.sh roll4 4096 cuda:0` (stage `spike_push`, 601 iterations), picked `model_600`
 - **Run folder:** `2026-11-30_06-42-57_r4b_v1_spike_push`
 - **Checkpoint:** `model_600.pt`, sha256 `856e97f2a9b8082f0224611b6bc1614039bedd7e6221e183329744bb568f0930`
-- **Params:** `params/overrides.yaml`: the run's agent / env / deploy yaml, stored as differences; `python multi_net_policy_training/slow_net_sideways/restore_params.py 10` writes them to `params/`
+- **Params:** `params/` (the run's `agent.yaml`, `env.yaml` and `deploy.yaml`)
 - **Export:** from the repo root, `python iterations/it10_heading/make_submission.py model_600.pt params rolling_slow --add_gI 12 --vx 7.0`,
   then `python final_policy/hip_clamp.py submissions/final/rolling_slow <out dir> 25` and
   `python iterations/it10_heading/strip_debug.py <out dir>/policy.pt slow_calm.pt`; the result equals

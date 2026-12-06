@@ -7,7 +7,7 @@ The chain's it16_c stage (sprint, tilt penalty, calf limits), run with the stock
 - **Driver stage:** `it16_c`, 1501 iterations, picked `model_1500`
 - **Run folder:** `2026-11-28_11-43-53_v6w5chain_r3_it16_c`
 - **Checkpoint:** `model_1500.pt`, sha256 `de0d75d3cb0a9ef547ce36061363a64b513dd92ab6eee326e4f1db1d5fd6bc9e`
-- **Params:** `params/overrides.yaml`: the run's agent / env / deploy yaml, stored as differences; `python multi_net_policy_training/slow_net_sideways/restore_params.py 04` writes them to `params/`
+- **Params:** `params/` (the run's `agent.yaml`, `env.yaml` and `deploy.yaml`)
 - **Sideways knobs** (environment, read by `side_track.py`):
 
 ```

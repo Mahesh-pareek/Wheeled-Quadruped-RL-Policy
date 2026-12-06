@@ -7,7 +7,7 @@ Hard conditions start here (weak motors 0.85, low grip 0.25, side-collision term
 - **Driver stage:** `it11_b`, 601 iterations, picked `model_600`
 - **Run folder:** `2026-11-28_03-49-49_gallopchain_it11_b`
 - **Checkpoint:** `model_600.pt`, sha256 `eaa4b5503b7a83ce639385856e69458d5a66591563195bdc34ca9853d64427a1`
-- **Params:** `params/overrides.yaml` (the run's own agent/env/deploy yaml, stored as differences; `python gallop_chain/restore_params.py 05` writes the full files here)
+- **Params:** `params/` (the run's `agent.yaml`, `env.yaml` and `deploy.yaml`)
 - **Exact knobs** (as printed by `scripts/chain/chain_stage.sh`, last value wins):
 
 ```

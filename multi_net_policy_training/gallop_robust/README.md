@@ -9,7 +9,7 @@ penalty above 6 m/s; exported with the ±25° hip clamp. Run name RB_gal_warm; `
 
 ## Warm start
 Gallop stage 13's raw checkpoint (`gallop_chain/stages/13_pushes_1p6_exported_gallop/model_2400.pt`) exported to Stride's 372-wide actor
-with heading gain 12. From `multi_net_policy_training/stride_v3/`, with stage 13's `params/` restored (`python gallop_chain/restore_params.py 13` from the repo root):
+with heading gain 12. From `multi_net_policy_training/stride_v3/`, with stage 13's `params/`:
 
 ```bash
 python scripts/stride_control/export.py ../../gallop_chain/stages/13_pushes_1p6_exported_gallop/model_2400.pt \

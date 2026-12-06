@@ -29,9 +29,9 @@ over to the gallop before 6.25 m/s. Its motor usage on the flat-ground speed tes
 - **Driver stage:** `it17_a` with 601 iterations, 4096 environments, picked `model_600`
 - **Run folder:** `2026-12-03_01-56-28_GR_a_it17_a`
 - **Checkpoint:** `model_600.pt`, sha256 `7d5e72a761776674b1ac77fe404398bb5449ae362bfbc0b4c2607de73cbf4760`
-- **Params:** `params/overrides.yaml` (the run's own agent/env/deploy yaml, stored as differences; `python gallop_chain/restore_params.py 19` writes the full files here)
+- **Params:** `params/` (the run's `agent.yaml`, `env.yaml` and `deploy.yaml`)
 - **Training log:** `training_log.csv` (iteration, mean action std (0.28 throughout), mean reward, episode length, velocity errors)
-- **Export** (`final_policy/nets/gallop_lo.pt`): stage 18's commands with this stage's checkpoint and params (`python gallop_chain/restore_params.py 19` first):
+- **Export** (`final_policy/nets/gallop_lo.pt`): stage 18's commands with this stage's checkpoint and params:
 
 ```bash
 python initial_iterations/it10_heading/make_submission.py gallop_chain/stages/19_gallop_band_recovery_exported_gallop_lo/model_600.pt \

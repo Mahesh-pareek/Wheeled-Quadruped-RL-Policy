@@ -7,7 +7,7 @@
 - **Driver stage:** `spike_push`, 401 then resumed to 801 iterations, picked `model_600`
 - **Run folder:** `2026-11-28_16-43-22_spike_push_spike_push`
 - **Checkpoint:** `model_600.pt`, sha256 `1f26f0864f326c9a1349472044d2204a6569cc6aa0fd6b9f4cce4bcc4d6bed47`
-- **Params:** `params/overrides.yaml`: the run's agent / env / deploy yaml, stored as differences; `python multi_net_policy_training/slow_net_sideways/restore_params.py 07` writes them to `params/`
+- **Params:** `params/` (the run's `agent.yaml`, `env.yaml` and `deploy.yaml`)
 - **Export:** from the repo root, `python iterations/it10_heading/make_submission.py model_600.pt params sideways_slow --sym 0 --vx 7.0` (writes `submissions/final/sideways_slow/`), then `python final_policy/hip_clamp.py submissions/final/sideways_slow <out dir> 25`; the result equals the calm slow net of that time, `slow_calm.pt` (checked: max action difference 0).
 - **Sideways knobs** (environment, read by `side_track.py`):
 

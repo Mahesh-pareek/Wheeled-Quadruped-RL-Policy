@@ -14,8 +14,8 @@ accumulated heading (`GATE_W_HEADDRIFT=-3.0`: the squared leaky integral of the 
 - **Driver stage:** `it17_a`, 601 iterations, picked `model_600`
 - **Run folder:** `2026-11-30_16-24-47_ST_a_it17_a`
 - **Checkpoint:** `model_600.pt`, sha256 `1070071e46c63f32ad1e22ffa9ffe1f9bf6f30057c349ac72193b83221713d17`
-- **Params:** `params/overrides.yaml` (differences from earlier stages; `python gallop_chain/restore_params.py 17` writes the full `agent.yaml`, `env.yaml` and `deploy.yaml` here)
-- **Export** (the previous `final_policy/nets/gallop.pt`), from the repo root with this stage's checkpoint and stage 13's params restored (`python gallop_chain/restore_params.py 13`):
+- **Params:** `params/` (the run's `agent.yaml`, `env.yaml` and `deploy.yaml`)
+- **Export** (the previous `final_policy/nets/gallop.pt`), from the repo root with this stage's checkpoint and stage 13's params:
 
 ```bash
 python initial_iterations/it10_heading/make_submission.py gallop_chain/stages/17_tracking_knee_floor_exported_gallop/model_600.pt \

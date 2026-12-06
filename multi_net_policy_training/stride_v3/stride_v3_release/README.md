@@ -10,5 +10,3 @@ submission is at the repository root; this folder is the record of Stride's sett
 | `experts/pose/` | the pose actor (body height, pitch and roll requests), an export of it11 model 600: `agent.yaml`, the export settings (`export.json`) and the actor's own training `training_deploy.yaml` |
 | `experts/robust/` | the terrain actor, stage 07 of `../lineage/` (checkpoint 100): the same three files |
 
-Near-copies are stored as patches and listed in the repo root's `NEAR_COPIES.tsv`; `bash scripts/restore_copies.sh
-multi_net_policy_training/stride_v3/stride_v3_release/` puts the full files back.

@@ -12,7 +12,7 @@ use). Nothing else changed. Heading after 15 s at 4/5/6/7 m/s (perfect sensors, 
 - **Driver stage:** `it17_a`, 1201 iterations, picked `model_1200`
 - **Run folder:** `2026-11-30_03-11-34_GE_a_it17_a`
 - **Checkpoint:** `model_1200.pt`, sha256 `030ceaf023569792a748030ad4d7a5a9884237c796a619569b04fafc37ac645e`
-- **Params:** `params/overrides.yaml` (the run's own agent/env/deploy yaml, stored as differences; `python gallop_chain/restore_params.py 14` writes the full files here)
+- **Params:** `params/` (the run's `agent.yaml`, `env.yaml` and `deploy.yaml`)
 - **Exact knobs** (as printed by `scripts/chain/chain_stage.sh`, last value wins; the sideways knobs are included):
 
 ```

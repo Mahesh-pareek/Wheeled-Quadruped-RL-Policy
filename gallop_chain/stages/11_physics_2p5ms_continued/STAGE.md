@@ -7,7 +7,7 @@ Continuation of 10 for 2401 iterations, same settings. Drift over 40 s at cmd 7:
 - **Driver stage:** `it17_a`, 2401 iterations, picked `model_2400`
 - **Run folder:** `2026-11-28_10-54-24_skdt25b_it17_a`
 - **Checkpoint:** `model_2400.pt`, sha256 `331deea152529f8d535d73799d9e415c6f956030713ca9a7914fd4c6bfce0d14`
-- **Params:** `params/overrides.yaml` (the run's own agent/env/deploy yaml, stored as differences; `python gallop_chain/restore_params.py 11` writes the full files here)
+- **Params:** `params/` (the run's `agent.yaml`, `env.yaml` and `deploy.yaml`)
 - **Exact knobs** (as printed by `scripts/chain/chain_stage.sh`, last value wins):
 
 ```

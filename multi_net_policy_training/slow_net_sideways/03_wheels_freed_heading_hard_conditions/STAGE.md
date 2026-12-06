@@ -7,7 +7,7 @@ The first two chain stages of `multi_net_policy_training/slow_net/03_wheels_head
 - **Driver stage:** `it10_sfw` 501 iterations (model_500), then `it11_b` 601 iterations, picked `model_600`
 - **Run folder:** `2026-11-27_20-56-07_v6w5chain_r3_it11_b`
 - **Checkpoint:** `model_600.pt`, sha256 `35d1761b0ad23264943bd6103cfef7078a22d363153653987cfb6c43be5ad8cc`
-- **Params:** `params/overrides.yaml`: the run's agent / env / deploy yaml, stored as differences; `python multi_net_policy_training/slow_net_sideways/restore_params.py 03` writes them to `params/`
+- **Params:** `params/` (the run's `agent.yaml`, `env.yaml` and `deploy.yaml`)
 - **Sideways knobs** (environment, read by `side_track.py`):
 
 ```

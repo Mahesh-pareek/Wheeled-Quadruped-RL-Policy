@@ -10,7 +10,7 @@ comes from a Mahony filter run on the simulated IMU (`XTI_MAHONY_KP=0.5`) with a
 - **Driver stage:** `it17_a`, 601 iterations, picked `model_600`
 - **Run folder:** `2026-11-30_15-11-15_SM_a_it17_a`
 - **Checkpoint:** `model_600.pt`, sha256 `9eb47776c98da6ae782dc5393d5245d110f5246fea8d1da09ec67e69c7c4e858`
-- **Params:** `params/overrides.yaml` (`python gallop_chain/restore_params.py 16` writes the full files here). Its `deploy.yaml` and `env.yaml` name the training-time observation functions
+- **Params:** `params/` (the run's `agent.yaml`, `env.yaml` and `deploy.yaml`). Its `deploy.yaml` and `env.yaml` name the training-time observation functions
   (`imu_robust.mahony_projected_gravity`, `imu_robust.imu_ang_vel`); the observation layout and scales are stage 12's.
   On the robot the attitude filter runs outside the policy, so the gallop is exported with stage 13's params.
 - **Exact knobs:**

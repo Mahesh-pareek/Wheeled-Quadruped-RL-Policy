@@ -83,12 +83,6 @@ xterra_loco/mjlab/assets/dhav1w/xmls/scene_**
 # NOTE: submission/ is intentionally NOT ignored — your final.pt, deploy.yaml,
 # agent.yaml and MODEL_CARD.md must be committed. See README section 1.
 
-# gallop_chain stage settings written by gallop_chain/restore_params.py (stored as params_base/ + params/overrides.yaml)
-gallop_chain/stages/*/params/*.yaml
-!gallop_chain/stages/*/params/overrides.yaml
-# slow_net_sideways stage settings written by its restore_params.py (stored as params/overrides.yaml)
-multi_net_policy_training/slow_net_sideways/*/params/*.yaml
-!multi_net_policy_training/slow_net_sideways/*/params/overrides.yaml
 # DriveLab output: generated worlds, session logs, evaluation runs
 /drivelab_simulator/worlds/
 /drivelab_simulator/**/logs/

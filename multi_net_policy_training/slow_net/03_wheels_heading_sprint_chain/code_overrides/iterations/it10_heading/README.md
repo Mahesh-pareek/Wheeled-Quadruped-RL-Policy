@@ -11,7 +11,7 @@ This folder holds what the stage's training tree had under `iterations/it10_head
 The training tree kept both folders under `iterations/it10_heading/warm/`; `slow_net/rebuild_tree.sh` puts them back
 there. Training does not read them: this chain starts from the legs-only net of stage 02, not from these checkpoints
 (which are not in the repo). They are kept because they were part of the tree, so the rebuilt tree matches `TREE.sha256`.
-Stages 04 and 05 hold the same two folders, as copies of these (listed in the repo root's `COPIES.tsv` / `NEAR_COPIES.tsv`).
+Stages 04 and 05 hold the same two folders.
 
 The method, iterations and commands of it10_heading are in the repo's `iterations/it10_heading/README.md`, and the
 it9_straight notes in `iterations/it9_straight/README.md`. The tree had slightly older copies of both READMEs; the

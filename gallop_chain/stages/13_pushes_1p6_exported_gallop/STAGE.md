@@ -7,7 +7,7 @@ Stronger random pushes: velocity kicks up to 1.6 m/s instead of 1.1 m/s (`XT_PUS
 - **Driver stage:** `it17_a`, 2401 iterations, picked `model_2400`
 - **Run folder:** `2026-11-28_15-21-18_skp16_it17_a`
 - **Checkpoint:** `model_2400.pt` (speed bands v3-v4's `submission/final_weights.pt`; v5's is stage 18's `model_200.pt`), sha256 `fd636ec7d34f73bce0a758d7f0bb3c7c55eda0e297a450181aaa0f1c8d264602`
-- **Params:** `params/overrides.yaml` (the run's own settings as differences from earlier stages; `python gallop_chain/restore_params.py 13` writes the full agent/env/deploy yaml here)
+- **Params:** `params/` (the run's `agent.yaml`, `env.yaml` and `deploy.yaml`)
 - **Export** (speed bands v3-v4's `final_policy/nets/gallop.pt`): `initial_iterations/it10_heading/make_submission.py gallop_chain/stages/13_pushes_1p6_exported_gallop/model_2400.pt gallop_chain/stages/13_pushes_1p6_exported_gallop/params sideways_gallop --sym 0 --vx 8.5`, (writes `submissions/final/sideways_gallop/`), then `python final_policy/hip_clamp.py submissions/final/sideways_gallop <out dir> 25` (hip side-joint targets held to +-25 deg). Speed bands v5 ships stage 18 instead; `multi_net_policy_training/tilt_estimator/data_policies.sh` still exports this stage for the estimator's version 4 data policies.
 - **Exact knobs** (as printed by `scripts/chain/chain_stage.sh`, last value wins; `XT16_ANCHOR_W=0` makes the anchor checkpoint unused):
 
