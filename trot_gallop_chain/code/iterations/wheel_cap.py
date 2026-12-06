@@ -1,4 +1,4 @@
-"""(Copied 4 Dec from pc-e's capped Stride tree of 3 Dec, unchanged.)
+"""(Copied 4 Dec from the capped Stride tree of 3 Dec, unchanged.)
 Wheel-speed cap for the stage-20 fine-tune (3 Dec). Off unless XTWC_TARGET or XTWC_MOTOR_MAX is set.
 
   XTWC_MOTOR_MAX  the speed a free-spinning wheel reaches [rad/s] (e.g. 34). Changes the wheel MOTOR MODEL: the DC

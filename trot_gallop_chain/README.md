@@ -44,7 +44,7 @@ Each stage folder holds:
 - `params/` (`agent.yaml`, `env.yaml`, `deploy.yaml`) and `experiment.json`, with the knobs and the source sha256s (stages 04-11);
 - `knobs.txt` (stages 09a-11): the launch line and the full knob line of the run;
 - `changed_code/`: the files the stage ran that differ from `code/` (same layout as `code/`); everything else it ran is
-  `code/`. Stages 09a and 10 ran exactly `code/`. In stages 09a-11, comments naming internal machines or review threads
+  `code/`. Stages 09a and 10 ran exactly `code/`. In every stage, comments naming internal machines, review threads or agents
   were reworded, so files can differ from the sha256 in `experiment.json` in comment lines only.
 
 `code/` is this chain's own code: `iterations/` (`stride_control/`, `gate.py`, `wheel_cap.py`), `gate_stage.sh`,

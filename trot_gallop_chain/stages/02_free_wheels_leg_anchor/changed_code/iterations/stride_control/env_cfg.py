@@ -318,7 +318,7 @@ def env_cfg(play=False):
         cfg.rewards["torque_over_90"] = RewardTermCfg(func=torque_over_90, weight=w_trq90)
     from iterations import gate   # review-meet gate terms, GATE_* knobs (off unless set)
     cfg = gate.apply(cfg, play)
-    from iterations import wheel_cap   # 4 Dec: wheel-speed cap (XTWC_* knobs, off unless set; pc-e's module)
+    from iterations import wheel_cap   # 4 Dec: wheel-speed cap (XTWC_* knobs, off unless set; the wheel-cap module)
     cfg = wheel_cap.apply(cfg, play)
     if not play:                  # 29 Nov: STRIDE_HANDOVER=1 slow-net -> gallop handover recipe (no-op unset)
         from .handover import apply as handover_apply
