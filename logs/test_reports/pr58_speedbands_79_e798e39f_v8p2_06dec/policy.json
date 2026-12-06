@@ -1,0 +1,1 @@
+{"pr": 58, "label": "speedbands_79 from PR #58 head e798e39f (final.pt 140c0efd, same actions as comms e1310f26), protocol v8 P2", "commit": "e798e39f", "bands": [{"name": "slow networks", "below": 2.8}, {"name": "trot_gallop_2p8_to_6p5_ms (middle band)", "below": 6.5}, {"name": "Stride branch"}]}
