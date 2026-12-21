@@ -98,8 +98,13 @@ branch drives about 3.5 m/s. Mean speed 3.12 m/s, best 2 s 4.77 m/s.
 **The middle net alone** (constant commands): 6.41 m/s at command 6.5, 6.60 at 7, 6.76 at 8 (peak 7.40), but only
 4.44 at command 6.0.
 
-**Not run on this build:** the team's 886-case protocol; the roll-lock suite; the 0 -> 8.5 m/s dash; hip tuck-in p95;
-the Raspberry Pi 4B latency run (laptop: median 1.0-1.3 ms per step after padding, 1.2-1.5 ms before).
+**Not run on this build:** the team's 886-case protocol; the roll-lock suite; the 0 -> 8.5 m/s dash; hip tuck-in p95.
+
+**Latency on a Raspberry Pi 4B** (this `final.pt`, torch 2.13.0 CPU, `submission/load_low_latency.py`: oneDNN off,
+one thread, warm-up, `reset()`; pinned to one core; recorded flat run with speed changes; no thermal throttling, peak 54.5 C):
+3,000 calls back to back p50 11.46 ms, p99 13.19 ms, p99.9 15.08 ms, max 15.17 ms; 1,500 calls paced at 50 Hz p50 11.58 ms,
+p99 14.17 ms, p99.9 15.18 ms, max 15.20 ms; no call over 20 ms. Without these settings (torch defaults: four threads, oneDNN on, gradients
+enabled, no warm-up) the same file took p50 36.5 ms, p99 51.9 ms, p99.9 64.4 ms, every call over 20 ms. Laptop: median 1.0-1.3 ms per step.
 
 ## Known limitations
 
@@ -423,7 +428,7 @@ torque RMS, mean absolute power, unmet torque, share of steps past the motor cur
 
 **10 cm curb at 4 m/s** (8 trials): lowest body height above the ground 0.27-0.34 m, the same as v5.
 
-**Latency on a Raspberry Pi 4B** (Torch 2.1.2, one thread, `submission/load_low_latency.py`, the eqcheck observation
+**Latency on a Raspberry Pi 4B** (one thread, `submission/load_low_latency.py`, the eqcheck observation
 stream, 4,950 timed steps per fresh process, two processes, no thermal throttling). `final.pt` is the built tree passed
 through `final_policy/optimize_pi.py`: every dense weight matrix with at least 128 inputs is stored with 8 unused floats at the
 end of each row (same coefficients and shapes; the padded row stride avoids a slow matrix-multiply path on the Pi's CPU),
