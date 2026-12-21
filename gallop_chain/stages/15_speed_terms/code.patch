@@ -1,0 +1,184 @@
+diff -ruN '--exclude=__pycache__' brtree/iterations/hard_conditions.py br15/iterations/hard_conditions.py
+--- a/iterations/hard_conditions.py	2026-11-30 04:24:09.000000000 +0530
++++ b/iterations/hard_conditions.py	2026-11-30 06:25:19.900613578 +0530
+@@ -128,6 +128,10 @@
+     stiff_knee.apply(cfg, play)
+     from iterations import self_clearance  # 1.5 cm self-clearance penalty, XTC_* knobs
+     self_clearance.apply(cfg, play)
++    from iterations import imu_robust      # IMU latency / bias / gain, XTI_* knobs (training only)
++    imu_robust.apply(cfg, play)
++    from iterations import reward_weights  # XTW_<term>=<weight> overrides (after every term-adding hook)
++    reward_weights.apply(cfg, play)
+     from iterations import sim_dt          # finer training physics, XT_DT knob (last: resizes sensor histories)
+     return sim_dt.apply(_hard_body(cfg, play), play)
+ 
+diff -ruN '--exclude=__pycache__' brtree/iterations/imu_robust.py br15/iterations/imu_robust.py
+--- a/iterations/imu_robust.py	1970-01-01 05:30:00.000000000 +0530
++++ b/iterations/imu_robust.py	2026-11-30 06:25:13.515037824 +0530
+@@ -0,0 +1,101 @@
++"""IMU corruption for training (XTI_* knobs). Off unless a knob is set; never applied to play/eval.
++
++    XTI_LAG_MAX   max IMU latency in policy steps (20 ms each) on the actor's base_ang_vel and
++                  projected_gravity; lag drawn from [0, XTI_LAG_MAX] by mjlab's DelayBuffer.   e.g. 1
++    XTI_LAG_HOLD  probability the lag is kept from the previous step (so it changes in runs)    default 0.9
++    XTI_GBIAS     per-episode gyro bias, uniform +-XTI_GBIAS rad/s per axis                    e.g. 0.05
++    XTI_GGAIN     per-episode gyro gain error, uniform 1 +- XTI_GGAIN                           e.g. 0.05
++    XTI_PBIAS     per-episode projected-gravity offset, uniform +-XTI_PBIAS per axis, renormalised
++                  (0.02 ~ 1.1 deg of IMU mount tilt)                                            e.g. 0.02
++
++The gyro bias and gain also reach the heading features (it10 heading_feat): on the robot, the
++policy wrapper integrates the measured (biased) yaw rate, so in training the integrator must see
++the same corrupted gyro. Only the actor's IMU terms are delayed; the critic keeps clean values.
++
++Why: the arena's imu_gbias_cruise50 (0.03 rad/s gyro bias) and imu_n4_cruise50 (gyro noise 0.08)
++scenarios fail 7-8/8 for the gallop chain at 5 m/s with a lateral shove.
++"""
++
++import os
++
++import torch
++
++E = os.environ.get
++LAG_MAX = int(E("XTI_LAG_MAX", "0"))
++LAG_HOLD = float(E("XTI_LAG_HOLD", "0.9"))
++GBIAS = float(E("XTI_GBIAS", "0"))
++GGAIN = float(E("XTI_GGAIN", "0"))
++PBIAS = float(E("XTI_PBIAS", "0"))
++
++
++def active() -> bool:
++    return any((LAG_MAX, GBIAS, GGAIN, PBIAS))
++
++
++def _state(env):
++    st = getattr(env, "_xti", None)
++    if st is None:
++        n, d = env.num_envs, env.device
++        st = {"gbias": torch.zeros(n, 3, device=d), "ggain": torch.ones(n, 1, device=d),
++              "pbias": torch.zeros(n, 3, device=d)}
++        env._xti = st
++    return st
++
++
++def imu_resample(env, env_ids, gbias, ggain, pbias):
++    """Reset event: draw this episode's gyro bias / gain and gravity offset."""
++    st = _state(env)
++    if env_ids is None:
++        env_ids = torch.arange(env.num_envs, device=env.device)
++    k = len(env_ids)
++    u = lambda *s: torch.rand(*s, device=env.device) * 2.0 - 1.0  # noqa: E731
++    st["gbias"][env_ids] = u(k, 3) * gbias
++    st["ggain"][env_ids] = 1.0 + u(k, 1) * ggain
++    st["pbias"][env_ids] = u(k, 3) * pbias
++
++
++def corrupt_gyro(env, w):
++    """(n, 3) measured angular velocity -> biased, gain-scaled. Identity when off."""
++    if not (GBIAS or GGAIN):
++        return w
++    st = _state(env)
++    return w * st["ggain"] + st["gbias"]
++
++
++def imu_ang_vel(env, sensor_name="robot/imu_ang_vel"):
++    from mjlab.envs import mdp
++    return corrupt_gyro(env, mdp.builtin_sensor(env, sensor_name=sensor_name))
++
++
++def imu_projected_gravity(env, **params):
++    from mjlab.envs import mdp
++    g = mdp.projected_gravity(env, **params)
++    if not PBIAS:
++        return g
++    g = g + _state(env)["pbias"]
++    return g / torch.linalg.vector_norm(g, dim=-1, keepdim=True).clamp_min(1e-6)
++
++
++def apply(cfg, play: bool = False):
++    if play or not active():
++        return cfg
++    from mjlab.envs import mdp
++    from mjlab.managers import EventTermCfg
++
++    terms = cfg.observations["actor"].terms
++    g, p = terms["base_ang_vel"], terms["projected_gravity"]
++    assert g.func is mdp.builtin_sensor, g.func
++    assert p.func is mdp.projected_gravity, p.func
++    if GBIAS or GGAIN:
++        g.func = imu_ang_vel
++    if PBIAS:
++        p.func = imu_projected_gravity
++    if LAG_MAX:
++        for t in (g, p):
++            t.delay_min_lag, t.delay_max_lag, t.delay_hold_prob = 0, LAG_MAX, LAG_HOLD
++    if GBIAS or GGAIN or PBIAS:
++        cfg.events["imu_resample"] = EventTermCfg(
++            func=imu_resample, mode="reset", params={"gbias": GBIAS, "ggain": GGAIN, "pbias": PBIAS})
++    print(f"[imu_robust] lag 0..{LAG_MAX} (hold {LAG_HOLD}) gbias {GBIAS} ggain {GGAIN} pbias {PBIAS}",
++          flush=True)
++    return cfg
+diff -ruN '--exclude=__pycache__' brtree/iterations/it10_heading/features.py br15/iterations/it10_heading/features.py
+--- a/iterations/it10_heading/features.py	2026-11-30 04:24:09.000000000 +0530
++++ b/iterations/it10_heading/features.py	2026-11-30 06:25:13.515013391 +0530
+@@ -20,6 +20,8 @@
+ one update rule both paths use.
+ """
+ 
++import os
++
+ import torch
+ 
+ DT = 0.02          # policy step [s]
+@@ -29,6 +31,7 @@
+ SCALE_I = 2.0      # network-input scale
+ SCALE_E = 2.0
+ ANG_NOISE = 0.2    # rad/s, the actor's base_ang_vel noise (env_cfgs.py)
++YAW_RATE_BLEND = float(os.environ.get("XT10_YAW_RATE", "0"))   # 0 = body-z rate (stock), 1 = Euler yaw rate
+ 
+ 
+ def speed_gate(v_cmd: torch.Tensor, v0: float, v1: float) -> torch.Tensor:
+@@ -64,7 +67,17 @@
+         env._xt10_feat = st
+     stamp = int(env.common_step_counter)
+     if st["step"] != stamp:
+-        wz = mdp.builtin_sensor(env, sensor_name=sensor_name)[:, 2]
++        from iterations.imu_robust import corrupt_gyro  # identity unless XTI_GBIAS / XTI_GGAIN
++        gyro = corrupt_gyro(env, mdp.builtin_sensor(env, sensor_name=sensor_name))
++        wz = gyro[:, 2]
++        if YAW_RATE_BLEND > 0.0:
++            # Euler yaw rate (sin(roll) w_y + cos(roll) w_z) / cos(pitch), from the projected gravity. The gallop rocks in
++            # pitch and roll together, which turns the robot while the body-z rate averages ~0 (4 m/s: -19 deg in 15 s
++            # that the body-z integral never sees, while heading_hold_long charges the true heading). Same formula as
++            # Stride's euler_yaw_rate and the deploy wrapper policy/euler_gallop.py.
++            g = env.scene["robot"].data.projected_gravity_b
++            rate = -(gyro[:, 1] * g[:, 1] + gyro[:, 2] * g[:, 2]) / (g[:, 1].square() + g[:, 2].square()).clamp(min=0.25)
++            wz = wz + YAW_RATE_BLEND * (rate - wz)
+         if noise:
+             wz = wz + (torch.rand_like(wz) * 2.0 - 1.0) * noise
+         c3 = env.command_manager.get_command(command_name)
+diff -ruN '--exclude=__pycache__' brtree/iterations/reward_weights.py br15/iterations/reward_weights.py
+--- a/iterations/reward_weights.py	1970-01-01 05:30:00.000000000 +0530
++++ b/iterations/reward_weights.py	2026-11-30 06:25:13.518845256 +0530
+@@ -0,0 +1,22 @@
++"""Reward-weight overrides, XTW_<term>=<weight> (e.g. XTW_directional_progress=2.0). Off unless set.
++
++The Euler-heading gallop (stage 14) holds heading but tops out near 6 m/s at commands 6-7 (stage 13: 6.9); the speed
++terms keep their stage-13 weights, so this raises them without touching the code of any term. Applied after every
++other hook so it sets the final weight; an unknown term name raises.
++"""
++import os
++
++
++def overrides():
++    return {k[4:]: float(v) for k, v in os.environ.items() if k.startswith("XTW_")}
++
++
++def apply(cfg, play: bool = False):
++    ov = overrides()
++    for name, w in ov.items():
++        if name not in cfg.rewards:
++            raise KeyError(f"XTW_{name}: no reward term {name!r}")
++        cfg.rewards[name].weight = w
++    if ov:
++        print("[reward_weights]", " ".join(f"{k}={v:g}" for k, v in sorted(ov.items())))
++    return cfg

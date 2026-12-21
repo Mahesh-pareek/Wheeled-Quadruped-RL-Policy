@@ -1,0 +1,25 @@
+# slow_shove_recovery_below_3_ms: configs of every round. Base files (the exported one, "1_round3_wheel_clip34"), paths relative to the stages folder:
+#   agent.yaml: slow_shove_recovery_below_3_ms/params/agent.yaml
+#   deploy.yaml: common/deploy_slow_rolling_below_3_ms.yaml
+#   env.yaml: slow_shove_recovery_below_3_ms/params/env.yaml
+# For every entry, each file is the base or the base with "diff" applied (unified diff, no context); sha256 is of the result.
+# Rebuild any entry: python wheel_limit_chain/tools/restore_params.py <this file> <entry> <out_dir>
+base:
+  agent.yaml: slow_shove_recovery_below_3_ms/params/agent.yaml
+  deploy.yaml: common/deploy_slow_rolling_below_3_ms.yaml
+  env.yaml: slow_shove_recovery_below_3_ms/params/env.yaml
+entries:
+  - name: 1_round3_wheel_clip34
+    note: "from the v6 parent; limit 35, clip 34"
+    run_name: wc34mr3_slow_shove_spike_push
+    max_iterations: 601
+    checkpoint: slow_shove_recovery_below_3_ms/1_round3_wheel_clip34/model_600.pt
+    checkpoint_sha256: 6f6f74d6292882f22b947c3ecc46212fd56440c08fea355c1c0026c11a306e6a
+    training_log: slow_shove_recovery_below_3_ms/1_round3_wheel_clip34/training_log.csv (601 rows)
+    files:
+      agent.yaml:
+        sha256: d5c4d7ffde84230d444645293f131008612eba1ebd7bec867c89920ed1f09c9e
+      deploy.yaml:
+        sha256: 792796cc46776ee6157e76f7d381ad658ba6c673c283570b9e3f731d871c3eae
+      env.yaml:
+        sha256: 033876ad369a3044d01e4dc702275eb176e88c32e4fa53618d71f09930b4148d

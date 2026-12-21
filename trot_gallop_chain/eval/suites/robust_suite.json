@@ -1,0 +1,1104 @@
+{
+ "name": "h4h_track_robust",
+ "schema_version": 1,
+ "split": "holdout",
+ "scenarios": [
+  {
+   "category": "robust",
+   "sim_timestep": 0.005,
+   "terminate_on_safety": false,
+   "payload_kg": 0,
+   "friction_scale": 1.0,
+   "id": "pay0_c3",
+   "model": "../xterra_loco/mjlab/assets/dhav1w/xmls/zz_view_roll.xml",
+   "cmd_vel": [
+    0,
+    0,
+    0
+   ],
+   "duration_s": 12,
+   "command_timeline": [
+    {
+     "time_s": 0,
+     "cmd_vel": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "time_s": 1.0,
+     "cmd_vel": [
+      3,
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "category": "robust",
+   "sim_timestep": 0.005,
+   "terminate_on_safety": false,
+   "payload_kg": 0,
+   "friction_scale": 1.0,
+   "id": "pay0_c5",
+   "model": "../xterra_loco/mjlab/assets/dhav1w/xmls/zz_view_roll.xml",
+   "cmd_vel": [
+    0,
+    0,
+    0
+   ],
+   "duration_s": 12,
+   "command_timeline": [
+    {
+     "time_s": 0,
+     "cmd_vel": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "time_s": 1.0,
+     "cmd_vel": [
+      5,
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "category": "robust",
+   "sim_timestep": 0.005,
+   "terminate_on_safety": false,
+   "payload_kg": 0,
+   "friction_scale": 1.0,
+   "id": "pay0_c7",
+   "model": "../xterra_loco/mjlab/assets/dhav1w/xmls/zz_view_roll.xml",
+   "cmd_vel": [
+    0,
+    0,
+    0
+   ],
+   "duration_s": 12,
+   "command_timeline": [
+    {
+     "time_s": 0,
+     "cmd_vel": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "time_s": 1.0,
+     "cmd_vel": [
+      7,
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "category": "robust",
+   "sim_timestep": 0.005,
+   "terminate_on_safety": false,
+   "payload_kg": 6,
+   "friction_scale": 1.0,
+   "id": "pay6_c5_comy-8",
+   "model": "../xterra_loco/mjlab/assets/dhav1w/xmls/zz_view_roll.xml",
+   "cmd_vel": [
+    0,
+    0,
+    0
+   ],
+   "duration_s": 12,
+   "command_timeline": [
+    {
+     "time_s": 0,
+     "cmd_vel": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "time_s": 1.0,
+     "cmd_vel": [
+      5,
+      0,
+      0
+     ]
+    }
+   ],
+   "payload_com_x": 0,
+   "payload_com_y": -0.084,
+   "payload_com_z": 0.168
+  },
+  {
+   "category": "robust",
+   "sim_timestep": 0.005,
+   "terminate_on_safety": false,
+   "payload_kg": 6,
+   "friction_scale": 1.0,
+   "id": "pay6_c7",
+   "model": "../xterra_loco/mjlab/assets/dhav1w/xmls/zz_view_roll.xml",
+   "cmd_vel": [
+    0,
+    0,
+    0
+   ],
+   "duration_s": 12,
+   "command_timeline": [
+    {
+     "time_s": 0,
+     "cmd_vel": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "time_s": 1.0,
+     "cmd_vel": [
+      7,
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "category": "robust",
+   "sim_timestep": 0.005,
+   "terminate_on_safety": false,
+   "payload_kg": 12,
+   "friction_scale": 1.0,
+   "id": "pay12_c3_comx+8",
+   "model": "../xterra_loco/mjlab/assets/dhav1w/xmls/zz_view_roll.xml",
+   "cmd_vel": [
+    0,
+    0,
+    0
+   ],
+   "duration_s": 12,
+   "command_timeline": [
+    {
+     "time_s": 0,
+     "cmd_vel": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "time_s": 1.0,
+     "cmd_vel": [
+      3,
+      0,
+      0
+     ]
+    }
+   ],
+   "payload_com_x": 0.084,
+   "payload_com_y": 0,
+   "payload_com_z": 0.168
+  },
+  {
+   "category": "robust",
+   "sim_timestep": 0.005,
+   "terminate_on_safety": false,
+   "payload_kg": 12,
+   "friction_scale": 1.0,
+   "id": "pay12_c5",
+   "model": "../xterra_loco/mjlab/assets/dhav1w/xmls/zz_view_roll.xml",
+   "cmd_vel": [
+    0,
+    0,
+    0
+   ],
+   "duration_s": 12,
+   "command_timeline": [
+    {
+     "time_s": 0,
+     "cmd_vel": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "time_s": 1.0,
+     "cmd_vel": [
+      5,
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "category": "robust",
+   "sim_timestep": 0.005,
+   "terminate_on_safety": false,
+   "payload_kg": 12,
+   "friction_scale": 1.0,
+   "id": "pay12_c7_comx-8",
+   "model": "../xterra_loco/mjlab/assets/dhav1w/xmls/zz_view_roll.xml",
+   "cmd_vel": [
+    0,
+    0,
+    0
+   ],
+   "duration_s": 12,
+   "command_timeline": [
+    {
+     "time_s": 0,
+     "cmd_vel": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "time_s": 1.0,
+     "cmd_vel": [
+      7,
+      0,
+      0
+     ]
+    }
+   ],
+   "payload_com_x": -0.084,
+   "payload_com_y": 0,
+   "payload_com_z": 0.168
+  },
+  {
+   "category": "robust",
+   "sim_timestep": 0.005,
+   "terminate_on_safety": false,
+   "payload_kg": 0,
+   "friction_scale": 1.0,
+   "id": "shove300L_c4_0kg",
+   "model": "../xterra_loco/mjlab/assets/dhav1w/xmls/zz_view_roll.xml",
+   "cmd_vel": [
+    0,
+    0,
+    0
+   ],
+   "duration_s": 12,
+   "command_timeline": [
+    {
+     "time_s": 0,
+     "cmd_vel": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "time_s": 1.0,
+     "cmd_vel": [
+      4,
+      0,
+      0
+     ]
+    }
+   ],
+   "impulses": [
+    {
+     "start_s": 6.0,
+     "duration_s": 0.1,
+     "force_n": 300,
+     "direction": [
+      0,
+      1,
+      0
+     ],
+     "frame": "world"
+    }
+   ]
+  },
+  {
+   "category": "robust",
+   "sim_timestep": 0.005,
+   "terminate_on_safety": false,
+   "payload_kg": 0,
+   "friction_scale": 1.0,
+   "id": "shove300R_c6.5_0kg",
+   "model": "../xterra_loco/mjlab/assets/dhav1w/xmls/zz_view_roll.xml",
+   "cmd_vel": [
+    0,
+    0,
+    0
+   ],
+   "duration_s": 12,
+   "command_timeline": [
+    {
+     "time_s": 0,
+     "cmd_vel": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "time_s": 1.0,
+     "cmd_vel": [
+      6.5,
+      0,
+      0
+     ]
+    }
+   ],
+   "impulses": [
+    {
+     "start_s": 6.0,
+     "duration_s": 0.1,
+     "force_n": 300,
+     "direction": [
+      0,
+      -1,
+      0
+     ],
+     "frame": "world"
+    }
+   ]
+  },
+  {
+   "category": "robust",
+   "sim_timestep": 0.005,
+   "terminate_on_safety": false,
+   "payload_kg": 12,
+   "friction_scale": 1.0,
+   "id": "shove300L_c4_12kg",
+   "model": "../xterra_loco/mjlab/assets/dhav1w/xmls/zz_view_roll.xml",
+   "cmd_vel": [
+    0,
+    0,
+    0
+   ],
+   "duration_s": 12,
+   "command_timeline": [
+    {
+     "time_s": 0,
+     "cmd_vel": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "time_s": 1.0,
+     "cmd_vel": [
+      4,
+      0,
+      0
+     ]
+    }
+   ],
+   "impulses": [
+    {
+     "start_s": 6.0,
+     "duration_s": 0.1,
+     "force_n": 300,
+     "direction": [
+      0,
+      1,
+      0
+     ],
+     "frame": "world"
+    }
+   ]
+  },
+  {
+   "category": "robust",
+   "sim_timestep": 0.005,
+   "terminate_on_safety": false,
+   "payload_kg": 12,
+   "friction_scale": 1.0,
+   "id": "shove300R_c6.5_12kg",
+   "model": "../xterra_loco/mjlab/assets/dhav1w/xmls/zz_view_roll.xml",
+   "cmd_vel": [
+    0,
+    0,
+    0
+   ],
+   "duration_s": 12,
+   "command_timeline": [
+    {
+     "time_s": 0,
+     "cmd_vel": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "time_s": 1.0,
+     "cmd_vel": [
+      6.5,
+      0,
+      0
+     ]
+    }
+   ],
+   "impulses": [
+    {
+     "start_s": 6.0,
+     "duration_s": 0.1,
+     "force_n": 300,
+     "direction": [
+      0,
+      -1,
+      0
+     ],
+     "frame": "world"
+    }
+   ]
+  },
+  {
+   "category": "robust",
+   "sim_timestep": 0.005,
+   "terminate_on_safety": false,
+   "payload_kg": 0,
+   "friction_scale": 1.0,
+   "id": "shove300back_c5_0kg",
+   "model": "../xterra_loco/mjlab/assets/dhav1w/xmls/zz_view_roll.xml",
+   "cmd_vel": [
+    0,
+    0,
+    0
+   ],
+   "duration_s": 12,
+   "command_timeline": [
+    {
+     "time_s": 0,
+     "cmd_vel": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "time_s": 1.0,
+     "cmd_vel": [
+      5,
+      0,
+      0
+     ]
+    }
+   ],
+   "impulses": [
+    {
+     "start_s": 6.0,
+     "duration_s": 0.1,
+     "force_n": 300,
+     "direction": [
+      -1,
+      0,
+      0
+     ],
+     "frame": "world"
+    }
+   ]
+  },
+  {
+   "category": "robust",
+   "sim_timestep": 0.005,
+   "terminate_on_safety": false,
+   "payload_kg": 0,
+   "friction_scale": 1.0,
+   "id": "ter_competition_rough_holdout_c4",
+   "model": "../xterra_loco/mjlab/assets/dhav1w/xmls/scene_competition_rough_holdout.xml",
+   "cmd_vel": [
+    0,
+    0,
+    0
+   ],
+   "duration_s": 12,
+   "command_timeline": [
+    {
+     "time_s": 0,
+     "cmd_vel": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "time_s": 1.0,
+     "cmd_vel": [
+      4,
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "category": "robust",
+   "sim_timestep": 0.005,
+   "terminate_on_safety": false,
+   "payload_kg": 0,
+   "friction_scale": 1.0,
+   "id": "ter_competition_rough_holdout_c6.5",
+   "model": "../xterra_loco/mjlab/assets/dhav1w/xmls/scene_competition_rough_holdout.xml",
+   "cmd_vel": [
+    0,
+    0,
+    0
+   ],
+   "duration_s": 12,
+   "command_timeline": [
+    {
+     "time_s": 0,
+     "cmd_vel": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "time_s": 1.0,
+     "cmd_vel": [
+      6.5,
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "category": "robust",
+   "sim_timestep": 0.005,
+   "terminate_on_safety": false,
+   "payload_kg": 0,
+   "friction_scale": 1.0,
+   "id": "ter_adv_curb_10cm_c4",
+   "model": "../xterra_loco/mjlab/assets/dhav1w/xmls/scene_adv_curb_10cm.xml",
+   "cmd_vel": [
+    0,
+    0,
+    0
+   ],
+   "duration_s": 12,
+   "command_timeline": [
+    {
+     "time_s": 0,
+     "cmd_vel": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "time_s": 1.0,
+     "cmd_vel": [
+      4,
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "category": "robust",
+   "sim_timestep": 0.005,
+   "terminate_on_safety": false,
+   "payload_kg": 0,
+   "friction_scale": 1.0,
+   "id": "ter_adv_curb_10cm_c6.5",
+   "model": "../xterra_loco/mjlab/assets/dhav1w/xmls/scene_adv_curb_10cm.xml",
+   "cmd_vel": [
+    0,
+    0,
+    0
+   ],
+   "duration_s": 12,
+   "command_timeline": [
+    {
+     "time_s": 0,
+     "cmd_vel": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "time_s": 1.0,
+     "cmd_vel": [
+      6.5,
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "category": "robust",
+   "sim_timestep": 0.005,
+   "terminate_on_safety": false,
+   "payload_kg": 0,
+   "friction_scale": 1.0,
+   "id": "ter_competition_slope_up_15_c4",
+   "model": "../xterra_loco/mjlab/assets/dhav1w/xmls/scene_competition_slope_up_15.xml",
+   "cmd_vel": [
+    0,
+    0,
+    0
+   ],
+   "duration_s": 12,
+   "command_timeline": [
+    {
+     "time_s": 0,
+     "cmd_vel": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "time_s": 1.0,
+     "cmd_vel": [
+      4,
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "category": "robust",
+   "sim_timestep": 0.005,
+   "terminate_on_safety": false,
+   "payload_kg": 0,
+   "friction_scale": 1.0,
+   "id": "ter_competition_slope_up_15_c6.5",
+   "model": "../xterra_loco/mjlab/assets/dhav1w/xmls/scene_competition_slope_up_15.xml",
+   "cmd_vel": [
+    0,
+    0,
+    0
+   ],
+   "duration_s": 12,
+   "command_timeline": [
+    {
+     "time_s": 0,
+     "cmd_vel": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "time_s": 1.0,
+     "cmd_vel": [
+      6.5,
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "category": "robust",
+   "sim_timestep": 0.005,
+   "terminate_on_safety": false,
+   "payload_kg": 0,
+   "friction_scale": 1.0,
+   "id": "ter_competition_slope_down_15_c4",
+   "model": "../xterra_loco/mjlab/assets/dhav1w/xmls/scene_competition_slope_down_15.xml",
+   "cmd_vel": [
+    0,
+    0,
+    0
+   ],
+   "duration_s": 12,
+   "command_timeline": [
+    {
+     "time_s": 0,
+     "cmd_vel": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "time_s": 1.0,
+     "cmd_vel": [
+      4,
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "category": "robust",
+   "sim_timestep": 0.005,
+   "terminate_on_safety": false,
+   "payload_kg": 0,
+   "friction_scale": 1.0,
+   "id": "ter_competition_slope_down_15_c6.5",
+   "model": "../xterra_loco/mjlab/assets/dhav1w/xmls/scene_competition_slope_down_15.xml",
+   "cmd_vel": [
+    0,
+    0,
+    0
+   ],
+   "duration_s": 12,
+   "command_timeline": [
+    {
+     "time_s": 0,
+     "cmd_vel": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "time_s": 1.0,
+     "cmd_vel": [
+      6.5,
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "category": "robust",
+   "sim_timestep": 0.005,
+   "terminate_on_safety": false,
+   "payload_kg": 0,
+   "friction_scale": 1.0,
+   "id": "ter_concave_potholes_h14_c4",
+   "model": "../xterra_loco/mjlab/assets/dhav1w/xmls/scene_concave_potholes_h14.xml",
+   "cmd_vel": [
+    0,
+    0,
+    0
+   ],
+   "duration_s": 12,
+   "command_timeline": [
+    {
+     "time_s": 0,
+     "cmd_vel": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "time_s": 1.0,
+     "cmd_vel": [
+      4,
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "category": "robust",
+   "sim_timestep": 0.005,
+   "terminate_on_safety": false,
+   "payload_kg": 0,
+   "friction_scale": 1.0,
+   "id": "ter_concave_potholes_h14_c6.5",
+   "model": "../xterra_loco/mjlab/assets/dhav1w/xmls/scene_concave_potholes_h14.xml",
+   "cmd_vel": [
+    0,
+    0,
+    0
+   ],
+   "duration_s": 12,
+   "command_timeline": [
+    {
+     "time_s": 0,
+     "cmd_vel": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "time_s": 1.0,
+     "cmd_vel": [
+      6.5,
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "category": "robust",
+   "sim_timestep": 0.005,
+   "terminate_on_safety": false,
+   "payload_kg": 0,
+   "friction_scale": 1.0,
+   "id": "ter_adv_grass_holdout_c4",
+   "model": "../xterra_loco/mjlab/assets/dhav1w/xmls/scene_adv_grass_holdout.xml",
+   "cmd_vel": [
+    0,
+    0,
+    0
+   ],
+   "duration_s": 12,
+   "command_timeline": [
+    {
+     "time_s": 0,
+     "cmd_vel": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "time_s": 1.0,
+     "cmd_vel": [
+      4,
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "category": "robust",
+   "sim_timestep": 0.005,
+   "terminate_on_safety": false,
+   "payload_kg": 0,
+   "friction_scale": 1.0,
+   "id": "ter_adv_grass_holdout_c6.5",
+   "model": "../xterra_loco/mjlab/assets/dhav1w/xmls/scene_adv_grass_holdout.xml",
+   "cmd_vel": [
+    0,
+    0,
+    0
+   ],
+   "duration_s": 12,
+   "command_timeline": [
+    {
+     "time_s": 0,
+     "cmd_vel": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "time_s": 1.0,
+     "cmd_vel": [
+      6.5,
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "category": "robust",
+   "sim_timestep": 0.005,
+   "terminate_on_safety": false,
+   "payload_kg": 0,
+   "friction_scale": 1.0,
+   "id": "ter_adv_cross_slope_15_c4",
+   "model": "../xterra_loco/mjlab/assets/dhav1w/xmls/scene_adv_cross_slope_15.xml",
+   "cmd_vel": [
+    0,
+    0,
+    0
+   ],
+   "duration_s": 12,
+   "command_timeline": [
+    {
+     "time_s": 0,
+     "cmd_vel": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "time_s": 1.0,
+     "cmd_vel": [
+      4,
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "category": "robust",
+   "sim_timestep": 0.005,
+   "terminate_on_safety": false,
+   "payload_kg": 0,
+   "friction_scale": 1.0,
+   "id": "ter_adv_cross_slope_15_c6.5",
+   "model": "../xterra_loco/mjlab/assets/dhav1w/xmls/scene_adv_cross_slope_15.xml",
+   "cmd_vel": [
+    0,
+    0,
+    0
+   ],
+   "duration_s": 12,
+   "command_timeline": [
+    {
+     "time_s": 0,
+     "cmd_vel": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "time_s": 1.0,
+     "cmd_vel": [
+      6.5,
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "category": "robust",
+   "sim_timestep": 0.005,
+   "terminate_on_safety": false,
+   "payload_kg": 0,
+   "friction_scale": 1.0,
+   "id": "ter_adv_root_6cm_c4",
+   "model": "../xterra_loco/mjlab/assets/dhav1w/xmls/scene_adv_root_6cm.xml",
+   "cmd_vel": [
+    0,
+    0,
+    0
+   ],
+   "duration_s": 12,
+   "command_timeline": [
+    {
+     "time_s": 0,
+     "cmd_vel": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "time_s": 1.0,
+     "cmd_vel": [
+      4,
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "category": "robust",
+   "sim_timestep": 0.005,
+   "terminate_on_safety": false,
+   "payload_kg": 0,
+   "friction_scale": 1.0,
+   "id": "ter_adv_root_6cm_c6.5",
+   "model": "../xterra_loco/mjlab/assets/dhav1w/xmls/scene_adv_root_6cm.xml",
+   "cmd_vel": [
+    0,
+    0,
+    0
+   ],
+   "duration_s": 12,
+   "command_timeline": [
+    {
+     "time_s": 0,
+     "cmd_vel": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "time_s": 1.0,
+     "cmd_vel": [
+      6.5,
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "category": "robust",
+   "sim_timestep": 0.005,
+   "terminate_on_safety": false,
+   "payload_kg": 12,
+   "friction_scale": 1.0,
+   "id": "ter_competition_rough_holdout_c5_12kg",
+   "model": "../xterra_loco/mjlab/assets/dhav1w/xmls/scene_competition_rough_holdout.xml",
+   "cmd_vel": [
+    0,
+    0,
+    0
+   ],
+   "duration_s": 12,
+   "command_timeline": [
+    {
+     "time_s": 0,
+     "cmd_vel": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "time_s": 1.0,
+     "cmd_vel": [
+      5,
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "category": "robust",
+   "sim_timestep": 0.005,
+   "terminate_on_safety": false,
+   "payload_kg": 12,
+   "friction_scale": 1.0,
+   "id": "ter_competition_slope_up_15_c4_12kg",
+   "model": "../xterra_loco/mjlab/assets/dhav1w/xmls/scene_competition_slope_up_15.xml",
+   "cmd_vel": [
+    0,
+    0,
+    0
+   ],
+   "duration_s": 12,
+   "command_timeline": [
+    {
+     "time_s": 0,
+     "cmd_vel": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "time_s": 1.0,
+     "cmd_vel": [
+      4,
+      0,
+      0
+     ]
+    }
+   ]
+  }
+ ]
+}

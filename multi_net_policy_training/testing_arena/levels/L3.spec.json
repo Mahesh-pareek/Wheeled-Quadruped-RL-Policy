@@ -1,0 +1,1732 @@
+{
+ "name": "L3",
+ "terrain": [
+  {
+   "key": "vhard10run25",
+   "args": [
+    "--hard",
+    "--density",
+    "14",
+    "--rocks",
+    "2.5",
+    "--seed",
+    "1",
+    "--size",
+    "70",
+    "--pad",
+    "25"
+   ]
+  }
+ ],
+ "scenarios": [
+  {
+   "id": "sprint_stand5_85",
+   "category": "stress",
+   "cmd_vel": [
+    0,
+    0,
+    0.0
+   ],
+   "duration_s": 20,
+   "randomize": {
+    "payload_kg": [
+     0,
+     5
+    ],
+    "payload_com_x": [
+     -0.07,
+     0.07
+    ],
+    "payload_com_y": [
+     -0.07,
+     0.07
+    ],
+    "payload_com_z": [
+     0.1,
+     0.24
+    ],
+    "friction_scale": [
+     0.35,
+     1.25
+    ],
+    "actuator_scale": [
+     0.85,
+     1.0
+    ],
+    "sensor_std": {
+     "base_ang_vel": [
+      0,
+      0.02
+     ],
+     "joint_vel_rel": [
+      0,
+      0.08
+     ]
+    },
+    "sensor_bias": {
+     "joint_pos_rel": [
+      -0.005,
+      0.005
+     ]
+    }
+   },
+   "command_timeline": [
+    {
+     "time_s": 0,
+     "cmd_vel": [
+      0,
+      0,
+      0.0
+     ]
+    },
+    {
+     "time_s": 5,
+     "cmd_vel": [
+      8.5,
+      0,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sprint_cruise62_85",
+   "category": "stress",
+   "cmd_vel": [
+    6.2,
+    0,
+    0.0
+   ],
+   "duration_s": 20,
+   "randomize": {
+    "payload_kg": [
+     0,
+     5
+    ],
+    "payload_com_x": [
+     -0.07,
+     0.07
+    ],
+    "payload_com_y": [
+     -0.07,
+     0.07
+    ],
+    "payload_com_z": [
+     0.1,
+     0.24
+    ],
+    "friction_scale": [
+     0.35,
+     1.25
+    ],
+    "actuator_scale": [
+     0.85,
+     1.0
+    ],
+    "sensor_std": {
+     "base_ang_vel": [
+      0,
+      0.02
+     ],
+     "joint_vel_rel": [
+      0,
+      0.08
+     ]
+    },
+    "sensor_bias": {
+     "joint_pos_rel": [
+      -0.005,
+      0.005
+     ]
+    }
+   },
+   "command_timeline": [
+    {
+     "time_s": 0,
+     "cmd_vel": [
+      6.2,
+      0,
+      0.0
+     ]
+    },
+    {
+     "time_s": 6,
+     "cmd_vel": [
+      8.5,
+      0,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sprint_stair_0_7_85",
+   "category": "stress",
+   "cmd_vel": [
+    0,
+    0,
+    0.0
+   ],
+   "duration_s": 20,
+   "randomize": {
+    "payload_kg": [
+     0,
+     5
+    ],
+    "payload_com_x": [
+     -0.07,
+     0.07
+    ],
+    "payload_com_y": [
+     -0.07,
+     0.07
+    ],
+    "payload_com_z": [
+     0.1,
+     0.24
+    ],
+    "friction_scale": [
+     0.35,
+     1.25
+    ],
+    "actuator_scale": [
+     0.85,
+     1.0
+    ],
+    "sensor_std": {
+     "base_ang_vel": [
+      0,
+      0.02
+     ],
+     "joint_vel_rel": [
+      0,
+      0.08
+     ]
+    },
+    "sensor_bias": {
+     "joint_pos_rel": [
+      -0.005,
+      0.005
+     ]
+    }
+   },
+   "command_timeline": [
+    {
+     "time_s": 0,
+     "cmd_vel": [
+      0,
+      0,
+      0.0
+     ]
+    },
+    {
+     "time_s": 2,
+     "cmd_vel": [
+      7.0,
+      0,
+      0.0
+     ]
+    },
+    {
+     "time_s": 9,
+     "cmd_vel": [
+      8.5,
+      0,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sprint_85_2_85",
+   "category": "stress",
+   "cmd_vel": [
+    0,
+    0,
+    0.0
+   ],
+   "duration_s": 22,
+   "randomize": {
+    "payload_kg": [
+     0,
+     5
+    ],
+    "payload_com_x": [
+     -0.07,
+     0.07
+    ],
+    "payload_com_y": [
+     -0.07,
+     0.07
+    ],
+    "payload_com_z": [
+     0.1,
+     0.24
+    ],
+    "friction_scale": [
+     0.35,
+     1.25
+    ],
+    "actuator_scale": [
+     0.85,
+     1.0
+    ],
+    "sensor_std": {
+     "base_ang_vel": [
+      0,
+      0.02
+     ],
+     "joint_vel_rel": [
+      0,
+      0.08
+     ]
+    },
+    "sensor_bias": {
+     "joint_pos_rel": [
+      -0.005,
+      0.005
+     ]
+    }
+   },
+   "command_timeline": [
+    {
+     "time_s": 0,
+     "cmd_vel": [
+      0,
+      0,
+      0.0
+     ]
+    },
+    {
+     "time_s": 2,
+     "cmd_vel": [
+      8.5,
+      0,
+      0.0
+     ]
+    },
+    {
+     "time_s": 9,
+     "cmd_vel": [
+      2.0,
+      0,
+      0.0
+     ]
+    },
+    {
+     "time_s": 12,
+     "cmd_vel": [
+      8.5,
+      0,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sprint_stop2_resprint",
+   "category": "stress",
+   "cmd_vel": [
+    0,
+    0,
+    0.0
+   ],
+   "duration_s": 22,
+   "randomize": {
+    "payload_kg": [
+     0,
+     5
+    ],
+    "payload_com_x": [
+     -0.07,
+     0.07
+    ],
+    "payload_com_y": [
+     -0.07,
+     0.07
+    ],
+    "payload_com_z": [
+     0.1,
+     0.24
+    ],
+    "friction_scale": [
+     0.35,
+     1.25
+    ],
+    "actuator_scale": [
+     0.85,
+     1.0
+    ],
+    "sensor_std": {
+     "base_ang_vel": [
+      0,
+      0.02
+     ],
+     "joint_vel_rel": [
+      0,
+      0.08
+     ]
+    },
+    "sensor_bias": {
+     "joint_pos_rel": [
+      -0.005,
+      0.005
+     ]
+    }
+   },
+   "command_timeline": [
+    {
+     "time_s": 0,
+     "cmd_vel": [
+      0,
+      0,
+      0.0
+     ]
+    },
+    {
+     "time_s": 1,
+     "cmd_vel": [
+      8.5,
+      0,
+      0.0
+     ]
+    },
+    {
+     "time_s": 9,
+     "cmd_vel": [
+      0,
+      0,
+      0.0
+     ]
+    },
+    {
+     "time_s": 11,
+     "cmd_vel": [
+      8.5,
+      0,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sprint_yaw029_straight",
+   "category": "stress",
+   "cmd_vel": [
+    0,
+    0,
+    0.0
+   ],
+   "duration_s": 20,
+   "randomize": {
+    "payload_kg": [
+     0,
+     5
+    ],
+    "payload_com_x": [
+     -0.07,
+     0.07
+    ],
+    "payload_com_y": [
+     -0.07,
+     0.07
+    ],
+    "payload_com_z": [
+     0.1,
+     0.24
+    ],
+    "friction_scale": [
+     0.35,
+     1.25
+    ],
+    "actuator_scale": [
+     0.85,
+     1.0
+    ],
+    "sensor_std": {
+     "base_ang_vel": [
+      0,
+      0.02
+     ],
+     "joint_vel_rel": [
+      0,
+      0.08
+     ]
+    },
+    "sensor_bias": {
+     "joint_pos_rel": [
+      -0.005,
+      0.005
+     ]
+    }
+   },
+   "command_timeline": [
+    {
+     "time_s": 0,
+     "cmd_vel": [
+      0,
+      0,
+      0.0
+     ]
+    },
+    {
+     "time_s": 1,
+     "cmd_vel": [
+      8.5,
+      0,
+      0.0
+     ]
+    },
+    {
+     "time_s": 4,
+     "cmd_vel": [
+      8.5,
+      0,
+      -0.29
+     ]
+    },
+    {
+     "time_s": 9,
+     "cmd_vel": [
+      8.5,
+      0,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "id": "launch85_t0",
+   "category": "stress",
+   "cmd_vel": [
+    8.5,
+    0,
+    0.0
+   ],
+   "duration_s": 15,
+   "randomize": {
+    "payload_kg": [
+     0,
+     5
+    ],
+    "payload_com_x": [
+     -0.07,
+     0.07
+    ],
+    "payload_com_y": [
+     -0.07,
+     0.07
+    ],
+    "payload_com_z": [
+     0.1,
+     0.24
+    ],
+    "friction_scale": [
+     0.35,
+     1.25
+    ],
+    "actuator_scale": [
+     0.85,
+     1.0
+    ],
+    "sensor_std": {
+     "base_ang_vel": [
+      0,
+      0.02
+     ],
+     "joint_vel_rel": [
+      0,
+      0.08
+     ]
+    },
+    "sensor_bias": {
+     "joint_pos_rel": [
+      -0.005,
+      0.005
+     ]
+    }
+   },
+   "command_timeline": [
+    {
+     "time_s": 0,
+     "cmd_vel": [
+      8.5,
+      0,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "id": "seam_cross_up_shove_10kg",
+   "category": "stress",
+   "cmd_vel": [
+    0,
+    0,
+    0.0
+   ],
+   "duration_s": 10,
+   "randomize": {
+    "payload_kg": [
+     10,
+     10
+    ],
+    "payload_com_x": [
+     -0.07,
+     0.07
+    ],
+    "payload_com_y": [
+     -0.07,
+     0.07
+    ],
+    "payload_com_z": [
+     0.24,
+     0.24
+    ],
+    "friction_scale": [
+     0.35,
+     1.25
+    ],
+    "actuator_scale": [
+     0.85,
+     1.0
+    ],
+    "sensor_std": {
+     "base_ang_vel": [
+      0,
+      0.02
+     ],
+     "joint_vel_rel": [
+      0,
+      0.08
+     ]
+    },
+    "sensor_bias": {
+     "joint_pos_rel": [
+      -0.005,
+      0.005
+     ]
+    }
+   },
+   "command_timeline": [
+    {
+     "time_s": 0,
+     "cmd_vel": [
+      0,
+      0,
+      0.0
+     ]
+    },
+    {
+     "time_s": 1.0,
+     "cmd_vel": [
+      0.05,
+      0,
+      0.0
+     ]
+    },
+    {
+     "time_s": 1.3,
+     "cmd_vel": [
+      0.1,
+      0,
+      0.0
+     ]
+    },
+    {
+     "time_s": 1.6,
+     "cmd_vel": [
+      0.15,
+      0,
+      0.0
+     ]
+    },
+    {
+     "time_s": 1.9,
+     "cmd_vel": [
+      0.2,
+      0,
+      0.0
+     ]
+    },
+    {
+     "time_s": 2.2,
+     "cmd_vel": [
+      0.25,
+      0,
+      0.0
+     ]
+    },
+    {
+     "time_s": 2.5,
+     "cmd_vel": [
+      0.3,
+      0,
+      0.0
+     ]
+    },
+    {
+     "time_s": 2.8,
+     "cmd_vel": [
+      0.35,
+      0,
+      0.0
+     ]
+    },
+    {
+     "time_s": 3.1,
+     "cmd_vel": [
+      0.4,
+      0,
+      0.0
+     ]
+    },
+    {
+     "time_s": 3.4,
+     "cmd_vel": [
+      0.45,
+      0,
+      0.0
+     ]
+    },
+    {
+     "time_s": 3.7,
+     "cmd_vel": [
+      0.5,
+      0,
+      0.0
+     ]
+    },
+    {
+     "time_s": 4.0,
+     "cmd_vel": [
+      0.55,
+      0,
+      0.0
+     ]
+    },
+    {
+     "time_s": 4.3,
+     "cmd_vel": [
+      0.6,
+      0,
+      0.0
+     ]
+    },
+    {
+     "time_s": 4.6,
+     "cmd_vel": [
+      0.7,
+      0,
+      0.0
+     ]
+    },
+    {
+     "time_s": 5.2,
+     "cmd_vel": [
+      0.75,
+      0,
+      0.0
+     ]
+    },
+    {
+     "time_s": 5.5,
+     "cmd_vel": [
+      0.8,
+      0,
+      0.0
+     ]
+    }
+   ],
+   "impulses": [
+    {
+     "duration_s": 0.15,
+     "force_n": 400,
+     "direction": [
+      0,
+      1,
+      0
+     ],
+     "frame": "base",
+     "point_base_m": [
+      0.15,
+      0,
+      0.15
+     ],
+     "start_s": 4.65
+    }
+   ]
+  },
+  {
+   "id": "seam_cross_down_shove_10kg",
+   "category": "stress",
+   "cmd_vel": [
+    0.8,
+    0,
+    0.0
+   ],
+   "duration_s": 12,
+   "randomize": {
+    "payload_kg": [
+     10,
+     10
+    ],
+    "payload_com_x": [
+     -0.07,
+     0.07
+    ],
+    "payload_com_y": [
+     -0.07,
+     0.07
+    ],
+    "payload_com_z": [
+     0.24,
+     0.24
+    ],
+    "friction_scale": [
+     0.35,
+     1.25
+    ],
+    "actuator_scale": [
+     0.85,
+     1.0
+    ],
+    "sensor_std": {
+     "base_ang_vel": [
+      0,
+      0.02
+     ],
+     "joint_vel_rel": [
+      0,
+      0.08
+     ]
+    },
+    "sensor_bias": {
+     "joint_pos_rel": [
+      -0.005,
+      0.005
+     ]
+    }
+   },
+   "command_timeline": [
+    {
+     "time_s": 0,
+     "cmd_vel": [
+      0.8,
+      0,
+      0.0
+     ]
+    },
+    {
+     "time_s": 4.0,
+     "cmd_vel": [
+      0.75,
+      0,
+      0.0
+     ]
+    },
+    {
+     "time_s": 4.3,
+     "cmd_vel": [
+      0.7,
+      0,
+      0.0
+     ]
+    },
+    {
+     "time_s": 4.6,
+     "cmd_vel": [
+      0.65,
+      0,
+      0.0
+     ]
+    },
+    {
+     "time_s": 4.9,
+     "cmd_vel": [
+      0.6,
+      0,
+      0.0
+     ]
+    },
+    {
+     "time_s": 5.2,
+     "cmd_vel": [
+      0.55,
+      0,
+      0.0
+     ]
+    },
+    {
+     "time_s": 5.5,
+     "cmd_vel": [
+      0.5,
+      0,
+      0.0
+     ]
+    },
+    {
+     "time_s": 5.8,
+     "cmd_vel": [
+      0.45,
+      0,
+      0.0
+     ]
+    },
+    {
+     "time_s": 6.1,
+     "cmd_vel": [
+      0.4,
+      0,
+      0.0
+     ]
+    },
+    {
+     "time_s": 6.4,
+     "cmd_vel": [
+      0.35,
+      0,
+      0.0
+     ]
+    },
+    {
+     "time_s": 6.7,
+     "cmd_vel": [
+      0.3,
+      0,
+      0.0
+     ]
+    },
+    {
+     "time_s": 7.0,
+     "cmd_vel": [
+      0.25,
+      0,
+      0.0
+     ]
+    },
+    {
+     "time_s": 7.3,
+     "cmd_vel": [
+      0.2,
+      0,
+      0.0
+     ]
+    },
+    {
+     "time_s": 7.6,
+     "cmd_vel": [
+      0.15,
+      0,
+      0.0
+     ]
+    },
+    {
+     "time_s": 7.9,
+     "cmd_vel": [
+      0.1,
+      0,
+      0.0
+     ]
+    },
+    {
+     "time_s": 8.2,
+     "cmd_vel": [
+      0.05,
+      0,
+      0.0
+     ]
+    },
+    {
+     "time_s": 8.5,
+     "cmd_vel": [
+      0.0,
+      0,
+      0.0
+     ]
+    }
+   ],
+   "impulses": [
+    {
+     "duration_s": 0.15,
+     "force_n": 400,
+     "direction": [
+      0,
+      1,
+      0
+     ],
+     "frame": "base",
+     "point_base_m": [
+      0.15,
+      0,
+      0.15
+     ],
+     "start_s": 7.4
+    }
+   ]
+  },
+  {
+   "id": "handover_brake15_shove_10kg",
+   "category": "stress",
+   "cmd_vel": [
+    1.5,
+    0,
+    0.0
+   ],
+   "duration_s": 10,
+   "randomize": {
+    "payload_kg": [
+     10,
+     10
+    ],
+    "payload_com_x": [
+     -0.07,
+     0.07
+    ],
+    "payload_com_y": [
+     -0.07,
+     0.07
+    ],
+    "payload_com_z": [
+     0.24,
+     0.24
+    ],
+    "friction_scale": [
+     0.35,
+     1.25
+    ],
+    "actuator_scale": [
+     0.85,
+     1.0
+    ],
+    "sensor_std": {
+     "base_ang_vel": [
+      0,
+      0.02
+     ],
+     "joint_vel_rel": [
+      0,
+      0.08
+     ]
+    },
+    "sensor_bias": {
+     "joint_pos_rel": [
+      -0.005,
+      0.005
+     ]
+    }
+   },
+   "command_timeline": [
+    {
+     "time_s": 0,
+     "cmd_vel": [
+      1.5,
+      0,
+      0.0
+     ]
+    },
+    {
+     "time_s": 5.0,
+     "cmd_vel": [
+      0,
+      0,
+      0
+     ]
+    }
+   ],
+   "impulses": [
+    {
+     "duration_s": 0.15,
+     "force_n": 400,
+     "direction": [
+      0,
+      1,
+      0
+     ],
+     "frame": "base",
+     "point_base_m": [
+      0.15,
+      0,
+      0.15
+     ],
+     "start_s": 5.5
+    },
+    {
+     "duration_s": 0.15,
+     "force_n": 400,
+     "direction": [
+      0,
+      -1,
+      0
+     ],
+     "frame": "base",
+     "point_base_m": [
+      -0.15,
+      0,
+      0.15
+     ],
+     "start_s": 6.0
+    }
+   ]
+  },
+  {
+   "id": "handover_brake20_shove_10kg",
+   "category": "stress",
+   "cmd_vel": [
+    2.0,
+    0,
+    0.0
+   ],
+   "duration_s": 10,
+   "randomize": {
+    "payload_kg": [
+     10,
+     10
+    ],
+    "payload_com_x": [
+     -0.07,
+     0.07
+    ],
+    "payload_com_y": [
+     -0.07,
+     0.07
+    ],
+    "payload_com_z": [
+     0.24,
+     0.24
+    ],
+    "friction_scale": [
+     0.35,
+     1.25
+    ],
+    "actuator_scale": [
+     0.85,
+     1.0
+    ],
+    "sensor_std": {
+     "base_ang_vel": [
+      0,
+      0.02
+     ],
+     "joint_vel_rel": [
+      0,
+      0.08
+     ]
+    },
+    "sensor_bias": {
+     "joint_pos_rel": [
+      -0.005,
+      0.005
+     ]
+    }
+   },
+   "command_timeline": [
+    {
+     "time_s": 0,
+     "cmd_vel": [
+      2.0,
+      0,
+      0.0
+     ]
+    },
+    {
+     "time_s": 5.0,
+     "cmd_vel": [
+      0,
+      0,
+      0
+     ]
+    }
+   ],
+   "impulses": [
+    {
+     "duration_s": 0.15,
+     "force_n": 400,
+     "direction": [
+      0,
+      1,
+      0
+     ],
+     "frame": "base",
+     "point_base_m": [
+      0.15,
+      0,
+      0.15
+     ],
+     "start_s": 5.5
+    },
+    {
+     "duration_s": 0.15,
+     "force_n": 400,
+     "direction": [
+      0,
+      -1,
+      0
+     ],
+     "frame": "base",
+     "point_base_m": [
+      -0.15,
+      0,
+      0.15
+     ],
+     "start_s": 6.0
+    }
+   ]
+  },
+  {
+   "id": "handover_brake30_shove_10kg",
+   "category": "stress",
+   "cmd_vel": [
+    3.0,
+    0,
+    0.0
+   ],
+   "duration_s": 10,
+   "randomize": {
+    "payload_kg": [
+     10,
+     10
+    ],
+    "payload_com_x": [
+     -0.07,
+     0.07
+    ],
+    "payload_com_y": [
+     -0.07,
+     0.07
+    ],
+    "payload_com_z": [
+     0.24,
+     0.24
+    ],
+    "friction_scale": [
+     0.35,
+     1.25
+    ],
+    "actuator_scale": [
+     0.85,
+     1.0
+    ],
+    "sensor_std": {
+     "base_ang_vel": [
+      0,
+      0.02
+     ],
+     "joint_vel_rel": [
+      0,
+      0.08
+     ]
+    },
+    "sensor_bias": {
+     "joint_pos_rel": [
+      -0.005,
+      0.005
+     ]
+    }
+   },
+   "command_timeline": [
+    {
+     "time_s": 0,
+     "cmd_vel": [
+      3.0,
+      0,
+      0.0
+     ]
+    },
+    {
+     "time_s": 5.0,
+     "cmd_vel": [
+      0,
+      0,
+      0
+     ]
+    }
+   ],
+   "impulses": [
+    {
+     "duration_s": 0.15,
+     "force_n": 400,
+     "direction": [
+      0,
+      1,
+      0
+     ],
+     "frame": "base",
+     "point_base_m": [
+      0.15,
+      0,
+      0.15
+     ],
+     "start_s": 5.5
+    },
+    {
+     "duration_s": 0.15,
+     "force_n": 400,
+     "direction": [
+      0,
+      -1,
+      0
+     ],
+     "frame": "base",
+     "point_base_m": [
+      -0.15,
+      0,
+      0.15
+     ],
+     "start_s": 6.0
+    }
+   ]
+  },
+  {
+   "id": "handover_up_300N_10kg",
+   "category": "stress",
+   "cmd_vel": [
+    0,
+    0,
+    0
+   ],
+   "duration_s": 9,
+   "randomize": {
+    "payload_kg": [
+     10,
+     10
+    ],
+    "payload_com_x": [
+     -0.07,
+     0.07
+    ],
+    "payload_com_y": [
+     -0.07,
+     0.07
+    ],
+    "payload_com_z": [
+     0.24,
+     0.24
+    ],
+    "friction_scale": [
+     0.35,
+     1.25
+    ],
+    "actuator_scale": [
+     0.85,
+     1.0
+    ],
+    "sensor_std": {
+     "base_ang_vel": [
+      0,
+      0.02
+     ],
+     "joint_vel_rel": [
+      0,
+      0.08
+     ]
+    },
+    "sensor_bias": {
+     "joint_pos_rel": [
+      -0.005,
+      0.005
+     ]
+    }
+   },
+   "command_timeline": [
+    {
+     "time_s": 0,
+     "cmd_vel": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "time_s": 3.0,
+     "cmd_vel": [
+      2.0,
+      0,
+      0
+     ]
+    }
+   ],
+   "impulses": [
+    {
+     "duration_s": 0.15,
+     "force_n": 300,
+     "direction": [
+      0,
+      1,
+      0
+     ],
+     "frame": "base",
+     "point_base_m": [
+      0.15,
+      0,
+      0.15
+     ],
+     "start_s": 3.1
+    }
+   ]
+  },
+  {
+   "id": "handover_up_300N_10kg_noswitch_ctrl",
+   "category": "stress",
+   "cmd_vel": [
+    2.0,
+    0,
+    0.0
+   ],
+   "duration_s": 9,
+   "randomize": {
+    "payload_kg": [
+     10,
+     10
+    ],
+    "payload_com_x": [
+     -0.07,
+     0.07
+    ],
+    "payload_com_y": [
+     -0.07,
+     0.07
+    ],
+    "payload_com_z": [
+     0.24,
+     0.24
+    ],
+    "friction_scale": [
+     0.35,
+     1.25
+    ],
+    "actuator_scale": [
+     0.85,
+     1.0
+    ],
+    "sensor_std": {
+     "base_ang_vel": [
+      0,
+      0.02
+     ],
+     "joint_vel_rel": [
+      0,
+      0.08
+     ]
+    },
+    "sensor_bias": {
+     "joint_pos_rel": [
+      -0.005,
+      0.005
+     ]
+    }
+   },
+   "command_timeline": [
+    {
+     "time_s": 0,
+     "cmd_vel": [
+      2.0,
+      0,
+      0.0
+     ]
+    }
+   ],
+   "impulses": [
+    {
+     "duration_s": 0.15,
+     "force_n": 300,
+     "direction": [
+      0,
+      1,
+      0
+     ],
+     "frame": "base",
+     "point_base_m": [
+      0.15,
+      0,
+      0.15
+     ],
+     "start_s": 3.1
+    }
+   ]
+  },
+  {
+   "id": "hard0_full8",
+   "scene": "../../multi_net_policy_training/testing_arena/scenes/hard0.xml",
+   "cmd_vel": [
+    8.0,
+    0,
+    0.0
+   ],
+   "duration_s": 10,
+   "randomize": {
+    "payload_kg": [
+     0,
+     5
+    ],
+    "payload_com_x": [
+     -0.07,
+     0.07
+    ],
+    "payload_com_y": [
+     -0.07,
+     0.07
+    ],
+    "payload_com_z": [
+     0.1,
+     0.24
+    ],
+    "friction_scale": [
+     0.35,
+     1.25
+    ],
+    "actuator_scale": [
+     0.85,
+     1.0
+    ],
+    "sensor_std": {
+     "base_ang_vel": [
+      0,
+      0.02
+     ],
+     "joint_vel_rel": [
+      0,
+      0.08
+     ]
+    },
+    "sensor_bias": {
+     "joint_pos_rel": [
+      -0.005,
+      0.005
+     ]
+    }
+   }
+  },
+  {
+   "id": "dense5_full8",
+   "scene": "../../multi_net_policy_training/testing_arena/scenes/dense5.xml",
+   "cmd_vel": [
+    8.0,
+    0,
+    0.0
+   ],
+   "duration_s": 8,
+   "randomize": {
+    "payload_kg": [
+     0,
+     5
+    ],
+    "payload_com_x": [
+     -0.07,
+     0.07
+    ],
+    "payload_com_y": [
+     -0.07,
+     0.07
+    ],
+    "payload_com_z": [
+     0.1,
+     0.24
+    ],
+    "friction_scale": [
+     0.35,
+     1.25
+    ],
+    "actuator_scale": [
+     0.85,
+     1.0
+    ],
+    "sensor_std": {
+     "base_ang_vel": [
+      0,
+      0.02
+     ],
+     "joint_vel_rel": [
+      0,
+      0.08
+     ]
+    },
+    "sensor_bias": {
+     "joint_pos_rel": [
+      -0.005,
+      0.005
+     ]
+    }
+   }
+  },
+  {
+   "id": "vhard10_run25_85",
+   "category": "terrain",
+   "cmd_vel": [
+    0,
+    0,
+    0.0
+   ],
+   "duration_s": 11,
+   "randomize": {
+    "payload_kg": [
+     0,
+     5
+    ],
+    "payload_com_x": [
+     -0.07,
+     0.07
+    ],
+    "payload_com_y": [
+     -0.07,
+     0.07
+    ],
+    "payload_com_z": [
+     0.1,
+     0.24
+    ],
+    "friction_scale": [
+     0.35,
+     1.25
+    ],
+    "actuator_scale": [
+     0.85,
+     1.0
+    ],
+    "sensor_std": {
+     "base_ang_vel": [
+      0,
+      0.02
+     ],
+     "joint_vel_rel": [
+      0,
+      0.08
+     ]
+    },
+    "sensor_bias": {
+     "joint_pos_rel": [
+      -0.005,
+      0.005
+     ]
+    }
+   },
+   "command_timeline": [
+    {
+     "time_s": 0,
+     "cmd_vel": [
+      0,
+      0,
+      0.0
+     ]
+    },
+    {
+     "time_s": 2,
+     "cmd_vel": [
+      8.5,
+      0,
+      0.0
+     ]
+    }
+   ],
+   "scene": "vhard10run25",
+   "coverage_bounds_m": [
+    -34,
+    34,
+    -34,
+    34
+   ]
+  },
+  {
+   "id": "upright_flat_shoves_10kg_ctrl",
+   "category": "stress",
+   "cmd_vel": [
+    0,
+    0,
+    0
+   ],
+   "duration_s": 9,
+   "randomize": {
+    "payload_kg": [
+     10,
+     10
+    ],
+    "payload_com_x": [
+     -0.07,
+     0.07
+    ],
+    "payload_com_y": [
+     -0.07,
+     0.07
+    ],
+    "payload_com_z": [
+     0.24,
+     0.24
+    ],
+    "friction_scale": [
+     0.35,
+     1.25
+    ],
+    "actuator_scale": [
+     0.85,
+     1.0
+    ],
+    "sensor_std": {
+     "base_ang_vel": [
+      0,
+      0.02
+     ],
+     "joint_vel_rel": [
+      0,
+      0.08
+     ]
+    },
+    "sensor_bias": {
+     "joint_pos_rel": [
+      -0.005,
+      0.005
+     ]
+    }
+   },
+   "impulses": [
+    {
+     "start_s": 3.0,
+     "duration_s": 0.15,
+     "force_n": 400,
+     "direction": [
+      0,
+      1,
+      0
+     ],
+     "frame": "base",
+     "point_base_m": [
+      0.15,
+      0,
+      0.15
+     ]
+    },
+    {
+     "start_s": 4.0,
+     "duration_s": 0.15,
+     "force_n": 400,
+     "direction": [
+      0,
+      -1,
+      0
+     ],
+     "frame": "base",
+     "point_base_m": [
+      -0.15,
+      0,
+      0.15
+     ]
+    },
+    {
+     "start_s": 5.0,
+     "duration_s": 0.15,
+     "force_n": 350,
+     "direction": [
+      1,
+      1,
+      0
+     ],
+     "frame": "base",
+     "point_base_m": [
+      0,
+      0,
+      0.15
+     ]
+    }
+   ]
+  }
+ ]
+}

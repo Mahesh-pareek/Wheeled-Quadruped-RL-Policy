@@ -1,0 +1,288 @@
+# gallop_3_to_6p5_ms: configs of every round. Base files (the exported one, "3_round4p1_self_collision_x1p5"), paths relative to the stages folder:
+#   agent.yaml: gallop_3_to_6p5_ms/params/agent.yaml
+#   deploy.yaml: common/deploy_gallop_3_to_6p5_ms.yaml
+#   env.yaml: gallop_3_to_6p5_ms/params/env.yaml
+# For every entry, each file is the base or the base with "diff" applied (unified diff, no context); sha256 is of the result.
+# Rebuild any entry: python wheel_limit_chain/tools/restore_params.py <this file> <entry> <out_dir>
+base:
+  agent.yaml: gallop_3_to_6p5_ms/params/agent.yaml
+  deploy.yaml: common/deploy_gallop_3_to_6p5_ms.yaml
+  env.yaml: gallop_3_to_6p5_ms/params/env.yaml
+entries:
+  - name: 1_round3_wheel_clip34
+    note: "from the v5/v6 parent; limit 35, clip 34"
+    run_name: wc34mr3_gallop_gallop_it17_a
+    max_iterations: 701
+    checkpoint: gallop_3_to_6p5_ms/1_round3_wheel_clip34/model_800.pt
+    checkpoint_sha256: dadd61ac4d34ca96a1f038f6e762ce7e0b6ec0fecacd63e2dacd70ccaa9f36e0
+    training_log: gallop_3_to_6p5_ms/1_round3_wheel_clip34/training_log.csv (701 rows)
+    files:
+      agent.yaml:
+        sha256: faaf17216dc5766ba87f74b7f9e55b8a09a57d1eba75b092b5ce91904b32cce8
+        diff: |
+          --- base
+          +++ this
+          @@ -3 +3 @@
+          -max_iterations: 601
+          +max_iterations: 701
+          @@ -11 +11 @@
+          -run_name: wc34mr41_gallop_gallop_it17_a
+          +run_name: wc34mr3_gallop_gallop_it17_a
+          @@ -15,3 +15,3 @@
+          -resume: false
+          -load_run: .*
+          -load_checkpoint: model_.*.pt
+          +resume: true
+          +load_run: 2026-12-04_00-30-29_wc34mr3_gallop_gallop_it17_a
+          +load_checkpoint: model_100.pt
+      deploy.yaml:
+        sha256: f36786009c8319ca027651f6ab430dc65c2b93c849c90c931d0fd49f5a173250
+        diff: |
+          --- base
+          +++ this
+          @@ -57,2 +57,2 @@
+          -      - -33.0
+          -      - 33.0
+          +      - -34.0
+          +      - 34.0
+          @@ -79,2 +79,2 @@
+          -      - -33.0
+          -      - 33.0
+          +      - -34.0
+          +      - 34.0
+          @@ -101,2 +101,2 @@
+          -      - -33.0
+          -      - 33.0
+          +      - -34.0
+          +      - 34.0
+          @@ -123,2 +123,2 @@
+          -      - -33.0
+          -      - 33.0
+          +      - -34.0
+          +      - 34.0
+      env.yaml:
+        sha256: 38d7a00629341601dfebc2a74560f5cc8a39ec2926a8a81e16f357809e6f062b
+        diff: |
+          --- base
+          +++ this
+          @@ -99 +99 @@
+          -          proportion: 0.35
+          +          proportion: 0.5
+          @@ -104,2 +104,2 @@
+          -        rough_small:
+          -          proportion: 0.15
+          +        random_rough:
+          +          proportion: 0.5
+          @@ -112 +112 @@
+          -          - 0.025
+          +          - 0.1
+          @@ -120,52 +119,0 @@
+          -        tussock:
+          -          proportion: 0.15
+          -          size: !!python/tuple
+          -          - 24.0
+          -          - 24.0
+          -          flat_patch_sampling: null
+          -          noise_range: !!python/tuple
+          -          - 0.01
+          -          - 0.06
+          -          noise_step: 0.005
+          -          downsampled_scale: 0.4
+          -          horizontal_scale: 0.2
+          -          vertical_scale: 0.005
+          -          base_thickness_ratio: 1.0
+          -          border_width: 0.0
+          -          scale_with_difficulty: false
+          -        roots_curbs:
+          -          proportion: 0.2
+          -          size: !!python/tuple
+          -          - 24.0
+          -          - 24.0
+          -          flat_patch_sampling: null
+          -          obstacle_height_mode: choice
+          -          obstacle_width_range: !!python/tuple
+          -          - 0.15
+          -          - 0.6
+          -          obstacle_height_range: !!python/tuple
+          -          - 0.02
+          -          - 0.09
+          -          num_obstacles: 40
+          -          platform_width: 2.0
+          -          horizontal_scale: 0.1
+          -          vertical_scale: 0.005
+          -          base_thickness_ratio: 1.0
+          -          border_width: 0.0
+          -          square_obstacles: false
+          -          origin_z_offset: 0.0
+          -        slopes:
+          -          proportion: 0.15
+          -          size: !!python/tuple
+          -          - 24.0
+          -          - 24.0
+          -          flat_patch_sampling: null
+          -          slope_range: !!python/tuple
+          -          - 0.0
+          -          - 0.1
+          -          platform_width: 2.0
+          -          inverted: false
+          -          border_width: 0.0
+          -          horizontal_scale: 0.2
+          -          vertical_scale: 0.005
+          -          base_thickness_ratio: 1.0
+          @@ -1227,2 +1175,2 @@
+          -      - -33.0
+          -      - 33.0
+          +      - -34.0
+          +      - 34.0
+          @@ -1258,2 +1206,2 @@
+          -      - -33.0
+          -      - 33.0
+          +      - -34.0
+          +      - 34.0
+          @@ -1289,2 +1237,2 @@
+          -      - -33.0
+          -      - 33.0
+          +      - -34.0
+          +      - 34.0
+          @@ -1320,2 +1268,2 @@
+          -      - -33.0
+          -      - 33.0
+          +      - -34.0
+          +      - 34.0
+          @@ -1616,9 +1563,0 @@
+          -    is_global_time: false
+          -    min_step_count_between_reset: 0
+          -  xtwc_maneuvers:
+          -    func: !!python/name:iterations.wheel_cap.maneuvers ''
+          -    params: {}
+          -    mode: interval
+          -    interval_range_s: !!python/tuple
+          -    - 1.0
+          -    - 1.0
+          @@ -2198 +2137 @@
+          -    weight: -7.5
+          +    weight: -5.0
+          @@ -2204 +2143 @@
+          -    weight: -7.5
+          +    weight: -5.0
+          @@ -2210 +2149 @@
+          -    weight: -7.5
+          +    weight: -5.0
+          @@ -2216 +2155 @@
+          -    weight: -7.5
+          +    weight: -5.0
+          @@ -2481 +2420 @@
+          -    weight: -3.0
+          +    weight: -2.0
+          @@ -2487 +2426 @@
+          -    weight: -7.5
+          +    weight: -5.0
+          @@ -2493 +2432 @@
+          -    weight: -7.5
+          +    weight: -5.0
+          @@ -2497 +2436 @@
+          -    weight: -1.5
+          +    weight: -1.0
+          @@ -2626 +2565 @@
+          -    weight: -1.5
+          +    weight: -1.0
+          @@ -2630 +2569 @@
+          -    weight: -0.15000000000000002
+          +    weight: -0.1
+          @@ -2639,8 +2577,0 @@
+          -  xtp_pitch_dive:
+          -    func: !!python/name:iterations.posture_guard.pitch_dive ''
+          -    params: {}
+          -    weight: -2.0
+          -  wheel_sweep:
+          -    func: !!python/name:iterations.wheel_cap.wheel_sweep ''
+          -    params: {}
+          -    weight: -1.0
+          @@ -2660 +2591 @@
+          -    weight: -7.5
+          +    weight: -5.0
+          @@ -2666 +2597 @@
+          -    weight: -7.5
+          +    weight: -5.0
+          @@ -2670 +2601 @@
+          -    weight: -1.5
+          +    weight: -1.0
+          @@ -2732 +2663 @@
+          -    rel_sprint_envs: 0.5
+          +    rel_sprint_envs: 0.9
+  - name: 2_round4_wheel_clip33
+    note: "from round 3; failed environments, wheel-sweep penalty, clip 33"
+    run_name: wc34mr40_gallop_gallop_it17_a
+    max_iterations: 601
+    checkpoint: gallop_3_to_6p5_ms/2_round4_wheel_clip33/model_600.pt
+    checkpoint_sha256: 6697ad2dd9256867d367284cde33de0bea79142763f2c94d31ee5d62c85797c4
+    training_log: gallop_3_to_6p5_ms/2_round4_wheel_clip33/training_log.csv (601 rows)
+    files:
+      agent.yaml:
+        sha256: a41d2e82e89251ff0dd900d1829c3623af22b699d88cb24404efdf46548f9f8e
+        diff: |
+          --- base
+          +++ this
+          @@ -11 +11 @@
+          -run_name: wc34mr41_gallop_gallop_it17_a
+          +run_name: wc34mr40_gallop_gallop_it17_a
+      deploy.yaml:
+        sha256: 391f6cace479e392af0200b8343a3c134fa34abe57d57a34073653af6de526f8
+      env.yaml:
+        sha256: 0c2b7143ce84be9022ef78f7025a032c35678b4f3b0be89b3bc8cb17befd5eee
+        diff: |
+          --- base
+          +++ this
+          @@ -2198 +2198 @@
+          -    weight: -7.5
+          +    weight: -5.0
+          @@ -2204 +2204 @@
+          -    weight: -7.5
+          +    weight: -5.0
+          @@ -2210 +2210 @@
+          -    weight: -7.5
+          +    weight: -5.0
+          @@ -2216 +2216 @@
+          -    weight: -7.5
+          +    weight: -5.0
+          @@ -2481 +2481 @@
+          -    weight: -3.0
+          +    weight: -2.0
+          @@ -2487 +2487 @@
+          -    weight: -7.5
+          +    weight: -5.0
+          @@ -2493 +2493 @@
+          -    weight: -7.5
+          +    weight: -5.0
+          @@ -2497 +2497 @@
+          -    weight: -1.5
+          +    weight: -1.0
+          @@ -2626 +2626 @@
+          -    weight: -1.5
+          +    weight: -1.0
+          @@ -2630 +2630 @@
+          -    weight: -0.15000000000000002
+          +    weight: -0.1
+          @@ -2660 +2660 @@
+          -    weight: -7.5
+          +    weight: -5.0
+          @@ -2666 +2666 @@
+          -    weight: -7.5
+          +    weight: -5.0
+          @@ -2670 +2670 @@
+          -    weight: -1.5
+          +    weight: -1.0
+  - name: 3_round4p1_self_collision_x1p5
+    note: "from round 4; self-collision and clearance penalties x1.5"
+    run_name: wc34mr41_gallop_gallop_it17_a
+    max_iterations: 601
+    checkpoint: gallop_3_to_6p5_ms/3_round4p1_self_collision_x1p5/model_600.pt
+    checkpoint_sha256: 006baf6f84f17357998dc589c8616a5c38338251c69542015af16d60e5bdc1b7
+    training_log: gallop_3_to_6p5_ms/3_round4p1_self_collision_x1p5/training_log.csv (601 rows)
+    files:
+      agent.yaml:
+        sha256: fab19a49b28bc0765d553f785f328a14ef939a1b329ba1c52c862ead789f3cad
+      deploy.yaml:
+        sha256: 391f6cace479e392af0200b8343a3c134fa34abe57d57a34073653af6de526f8
+      env.yaml:
+        sha256: 664eeb05b12ba7bd9a9cacefa962999187217f0d900ca78a78a09b7e7fdb88b2

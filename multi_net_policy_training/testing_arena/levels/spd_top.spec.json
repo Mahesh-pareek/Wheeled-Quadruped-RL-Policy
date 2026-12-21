@@ -1,0 +1,5 @@
+{"name":"spd_top",
+ "scenarios":[
+  {"id":"flat_dash7","cmd_vel":[7,0,0],"duration_s":20},
+  {"id":"flat_dash85","cmd_vel":[8.5,0,0],"duration_s":20}
+ ]}

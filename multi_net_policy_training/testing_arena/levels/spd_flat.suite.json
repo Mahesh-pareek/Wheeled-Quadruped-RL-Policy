@@ -1,0 +1,47 @@
+{
+ "name": "spd_flat",
+ "schema_version": 2,
+ "split": "arena",
+ "scenarios": [
+  {
+   "category": "arena",
+   "model": "../../xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat_backtester.xml",
+   "cmd_vel": [
+    7,
+    0,
+    0
+   ],
+   "duration_s": 30,
+   "sim_timestep": 0.005,
+   "terminate_on_safety": true,
+   "id": "plain_dash7"
+  },
+  {
+   "category": "arena",
+   "model": "../../xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat_backtester.xml",
+   "cmd_vel": [
+    8.5,
+    0,
+    0
+   ],
+   "duration_s": 30,
+   "sim_timestep": 0.005,
+   "terminate_on_safety": true,
+   "id": "plain_dash85"
+  },
+  {
+   "category": "arena",
+   "model": "../../xterra_loco/mjlab/assets/dhav1w/xmls/scene_flat_backtester.xml",
+   "cmd_vel": [
+    9,
+    0,
+    0
+   ],
+   "duration_s": 30,
+   "sim_timestep": 0.005,
+   "terminate_on_safety": true,
+   "id": "plain_dash9"
+  }
+ ],
+ "notes": "plain flat top-speed dash: no randomization (critic r1 O2); run in nominal mode"
+}

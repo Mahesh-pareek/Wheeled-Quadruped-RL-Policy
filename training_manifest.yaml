@@ -1,0 +1,1379 @@
+# Every training stage behind submission/final.pt, in the order train.py runs them, then the exports and the build.
+# Read by train.py (python train.py --list / --dry-run / a full run); TRAINING.md explains it.
+#
+# Step fields
+#   id          <network>/<stage folder>; kind train | export | assemble
+#   status      exact   command, code, knobs and warm start all recorded in the repository
+#               caveat  runs as recorded, with a stated difference (see note)
+#               gap     not reproducible from the repository (see gap); train.py uses the stored checkpoint
+#   folder      the stage folder in this repository
+#   parent      warm start: "scratch" or the step whose output it continues from
+#   tree        how the code tree is built in <out>/<network>/<stage>/tree (see "tree_parts" and the op list below)
+#   put         files placed in the tree before the run: <tree path>: step:<id> (that step's output) | repo:<path>
+#   pre         commands run in the tree before training (warm-start preparation)
+#   env         environment of the run; knobs adds the recorded knob lines (STAGE.md code blocks or a training log line)
+#   run         the training command(s), run in <tree>/<cwd>; {envs} {device} are filled from the step or the command line
+#   output      the picked checkpoint, relative to the tree (a glob); copied to <out>/<network>/<stage>/output.pt
+#   stored      the stored checkpoint of the stage (used with --use-stored-checkpoints, and for gap stages)
+#   runtime     wall time of the original run, where its log recorded it
+#
+# Tree ops: copy <repo path> [to] (file, or folder merged), link <repo path> [to] (symlink), patch <repo path>
+# (git apply in the tree), build_tree <name> [to] (wheel_limit_chain/tools/build_tree.py), rebuild_tree <name>
+# (multi_net_policy_training/slow_net/rebuild_tree.sh, done in Python by train.py), write <tree path> + text, use <tree_parts entry>.
+# Commands see {repo} (this repository), {tree}, {stage} (the stage folder under --out), {work} (scratch folder of
+# an export), {in} (an export's input checkpoint), {result} (an export's output file), {backtester}.
+
+version: 1
+
+# Stage folders per network: --dry-run checks that the manifest has one training step per folder.
+networks:
+  gallop: {stage_folders: "gallop_chain/stages/[0-9]*"}
+  gallop_robust: {stage_folders: "multi_net_policy_training/gallop_robust"}
+  gallop_sprint: {stage_folders: "multi_net_policy_training/gallop_sprint/[0-9]*"}
+  slow_net_sideways: {stage_folders: "multi_net_policy_training/slow_net_sideways/[0-9]*"}
+  wheel_limit_chain: {stage_folders: "wheel_limit_chain/stages/*/[0-9]_*"}
+  tilt_estimator: {stage_folders: "multi_net_policy_training/tilt_estimator/checkpoints/round*.pt"}
+  trot_gallop_chain: {stage_folders: "trot_gallop_chain/stages/[0-9]*"}
+
+tree_parts:
+  repo_code:                       # the repository's own training code (gallop chain, wheel-free stages)
+    - {copy: iterations}
+    - {copy: scripts}
+    - {copy: xterra_loco}
+  side_track:                      # sideways tracking hook (gallop_chain/sideways_retrain/README.md)
+    - {copy: gallop_chain/sideways_retrain/side_track.py, to: iterations/side_track.py}
+    - {patch: gallop_chain/sideways_retrain/side_track.patch}
+  legs_trainer:
+    - {copy: gallop_chain/legs_only_trainer}
+    - {copy: scripts}
+    - {copy: xterra_loco}
+  slow_rolling:                    # multi_net_policy_training/slow_net_sideways/README.md, "Code"
+    - {rebuild_tree: 05_pushes_1p6_exported_slow_calm}
+    - {copy: gallop_chain/sideways_retrain/side_track.py, to: iterations/side_track.py}
+    - {copy: multi_net_policy_training/slow_net_sideways/posture_guard.py, to: iterations/posture_guard.py}
+    - {copy: multi_net_policy_training/slow_net_sideways/stage_rolling.sh, to: stage_rolling.sh}
+    - {patch: multi_net_policy_training/slow_net_sideways/rolling_hooks.patch}
+  stride_gallop:                   # Stride v3 + the gallop-sprint changes (gallop_sprint/STAGE.md files, "Code")
+    - {copy: xterra_loco}
+    - {copy: scripts}
+    - {copy: multi_net_policy_training/stride_v3, to: .}
+    - {patch: multi_net_policy_training/gallop_sprint/code.patch}
+  trot_code:                       # trot_gallop_chain/README.md: code/ plus the repository's own code
+    - {copy: xterra_loco}
+    - {copy: scripts}
+    - {copy: pyproject.toml}
+    - {copy: trot_gallop_chain/code, to: .}
+  gallop_training: [{build_tree: gallop_training}]
+  stride_training: [{build_tree: stride_training}]
+  slow_training: [{build_tree: slow_training}]
+
+steps:
+
+# ---------------------------------------------------------------- gallop chain (gallop_chain/stages, 19 stages)
+- id: gallop/01_bound_from_scratch
+  kind: train
+  network: gallop
+  status: exact
+  folder: gallop_chain/stages/01_bound_from_scratch
+  parent: scratch
+  tree: [{use: legs_trainer}, {patch: gallop_chain/stages/01_bound_from_scratch/code.patch}]
+  cwd: gallop_chain/legs_only_trainer
+  env: {PYTHONPATH: "{tree}", LEGS_BOUND: "1", LEGS_LIMIT_PEN: "1", LEGS_TERRAIN: mixed, LEGS_W_POS: "-5", LEGS_W_TRQ: "-0.15", LEGS_W_VEL: "-0.3"}
+  envs: 4096
+  run:
+    - python train.py --task xTerra-Mjlab-Velocity-LegsOnly-Dhav1w-Phase0 --num_envs {envs} --run_name bs_bound --max_iterations 4000 --headless --device {device}
+  check: {path: [gallop_chain/legs_only_trainer, .], import: register, task: xTerra-Mjlab-Velocity-LegsOnly-Dhav1w-Phase0}
+  output: gallop_chain/legs_only_trainer/logs/him_rsl_rl/mjlab/*/*/*_bs_bound/model_3999.pt
+  stored: gallop_chain/stages/01_bound_from_scratch/model_3999.pt
+  sha256: 2e1f690a13f2e7e3aae437a2c9e42d1a4964061e6808818898006ca92489e8ea
+
+- id: gallop/02_bound_to_gallop
+  kind: train
+  network: gallop
+  status: exact
+  note: full resume of stage 01's run (optimizer, iteration counter, speed cap); its run folder is seeded in the tree
+  folder: gallop_chain/stages/02_bound_to_gallop
+  parent: gallop/01_bound_from_scratch
+  tree: [{use: legs_trainer}, {patch: gallop_chain/stages/02_bound_to_gallop/code.patch}]
+  put: {gallop_chain/legs_only_trainer/logs/him_rsl_rl/mjlab/dhav1w/phase0/2026-11-17_17-04-13_bs_bound/model_3999.pt: step:gallop/01_bound_from_scratch}
+  cwd: gallop_chain/legs_only_trainer
+  env: {PYTHONPATH: "{tree}", LEGS_BOUND: "1", LEGS_GALLOP: "1", LEGS_LIMIT_PEN: "1", LEGS_TERRAIN: mixed, LEGS_W_PAIR: "0.5", LEGS_W_POS: "-5", LEGS_W_TRQ: "-0.15", LEGS_W_VEL: "-0.3", LEGS_X_CEIL: "8.0"}
+  envs: 4096
+  run:
+    - python train.py --task xTerra-Mjlab-Velocity-LegsOnly-Dhav1w-Phase0 --num_envs {envs} --run_name gf_gallop --max_iterations 2001 --resume true --load_run 2026-11-17_17-04-13_bs_bound --checkpoint model_3999.pt --headless --device {device}
+  check: {path: [gallop_chain/legs_only_trainer, .], import: register, task: xTerra-Mjlab-Velocity-LegsOnly-Dhav1w-Phase0}
+  output: gallop_chain/legs_only_trainer/logs/him_rsl_rl/mjlab/*/*/*_gf_gallop/model_4200.pt
+  stored: gallop_chain/stages/02_bound_to_gallop/model_4200.pt
+  sha256: a393d7b4b2447ad337caca92653124f577e5d65576a95e5fa60a10488cb93f77
+
+- id: gallop/03_yaw_tracking
+  kind: train
+  network: gallop
+  status: exact
+  note: full resume of stage 02's run, seeded in the tree
+  folder: gallop_chain/stages/03_yaw_tracking
+  parent: gallop/02_bound_to_gallop
+  tree: [{use: legs_trainer}]
+  put: {gallop_chain/legs_only_trainer/logs/him_rsl_rl/mjlab/dhav1w/phase0/2026-11-17_00-00-00_gf_gallop/model_4200.pt: step:gallop/02_bound_to_gallop}
+  cwd: gallop_chain/legs_only_trainer
+  env: {PYTHONPATH: "{tree}", LEGS_BOUND: "1", LEGS_GALLOP: "1", LEGS_LIMIT_PEN: "1", LEGS_TERRAIN: mixed, LEGS_W_PAIR: "0.5", LEGS_W_POS: "-5", LEGS_W_TRQ: "-0.15", LEGS_W_VEL: "-0.3", LEGS_X_CEIL: "8.0", LEGS_YAW_FIX: "1"}
+  envs: 4096
+  run:
+    - python train.py --task xTerra-Mjlab-Velocity-LegsOnly-Dhav1w-Phase0 --num_envs {envs} --run_name gy_gallopyaw --max_iterations 1500 --resume true --load_run 2026-11-17_00-00-00_gf_gallop --checkpoint model_4200.pt --headless --device {device}
+  check: {path: [gallop_chain/legs_only_trainer, .], import: register, task: xTerra-Mjlab-Velocity-LegsOnly-Dhav1w-Phase0}
+  output: gallop_chain/legs_only_trainer/logs/him_rsl_rl/mjlab/*/*/*_gy_gallopyaw/model_5500.pt
+  stored: gallop_chain/stages/03_yaw_tracking/model_5500.pt
+  sha256: 037ad12bb38517e04c9822eede35fc3c8d962435d71c171a5c8c24324a851a01
+
+# Stages 04-18: scripts/chain/chain_stage.sh <driver stage> <parent> <envs> <device> <iterations>, with the stage's
+# printed knob line passed whole as EXTRA_KNOBS (HARD/GALLOP/MOTOR=0 so the script adds nothing the line lacks; the line
+# already holds those knobs, last value wins) and the "Sideways knobs" block in the environment. The parent sits at the
+# logs/warm path the knob line's XT16_ANCHOR_CKPT names, so the line is reproduced exactly.
+- id: gallop/04_wheels_freed_heading_features
+  kind: train
+  network: gallop
+  status: exact
+  folder: gallop_chain/stages/04_wheels_freed_heading_features
+  parent: gallop/03_yaw_tracking
+  tree:
+    - {use: repo_code}
+    - {patch: gallop_chain/stages/04_wheels_freed_heading_features/code.patch}
+    - {copy: gallop_chain/sideways_retrain/side_track.py, to: iterations/side_track.py}
+    - {patch: gallop_chain/sideways_retrain/side_track_04.patch}
+  put: {logs/warm/gy_gallopyaw_5500.pt: step:gallop/03_yaw_tracking}
+  env: {PYTHONPATH: "{tree}", CHAIN_TAG: gallopchain, HARD: "0", GALLOP: "0", MOTOR: "0"}
+  knobs:
+    - {md: gallop_chain/stages/04_wheels_freed_heading_features/STAGE.md, after: Exact knobs, into: EXTRA_KNOBS}
+    - {md: gallop_chain/stages/04_wheels_freed_heading_features/STAGE.md, after: Sideways knobs, into: env}
+  envs: 4096
+  run: ["bash scripts/chain/chain_stage.sh it10_sfw logs/warm/gy_gallopyaw_5500.pt {envs} {device} 501"]
+  check: {path: [.], import: iterations.it10_heading.register, task: xTerra-Mjlab-Velocity-Heading-Dhav1w-Phase1}
+  output: logs/chain/gallopchain/it10_sfw.pt
+  stored: gallop_chain/stages/04_wheels_freed_heading_features/model_500.pt
+  sha256: 4ecf360bb410e21814b1115f95959e15219a20e668fe3b72179a23bdfccbbc47
+
+- id: gallop/05_hard_conditions_motor_limits
+  kind: train
+  network: gallop
+  status: exact
+  folder: gallop_chain/stages/05_hard_conditions_motor_limits
+  parent: gallop/04_wheels_freed_heading_features
+  tree: [{use: repo_code}, {patch: gallop_chain/stages/05_hard_conditions_motor_limits/code.patch}, {use: side_track}]
+  put: {logs/warm/gallopchain_it10_sfw.pt: step:gallop/04_wheels_freed_heading_features}
+  env: {PYTHONPATH: "{tree}", CHAIN_TAG: gallopchain, HARD: "0", GALLOP: "0", MOTOR: "0"}
+  knobs:
+    - {md: gallop_chain/stages/05_hard_conditions_motor_limits/STAGE.md, after: Exact knobs, into: EXTRA_KNOBS}
+    - {md: gallop_chain/stages/05_hard_conditions_motor_limits/STAGE.md, after: Sideways knobs, into: env}
+  envs: 4096
+  run: ["bash scripts/chain/chain_stage.sh it11_b logs/warm/gallopchain_it10_sfw.pt {envs} {device} 601"]
+  check: {path: [.], import: iterations.it10_heading.register, task: xTerra-Mjlab-Velocity-Heading-Dhav1w-Phase1}
+  output: logs/chain/gallopchain/it11_b.pt
+  stored: gallop_chain/stages/05_hard_conditions_motor_limits/model_600.pt
+  sha256: eaa4b5503b7a83ce639385856e69458d5a66591563195bdc34ca9853d64427a1
+
+- id: gallop/06_sprint_tilt_calf_limits
+  kind: train
+  network: gallop
+  status: exact
+  folder: gallop_chain/stages/06_sprint_tilt_calf_limits
+  parent: gallop/05_hard_conditions_motor_limits
+  tree: [{use: repo_code}, {patch: gallop_chain/stages/06_sprint_tilt_calf_limits/code.patch}, {use: side_track}]
+  put: {logs/warm/gcL_it11_b.pt: step:gallop/05_hard_conditions_motor_limits}
+  env: {PYTHONPATH: "{tree}", CHAIN_TAG: gallopchain, HARD: "0", GALLOP: "0", MOTOR: "0"}
+  knobs:
+    - {md: gallop_chain/stages/06_sprint_tilt_calf_limits/STAGE.md, after: Exact knobs, into: EXTRA_KNOBS}
+    - {md: gallop_chain/stages/06_sprint_tilt_calf_limits/STAGE.md, after: Sideways knobs, into: env}
+  envs: 4096
+  run: ["bash scripts/chain/chain_stage.sh it16_c logs/warm/gcL_it11_b.pt {envs} {device} 1501"]
+  check: {path: [.], import: iterations.it16_sprint.register, task: xTerra-Mjlab-Velocity-Sprint-Dhav1w-Phase1}
+  output: logs/chain/gallopchain/it16_c.pt
+  stored: gallop_chain/stages/06_sprint_tilt_calf_limits/model_1500.pt
+  sha256: 3a454506d78718258168c0eb606ac29bff8247d7fe33a70f6743a3a74a7834b6
+
+- id: gallop/07_stiff_knee
+  kind: train
+  network: gallop
+  status: exact
+  folder: gallop_chain/stages/07_stiff_knee
+  parent: gallop/06_sprint_tilt_calf_limits
+  tree: [{use: repo_code}, {patch: gallop_chain/stages/07_stiff_knee/code.patch}, {use: side_track}]
+  put: {logs/warm/gcL_it16_c.pt: step:gallop/06_sprint_tilt_calf_limits}
+  env: {PYTHONPATH: "{tree}", CHAIN_TAG: stiffknee, HARD: "0", GALLOP: "0", MOTOR: "0"}
+  knobs:
+    - {md: gallop_chain/stages/07_stiff_knee/STAGE.md, after: Exact knobs, into: EXTRA_KNOBS}
+    - {md: gallop_chain/stages/07_stiff_knee/STAGE.md, after: Sideways knobs, into: env}
+  envs: 4096
+  run: ["bash scripts/chain/chain_stage.sh it16_c logs/warm/gcL_it16_c.pt {envs} {device} 800"]
+  check: {path: [.], import: iterations.it16_sprint.register, task: xTerra-Mjlab-Velocity-Sprint-Dhav1w-Phase1}
+  output: logs/chain/stiffknee/it16_c.pt
+  stored: gallop_chain/stages/07_stiff_knee/model_799.pt
+  sha256: ac628d7198289e424b86f66cf563192272e2dbf5148e59c8d78a57bbb990e56b
+
+- id: gallop/08_speed_cap_7_sideways_tracking
+  kind: train
+  network: gallop
+  status: exact
+  folder: gallop_chain/stages/08_speed_cap_7_sideways_tracking
+  parent: gallop/07_stiff_knee
+  tree: [{use: repo_code}, {patch: gallop_chain/stages/08_speed_cap_7_sideways_tracking/code.patch}, {use: side_track}]
+  put: {logs/warm/stiffknee_799.pt: step:gallop/07_stiff_knee}
+  env: {PYTHONPATH: "{tree}", CHAIN_TAG: stiffknee17, HARD: "0", GALLOP: "0", MOTOR: "0"}
+  knobs:
+    - {md: gallop_chain/stages/08_speed_cap_7_sideways_tracking/STAGE.md, after: Exact knobs, into: EXTRA_KNOBS}
+    - {md: gallop_chain/stages/08_speed_cap_7_sideways_tracking/STAGE.md, after: Sideways knobs, into: env}
+  envs: 4096
+  run: ["bash scripts/chain/chain_stage.sh it17_a logs/warm/stiffknee_799.pt {envs} {device} 2401"]
+  check: {path: [.], import: iterations.it17_fastcap.register, task: xTerra-Mjlab-Velocity-FastCap-Dhav1w-Phase1}
+  output: logs/chain/stiffknee17/it17_a.pt
+  stored: gallop_chain/stages/08_speed_cap_7_sideways_tracking/model_2400.pt
+  sha256: 45106491187fa2014f64d4bf3cb950610827c4b0acb0e6d4da6b2e0e12529e47
+
+- id: gallop/09_calf_limits_and_anchor_removed
+  kind: train
+  network: gallop
+  status: exact
+  note: stage 08's code.patch (this stage's own copy is the same file)
+  folder: gallop_chain/stages/09_calf_limits_and_anchor_removed
+  parent: gallop/08_speed_cap_7_sideways_tracking
+  tree: [{use: repo_code}, {patch: gallop_chain/stages/08_speed_cap_7_sideways_tracking/code.patch}, {use: side_track}]
+  put: {logs/warm/sk17_2400.pt: step:gallop/08_speed_cap_7_sideways_tracking}
+  env: {PYTHONPATH: "{tree}", CHAIN_TAG: skspeed, HARD: "0", GALLOP: "0", MOTOR: "0"}
+  knobs:
+    - {md: gallop_chain/stages/09_calf_limits_and_anchor_removed/STAGE.md, after: Exact knobs, into: EXTRA_KNOBS}
+    - {md: gallop_chain/stages/09_calf_limits_and_anchor_removed/STAGE.md, after: Sideways knobs, into: env}
+  envs: 4096
+  run: ["bash scripts/chain/chain_stage.sh it17_a logs/warm/sk17_2400.pt {envs} {device} 2401"]
+  check: {path: [.], import: iterations.it17_fastcap.register, task: xTerra-Mjlab-Velocity-FastCap-Dhav1w-Phase1}
+  output: logs/chain/skspeed/it17_a.pt
+  stored: gallop_chain/stages/09_calf_limits_and_anchor_removed/model_2400.pt
+  sha256: 15adafbb5c9119e721dcabc29431ec5d7c7b9837ed30bbc146b150dcb073a66b
+
+- id: gallop/10_physics_2p5ms
+  kind: train
+  network: gallop
+  status: exact
+  folder: gallop_chain/stages/10_physics_2p5ms
+  parent: gallop/09_calf_limits_and_anchor_removed
+  tree: [{use: repo_code}, {use: side_track}]
+  put: {logs/warm/skspeed_2400.pt: step:gallop/09_calf_limits_and_anchor_removed}
+  env: {PYTHONPATH: "{tree}", CHAIN_TAG: skdt25, HARD: "0", GALLOP: "0", MOTOR: "0"}
+  knobs:
+    - {md: gallop_chain/stages/10_physics_2p5ms/STAGE.md, after: Exact knobs, into: EXTRA_KNOBS}
+    - {md: gallop_chain/stages/10_physics_2p5ms/STAGE.md, after: Sideways knobs, into: env}
+  envs: 4096
+  run: ["bash scripts/chain/chain_stage.sh it17_a logs/warm/skspeed_2400.pt {envs} {device} 1201"]
+  check: {path: [.], import: iterations.it17_fastcap.register, task: xTerra-Mjlab-Velocity-FastCap-Dhav1w-Phase1}
+  output: logs/chain/skdt25/it17_a.pt
+  stored: gallop_chain/stages/10_physics_2p5ms/model_1200.pt
+  sha256: f3da087b1005ec6a8b294505609fb12280bc7ae3b85bc6cecd8093afa1e2675d
+
+- id: gallop/11_physics_2p5ms_continued
+  kind: train
+  network: gallop
+  status: exact
+  folder: gallop_chain/stages/11_physics_2p5ms_continued
+  parent: gallop/10_physics_2p5ms
+  tree: [{use: repo_code}, {use: side_track}]
+  put: {logs/warm/skdt25_1200.pt: step:gallop/10_physics_2p5ms}
+  env: {PYTHONPATH: "{tree}", CHAIN_TAG: skdt25b, HARD: "0", GALLOP: "0", MOTOR: "0"}
+  knobs:
+    - {md: gallop_chain/stages/11_physics_2p5ms_continued/STAGE.md, after: Exact knobs, into: EXTRA_KNOBS}
+    - {md: gallop_chain/stages/11_physics_2p5ms_continued/STAGE.md, after: Sideways knobs, into: env}
+  envs: 4096
+  run: ["bash scripts/chain/chain_stage.sh it17_a logs/warm/skdt25_1200.pt {envs} {device} 2401"]
+  check: {path: [.], import: iterations.it17_fastcap.register, task: xTerra-Mjlab-Velocity-FastCap-Dhav1w-Phase1}
+  output: logs/chain/skdt25b/it17_a.pt
+  stored: gallop_chain/stages/11_physics_2p5ms_continued/model_2400.pt
+  sha256: 331deea152529f8d535d73799d9e415c6f956030713ca9a7914fd4c6bfce0d14
+
+- id: gallop/12_commands_up_to_8p5
+  kind: train
+  network: gallop
+  status: exact
+  folder: gallop_chain/stages/12_commands_up_to_8p5
+  parent: gallop/11_physics_2p5ms_continued
+  tree: [{use: repo_code}, {use: side_track}]
+  put: {logs/warm/skdt25b_2400.pt: step:gallop/11_physics_2p5ms_continued}
+  env: {PYTHONPATH: "{tree}", CHAIN_TAG: skcap85, HARD: "0", GALLOP: "0", MOTOR: "0"}
+  knobs:
+    - {md: gallop_chain/stages/12_commands_up_to_8p5/STAGE.md, after: Exact knobs, into: EXTRA_KNOBS}
+    - {md: gallop_chain/stages/12_commands_up_to_8p5/STAGE.md, after: Sideways knobs, into: env}
+  envs: 4096
+  run: ["bash scripts/chain/chain_stage.sh it17_a logs/warm/skdt25b_2400.pt {envs} {device} 2401"]
+  check: {path: [.], import: iterations.it17_fastcap.register, task: xTerra-Mjlab-Velocity-FastCap-Dhav1w-Phase1}
+  output: logs/chain/skcap85/it17_a.pt
+  stored: gallop_chain/stages/12_commands_up_to_8p5/model_2400.pt
+  sha256: f9125ee99a7fa95ab6a472507870f2e7d6e60895e15ecf1b596d2d5f2ca2b828
+
+- id: gallop/13_pushes_1p6_exported_gallop
+  kind: train
+  network: gallop
+  status: exact
+  folder: gallop_chain/stages/13_pushes_1p6_exported_gallop
+  parent: gallop/12_commands_up_to_8p5
+  tree: [{use: repo_code}, {patch: gallop_chain/stages/13_pushes_1p6_exported_gallop/code.patch}, {use: side_track}]
+  put: {logs/warm/skcap85_2400.pt: step:gallop/12_commands_up_to_8p5}
+  env: {PYTHONPATH: "{tree}", CHAIN_TAG: skp16, HARD: "0", GALLOP: "0", MOTOR: "0"}
+  knobs:
+    - {md: gallop_chain/stages/13_pushes_1p6_exported_gallop/STAGE.md, after: Exact knobs, into: EXTRA_KNOBS}
+    - {md: gallop_chain/stages/13_pushes_1p6_exported_gallop/STAGE.md, after: Sideways knobs, into: env}
+  envs: 4096
+  run: ["bash scripts/chain/chain_stage.sh it17_a logs/warm/skcap85_2400.pt {envs} {device} 2401"]
+  check: {path: [.], import: iterations.it17_fastcap.register, task: xTerra-Mjlab-Velocity-FastCap-Dhav1w-Phase1}
+  output: logs/chain/skp16/it17_a.pt
+  stored: gallop_chain/stages/13_pushes_1p6_exported_gallop/model_2400.pt
+  sha256: fd636ec7d34f73bce0a758d7f0bb3c7c55eda0e297a450181aaa0f1c8d264602
+
+- id: gallop/14_euler_yaw_rate_heading
+  kind: train
+  network: gallop
+  status: exact
+  folder: gallop_chain/stages/14_euler_yaw_rate_heading
+  parent: gallop/13_pushes_1p6_exported_gallop
+  tree: [{use: repo_code}, {patch: gallop_chain/stages/14_euler_yaw_rate_heading/code.patch}, {use: side_track}]
+  put: {logs/warm/sg2_skp16_2400.pt: step:gallop/13_pushes_1p6_exported_gallop}
+  env: {PYTHONPATH: "{tree}", CHAIN_TAG: GE_a, HARD: "0", GALLOP: "0", MOTOR: "0"}
+  knobs: [{md: gallop_chain/stages/14_euler_yaw_rate_heading/STAGE.md, after: Exact knobs, into: EXTRA_KNOBS}]
+  envs: 4096
+  run: ["bash scripts/chain/chain_stage.sh it17_a logs/warm/sg2_skp16_2400.pt {envs} {device} 1201"]
+  check: {path: [.], import: iterations.it17_fastcap.register, task: xTerra-Mjlab-Velocity-FastCap-Dhav1w-Phase1}
+  output: logs/chain/GE_a/it17_a.pt
+  stored: gallop_chain/stages/14_euler_yaw_rate_heading/model_1200.pt
+  sha256: 030ceaf023569792a748030ad4d7a5a9884237c796a619569b04fafc37ac645e
+
+- id: gallop/15_speed_terms
+  kind: train
+  network: gallop
+  status: exact
+  folder: gallop_chain/stages/15_speed_terms
+  parent: gallop/14_euler_yaw_rate_heading
+  tree: [{use: repo_code}, {patch: gallop_chain/stages/15_speed_terms/code.patch}, {use: side_track}]
+  put: {logs/warm/GE_a_1200.pt: step:gallop/14_euler_yaw_rate_heading}
+  env: {PYTHONPATH: "{tree}", CHAIN_TAG: SP_b, HARD: "0", GALLOP: "0", MOTOR: "0"}
+  knobs: [{md: gallop_chain/stages/15_speed_terms/STAGE.md, after: Exact knobs, into: EXTRA_KNOBS}]
+  envs: 4096
+  run: ["bash scripts/chain/chain_stage.sh it17_a logs/warm/GE_a_1200.pt {envs} {device} 601"]
+  check: {path: [.], import: iterations.it17_fastcap.register, task: xTerra-Mjlab-Velocity-FastCap-Dhav1w-Phase1}
+  output: logs/chain/SP_b/it17_a.pt
+  stored: gallop_chain/stages/15_speed_terms/model_600.pt
+  sha256: e765839274afb93685235804f1fcb6acc51b936aa9dc5a92fde7df10e884e32f
+
+- id: gallop/16_mahony_tilt
+  kind: train
+  network: gallop
+  status: exact
+  folder: gallop_chain/stages/16_mahony_tilt
+  parent: gallop/15_speed_terms
+  tree:
+    - {use: repo_code}
+    - {patch: gallop_chain/stages/15_speed_terms/code.patch}
+    - {patch: gallop_chain/stages/16_mahony_tilt/code.patch}
+    - {use: side_track}
+  put: {logs/warm/SP_b_600.pt: step:gallop/15_speed_terms}
+  env: {PYTHONPATH: "{tree}", CHAIN_TAG: SM_a, HARD: "0", GALLOP: "0", MOTOR: "0"}
+  knobs: [{md: gallop_chain/stages/16_mahony_tilt/STAGE.md, after: Exact knobs, into: EXTRA_KNOBS}]
+  envs: 4096
+  run: ["bash scripts/chain/chain_stage.sh it17_a logs/warm/SP_b_600.pt {envs} {device} 601"]
+  check: {path: [.], import: iterations.it17_fastcap.register, task: xTerra-Mjlab-Velocity-FastCap-Dhav1w-Phase1}
+  output: logs/chain/SM_a/it17_a.pt
+  stored: gallop_chain/stages/16_mahony_tilt/model_600.pt
+  sha256: 9eb47776c98da6ae782dc5393d5245d110f5246fea8d1da09ec67e69c7c4e858
+
+- id: gallop/17_tracking_knee_floor_exported_gallop
+  kind: train
+  network: gallop
+  status: exact
+  folder: gallop_chain/stages/17_tracking_knee_floor_exported_gallop
+  parent: gallop/16_mahony_tilt
+  tree:
+    - {use: repo_code}
+    - {patch: gallop_chain/stages/15_speed_terms/code.patch}
+    - {patch: gallop_chain/stages/16_mahony_tilt/code.patch}
+    - {patch: gallop_chain/stages/17_tracking_knee_floor_exported_gallop/code.patch}
+    - {use: side_track}
+  put: {logs/warm/SM_a_600.pt: step:gallop/16_mahony_tilt}
+  env: {PYTHONPATH: "{tree}", CHAIN_TAG: ST_a, HARD: "0", GALLOP: "0", MOTOR: "0"}
+  knobs: [{md: gallop_chain/stages/17_tracking_knee_floor_exported_gallop/STAGE.md, after: Exact knobs, into: EXTRA_KNOBS}]
+  envs: 4096
+  run: ["bash scripts/chain/chain_stage.sh it17_a logs/warm/SM_a_600.pt {envs} {device} 601"]
+  check: {path: [.], import: iterations.it17_fastcap.register, task: xTerra-Mjlab-Velocity-FastCap-Dhav1w-Phase1}
+  output: logs/chain/ST_a/it17_a.pt
+  stored: gallop_chain/stages/17_tracking_knee_floor_exported_gallop/model_600.pt
+  sha256: 1070071e46c63f32ad1e22ffa9ffe1f9bf6f30057c349ac72193b83221713d17
+
+- id: gallop/18_low_action_std_exported_gallop
+  kind: train
+  network: gallop
+  status: exact
+  folder: gallop_chain/stages/18_low_action_std_exported_gallop
+  parent: gallop/17_tracking_knee_floor_exported_gallop
+  tree:
+    - {use: repo_code}
+    - {patch: gallop_chain/stages/15_speed_terms/code.patch}
+    - {patch: gallop_chain/stages/16_mahony_tilt/code.patch}
+    - {patch: gallop_chain/stages/17_tracking_knee_floor_exported_gallop/code.patch}
+    - {patch: gallop_chain/stages/18_low_action_std_exported_gallop/code.patch}
+    - {use: side_track}
+  put: {logs/warm/ST_a_600.pt: step:gallop/17_tracking_knee_floor_exported_gallop}
+  pre: ["python {repo}/gallop_chain/stages/18_low_action_std_exported_gallop/make_warm.py logs/warm/ST_a_600.pt logs/warm/STa600_lr7.pt 0.28 1e-7"]
+  env: {PYTHONPATH: "{tree}", CHAIN_TAG: V7_g, HARD: "0", GALLOP: "0", MOTOR: "0"}
+  knobs: [{md: gallop_chain/stages/18_low_action_std_exported_gallop/STAGE.md, after: Exact knobs, into: EXTRA_KNOBS}]
+  envs: 4096
+  run: ["bash scripts/chain/chain_stage.sh it17_a logs/warm/STa600_lr7.pt {envs} {device} 201"]
+  check: {path: [.], import: iterations.it17_fastcap.register, task: xTerra-Mjlab-Velocity-FastCap-Dhav1w-Phase1}
+  output: logs/chain/V7_g/it17_a.pt
+  stored: gallop_chain/stages/18_low_action_std_exported_gallop/model_200.pt
+  sha256: 2a7b842f8271cc34696ccf9c6130e7b507989ded98be202dbef3a810731d7caf
+
+- id: gallop/19_gallop_band_recovery_exported_gallop_lo
+  kind: train
+  network: gallop
+  status: gap
+  gap: >-
+    the code tree is not reproducible: STAGE.md gives "code.patch against this repository's iterations/", but applied
+    alone its hard_conditions hooks import modules it does not add (imu_robust, reward_weights, side_track, gate), and
+    on top of stages 15-18's patches it does not apply. Command, knobs and warm-start recipe are recorded (below).
+  documented_command: >-
+    python gallop_chain/stages/18_low_action_std_exported_gallop/make_warm.py <stage 18 model_200.pt> logs/warm/gallop18_lr4.pt 0.28 1e-4;
+    EXTRA_KNOBS=<STAGE.md "Exact knobs"> CHAIN_TAG=GR_a bash scripts/chain/chain_stage.sh it17_a logs/warm/gallop18_lr4.pt 4096 cuda:0 601
+  folder: gallop_chain/stages/19_gallop_band_recovery_exported_gallop_lo
+  parent: gallop/18_low_action_std_exported_gallop
+  stored: gallop_chain/stages/19_gallop_band_recovery_exported_gallop_lo/model_600.pt
+  sha256: 7d5e72a761776674b1ac77fe404398bb5449ae362bfbc0b4c2607de73cbf4760
+
+# ---------------------------------------------------------------- Stride recipes from the sideways gallop
+- id: gallop_robust/gallop_robust
+  kind: train
+  network: gallop_robust
+  status: caveat
+  note: >-
+    gate_stage.sh reads its recipe from warm/robust_experiment.json, which is not stored; the run gets an empty recipe
+    stub plus the complete printed knob line (STAGE.md "Exact knobs") in its environment, which gives the same knob set
+    (recipe keys already in the environment are skipped, every STRIDE_/GATE_ variable is passed).
+  folder: multi_net_policy_training/gallop_robust
+  parent: gallop/13_pushes_1p6_exported_gallop
+  tree: [{use: stride_gallop}, {patch: multi_net_policy_training/gallop_robust/code.patch}, {write: warm/robust_experiment.json, text: '{"campaign_variables": {}}'}]
+  put: {warm/gallop13_model_2400.pt: step:gallop/13_pushes_1p6_exported_gallop}
+  pre: ["python scripts/stride_control/export.py warm/gallop13_model_2400.pt {repo}/gallop_chain/stages/13_pushes_1p6_exported_gallop/params warm/gallop13_gain12 --gain 12 --tau-i 4 --symmetry 0"]
+  env: {PYTHONPATH: "{tree}", SG_TAG: RB_gal, SG_REC: robust, SG_WARM: warm/gallop13_gain12/final_weights.pt}
+  knobs: [{md: multi_net_policy_training/gallop_robust/STAGE.md, after: Exact knobs, into: env}]
+  envs: 1024
+  run: ["bash gate_stage.sh warm 600 {envs} {device}"]
+  check: {path: [.], run_path: scripts/stride_control/train.py, task: xTerra-StrideControl-Dhav1w-v1}
+  output: logs/him_rsl_rl/mjlab/stride_control/*_RB_gal_warm/model_599.pt
+  stored: multi_net_policy_training/gallop_robust/model_599.pt
+  sha256: b10d6356e138f28337c35317fd4cedc487b3d2d2e59b95baf59e676059eeff1c
+
+- id: gallop_sprint/01_sprint_from_sideways_gallop
+  kind: train
+  network: gallop_sprint
+  status: caveat
+  note: recipe stub as gallop_robust (warm/sprint_experiment.json is not stored)
+  folder: multi_net_policy_training/gallop_sprint/01_sprint_from_sideways_gallop
+  parent: gallop/13_pushes_1p6_exported_gallop
+  tree: [{use: stride_gallop}, {write: warm/sprint_experiment.json, text: '{"campaign_variables": {}}'}]
+  put: {warm/gallop13_model_2400.pt: step:gallop/13_pushes_1p6_exported_gallop}
+  pre: ["python scripts/stride_control/export.py warm/gallop13_model_2400.pt {repo}/gallop_chain/stages/13_pushes_1p6_exported_gallop/params warm/gallop13_gain12 --gain 12 --tau-i 4 --symmetry 0"]
+  env: {PYTHONPATH: "{tree}", SG_TAG: AT_sprint_skp16_s1, SG_REC: sprint, SG_WARM: warm/gallop13_gain12/final_weights.pt}
+  knobs: [{md: multi_net_policy_training/gallop_sprint/01_sprint_from_sideways_gallop/STAGE.md, after: Exact knobs, into: env}]
+  envs: 1024
+  run: ["bash gate_stage.sh warm 600 {envs} {device}"]
+  check: {path: [.], run_path: scripts/stride_control/train.py, task: xTerra-StrideControl-Dhav1w-v1}
+  output: logs/him_rsl_rl/mjlab/stride_control/*_AT_sprint_skp16_s1_warm/model_599.pt
+  stored: multi_net_policy_training/gallop_sprint/01_sprint_from_sideways_gallop/model_599.pt
+  sha256: 3aaa1946fb1a8167a63b222ede2a40a07a56bdf6cee43750627ca8869c93280c
+
+- id: gallop_sprint/02_sprint_longer_calf_free_exported_stride_sprint
+  kind: train
+  network: gallop_sprint
+  status: caveat
+  note: recipe stub as gallop_robust
+  folder: multi_net_policy_training/gallop_sprint/02_sprint_longer_calf_free_exported_stride_sprint
+  parent: gallop_sprint/01_sprint_from_sideways_gallop
+  tree: [{use: stride_gallop}, {write: warm/sprint_experiment.json, text: '{"campaign_variables": {}}'}]
+  put: {warm/sprint01_model_599.pt: step:gallop_sprint/01_sprint_from_sideways_gallop}
+  env: {PYTHONPATH: "{tree}", SG_TAG: AT_sprint2_skp16_s2, SG_REC: sprint, SG_WARM: warm/sprint01_model_599.pt}
+  knobs: [{md: multi_net_policy_training/gallop_sprint/02_sprint_longer_calf_free_exported_stride_sprint/STAGE.md, after: Exact knobs, into: env}]
+  envs: 1024
+  run: ["bash gate_stage.sh warm 2000 {envs} {device}"]
+  check: {path: [.], run_path: scripts/stride_control/train.py, task: xTerra-StrideControl-Dhav1w-v1}
+  output: logs/him_rsl_rl/mjlab/stride_control/*_AT_sprint2_skp16_s2_warm/model_1999.pt
+  stored: multi_net_policy_training/gallop_sprint/02_sprint_longer_calf_free_exported_stride_sprint/model_1999.pt
+  sha256: 33bbee6becb618191f385632a1575da03935dfc926fd4814584dbe42858c1c59
+
+# ---------------------------------------------------------------- slow net, sideways lineage (13 stages)
+- id: slow_net_sideways/01_legs_only_mixed_terrain_joint_limits
+  kind: train
+  network: slow_net_sideways
+  status: gap
+  gap: >-
+    the side_track hook is described in prose only ("import side_track; side_track.apply(cfg, play)" added as the last
+    step of the task's env-cfg function in register.py); the edited register.py is not stored.
+  documented_command: >-
+    in slow_net/01_*/code (as iterations/legs_v5lim), with side_track.py in its iterations/ and the hook added:
+    env XTY_W=1.5 XTY_ENVS=0.2 LEGS_TERRAIN=mixed LEGS_LIMIT_PEN=1 LEGS_W_POS=-5 LEGS_W_VEL=-0.3 LEGS_W_TRQ=-0.15
+    RUN_NAME=legs_v5lim MAX_ITER=4000 NUM_ENVS=4096 bash scripts/train_legs_only.sh
+  folder: multi_net_policy_training/slow_net_sideways/01_legs_only_mixed_terrain_joint_limits
+  parent: scratch
+  stored: multi_net_policy_training/slow_net_sideways/01_legs_only_mixed_terrain_joint_limits/model_3999.pt
+  sha256: d8524c821b28ce375a2d076c30029ae69a5c26f017fe1472c79893df1c5db004
+
+- id: slow_net_sideways/02_legs_only_no_veering
+  kind: train
+  network: slow_net_sideways
+  status: gap
+  gap: the same prose-only register.py hook as stage 01
+  documented_command: >-
+    env XTY_W=1.5 XTY_ENVS=0.2 <STAGE.md "Exact knobs"> WARM_START=<01 model_3999.pt> RUN_NAME=legs_v6w5 MAX_ITER=3000
+    NUM_ENVS=4096 bash scripts/train_legs_only.sh (slow_net/02_*/code)
+  folder: multi_net_policy_training/slow_net_sideways/02_legs_only_no_veering
+  parent: slow_net_sideways/01_legs_only_mixed_terrain_joint_limits
+  stored: multi_net_policy_training/slow_net_sideways/02_legs_only_no_veering/model_2999.pt
+  sha256: 6866733512f3a71f80d81e264c24ea7cfc82eab004127caf4c470a01cc53da39
+
+- id: slow_net_sideways/03_wheels_freed_heading_hard_conditions
+  kind: train
+  network: slow_net_sideways
+  status: gap
+  gap: >-
+    the side_track hook in hard_conditions.apply is described in prose only; gallop_chain/sideways_retrain/side_track.patch
+    does not apply to the slow_net/03 tree (hunk fails), and the edited file is not stored.
+  documented_command: >-
+    tree: bash multi_net_policy_training/slow_net/rebuild_tree.sh 03_wheels_heading_sprint_chain <tree> + side_track.py + hook;
+    XTY_W=1.5 XTY_ENVS=0.2 XTY_W_HIP=-1.0 CHAIN_TAG=v6w5chain_r3 HARD=1 bash scripts/chain/chain_stage.sh it10_sfw <02 model_2999.pt> 4096 cuda:0;
+    then the same with it11_b logs/chain/v6w5chain_r3/it10_sfw.pt
+  folder: multi_net_policy_training/slow_net_sideways/03_wheels_freed_heading_hard_conditions
+  parent: slow_net_sideways/02_legs_only_no_veering
+  stored: multi_net_policy_training/slow_net_sideways/03_wheels_freed_heading_hard_conditions/model_600.pt
+  sha256: 35d1761b0ad23264943bd6103cfef7078a22d363153653987cfb6c43be5ad8cc
+
+- id: slow_net_sideways/04_sprint_tilt_calf_limits_stock_rewards
+  kind: train
+  network: slow_net_sideways
+  status: gap
+  gap: runs in stage 03's tree (side_track.py present, off), which has the prose-only hook
+  documented_command: CHAIN_TAG=v6w5chain_r3 HARD=1 bash scripts/chain/chain_stage.sh it16_c logs/chain/v6w5chain_r3/it11_b.pt 4096 cuda:0
+  folder: multi_net_policy_training/slow_net_sideways/04_sprint_tilt_calf_limits_stock_rewards
+  parent: slow_net_sideways/03_wheels_freed_heading_hard_conditions
+  stored: multi_net_policy_training/slow_net_sideways/04_sprint_tilt_calf_limits_stock_rewards/model_1500.pt
+  sha256: de0d75d3cb0a9ef547ce36061363a64b513dd92ab6eee326e4f1db1d5fd6bc9e
+
+- id: slow_net_sideways/05_fast_cap_and_cheetah_stages
+  kind: train
+  network: slow_net_sideways
+  status: gap
+  gap: stage 03's tree with the prose-only side_track hook
+  documented_command: >-
+    XTY_W=1.5 XTY_ENVS=0.2 XTY_VSCALE=1.0:7.0:0.1 XTY_STOCK_STRAIGHT=1 CHAIN_TAG=v6w5chain_r3 HARD=1 bash scripts/chain/chain_stage.sh
+    it17_a logs/chain/v6w5chain_r3/it16_c.pt 4096 cuda:0; then it18_f logs/chain/v6w5chain_r3/it17_a.pt; then it21_b logs/chain/v6w5chain_r3/it18_f.pt
+  folder: multi_net_policy_training/slow_net_sideways/05_fast_cap_and_cheetah_stages
+  parent: slow_net_sideways/04_sprint_tilt_calf_limits_stock_rewards
+  stored: multi_net_policy_training/slow_net_sideways/05_fast_cap_and_cheetah_stages/model_1600.pt
+  sha256: b1abc1f30a4cd35c056ceb63bfc138967bbb2422757ad3d9c9381d73f24b3154
+
+- id: slow_net_sideways/06_spike_thigh_clearance
+  kind: train
+  network: slow_net_sideways
+  status: gap
+  gap: slow_net/04 tree with the prose-only side_track hook (side_track.patch does not apply to it)
+  documented_command: >-
+    XTY_W=1.5 XTY_ENVS=0.2 XTY_VSCALE=1.0:7.0:0.1 XTY_STOCK_STRAIGHT=1 CHAIN_TAG=spike HARD=1 bash scripts/chain/chain_stage.sh
+    spike_a logs/warm/it21b_model_1600.pt 4096 cuda:0
+  folder: multi_net_policy_training/slow_net_sideways/06_spike_thigh_clearance
+  parent: slow_net_sideways/05_fast_cap_and_cheetah_stages
+  stored: multi_net_policy_training/slow_net_sideways/06_spike_thigh_clearance/model_600.pt
+  sha256: 3155fc2b6572b90a25ad4cbed4e7a8178a09147602fc0109aeb7bbc8d859f278
+
+- id: slow_net_sideways/07_pushes_1p6_exported_slow_calm
+  kind: train
+  network: slow_net_sideways
+  status: gap
+  gap: slow_net/05 tree with the prose-only side_track hook (side_track.patch does not apply to it)
+  documented_command: >-
+    XTY_W=1.5 XTY_ENVS=0.2 XTY_VSCALE=1.0:7.0:0.1 XTY_STOCK_STRAIGHT=1 CHAIN_TAG=spike_push HARD=1 bash scripts/chain/chain_stage.sh
+    spike_push logs/warm/spike600_model_600.pt 4096 cuda:0, then the same with 801 (resumes to 800); model_600 picked
+  folder: multi_net_policy_training/slow_net_sideways/07_pushes_1p6_exported_slow_calm
+  parent: slow_net_sideways/06_spike_thigh_clearance
+  stored: multi_net_policy_training/slow_net_sideways/07_pushes_1p6_exported_slow_calm/model_600.pt
+  sha256: 1f26f0864f326c9a1349472044d2204a6569cc6aa0fd6b9f4cce4bcc4d6bed47
+
+# Stages 08-13: stage_rolling.sh in the slow_net/05 tree (slow_net_sideways/README.md, "Code").
+- id: slow_net_sideways/08_wheel_rolling_up_to_3
+  kind: train
+  network: slow_net_sideways
+  status: caveat
+  note: the rebuilt slow_net/05 tree has two files that differ from TREE.sha256 at this commit (see TRAINING.md); the tree is used as built
+  folder: multi_net_policy_training/slow_net_sideways/08_wheel_rolling_up_to_3
+  parent: slow_net_sideways/07_pushes_1p6_exported_slow_calm
+  tree: [{use: slow_rolling}]
+  put: {logs/warm/slowcalm_model_600.pt: step:slow_net_sideways/07_pushes_1p6_exported_slow_calm}
+  env: {PYTHONPATH: "{tree}"}
+  envs: 4096
+  run: ["bash stage_rolling.sh roll {envs} {device}"]
+  check: {path: [.], import: iterations.it20_cheetah.register, task: xTerra-Mjlab-Velocity-Cheetah-Dhav1w-Phase1}
+  output: logs/chain/roll_v1/spike_push.pt
+  stored: multi_net_policy_training/slow_net_sideways/08_wheel_rolling_up_to_3/model_800.pt
+  sha256: 71e78c805fd9934bc1eeec615dc26d5bc579f7be1e45bee8ab7281aaa921fcb8
+
+- id: slow_net_sideways/09_hip_tuck_exported_slow_calm
+  kind: train
+  network: slow_net_sideways
+  status: caveat
+  note: as stage 08
+  folder: multi_net_policy_training/slow_net_sideways/09_hip_tuck_exported_slow_calm
+  parent: slow_net_sideways/08_wheel_rolling_up_to_3
+  tree: [{use: slow_rolling}]
+  put: {logs/warm/roll800.pt: step:slow_net_sideways/08_wheel_rolling_up_to_3}
+  env: {PYTHONPATH: "{tree}"}
+  envs: 4096
+  run: ["bash stage_rolling.sh tuck {envs} {device}"]
+  check: {path: [.], import: iterations.it20_cheetah.register, task: xTerra-Mjlab-Velocity-Cheetah-Dhav1w-Phase1}
+  output: logs/chain/tuckB_v1/spike_push.pt
+  stored: multi_net_policy_training/slow_net_sideways/09_hip_tuck_exported_slow_calm/model_400.pt
+  sha256: 469940ac48adf5eee32230668e5ba4293ec2df83dd5dc5e62f6982ff90eb208c
+
+- id: slow_net_sideways/10_rolling_up_to_4_exported_slow_calm
+  kind: train
+  network: slow_net_sideways
+  status: caveat
+  note: as stage 08
+  folder: multi_net_policy_training/slow_net_sideways/10_rolling_up_to_4_exported_slow_calm
+  parent: slow_net_sideways/09_hip_tuck_exported_slow_calm
+  tree: [{use: slow_rolling}]
+  put: {logs/warm/tuck400.pt: step:slow_net_sideways/09_hip_tuck_exported_slow_calm}
+  env: {PYTHONPATH: "{tree}"}
+  envs: 4096
+  run: ["bash stage_rolling.sh roll4 {envs} {device}"]
+  check: {path: [.], import: iterations.it20_cheetah.register, task: xTerra-Mjlab-Velocity-Cheetah-Dhav1w-Phase1}
+  output: logs/chain/r4b_v1/spike_push.pt
+  stored: multi_net_policy_training/slow_net_sideways/10_rolling_up_to_4_exported_slow_calm/model_600.pt
+  sha256: 856e97f2a9b8082f0224611b6bc1614039bedd7e6221e183329744bb568f0930
+
+- id: slow_net_sideways/11_force_shoves_exported_slow_shove
+  kind: train
+  network: slow_net_sideways
+  status: caveat
+  note: as stage 08
+  folder: multi_net_policy_training/slow_net_sideways/11_force_shoves_exported_slow_shove
+  parent: slow_net_sideways/10_rolling_up_to_4_exported_slow_calm
+  tree: [{use: slow_rolling}, {patch: multi_net_policy_training/slow_net_sideways/shove_hooks.patch}]
+  put: {logs/warm/r4b600.pt: step:slow_net_sideways/10_rolling_up_to_4_exported_slow_calm}
+  env: {PYTHONPATH: "{tree}"}
+  envs: 4096
+  run: ["bash stage_rolling.sh shoves {envs} {device}"]
+  check: {path: [.], import: iterations.it20_cheetah.register, task: xTerra-Mjlab-Velocity-Cheetah-Dhav1w-Phase1}
+  output: logs/chain/ssA_v1/spike_push.pt
+  stored: multi_net_policy_training/slow_net_sideways/11_force_shoves_exported_slow_shove/model_600.pt
+  sha256: 5efc994184a22a2941bf18f31996910787782292cdee94c1f8dd4390374ddfd7
+
+- id: slow_net_sideways/12_low_action_std_exported_slow_calm
+  kind: train
+  network: slow_net_sideways
+  status: caveat
+  note: as stage 08
+  folder: multi_net_policy_training/slow_net_sideways/12_low_action_std_exported_slow_calm
+  parent: slow_net_sideways/10_rolling_up_to_4_exported_slow_calm
+  tree: [{use: slow_rolling}, {patch: gallop_chain/stages/18_low_action_std_exported_gallop/code.patch}]
+  put: {logs/warm/r4b600.pt: step:slow_net_sideways/10_rolling_up_to_4_exported_slow_calm}
+  pre: ["python {repo}/gallop_chain/stages/18_low_action_std_exported_gallop/make_warm.py logs/warm/r4b600.pt logs/warm/r4b600_lr7.pt 0.28 1e-7"]
+  env: {PYTHONPATH: "{tree}"}
+  envs: 4096
+  run: ["bash stage_rolling.sh lowstd_calm {envs} {device}"]
+  check: {path: [.], import: iterations.it20_cheetah.register, task: xTerra-Mjlab-Velocity-Cheetah-Dhav1w-Phase1}
+  output: logs/chain/lsC_v1/spike_push.pt
+  stored: multi_net_policy_training/slow_net_sideways/12_low_action_std_exported_slow_calm/model_200.pt
+  sha256: ac287ebb1452426b0ee9fdcbbea553bcce0cffeaeb2cfb81a2fe03f5d1a5a6ed
+
+- id: slow_net_sideways/13_low_action_std_exported_slow_shove
+  kind: train
+  network: slow_net_sideways
+  status: caveat
+  note: as stage 08
+  folder: multi_net_policy_training/slow_net_sideways/13_low_action_std_exported_slow_shove
+  parent: slow_net_sideways/11_force_shoves_exported_slow_shove
+  tree:
+    - {use: slow_rolling}
+    - {patch: multi_net_policy_training/slow_net_sideways/shove_hooks.patch}
+    - {patch: gallop_chain/stages/18_low_action_std_exported_gallop/code.patch}
+  put: {logs/warm/ssA600.pt: step:slow_net_sideways/11_force_shoves_exported_slow_shove}
+  pre: ["python {repo}/gallop_chain/stages/18_low_action_std_exported_gallop/make_warm.py logs/warm/ssA600.pt logs/warm/ssA600_lr7.pt 0.28 1e-7"]
+  env: {PYTHONPATH: "{tree}"}
+  envs: 4096
+  run: ["bash stage_rolling.sh lowstd_shove {envs} {device}"]
+  check: {path: [.], import: iterations.it20_cheetah.register, task: xTerra-Mjlab-Velocity-Cheetah-Dhav1w-Phase1}
+  output: logs/chain/lsS_v1/spike_push.pt
+  stored: multi_net_policy_training/slow_net_sideways/13_low_action_std_exported_slow_shove/model_200.pt
+  sha256: 4741fe40bc69643dd04114c98c7607b23047b9cfb7bba0f40acde32c96753466
+
+# ---------------------------------------------------------------- wheel-speed limit rounds (wheel_limit_chain, 18 round folders)
+- id: wheel_limit_chain/gallop_3_to_6p5_ms/1_round3_wheel_clip34
+  kind: train
+  network: wheel_limit_chain
+  status: caveat
+  note: >-
+    the original run stopped at 100 and resumed to 800 (history.yaml); chain_stage.sh trains the 801 iterations in one
+    call (it resumes its own run the same way after an interruption)
+  folder: wheel_limit_chain/stages/gallop_3_to_6p5_ms/1_round3_wheel_clip34
+  parent: gallop/18_low_action_std_exported_gallop
+  tree: [{use: gallop_training}]
+  put: {submission/final_weights.pt: step:gallop/18_low_action_std_exported_gallop}
+  env: {PYTHONPATH: "{tree}", WC_ROUND: "3", CHAIN_TAG: wc34mr3_gallop_gallop}
+  envs: 4096
+  run: ["bash scripts/chain/wheelcap_stage.sh gallop {envs} {device} 801"]
+  check: {path: [.], import: iterations.it17_fastcap.register, task: xTerra-Mjlab-Velocity-FastCap-Dhav1w-Phase1}
+  output: logs/chain/wc34mr3_gallop_gallop/it17_a.pt
+  stored: wheel_limit_chain/stages/gallop_3_to_6p5_ms/1_round3_wheel_clip34/model_800.pt
+  sha256: dadd61ac4d34ca96a1f038f6e762ce7e0b6ec0fecacd63e2dacd70ccaa9f36e0
+
+- id: wheel_limit_chain/gallop_3_to_6p5_ms/2_round4_wheel_clip33
+  kind: train
+  network: wheel_limit_chain
+  status: exact
+  folder: wheel_limit_chain/stages/gallop_3_to_6p5_ms/2_round4_wheel_clip33
+  parent: wheel_limit_chain/gallop_3_to_6p5_ms/1_round3_wheel_clip34
+  tree: [{use: gallop_training}]
+  put: {logs/chain/wc34mr3_gallop_gallop/it17_a.pt: step:wheel_limit_chain/gallop_3_to_6p5_ms/1_round3_wheel_clip34}
+  env: {PYTHONPATH: "{tree}", WC_ROUND: "40", CHAIN_TAG: wc34mr40_gallop_gallop}
+  envs: 4096
+  run: ["bash scripts/chain/wheelcap_stage.sh gallop {envs} {device} 601"]
+  check: {path: [.], import: iterations.it17_fastcap.register, task: xTerra-Mjlab-Velocity-FastCap-Dhav1w-Phase1}
+  output: logs/chain/wc34mr40_gallop_gallop/it17_a.pt
+  stored: wheel_limit_chain/stages/gallop_3_to_6p5_ms/2_round4_wheel_clip33/model_600.pt
+
+- id: wheel_limit_chain/gallop_3_to_6p5_ms/3_round4p1_self_collision_x1p5
+  kind: train
+  network: wheel_limit_chain
+  status: exact
+  folder: wheel_limit_chain/stages/gallop_3_to_6p5_ms/3_round4p1_self_collision_x1p5
+  parent: wheel_limit_chain/gallop_3_to_6p5_ms/2_round4_wheel_clip33
+  tree: [{use: gallop_training}]
+  put: {logs/chain/wc34mr40_gallop_gallop/it17_a.pt: step:wheel_limit_chain/gallop_3_to_6p5_ms/2_round4_wheel_clip33}
+  env: {PYTHONPATH: "{tree}", WC_ROUND: "41", CHAIN_TAG: wc34mr41_gallop_gallop}
+  envs: 4096
+  run: ["bash scripts/chain/wheelcap_stage.sh gallop {envs} {device} 601"]
+  check: {path: [.], import: iterations.it17_fastcap.register, task: xTerra-Mjlab-Velocity-FastCap-Dhav1w-Phase1}
+  output: logs/chain/wc34mr41_gallop_gallop/it17_a.pt
+  stored: wheel_limit_chain/stages/gallop_3_to_6p5_ms/3_round4p1_self_collision_x1p5/model_600.pt
+
+- id: wheel_limit_chain/stride_robust_above_7_ms/1_round3_wheel_clip34
+  kind: train
+  network: wheel_limit_chain
+  status: exact
+  folder: wheel_limit_chain/stages/stride_robust_above_7_ms/1_round3_wheel_clip34
+  parent: gallop_robust/gallop_robust
+  tree: [{use: stride_training}]
+  put: {warm/v4_robust_model_599.pt: step:gallop_robust/gallop_robust}
+  env: {PYTHONPATH: "{tree}", WC_ROUND: "3"}
+  envs: 1024
+  run: ["bash scripts/wheelcap_stage.sh robust {envs} {device} 601"]
+  check: {path: [.], run_path: scripts/stride_control/train.py, task: xTerra-StrideControl-Dhav1w-v1}
+  output: logs/him_rsl_rl/mjlab/stride_control/*_wc34r3_robust/model_600.pt
+  stored: wheel_limit_chain/stages/stride_robust_above_7_ms/1_round3_wheel_clip34/model_600.pt
+  sha256: fc1f34b6010970127da144a17ea06ed8e6b0a5375d8bb8349ceadf9b304d3d1c
+
+- id: wheel_limit_chain/stride_robust_above_7_ms/2_round4_wheel_clip33
+  kind: train
+  network: wheel_limit_chain
+  status: exact
+  note: the script takes its warm start from the newest round-3 run folder, which is seeded in the tree
+  folder: wheel_limit_chain/stages/stride_robust_above_7_ms/2_round4_wheel_clip33
+  parent: wheel_limit_chain/stride_robust_above_7_ms/1_round3_wheel_clip34
+  tree: [{use: stride_training}]
+  put: {logs/him_rsl_rl/mjlab/stride_control/0000-00-00_00-00-00_wc34r3_robust/model_600.pt: step:wheel_limit_chain/stride_robust_above_7_ms/1_round3_wheel_clip34}
+  env: {PYTHONPATH: "{tree}", WC_ROUND: "40"}
+  envs: 1024
+  run: ["bash scripts/wheelcap_stage.sh robust {envs} {device} 601"]
+  check: {path: [.], run_path: scripts/stride_control/train.py, task: xTerra-StrideControl-Dhav1w-v1}
+  output: logs/him_rsl_rl/mjlab/stride_control/*_wc34r40_robust/model_600.pt
+  stored: wheel_limit_chain/stages/stride_robust_above_7_ms/2_round4_wheel_clip33/model_600.pt
+  sha256: ba9778d4a2d422b193a93834bc4454f9d90de327f8283c4a5250507a649ca632
+
+- id: wheel_limit_chain/stride_robust_above_7_ms/3_round4p1_self_collision_x1p5
+  kind: train
+  network: wheel_limit_chain
+  status: exact
+  folder: wheel_limit_chain/stages/stride_robust_above_7_ms/3_round4p1_self_collision_x1p5
+  parent: wheel_limit_chain/stride_robust_above_7_ms/2_round4_wheel_clip33
+  tree: [{use: stride_training}]
+  put: {logs/him_rsl_rl/mjlab/stride_control/0000-00-00_00-00-00_wc34r40_robust/model_600.pt: step:wheel_limit_chain/stride_robust_above_7_ms/2_round4_wheel_clip33}
+  env: {PYTHONPATH: "{tree}", WC_ROUND: "41"}
+  envs: 1024
+  run: ["bash scripts/wheelcap_stage.sh robust {envs} {device} 601"]
+  check: {path: [.], run_path: scripts/stride_control/train.py, task: xTerra-StrideControl-Dhav1w-v1}
+  output: logs/him_rsl_rl/mjlab/stride_control/*_wc34r41_robust/model_600.pt
+  stored: wheel_limit_chain/stages/stride_robust_above_7_ms/3_round4p1_self_collision_x1p5/model_600.pt
+  sha256: e8d4a83877d328110fb38ef1ce426ea753462085c6f506f0a35ee70f11c7e7d5
+
+- id: wheel_limit_chain/stride_sprint_above_7p5_ms/1_round3_wheel_clip34
+  kind: train
+  network: wheel_limit_chain
+  status: exact
+  folder: wheel_limit_chain/stages/stride_sprint_above_7p5_ms/1_round3_wheel_clip34
+  parent: gallop_sprint/02_sprint_longer_calf_free_exported_stride_sprint
+  tree: [{use: stride_training}]
+  put: {warm/sprint_model_1999.pt: step:gallop_sprint/02_sprint_longer_calf_free_exported_stride_sprint}
+  env: {PYTHONPATH: "{tree}", WC_ROUND: "3"}
+  envs: 1024
+  run: ["bash scripts/wheelcap_stage.sh sprint {envs} {device} 801"]
+  check: {path: [.], run_path: scripts/stride_control/train.py, task: xTerra-StrideControl-Dhav1w-v1}
+  output: logs/him_rsl_rl/mjlab/stride_control/*_wc34r3_sprint/model_800.pt
+  stored: wheel_limit_chain/stages/stride_sprint_above_7p5_ms/1_round3_wheel_clip34/model_800.pt
+  sha256: 1a28285a1a917c6b31101912e3d4f4603aca0684d4741aae13685e173049ed2a
+
+- id: wheel_limit_chain/stride_sprint_above_7p5_ms/2_round4_wheel_clip33
+  kind: train
+  network: wheel_limit_chain
+  status: exact
+  folder: wheel_limit_chain/stages/stride_sprint_above_7p5_ms/2_round4_wheel_clip33
+  parent: wheel_limit_chain/stride_sprint_above_7p5_ms/1_round3_wheel_clip34
+  tree: [{use: stride_training}]
+  put: {logs/him_rsl_rl/mjlab/stride_control/0000-00-00_00-00-00_wc34r3_sprint/model_800.pt: step:wheel_limit_chain/stride_sprint_above_7p5_ms/1_round3_wheel_clip34}
+  env: {PYTHONPATH: "{tree}", WC_ROUND: "40"}
+  envs: 1024
+  run: ["bash scripts/wheelcap_stage.sh sprint {envs} {device} 801"]
+  check: {path: [.], run_path: scripts/stride_control/train.py, task: xTerra-StrideControl-Dhav1w-v1}
+  output: logs/him_rsl_rl/mjlab/stride_control/*_wc34r40_sprint/model_800.pt
+  stored: wheel_limit_chain/stages/stride_sprint_above_7p5_ms/2_round4_wheel_clip33/model_800.pt
+  sha256: ec62e70b6c7f0ad5a6b72bddca8705f0c77f8c84a75c34525b543a314b65087d
+
+- id: wheel_limit_chain/stride_sprint_above_7p5_ms/3_round4p1_self_collision_x1p5
+  kind: train
+  network: wheel_limit_chain
+  status: exact
+  folder: wheel_limit_chain/stages/stride_sprint_above_7p5_ms/3_round4p1_self_collision_x1p5
+  parent: wheel_limit_chain/stride_sprint_above_7p5_ms/2_round4_wheel_clip33
+  tree: [{use: stride_training}]
+  put: {logs/him_rsl_rl/mjlab/stride_control/0000-00-00_00-00-00_wc34r40_sprint/model_800.pt: step:wheel_limit_chain/stride_sprint_above_7p5_ms/2_round4_wheel_clip33}
+  env: {PYTHONPATH: "{tree}", WC_ROUND: "41"}
+  envs: 1024
+  run: ["bash scripts/wheelcap_stage.sh sprint {envs} {device} 801"]
+  check: {path: [.], run_path: scripts/stride_control/train.py, task: xTerra-StrideControl-Dhav1w-v1}
+  output: logs/him_rsl_rl/mjlab/stride_control/*_wc34r41_sprint/model_800.pt
+  stored: wheel_limit_chain/stages/stride_sprint_above_7p5_ms/3_round4p1_self_collision_x1p5/model_800.pt
+  sha256: 6bac1bbecbacf18cd41a623bc280b8ff9767cef65aef2ea3265a381c494e8154
+
+- id: wheel_limit_chain/slow_rolling_below_3_ms/1_round3_wheel_clip34
+  kind: train
+  network: wheel_limit_chain
+  status: exact
+  folder: wheel_limit_chain/stages/slow_rolling_below_3_ms/1_round3_wheel_clip34
+  parent: slow_net_sideways/12_low_action_std_exported_slow_calm
+  tree: [{use: slow_training}]
+  put: {warm/slow_calm_stage12_model_200.pt: step:slow_net_sideways/12_low_action_std_exported_slow_calm}
+  env: {PYTHONPATH: "{tree}", WC_ROUND: "3", CHAIN_TAG: wc34mr3_slow_calm}
+  envs: 4096
+  run: ["bash scripts/chain/wheelcap_slow.sh calm {envs} {device} 601"]
+  check: {path: [.], import: iterations.it20_cheetah.register, task: xTerra-Mjlab-Velocity-Cheetah-Dhav1w-Phase1}
+  output: logs/chain/wc34mr3_slow_calm/spike_push.pt
+  stored: wheel_limit_chain/stages/slow_rolling_below_3_ms/1_round3_wheel_clip34/model_600.pt
+  sha256: 81a1f9c39965e1ba3e84ba897a854a8e75fd3db32cf8b98363887a33361fdb28
+
+- id: wheel_limit_chain/slow_shove_recovery_below_3_ms/1_round3_wheel_clip34
+  kind: train
+  network: wheel_limit_chain
+  status: exact
+  folder: wheel_limit_chain/stages/slow_shove_recovery_below_3_ms/1_round3_wheel_clip34
+  parent: slow_net_sideways/13_low_action_std_exported_slow_shove
+  tree: [{use: slow_training}]
+  put: {warm/slow_shove_stage13_model_200.pt: step:slow_net_sideways/13_low_action_std_exported_slow_shove}
+  env: {PYTHONPATH: "{tree}", WC_ROUND: "3", CHAIN_TAG: wc34mr3_slow_shove}
+  envs: 4096
+  run: ["bash scripts/chain/wheelcap_slow.sh shove {envs} {device} 601"]
+  check: {path: [.], import: iterations.it20_cheetah.register, task: xTerra-Mjlab-Velocity-Cheetah-Dhav1w-Phase1}
+  output: logs/chain/wc34mr3_slow_shove/spike_push.pt
+  stored: wheel_limit_chain/stages/slow_shove_recovery_below_3_ms/1_round3_wheel_clip34/model_600.pt
+  sha256: 6f6f74d6292882f22b947c3ecc46212fd56440c08fea355c1c0026c11a306e6a
+
+# Round 4.1's networks exported, as the frozen neighbours of round 5.1 (code/round5p1_handover/README.md: "version 7's
+# final_policy/nets"; prepare_package.py names them by the old file names, which this commit no longer has).
+- {id: export/r41_gallop, kind: export, recipe: gallop, input: step:wheel_limit_chain/gallop_3_to_6p5_ms/3_round4p1_self_collision_x1p5, status: caveat, note: "neighbour for round 5.1; version 7's file is not stored, so it cannot be compared"}
+- {id: export/r41_stride_robust, kind: export, recipe: stride_robust, input: step:wheel_limit_chain/stride_robust_above_7_ms/3_round4p1_self_collision_x1p5, status: caveat, note: as export/r41_gallop}
+- {id: export/r41_stride_sprint, kind: export, recipe: stride_sprint, input: step:wheel_limit_chain/stride_sprint_above_7p5_ms/3_round4p1_self_collision_x1p5, status: caveat, note: as export/r41_gallop}
+- {id: export/slow_rolling_below_3_ms, kind: export, recipe: slow, input: step:wheel_limit_chain/slow_rolling_below_3_ms/1_round3_wheel_clip34, status: exact, net: slow_rolling_below_3_ms}
+
+# Round 5.1: the package of code/round5p1_handover/prepare_package.py laid out in the tree, then run_round5p1.sh.
+- id: wheel_limit_chain/gallop_3_to_6p5_ms/4_round5p1_handover
+  kind: train
+  network: wheel_limit_chain
+  status: caveat
+  note: >-
+    neighbours are this run's round 4.1 exports (see export/r41_*), except the gallop's recovery net (gallop_lo), whose
+    wheel-limit training is not stored because version 10 does not use it: its round 5.1 export in final_policy/nets stands
+    in for its round 4.1 export; run_round5p1.sh trains on cuda:0 (--device is not passed)
+  folder: wheel_limit_chain/stages/gallop_3_to_6p5_ms/4_round5p1_handover
+  parent: wheel_limit_chain/gallop_3_to_6p5_ms/3_round4p1_self_collision_x1p5
+  tree: &r51_tree
+    - {build_tree: gallop_training, to: code/gallop}
+    - {build_tree: stride_training, to: code/stride}
+    - {copy: wheel_limit_chain/code/round5p1_handover/handover.py, to: handover/handover.py}
+    - {copy: wheel_limit_chain/code/round5p1_handover/sitecustomize.py, to: handover/sitecustomize.py}
+    - {copy: wheel_limit_chain/code/round5p1_handover/scripts, to: scripts}
+    - {copy: wheel_limit_chain/code/round5p1_handover/requirements.txt, to: requirements.txt}
+  put: &r51_put
+    warm/r41_gallop.pt: step:wheel_limit_chain/gallop_3_to_6p5_ms/3_round4p1_self_collision_x1p5
+    warm/r41_robust.pt: step:wheel_limit_chain/stride_robust_above_7_ms/3_round4p1_self_collision_x1p5
+    warm/r41_sprint.pt: step:wheel_limit_chain/stride_sprint_above_7p5_ms/3_round4p1_self_collision_x1p5
+    handover_nets/gallop.pt: step:export/r41_gallop
+    handover_nets/gallop_lo.pt: repo:final_policy/nets/gallop_recovery_4p75_to_5p5_ms.pt
+    handover_nets/slow_calm.pt: step:export/slow_rolling_below_3_ms
+    handover_nets/stride_robust.pt: step:export/r41_stride_robust
+    handover_nets/stride_sprint.pt: step:export/r41_stride_sprint
+    handover_nets/stride_recovery.pt: repo:final_policy/nets/stride_recovery.pt
+  env: {WORK: "{tree}/work"}
+  envs: 4096
+  run: ["bash scripts/run_round5p1.sh gallop full 601 {envs}"]
+  check: {path: [code/gallop], import: iterations.it17_fastcap.register, task: xTerra-Mjlab-Velocity-FastCap-Dhav1w-Phase1}
+  output: work/trees/gallop/logs/chain/r51_gallop/it17_a.pt
+  stored: wheel_limit_chain/stages/gallop_3_to_6p5_ms/4_round5p1_handover/full_run/model_600.pt
+
+- id: wheel_limit_chain/stride_robust_above_7_ms/4_round5p1_handover
+  kind: train
+  network: wheel_limit_chain
+  status: caveat
+  note: as the gallop's round 5.1
+  folder: wheel_limit_chain/stages/stride_robust_above_7_ms/4_round5p1_handover
+  parent: wheel_limit_chain/stride_robust_above_7_ms/3_round4p1_self_collision_x1p5
+  tree: *r51_tree
+  put: *r51_put
+  env: {WORK: "{tree}/work"}
+  envs: 1024
+  run: ["bash scripts/run_round5p1.sh robust full 601 {envs}"]
+  check: {path: [code/stride], run_path: code/stride/scripts/stride_control/train.py, task: xTerra-StrideControl-Dhav1w-v1}
+  output: work/trees/robust/logs/him_rsl_rl/mjlab/stride_control/*_r51_robust/model_600.pt
+  stored: wheel_limit_chain/stages/stride_robust_above_7_ms/4_round5p1_handover/full_run/model_600.pt
+
+- id: wheel_limit_chain/stride_sprint_above_7p5_ms/4_round5p1_handover
+  kind: train
+  network: wheel_limit_chain
+  status: caveat
+  note: as the gallop's round 5.1
+  folder: wheel_limit_chain/stages/stride_sprint_above_7p5_ms/4_round5p1_handover
+  parent: wheel_limit_chain/stride_sprint_above_7p5_ms/3_round4p1_self_collision_x1p5
+  tree: *r51_tree
+  put: *r51_put
+  env: {WORK: "{tree}/work"}
+  envs: 1024
+  run: ["bash scripts/run_round5p1.sh sprint full 801 {envs}"]
+  check: {path: [code/stride], run_path: code/stride/scripts/stride_control/train.py, task: xTerra-StrideControl-Dhav1w-v1}
+  output: work/trees/sprint/logs/him_rsl_rl/mjlab/stride_control/*_r51_sprint/model_800.pt
+  stored: wheel_limit_chain/stages/stride_sprint_above_7p5_ms/4_round5p1_handover/full_run/model_800.pt
+
+# ---------------------------------------------------------------- final exports (final_policy/README.md, "Exports")
+- {id: export/gallop_3_to_6p5_ms, kind: export, recipe: gallop, input: step:wheel_limit_chain/gallop_3_to_6p5_ms/4_round5p1_handover, status: exact, net: gallop_3_to_6p5_ms}
+- {id: export/slow_shove_recovery_below_3_ms, kind: export, recipe: shove, input: step:wheel_limit_chain/slow_shove_recovery_below_3_ms/1_round3_wheel_clip34, status: exact, net: slow_shove_recovery_below_3_ms}
+- {id: export/stride_robust_6_to_6p25_ms, kind: export, recipe: stride_robust, finish: pickle_optimize, input: step:wheel_limit_chain/stride_robust_above_7_ms/4_round5p1_handover, status: exact, net: stride_robust_6_to_6p25_ms}
+- {id: export/stride_sprint_above_6p25_ms, kind: export, recipe: stride_sprint, finish: pickle_optimize, input: step:wheel_limit_chain/stride_sprint_above_7p5_ms/4_round5p1_handover, status: exact, net: stride_sprint_above_6p25_ms}
+
+# ---------------------------------------------------------------- tilt estimator (multi_net_policy_training/tilt_estimator, 3 rounds)
+- id: tilt_estimator/round1_e0
+  kind: train
+  network: tilt_estimator
+  status: gap
+  gap: rounds 1 and 2 have no exact training command (README gives round 3's); the stored checkpoints drive rounds 2-3's DAgger data
+  folder: multi_net_policy_training/tilt_estimator
+  parent: scratch
+  stored: multi_net_policy_training/tilt_estimator/checkpoints/round1_e0.pt
+- id: tilt_estimator/round2_e1
+  kind: train
+  network: tilt_estimator
+  status: gap
+  gap: as round 1
+  folder: multi_net_policy_training/tilt_estimator
+  parent: tilt_estimator/round1_e0
+  stored: multi_net_policy_training/tilt_estimator/checkpoints/round2_e1.pt
+- id: tilt_estimator/round3_e2
+  kind: train
+  network: tilt_estimator
+  status: caveat
+  note: >-
+    data from the README's three commands (back-tester simulations with the version 4 networks re-exported from their
+    stored checkpoints and the stored round 1-2 estimators), then train.py with STEPS=8000. Training is unseeded, so a
+    rerun is not bit-identical. HOLD (an optional held-out dash folder, evaluation only) is not set. Needs no GPU.
+  folder: multi_net_policy_training/tilt_estimator
+  parent: tilt_estimator/round2_e1
+  tree:
+    - {copy: iterations}
+    - {copy: multi_net_policy_training/tilt_estimator}
+    - {copy: testers/backtester}
+    - {link: xterra_loco}
+    - {link: scripts}
+    - {link: final_policy}
+    - {link: gallop_chain}
+    - {link: submission}
+    - {link: multi_net_policy_training/stride_v3}
+    - {link: multi_net_policy_training/gallop_robust}
+    - {link: multi_net_policy_training/gallop_sprint}
+    - {link: multi_net_policy_training/slow_net_sideways}
+  cwd: multi_net_policy_training/tilt_estimator
+  env: {PYTHONPATH: "{tree}", BT: "{tree}/testers/backtester", STEPS: "8000"}
+  run:
+    - bash data_policies.sh
+    - bash round1_suites.sh
+    - bash run_parts.sh DATA.tsv data 8
+    - python -I train.py {stage}/round3_e2.pt data
+  output: '{stage}/round3_e2.pt'
+  stored: multi_net_policy_training/tilt_estimator/checkpoints/round3_e2.pt
+- {id: export/tilt_est, kind: export, recipe: tilt, finish: pickle_optimize, input: step:tilt_estimator/round3_e2, status: exact, net: tilt_est}
+
+# ---------------------------------------------------------------- trot-gallop chain (trot_gallop_chain/stages, 15 stages)
+- id: trot_gallop_chain/01_locked_legs_from_scratch
+  kind: train
+  network: trot_gallop_chain
+  status: gap
+  gap: >-
+    gate_stage.sh locked takes its recipe from warm/control_experiment.json (Stride's control recipe), which is not
+    stored, and no printed knob line was kept (STAGE.md lists only the knobs set on top)
+  documented_command: (cd trot_gallop_chain/code with stage 01's changed_code) <STAGE.md knobs> bash gate_stage.sh locked 3000 4096 cuda:0
+  folder: trot_gallop_chain/stages/01_locked_legs_from_scratch
+  parent: scratch
+  stored: trot_gallop_chain/stages/01_locked_legs_from_scratch/checkpoints/model_2999.pt
+- id: trot_gallop_chain/02_free_wheels_leg_anchor
+  kind: train
+  network: trot_gallop_chain
+  status: gap
+  gap: >-
+    the full knob set is described, not listed ("the remaining knobs follow stage 01's free-stage set"); iterations and
+    environments are not recorded; the widening step (scripts/stride_control/widen.py, jitter 1e-3) has no recorded seed
+  documented_command: <knobs> SG_WARM=<01 model_2999> bash gate_stage.sh ft <iterations> <envs> cuda:0; then widen.py to 1024,512,256
+  folder: trot_gallop_chain/stages/02_free_wheels_leg_anchor
+  parent: trot_gallop_chain/01_locked_legs_from_scratch
+  stored: trot_gallop_chain/stages/02_free_wheels_leg_anchor/checkpoints/model_250_widened_1024x512x256.pt
+- id: trot_gallop_chain/03_wide_net_rolling_starts
+  kind: train
+  network: trot_gallop_chain
+  status: gap
+  gap: knobs are "stage 02's set, plus" (stage 02's set is not listed); environments not recorded
+  documented_command: <stage 02 knobs + STAGE.md knobs> SG_WARM=<02 widened> bash gate_stage.sh ft 1500 <envs> cuda:0
+  folder: trot_gallop_chain/stages/03_wide_net_rolling_starts
+  parent: trot_gallop_chain/02_free_wheels_leg_anchor
+  stored: trot_gallop_chain/stages/03_wide_net_rolling_starts/checkpoints/model_1499.pt
+
+# Stages 04-14: trot_gallop_chain/README.md, "Training". The environment is the run's printed knob line
+# (logs/training/trot_gallop_chain/<stage>/stdout.log, "[gate] knobs:"), which is complete: gate_stage.sh skips recipe
+# keys already set and passes every STRIDE_/GATE_ variable, so an empty warm/control_experiment.json (not stored)
+# reproduces it. Warm files keep the names the logs show.
+- id: trot_gallop_chain/04_payload_shoves
+  kind: train
+  network: trot_gallop_chain
+  status: caveat
+  note: &trot_note recipe stub warm/control_experiment.json (empty) plus the printed knob line
+  folder: trot_gallop_chain/stages/04_payload_shoves
+  parent: trot_gallop_chain/03_wide_net_rolling_starts
+  tree: [{use: trot_code}, {copy: trot_gallop_chain/stages/04_payload_shoves/changed_code, to: .}, {write: warm/control_experiment.json, text: '{"campaign_variables": {}}'}]
+  put: {warm/br_model_1499.pt: step:trot_gallop_chain/03_wide_net_rolling_starts}
+  env: {PYTHONPATH: "{tree}", SG_TAG: t04, SG_WARM: warm/br_model_1499.pt}
+  knobs: [{log: logs/training/trot_gallop_chain/04_payload_shoves/stdout.log, prefix: "[gate] knobs:", into: env}]
+  envs: 4096
+  run: ["bash gate_stage.sh ft 1000 {envs} {device}"]
+  check: {path: [.], run_path: scripts/stride_control/train.py, task: xTerra-StrideControl-Dhav1w-v1}
+  output: logs/him_rsl_rl/mjlab/stride_control/*_t04_ft/model_600.pt
+  stored: trot_gallop_chain/stages/04_payload_shoves/checkpoints/model_600.pt
+  runtime: "2:17:58"
+
+- id: trot_gallop_chain/05_speed
+  kind: train
+  network: trot_gallop_chain
+  status: caveat
+  note: recipe stub as stage 04; the original run was launched for 800 iterations and its log ends at 613 (model_350 picked)
+  folder: trot_gallop_chain/stages/05_speed
+  parent: trot_gallop_chain/04_payload_shoves
+  tree: [{use: trot_code}, {copy: trot_gallop_chain/stages/05_speed/changed_code, to: .}, {write: warm/control_experiment.json, text: '{"campaign_variables": {}}'}]
+  put: {warm/RA_model_600.pt: step:trot_gallop_chain/04_payload_shoves}
+  env: {PYTHONPATH: "{tree}", SG_TAG: t05, SG_WARM: warm/RA_model_600.pt}
+  knobs: [{log: logs/training/trot_gallop_chain/05_speed/stdout.log, prefix: "[gate] knobs:", into: env}]
+  envs: 2048
+  run: ["bash gate_stage.sh ft 800 {envs} {device}"]
+  check: {path: [.], run_path: scripts/stride_control/train.py, task: xTerra-StrideControl-Dhav1w-v1}
+  output: logs/him_rsl_rl/mjlab/stride_control/*_t05_ft/model_350.pt
+  stored: trot_gallop_chain/stages/05_speed/checkpoints/model_350.pt
+  runtime: "1:03:11 (to iteration 613)"
+
+- id: trot_gallop_chain/06_tracking_3_to_5
+  kind: train
+  network: trot_gallop_chain
+  status: caveat
+  note: *trot_note
+  folder: trot_gallop_chain/stages/06_tracking_3_to_5
+  parent: trot_gallop_chain/05_speed
+  tree: [{use: trot_code}, {copy: trot_gallop_chain/stages/06_tracking_3_to_5/changed_code, to: .}, {write: warm/control_experiment.json, text: '{"campaign_variables": {}}'}]
+  put: {warm/RS_model_350.pt: step:trot_gallop_chain/05_speed}
+  env: {PYTHONPATH: "{tree}", SG_TAG: t06, SG_WARM: warm/RS_model_350.pt}
+  knobs: [{log: logs/training/trot_gallop_chain/06_tracking_3_to_5/stdout.log, prefix: "[gate] knobs:", into: env}]
+  envs: 2048
+  run: ["bash gate_stage.sh ft 400 {envs} {device}"]
+  check: {path: [.], run_path: scripts/stride_control/train.py, task: xTerra-StrideControl-Dhav1w-v1}
+  output: logs/him_rsl_rl/mjlab/stride_control/*_t06_ft/model_100.pt
+  stored: trot_gallop_chain/stages/06_tracking_3_to_5/checkpoints/model_100.pt
+  runtime: "0:42:01"
+
+- id: trot_gallop_chain/07_payload_more_often
+  kind: train
+  network: trot_gallop_chain
+  status: caveat
+  note: *trot_note
+  folder: trot_gallop_chain/stages/07_payload_more_often
+  parent: trot_gallop_chain/06_tracking_3_to_5
+  tree: [{use: trot_code}, {copy: trot_gallop_chain/stages/07_payload_more_often/changed_code, to: .}, {write: warm/control_experiment.json, text: '{"campaign_variables": {}}'}]
+  put: {warm/RT_model_100.pt: step:trot_gallop_chain/06_tracking_3_to_5}
+  env: {PYTHONPATH: "{tree}", SG_TAG: t07, SG_WARM: warm/RT_model_100.pt}
+  knobs: [{log: logs/training/trot_gallop_chain/07_payload_more_often/stdout.log, prefix: "[gate] knobs:", into: env}]
+  envs: 2048
+  run: ["bash gate_stage.sh ft 300 {envs} {device}"]
+  check: {path: [.], run_path: scripts/stride_control/train.py, task: xTerra-StrideControl-Dhav1w-v1}
+  output: logs/him_rsl_rl/mjlab/stride_control/*_t07_ft/model_299.pt
+  stored: trot_gallop_chain/stages/07_payload_more_often/checkpoints/model_299.pt
+  runtime: "0:54:37"
+
+- id: trot_gallop_chain/08_surfaces
+  kind: train
+  network: trot_gallop_chain
+  status: caveat
+  note: *trot_note
+  folder: trot_gallop_chain/stages/08_surfaces
+  parent: trot_gallop_chain/07_payload_more_often
+  tree: [{use: trot_code}, {copy: trot_gallop_chain/stages/08_surfaces/changed_code, to: .}, {write: warm/control_experiment.json, text: '{"campaign_variables": {}}'}]
+  put: {warm/L1pay_model_299.pt: step:trot_gallop_chain/07_payload_more_often}
+  env: {PYTHONPATH: "{tree}", SG_TAG: t08, SG_WARM: warm/L1pay_model_299.pt}
+  knobs: [{log: logs/training/trot_gallop_chain/08_surfaces/stdout.log, prefix: "[gate] knobs:", into: env}]
+  envs: 2048
+  run: ["bash gate_stage.sh ft 300 {envs} {device}"]
+  check: {path: [.], run_path: scripts/stride_control/train.py, task: xTerra-StrideControl-Dhav1w-v1}
+  output: logs/him_rsl_rl/mjlab/stride_control/*_t08_ft/model_299.pt
+  stored: trot_gallop_chain/stages/08_surfaces/checkpoints/model_299.pt
+  runtime: "0:29:29"
+
+- id: trot_gallop_chain/09a_trot_roll_lock_step_reward
+  kind: train
+  network: trot_gallop_chain
+  status: caveat
+  note: *trot_note
+  folder: trot_gallop_chain/stages/09a_trot_roll_lock_step_reward
+  parent: trot_gallop_chain/08_surfaces
+  tree: [{use: trot_code}, {write: warm/control_experiment.json, text: '{"campaign_variables": {}}'}]
+  put: {warm/L5surf_model_299.pt: step:trot_gallop_chain/08_surfaces}
+  env: {PYTHONPATH: "{tree}", SG_TAG: t09a, SG_WARM: warm/L5surf_model_299.pt}
+  knobs: [{log: logs/training/trot_gallop_chain/09a_trot_roll_lock_step_reward/stdout.log, prefix: "[gate] knobs:", into: env}]
+  envs: 2048
+  run: ["bash gate_stage.sh ft 300 {envs} {device}"]
+  check: {path: [.], run_path: scripts/stride_control/train.py, task: xTerra-StrideControl-Dhav1w-v1}
+  output: logs/him_rsl_rl/mjlab/stride_control/*_t09a_ft/model_50.pt
+  stored: trot_gallop_chain/stages/09a_trot_roll_lock_step_reward/checkpoints/model_50.pt
+  runtime: "0:52:42"
+
+- id: trot_gallop_chain/09b_gait_schedule_sprint_teacher
+  kind: train
+  network: trot_gallop_chain
+  status: caveat
+  note: recipe stub as stage 04; the sprint teacher is this run's export of the sprint net (README, "Training")
+  folder: trot_gallop_chain/stages/09b_gait_schedule_sprint_teacher
+  parent: trot_gallop_chain/08_surfaces
+  tree: [{use: trot_code}, {copy: trot_gallop_chain/stages/09b_gait_schedule_sprint_teacher/changed_code, to: .}, {write: warm/control_experiment.json, text: '{"campaign_variables": {}}'}]
+  put:
+    warm/L5surf_model_299.pt: step:trot_gallop_chain/08_surfaces
+    warm/teacher_sprint_v9.pt: step:export/stride_sprint_above_6p25_ms
+  env: {PYTHONPATH: "{tree}", SG_TAG: t09b, SG_WARM: warm/L5surf_model_299.pt}
+  knobs: [{log: logs/training/trot_gallop_chain/09b_gait_schedule_sprint_teacher/stdout.log, prefix: "[gate] knobs:", into: env}]
+  envs: 2048
+  run: ["bash gate_stage.sh ft 300 {envs} {device}"]
+  check: {path: [.], run_path: scripts/stride_control/train.py, task: xTerra-StrideControl-Dhav1w-v1}
+  output: logs/him_rsl_rl/mjlab/stride_control/*_t09b_ft/model_299.pt
+  stored: trot_gallop_chain/stages/09b_gait_schedule_sprint_teacher/checkpoints/model_299.pt
+  runtime: "0:53:41"
+
+- id: trot_gallop_chain/10_gallop_handover_bank_starts
+  kind: train
+  network: trot_gallop_chain
+  status: caveat
+  note: >-
+    recipe stub as stage 04; the hand-over bank is the stored recording (bank/bank_trot_handover.pt: 1,759 states of
+    stage 08 model_299 on the gait suite); recording it again is not scripted in the repository
+  folder: trot_gallop_chain/stages/10_gallop_handover_bank_starts
+  parent: trot_gallop_chain/09b_gait_schedule_sprint_teacher
+  tree: [{use: trot_code}, {write: warm/control_experiment.json, text: '{"campaign_variables": {}}'}]
+  put:
+    warm/GT_299.pt: step:trot_gallop_chain/09b_gait_schedule_sprint_teacher
+    warm/teacher_sprint_v9.pt: step:export/stride_sprint_above_6p25_ms
+    warm/bank_trot_handover.pt: repo:trot_gallop_chain/stages/10_gallop_handover_bank_starts/bank/bank_trot_handover.pt
+  env: {PYTHONPATH: "{tree}", SG_TAG: t10, SG_WARM: warm/GT_299.pt}
+  knobs: [{log: logs/training/trot_gallop_chain/10_gallop_handover_bank_starts/stdout.log, prefix: "[gate] knobs:", into: env}]
+  envs: 2048
+  run: ["bash gate_stage.sh ft 300 {envs} {device}"]
+  check: {path: [.], run_path: scripts/stride_control/train.py, task: xTerra-StrideControl-Dhav1w-v1}
+  output: logs/him_rsl_rl/mjlab/stride_control/*_t10_ft/model_200.pt
+  stored: trot_gallop_chain/stages/10_gallop_handover_bank_starts/checkpoints/model_200.pt
+  runtime: "1:11:12"
+
+- id: trot_gallop_chain/11_gallop_hip_band
+  kind: train
+  network: trot_gallop_chain
+  status: caveat
+  note: as stage 10
+  folder: trot_gallop_chain/stages/11_gallop_hip_band
+  parent: trot_gallop_chain/10_gallop_handover_bank_starts
+  tree: [{use: trot_code}, {copy: trot_gallop_chain/stages/11_gallop_hip_band/changed_code, to: .}, {write: warm/control_experiment.json, text: '{"campaign_variables": {}}'}]
+  put:
+    warm/H4_200.pt: step:trot_gallop_chain/10_gallop_handover_bank_starts
+    warm/teacher_sprint_v9.pt: step:export/stride_sprint_above_6p25_ms
+    warm/bank_trot_handover.pt: repo:trot_gallop_chain/stages/10_gallop_handover_bank_starts/bank/bank_trot_handover.pt
+  env: {PYTHONPATH: "{tree}", SG_TAG: t11, SG_WARM: warm/H4_200.pt}
+  knobs: [{log: logs/training/trot_gallop_chain/11_gallop_hip_band/stdout.log, prefix: "[gate] knobs:", into: env}]
+  envs: 2048
+  run: ["bash gate_stage.sh ft 300 {envs} {device}"]
+  check: {path: [.], run_path: scripts/stride_control/train.py, task: xTerra-StrideControl-Dhav1w-v1}
+  output: logs/him_rsl_rl/mjlab/stride_control/*_t11_ft/model_100.pt
+  stored: trot_gallop_chain/stages/11_gallop_hip_band/checkpoints/model_100.pt
+  runtime: "0:46:30"
+
+- id: trot_gallop_chain/12_gallop_forward_tracking_low_teacher
+  kind: train
+  network: trot_gallop_chain
+  status: caveat
+  note: as stage 10; the low teacher is stage 09a's output
+  folder: trot_gallop_chain/stages/12_gallop_forward_tracking_low_teacher
+  parent: trot_gallop_chain/11_gallop_hip_band
+  tree: &trot12_tree
+    - {use: trot_code}
+    - {copy: trot_gallop_chain/stages/11_gallop_hip_band/changed_code, to: .}
+    - {copy: trot_gallop_chain/stages/12_gallop_forward_tracking_low_teacher/changed_code, to: .}
+    - {write: warm/control_experiment.json, text: '{"campaign_variables": {}}'}
+  put:
+    warm/H4h_100.pt: step:trot_gallop_chain/11_gallop_hip_band
+    warm/teacher_sprint_v9.pt: step:export/stride_sprint_above_6p25_ms
+    warm/bank_trot_handover.pt: repo:trot_gallop_chain/stages/10_gallop_handover_bank_starts/bank/bank_trot_handover.pt
+    warm/RLa_50.pt: step:trot_gallop_chain/09a_trot_roll_lock_step_reward
+  env: {PYTHONPATH: "{tree}", SG_TAG: t12, SG_WARM: warm/H4h_100.pt}
+  knobs: [{log: logs/training/trot_gallop_chain/12_gallop_forward_tracking_low_teacher/stdout.log, prefix: "[gate] knobs:", into: env}]
+  envs: 2048
+  run: ["bash gate_stage.sh ft 300 {envs} {device}"]
+  check: {path: [.], run_path: scripts/stride_control/train.py, task: xTerra-StrideControl-Dhav1w-v1}
+  output: logs/him_rsl_rl/mjlab/stride_control/*_t12_ft/model_150.pt
+  stored: trot_gallop_chain/stages/12_gallop_forward_tracking_low_teacher/checkpoints/model_150.pt
+  runtime: "0:16:49"
+
+- id: trot_gallop_chain/13_gallop_tracking_low_band_5p5
+  kind: train
+  network: trot_gallop_chain
+  status: caveat
+  note: as stage 12 (same code)
+  folder: trot_gallop_chain/stages/13_gallop_tracking_low_band_5p5
+  parent: trot_gallop_chain/12_gallop_forward_tracking_low_teacher
+  tree: *trot12_tree
+  put:
+    warm/TC_150.pt: step:trot_gallop_chain/12_gallop_forward_tracking_low_teacher
+    warm/teacher_sprint_v9.pt: step:export/stride_sprint_above_6p25_ms
+    warm/bank_trot_handover.pt: repo:trot_gallop_chain/stages/10_gallop_handover_bank_starts/bank/bank_trot_handover.pt
+    warm/RLa_50.pt: step:trot_gallop_chain/09a_trot_roll_lock_step_reward
+  env: {PYTHONPATH: "{tree}", SG_TAG: t13, SG_WARM: warm/TC_150.pt}
+  knobs: [{log: logs/training/trot_gallop_chain/13_gallop_tracking_low_band_5p5/stdout.log, prefix: "[gate] knobs:", into: env}]
+  envs: 2048
+  run: ["bash gate_stage.sh ft 300 {envs} {device}"]
+  check: {path: [.], run_path: scripts/stride_control/train.py, task: xTerra-StrideControl-Dhav1w-v1}
+  output: logs/him_rsl_rl/mjlab/stride_control/*_t13_ft/model_100.pt
+  stored: trot_gallop_chain/stages/13_gallop_tracking_low_band_5p5/checkpoints/model_100.pt
+  runtime: "0:17:19"
+
+- id: trot_gallop_chain/14_trot_gallop_handup_bank_round1
+  kind: train
+  network: trot_gallop_chain
+  status: caveat
+  note: >-
+    as stage 12, plus this stage's regularizer.py; the hand-up bank is the stored recording (bank/bank_handup_round1.pt,
+    2,664 states of the tree with stage 13's net; bank.log and handup_suite.json are its record)
+  folder: trot_gallop_chain/stages/14_trot_gallop_handup_bank_round1
+  parent: trot_gallop_chain/13_gallop_tracking_low_band_5p5
+  tree:
+    - {use: trot_code}
+    - {copy: trot_gallop_chain/stages/11_gallop_hip_band/changed_code, to: .}
+    - {copy: trot_gallop_chain/stages/12_gallop_forward_tracking_low_teacher/changed_code, to: .}
+    - {copy: trot_gallop_chain/stages/14_trot_gallop_handup_bank_round1/changed_code, to: .}
+    - {write: warm/control_experiment.json, text: '{"campaign_variables": {}}'}
+  put:
+    warm/WV_100.pt: step:trot_gallop_chain/13_gallop_tracking_low_band_5p5
+    warm/teacher_sprint_v9.pt: step:export/stride_sprint_above_6p25_ms
+    warm/bank_handup_round1.pt: repo:trot_gallop_chain/stages/14_trot_gallop_handup_bank_round1/bank/bank_handup_round1.pt
+    warm/RLa_50.pt: step:trot_gallop_chain/09a_trot_roll_lock_step_reward
+  env: {PYTHONPATH: "{tree}", SG_TAG: t14, SG_WARM: warm/WV_100.pt}
+  knobs: [{log: logs/training/trot_gallop_chain/14_trot_gallop_handup_bank_round1/stdout.log, prefix: "[gate] knobs:", into: env}]
+  envs: 2048
+  run: ["bash gate_stage.sh ft 100 {envs} {device}"]
+  check: {path: [.], run_path: scripts/stride_control/train.py, task: xTerra-StrideControl-Dhav1w-v1}
+  output: logs/him_rsl_rl/mjlab/stride_control/*_t14_ft/model_99.pt
+  stored: submission/final_weights.pt
+  runtime: "0:05:43"
+
+- {id: export/trot_gallop_2p8_to_6p5_ms, kind: export, recipe: trot, input: step:trot_gallop_chain/14_trot_gallop_handup_bank_round1, status: caveat, net: trot_gallop_2p8_to_6p5_ms, note: "build_candidate.py's template (Stride v3's released final.pt) is not stored; the stored trot net, which is that template with the nominal slot filled, stands in for it (only the nominal slot is rewritten)"}
+
+# ---------------------------------------------------------------- the build
+- id: assemble/final
+  kind: assemble
+  status: exact
+  # stride_*: released with Stride v3, no training record here. gallop_recovery_4p75_to_5p5_ms: not loaded by version 10
+  # (its slot holds the trot-gallop net), kept so the version 9 layout builds; its wheel-limit training is not stored
+  stored_nets: [stride_recovery, stride_grip_0, stride_grip_1, stride_grip_2, gallop_recovery_4p75_to_5p5_ms]
+  nets: [trot_gallop_2p8_to_6p5_ms, gallop_3_to_6p5_ms, slow_rolling_below_3_ms,
+         slow_shove_recovery_below_3_ms, stride_robust_6_to_6p25_ms, stride_sprint_above_6p25_ms, tilt_est]
+
+# Export recipes (final_policy/README.md, "Exports"; gallop_robust/STAGE.md and gallop_sprint/02/STAGE.md, "Export").
+recipes:
+  gallop:
+    tree: [{use: gallop_training}]
+    env: {PYTHONPATH: "{tree}"}
+    run:
+      - python iterations/it10_heading/make_submission.py {in} {repo}/gallop_chain/stages/13_pushes_1p6_exported_gallop/params gallop --sym 0 --vx 8.5
+      - python {repo}/final_policy/hip_clamp.py submissions/final/gallop {work}/hip 25
+      - python {repo}/final_policy/euler_gallop.py {work}/hip {work}/euler 1.0 1.5
+      - python iterations/it10_heading/strip_debug.py {work}/euler/policy.pt {result}
+  gallop_lo:
+    tree: [{use: gallop_training}]
+    env: {PYTHONPATH: "{tree}"}
+    run:
+      - python iterations/it10_heading/make_submission.py {in} {repo}/gallop_chain/stages/19_gallop_band_recovery_exported_gallop_lo/params gallop_lo --sym 0 --vx 8.5
+      - python {repo}/final_policy/hip_clamp.py submissions/final/gallop_lo {work}/hip 25
+      - python {repo}/final_policy/euler_gallop.py {work}/hip {work}/euler 1.0 1.5
+      - python iterations/it10_heading/strip_debug.py {work}/euler/policy.pt {result}
+  slow:
+    tree: [{use: gallop_training}]
+    env: {PYTHONPATH: "{tree}"}
+    run:
+      - python iterations/it10_heading/make_submission.py {in} {repo}/multi_net_policy_training/slow_net_sideways/12_low_action_std_exported_slow_calm/params slow --add_gI 12 --vx 7.0
+      - python {repo}/final_policy/hip_clamp.py submissions/final/slow {work}/hip 25
+      - python iterations/it10_heading/strip_debug.py {work}/hip/policy.pt {result}
+  shove:
+    tree: [{use: gallop_training}]
+    env: {PYTHONPATH: "{tree}"}
+    run:
+      - python iterations/it10_heading/make_submission.py {in} {repo}/multi_net_policy_training/slow_net_sideways/13_low_action_std_exported_slow_shove/params shove --add_gI 12 --vx 7.0
+      - python {repo}/final_policy/hip_clamp.py submissions/final/shove {work}/hip 25
+      - python iterations/it10_heading/strip_debug.py {work}/hip/policy.pt {result}
+  stride_robust:
+    tree: [{use: stride_training}]
+    env: {PYTHONPATH: "{tree}"}
+    run:
+      - python scripts/stride_control/export.py {in} {repo}/multi_net_policy_training/gallop_robust/params {work}/export --symmetry 0 --tau-i 20 --yaw-rate-blend 1.0
+      - python {repo}/final_policy/hip_clamp.py {work}/export {work}/hip 25
+    result_from: '{work}/hip/policy.pt'
+  stride_sprint:
+    tree: [{use: stride_training}]
+    env: {PYTHONPATH: "{tree}"}
+    run:
+      - python scripts/stride_control/export.py {in} {repo}/multi_net_policy_training/gallop_sprint/02_sprint_longer_calf_free_exported_stride_sprint/params {work}/export --symmetry 0.5 --tau-i 20 --yaw-rate-blend 1.0
+      - python {repo}/final_policy/hip_clamp.py {work}/export {work}/hip 25
+    result_from: '{work}/hip/policy.pt'
+  tilt:
+    env: {}
+    run: ["python -I {repo}/multi_net_policy_training/tilt_estimator/export.py {in} {work}/tilt_est.pt"]
+    result_from: '{work}/tilt_est.pt'
+  trot:
+    tree:
+      - {copy: trot_gallop_chain/code, to: .}
+      - {copy: trot_gallop_chain/stages/11_gallop_hip_band/changed_code, to: .}
+      - {copy: trot_gallop_chain/stages/12_gallop_forward_tracking_low_teacher/changed_code, to: .}
+      - {copy: trot_gallop_chain/stages/14_trot_gallop_handup_bank_round1/changed_code, to: .}
+      - {link: xterra_loco}
+      - {copy: final_policy/nets/trot_gallop_2p8_to_6p5_ms.pt, to: submission/final.pt}
+      - {copy: multi_net_policy_training/stride_v3/stride_v3_release/deploy.yaml, to: submission/deploy.yaml}
+      - {copy: multi_net_policy_training/stride_v3/stride_v3_release/agent.yaml, to: submission/agent.yaml}
+    env: {PYTHONPATH: "{tree}"}
+    run:
+      - python build_candidate.py {work}/candidate --control {in}
+      - python {repo}/iterations/it10_heading/strip_debug.py {work}/candidate/policy.pt {result}

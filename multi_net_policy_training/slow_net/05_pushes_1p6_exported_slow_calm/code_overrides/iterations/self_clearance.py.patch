@@ -1,0 +1,30 @@
+--- a/iterations/self_clearance.py
++++ b/multi_net_policy_training/slow_net/04_spike_thigh_clearance/code_overrides/iterations/self_clearance.py
+@@ -19,6 +19,7 @@
+   XTC_D0     gap the penalty starts at [m], default 0.020 (1.5 cm + 0.5 cm for approximation error)
+   XTC_SCALE  gap per unit of penalty [m], default 0.010
+   XTC_CAP    per-pair cap, default 3.0
++  XTC_SPIKE  1 = also the 8 front-spike x front-thigh pairs (A2, arena r1); default 0
+   XTC_EVERY  recompute the gaps every N policy steps (default 2 = 40 ms; the backtester samples every
+              16 physics steps = 80 ms) and reuse them in between, to keep the GPU cost down
+ The term is  sum over pairs of clamp((XTC_D0 - gap) / XTC_SCALE, 0, XTC_CAP).
+@@ -38,6 +39,7 @@
+ CAP = float(E("XTC_CAP", "3.0"))
+ W_VIOL = float(E("XTC_W_VIOL", "-0.1"))
+ EVERY = int(E("XTC_EVERY", "2"))
++SPIKE = int(E("XTC_SPIKE", "0"))   # A2 (arena r1): 1 adds trunk_front_{left,right} x {FL,FR}_thigh_collision{1,2}
+ RULE = 0.015
+ 
+ LEGS = ("FL", "FR", "RL", "RR")
+@@ -70,6 +72,11 @@
+         for lb in LEGS[i + 1:]:
+             out += [(f"{la}_{a}", f"{lb}_{b}") for a in LEG_GEOMS for b in LEG_GEOMS]
+     out += [(t, f"{leg}_{g}") for t in TRUNK for leg in LEGS for g in LOWER]
++    if SPIKE:
++        # A2: the front trunk spikes vs the front thighs (arena L0a/L0b/L1 spike_thigh contacts; not in
++        # the backtester's clear_pairs list, which is why the 1.5 cm rule never trained against them)
++        out += [(f"trunk_front_{s}_collision", f"{leg}_thigh_collision{k}")
++                for s in ("left", "right") for leg in ("FL", "FR") for k in (1, 2)]
+     return out
+ 
+ 
