@@ -1,0 +1,1 @@
+# v8clip_scm_sG: clip V8 (+-34 target clip, sprint from 4.0) + slow-command cap 2.6 (slow_or_fast.slow_cmd_max) + fast_sprint = sG (governor-trained 33/35, hip -10/6, pc-d export d21c4f36) with the +-25 deg hip clamp. Kit blocks.py of this commit (adds slow_cmd_max, recovery_over_sprint off).

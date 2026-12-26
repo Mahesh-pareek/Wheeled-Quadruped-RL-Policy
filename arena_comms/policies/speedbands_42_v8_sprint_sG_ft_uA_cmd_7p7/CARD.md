@@ -1,0 +1,1 @@
+# v8clip_scm_uA: clip V8 + slow-command cap 2.6 + fast_sprint = uA (sG fine-tune, 400 it: commands <= 7.7, STRIDE_FREE_CALF 0, TRQ90 -1, overshoot -5, tracking 2.5, mirrored motor on all worlds) + hip clamp 25.

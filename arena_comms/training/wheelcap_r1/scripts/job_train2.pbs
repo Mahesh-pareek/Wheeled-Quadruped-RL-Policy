@@ -1,0 +1,10 @@
+#!/bin/bash
+#PBS -q debug
+#PBS -l walltime=00:30:00
+#PBS -j oe
+# Round 2. Variables: ITER, TAG, NET, SRC, ITERS (this job), TOTAL, X2 ("+"-separated KEY:VALUE knobs)
+D="$ITER/scripts/wc_train"
+echo "train2 $TAG ($NET from $SRC, X2=$X2) on $(hostname) at $(date)"; nvidia-smi --query-gpu=name,memory.total,memory.used --format=csv,noheader
+USED=$(nvidia-smi --query-gpu=memory.used --format=csv,noheader,nounits | head -1); if [ "${USED:-0}" -gt 20000 ]; then echo "BUSY GPU: $USED MiB already used by another job; giving it back"; exit 3; fi
+X2="$X2" "$D/in_train.sh" "$TAG" bash "$D/train_two.sh" "$TAG" "$NET" "$SRC" "$ITERS" "$TOTAL"; rc=$?
+echo "train2 $TAG ended at $(date) with status $rc"; exit $rc

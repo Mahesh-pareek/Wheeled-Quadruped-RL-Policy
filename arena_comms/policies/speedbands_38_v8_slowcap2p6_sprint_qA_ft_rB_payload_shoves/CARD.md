@@ -1,0 +1,1 @@
+# v8clip_scm_rB: clip V8 + slow-command cap 2.6 + fast_sprint = qA fine-tune rB (400 it; qA's recipe + payloads on half the worlds up to 10 kg at 0.14 m, force shoves 150-300 N) with the +-25 deg hip clamp.

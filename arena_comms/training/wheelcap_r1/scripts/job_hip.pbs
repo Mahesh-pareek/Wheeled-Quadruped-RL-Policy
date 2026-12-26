@@ -1,0 +1,6 @@
+#!/bin/bash
+#PBS -q debug
+#PBS -l walltime=00:20:00
+#PBS -j oe
+# Variables: ITER, VARIANTS (space separated)
+"$ITER/scripts/protocol_test/in_container.sh" "$ITER/scripts/wc_train/wc_hip.py" "$ITER" $VARIANTS

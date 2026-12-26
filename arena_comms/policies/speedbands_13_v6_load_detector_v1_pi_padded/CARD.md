@@ -1,0 +1,1 @@
+# v6_loadgate_pi: v6_loadgate (load_gate on) built from the release tree, padded with policy/optimize_pi.py (actions identical to unpadded). SHA-256 87850266878919b29b0f1dc1ab6db84b5f70dc9826393543633f5ae7a8d2aa9f

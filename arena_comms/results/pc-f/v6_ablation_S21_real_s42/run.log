@@ -1,0 +1,42 @@
+12:22:23 build base {}
+12:22:59 start base__real_s42
+12:25:20 done base__real_s42 rc=0
+12:25:23 all done
+12:25:34 skip base__real_s42 (done)
+12:25:34 build headhold_off {"head_hold_on": false}
+12:25:59 start headhold_off__real_s42
+12:27:23 done headhold_off__real_s42 rc=0
+12:27:26 build headhold_nogate {"head_hold": {"dist_on": false}}
+12:28:01 start headhold_nogate__real_s42
+12:30:20 done headhold_nogate__real_s42 rc=0
+12:30:23 build clamp_off {"clamp_on": false}
+12:30:56 start clamp_off__real_s42
+12:33:07 done clamp_off__real_s42 rc=0
+12:33:10 build tiltfix_off {"tilt_fix_on": false}
+12:33:43 start tiltfix_off__real_s42
+12:36:06 done tiltfix_off__real_s42 rc=0
+12:36:09 build gyrocal_off {"gyro_cal_on": false}
+12:36:43 start gyrocal_off__real_s42
+12:38:56 done gyrocal_off__real_s42 rc=0
+12:38:59 build riseramp_off {"rise_ramp_on": false}
+12:39:23 start riseramp_off__real_s42
+12:40:43 done riseramp_off__real_s42 rc=0
+12:40:46 build hyst_narrow {"speed_bands": {"lo_dn": 3.03, "hi_dn": 6.48}, "slow_or_fast": {"sw_hi": 3.07}}
+12:41:20 start hyst_narrow__real_s42
+12:43:39 done hyst_narrow__real_s42 rc=0
+12:43:42 build split_off {"gallop_split_on": false}
+12:44:14 start split_off__real_s42
+12:46:24 done split_off__real_s42 rc=0
+12:46:27 build decel2 {"speed_bands": {"decel": 2.0}}
+12:47:01 start decel2__real_s42
+12:49:20 done decel2__real_s42 rc=0
+12:49:23 build shoveturn_off {"speed_bands": {"shove_turn_release": false}}
+12:49:57 start shoveturn_off__real_s42
+12:52:16 done shoveturn_off__real_s42 rc=0
+12:52:19 build loadgate_off {"speed_bands": {"load_gate": false}}
+12:52:53 start loadgate_off__real_s42
+12:55:11 done loadgate_off__real_s42 rc=0
+12:55:14 build v5tree {"gallop_split_on": false, "speed_bands": {"decel": 2.0, "shove_turn_release": false}}
+12:55:46 start v5tree__real_s42
+12:57:56 done v5tree__real_s42 rc=0
+12:57:59 all done

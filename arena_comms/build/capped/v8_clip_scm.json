@@ -1,0 +1,1 @@
+{"clamp": {"wheel_vmax": 34.0}, "speed_bands": {"hi_up": 4.0, "hi_dn": 3.6}, "fast_mixer": {"sprint_from": 4.0}, "tilt_fix": {"gate_lo": 4.0, "gate_hi": 4.5}, "head_hold": {"hi_v": 4.0}, "slow_or_fast": {"slow_cmd_max": 2.6}}

@@ -1,0 +1,1 @@
+# v6_cap34: current PR 52 tree (v6_loadgate5) + Clamp(wheel_vmax=34): wheel velocity targets held inside +-34 rad/s. For measuring the slow nets' top speed under the wheel cap; costs about 2 m/s at gallop/sprint speeds, not a candidate.

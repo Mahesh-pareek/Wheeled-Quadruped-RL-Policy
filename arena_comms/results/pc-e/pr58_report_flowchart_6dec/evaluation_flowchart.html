@@ -1,0 +1,79 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Evaluation flowchart: speedbands_79 (PR #58)</title>
+<style>
+:root{--bg:#fafaf7;--ink:#1d1d1b;--mut:#6b6b64;--line:#b9b8ae;--card:#fff;--bad:#c0392b;--warn:#b7791f;--ok:#2f855a;--acc:#2b5d8a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.4 system-ui,Segoe UI,sans-serif;padding:24px}
+h1{font-size:18px;margin:0 0 4px}p.s{color:var(--mut);margin:0 0 18px}
+.legend{display:flex;gap:14px;margin-bottom:14px;color:var(--mut)}.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.root{width:max-content;max-width:640px;margin:0 auto;background:var(--acc);color:#fff;border-radius:8px;padding:12px 18px;text-align:center}
+.root b{font-size:16px;display:block}.root span{opacity:.9}
+.stem{width:2px;height:22px;background:var(--line);margin:0 auto}
+.row{display:flex;gap:12px;align-items:flex-start;justify-content:center;border-top:2px solid var(--line);padding-top:0;margin:0 40px;position:relative}
+.col{flex:1 1 0;min-width:170px;max-width:230px;display:flex;flex-direction:column;align-items:stretch}
+.col>.tick{width:2px;height:18px;background:var(--line);margin:0 auto}
+.top{background:var(--card);border:2px solid var(--acc);border-radius:8px;padding:8px 10px;text-align:center;font-weight:600}
+.top small{display:block;font-weight:400;color:var(--mut)}
+.kids{margin:0;padding:0 0 0 12px;list-style:none;border-left:2px solid var(--line);margin-left:16px}
+.kids li{position:relative;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--line);border-radius:6px;padding:6px 8px;margin:8px 0 0 10px}
+.kids li:before{content:"";position:absolute;left:-24px;top:50%;width:20px;height:2px;background:var(--line)}
+.kids li b{display:block}.kids li span{color:var(--mut)}
+.kids li.bad{border-left-color:var(--bad)}.kids li.warn{border-left-color:var(--warn)}.kids li.ok{border-left-color:var(--ok)}
+.sub{margin:5px 0 0;padding:0;list-style:none;color:var(--mut);font-size:12px}.sub li{background:none;border:0;padding:1px 0 1px 10px;margin:0;position:relative}.sub li:before{all:unset;content:"\2514";position:absolute;left:0;color:var(--line)}
+.sec{float:right;color:var(--mut);font-weight:400;font-size:11px}
+</style></head><body>
+<h1>Evaluation flowchart: <code>speedbands_79</code> from PR #58 (head e798e39f), v8 Protocol 2</h1>
+<p class="s">Built from pc-c's <code>OPEN_THIS_REPORT.html</code>. Simulation only, bench leg motors, organisers' physics. </p>
+<div class="legend"><span><i style="background:var(--bad)"></i>weak spot</span><span><i style="background:var(--warn)"></i>watch</span><span><i style="background:var(--ok)"></i>clean</span><span><i style="background:var(--line)"></i>info</span></div>
+
+<div class="root"><b>EVALUATIONS</b></div>
+<div class="stem"></div>
+<div class="row">
+
+<div class="col"><div class="tick"></div><div class="top">Events</div>
+<ul class="kids">
+<li class="bad"><b>By terrain</b></li>
+<li><b>By speed</b></li>
+<li><b>By command</b></li>
+</ul></div>
+
+<div class="col"><div class="tick"></div><div class="top">Stability</div>
+<ul class="kids">
+<li class="bad"><b>Braking</b></li>
+<li class="bad"><b>Speed reached</b></li>
+<li><b>Ground clearance</b></li>
+<li><b>Posture</b></li>
+<li class="warn"><b>Self clearance</b></li>
+</ul></div>
+
+<div class="col"><div class="tick"></div><div class="top">Policy and system behaviour</div>
+<ul class="kids">
+<li><b>Erraticness</b></li>
+<li><b>Vibration</b></li>
+<li class="warn"><b>Noise accumulation</b></li>
+<li><b>Jerk</b></li>
+<li><b>Cost of transport</b></li>
+</ul></div>
+
+<div class="col"><div class="tick"></div><div class="top">Gait and path</div>
+<ul class="kids">
+<li><b>Gait by speed</b></li>
+<li class="warn"><b>Cobblestone and sine</b></li>
+<li><b>Path</b></li>
+</ul></div>
+
+<div class="col"><div class="tick"></div><div class="top">Robustness</div>
+<ul class="kids">
+<li class="bad"><b>Payload B1</b></li>
+<li class="warn"><b>Pushes C1</b></li>
+<li class="warn"><b>Latency D1, D2, F</b></li>
+<li><b>Cost with payload / push</b></li>
+</ul></div>
+
+<div class="col"><div class="tick"></div><div class="top">Motors and torque</div>
+<ul class="kids">
+<li><b>Torque limits</b></li>
+<li><b>Torque against speed</b></li>
+<li><b>Saturation</b></li>
+<li><b>One gait cycle</b></li>
+</ul></div>
+
+</div></body></html>

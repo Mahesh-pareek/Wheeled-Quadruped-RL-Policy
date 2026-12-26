@@ -1,0 +1,10 @@
+#!/bin/bash
+#PBS -q debug
+#PBS -l walltime=00:30:00
+#PBS -j oe
+# Variables: ITER, TAG, NET (gallop|gallop_lo), W (overspeed weight), ITERS (this job), TOTAL
+D="$ITER/scripts/wc_train"
+echo "train $TAG ($NET, W=$W) on $(hostname) at $(date)"; nvidia-smi --query-gpu=name,memory.total,memory.used --format=csv,noheader; echo "CUDA_VISIBLE_DEVICES=$CUDA_VISIBLE_DEVICES"
+USED=$(nvidia-smi --query-gpu=memory.used --format=csv,noheader,nounits | head -1); if [ "${USED:-0}" -gt 20000 ]; then echo "BUSY GPU: $USED MiB already used by another job; giving it back"; exit 3; fi
+"$D/in_train.sh" "$TAG" bash "$D/train_one.sh" "$TAG" "$NET" "$W" "$ITERS" "$TOTAL"; rc=$?
+echo "train $TAG ended at $(date) with status $rc"; exit $rc

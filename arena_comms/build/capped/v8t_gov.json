@@ -1,0 +1,1 @@
+{"clamp": {"wheel_gov_lo": 33.0, "wheel_gov_hi": 35.0}, "slow_or_fast": {"slow_wheel_max": 34.0}, "speed_bands": {"hi_up": 4.0, "hi_dn": 3.6}, "fast_mixer": {"terrain_low": 3.75, "terrain_high": 4.0}, "tilt_fix": {"gate_lo": 4.0, "gate_hi": 4.5}, "head_hold": {"hi_v": 4.0}}

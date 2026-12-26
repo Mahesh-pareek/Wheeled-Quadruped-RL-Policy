@@ -1,0 +1,1 @@
+# v8clip_scm_pB: clip V8 + slow-command cap 2.6 + fast_sprint = sI fine-tune pB (400 it from sI model_1499; overshoot -5, tracking 2.5 (mix:0.5); clip +-34, hip -10/6, critic wheel state) with the +-25 deg hip clamp.

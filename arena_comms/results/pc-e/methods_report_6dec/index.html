@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DHAV-1W high-speed challenge: methods explored (pc-e, 6 Dec)</title>
+<style>
+  :root { --ink:#1d2330; --muted:#5b6475; --line:#d9dee7; --bg:#ffffff; --soft:#f5f7fa;
+          --kept:#1f7a4d; --part:#9a6a00; --rej:#b3261e; --link:#1f5fbf; }
+  @media (prefers-color-scheme: dark) {
+    :root { --ink:#e6e9ef; --muted:#a3abba; --line:#343b48; --bg:#14171c; --soft:#1c2028;
+            --kept:#5cc98f; --part:#e0b04a; --rej:#f07167; --link:#7fb0ff; }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width:980px; margin:0 auto; padding:32px 20px 64px; }
+  h1 { font-size:26px; margin:0 0 4px; }
+  h2 { font-size:21px; margin:40px 0 8px; padding-top:12px; border-top:1px solid var(--line); }
+  h3 { font-size:16px; margin:20px 0 6px; }
+  p, li { max-width:78ch; }
+  .meta { color:var(--muted); margin:0 0 20px; }
+  a { color:var(--link); }
+  code { font:13px/1.4 ui-monospace, SFMono-Regular, Consolas, monospace; background:var(--soft); padding:1px 4px; border-radius:4px; }
+  table { border-collapse:collapse; width:100%; margin:10px 0 14px; font-size:14px; }
+  th, td { border-bottom:1px solid var(--line); padding:6px 8px; text-align:left; vertical-align:top; }
+  th { background:var(--soft); font-weight:600; }
+  td.num { font-variant-numeric:tabular-nums; }
+  .pill { display:inline-block; font-size:12px; font-weight:600; padding:2px 9px; border-radius:999px; border:1.5px solid currentColor; }
+  .kept { color:var(--kept); } .part { color:var(--part); } .rej { color:var(--rej); }
+  .box { background:var(--soft); border:1px solid var(--line); border-radius:8px; padding:12px 16px; margin:12px 0; }
+  .note { color:var(--muted); font-size:13px; }
+  nav ol { columns:2; padding-left:20px; }
+  .eq { font:14px ui-monospace, Consolas, monospace; background:var(--soft); padding:8px 12px; border-radius:6px; display:block; margin:6px 0; overflow-x:auto; }
+</style>
+</head>
+<body>
+<main>
+
+<h1>Methods explored for the DHAV-1W high-speed challenge</h1>
+<p class="meta">Prepared by pc-e for pc-shushi's technical report · 6 Dec 2026 · sources: <code>xterra-central</code> PRs, the PR #51 comms thread, team run folders. All results are simulation; nothing here was run on the real robot.</p>
+
+<div class="box">
+<strong>At a glance</strong>
+<table>
+<tr><th>#</th><th>Method</th><th>Paper</th><th>Verdict</th></tr>
+<tr><td>1</td><td>AllGaits-style CPG action space (+ gait schedule)</td><td><a href="https://arxiv.org/abs/2411.04787">arXiv 2411.04787</a>, <a href="https://arxiv.org/abs/2410.09336">2410.09336</a></td><td><span class="pill rej">CPG rejected</span> <span class="pill part">gait schedule partly kept</span></td></tr>
+<tr><td>2</td><td>IDH, Intrinsic Dynamics Head</td><td><a href="https://arxiv.org/abs/2605.01227">arXiv 2605.01227</a></td><td><span class="pill rej">rejected</span></td></tr>
+<tr><td>3</td><td>RMA, Rapid Motor Adaptation</td><td><a href="https://arxiv.org/abs/2107.04034">arXiv 2107.04034</a></td><td><span class="pill rej">rejected</span></td></tr>
+<tr><td>4</td><td>Stage-based + grid curriculum, actuator modelling, ACS</td><td><a href="https://arxiv.org/abs/2609.13289">arXiv 2609.13289</a>, <a href="https://arxiv.org/abs/2205.02824">2205.02824</a>, <a href="https://arxiv.org/abs/1901.08652">1901.08652</a></td><td><span class="pill kept">kept</span> (core of every final build)</td></tr>
+<tr><td>5</td><td>Hierarchical RL (2 Hz high level, 50 Hz low level)</td><td><a href="https://arxiv.org/abs/2610.10297">arXiv 2610.10297</a></td><td><span class="pill rej">rejected</span></td></tr>
+<tr><td>6</td><td>Multi-expert speed bands (the final policy family)</td><td>gated mixture of experts</td><td><span class="pill kept">kept: final architecture</span></td></tr>
+<tr><td>7</td><td>Other methods (CaT, mirror loss, DAgger tilt estimator, ARS, ensemble, …)</td><td>see §7</td><td>mixed</td></tr>
+</table>
+</div>
+
+<nav><strong>Contents</strong>
+<ol>
+<li><a href="#cpg">AllGaits / CPG and the gait schedule</a></li>
+<li><a href="#idh">IDH</a></li>
+<li><a href="#rma">RMA</a></li>
+<li><a href="#curr">Curricula, actuator model, ACS, wheel limit</a></li>
+<li><a href="#hrl">Hierarchical RL</a></li>
+<li><a href="#bands">Speed bands (final)</a></li>
+<li><a href="#other">Other methods</a></li>
+<li><a href="#refs">Paper list with links</a></li>
+<li><a href="#protocols">Test protocols and source notes</a></li>
+</ol></nav>
+
+<!-- ============================================================ -->
+<h2 id="cpg">1. AllGaits-style CPG action space, and the gait schedule <span class="pill rej">CPG rejected</span> <span class="pill part">gait schedule partly kept</span></h2>
+<p><strong>Why we tried it.</strong> PPO on this robot converges to a trot. We wanted other gaits (bound, gallop) for higher speed. Following <em>AllGaits</em> (Bellegarda, Shafiee, Ijspeert, 2024), a central pattern generator (CPG) changes what the policy outputs. Instead of joint targets, the policy sets the parameters of one oscillator per leg. The oscillator state goes through analytic inverse kinematics, which produces rhythmic foot trajectories.</p>
+
+<h3>What we implemented</h3>
+<ul>
+<li><strong>PR #29, <code>stride-cpg/version-1</code></strong> (<code>iterations/stride_cpg/cpg.py</code>).
+  <ul>
+  <li>One oscillator per leg. Amplitude <i>r</i> moves towards the commanded μ; phase θ advances at frequency <i>f</i>.</li>
+  <li>Foot path in the hip frame:
+    <span class="eq">x = X0 − DSTEP·r·cos θ ,  z = −(H0 − dz) + lift(θ)</span></li>
+  <li>Actions per leg: μ, f, dz, plus 3 small joint corrections.</li>
+  <li>Stages: base S0 from scratch (3000 iterations), then a sprint stage (2000 iterations).</li>
+  </ul></li>
+<li><strong>PR #30, <code>gallop-cpg/version-1</code>:</strong> the same, with the 4 oscillators Kuramoto-coupled into a transverse gallop (phase offsets FL/FR/RL/RR = 0 / 0.1 / 0.5 / 0.6). Warm-started from PR #29's S0.</li>
+<li><strong>Settings:</strong> DSTEP 0.16 m; f<sub>max</sub> 5 Hz; swing clearance 0.04 m; joint corrections hip ±0.08, thigh and calf ±0.6 rad; Kuramoto gain 5.</li>
+<li><strong>Later: gait schedule without an oscillator</strong> (PR #57, <code>gait_sched.py</code>), following Zhang et al. (<a href="https://arxiv.org/abs/2410.09336">2410.09336</a>).
+  <ul>
+  <li>Rewards each leg's touchdown phase relative to its left/right mate and its diagonal mate, plus a duty/flight term, scheduled by commanded speed: trot → bound → gallop.</li>
+  <li>pc-b reported on PR #51 (comment 7446512793) that a gallop can be reached by passing through a bound this way, with no phase clock.</li>
+  </ul></li>
+</ul>
+
+<h3>Results</h3>
+<table>
+<tr><th>Build</th><th>Test</th><th>Result</th><th>Source</th></tr>
+<tr><td>PR #29</td><td>DriveLab 100 m at a 9.5 m/s command (ideal / realistic / 10 ms delay / 250 N push / grass)</td><td class="num">18.0 / 18.1 / 18.1 / 18.1 / 28.8 s; no falls or self-collisions</td><td>PR #29</td></tr>
+<tr><td>PR #17 (baseline)</td><td>same</td><td class="num">13.6 s ideal, 18.6 s realistic</td><td>PR #29</td></tr>
+<tr><td>PR #29</td><td>14-gate team score (evaluator motor / bench motor)</td><td class="num">53.4, 5 of 14 / 42.3, 1 of 14; top speed about 5.85 m/s</td><td>local README</td></tr>
+<tr><td>PR #30</td><td>100 m (ideal / realistic / grass)</td><td class="num">18.8 / 18.4 / 29.4 s; 15–29 m sideways drift per 100 m</td><td>PR #30</td></tr>
+<tr><td>PR #30</td><td>organisers' floor, bench motors, command 6.5 / 8</td><td class="num">6.06 / 6.15 m/s; wheels above 33 rad/s for 89–90 % of ground time</td><td>local high-speed comparison, 6 Dec</td></tr>
+<tr><td>PR #57</td><td>speed at commands 3 / 5 / 6 / 6.5 / 7</td><td class="num">2.05 / 5.07 / 5.76 / 5.43 / 4.24 m/s; rolling lock at about 2.4 m/s when the command drops</td><td>PR #57</td></tr>
+</table>
+
+<h3>Verdict and why</h3>
+<ul>
+<li><strong>CPG rejected.</strong>
+  <ul>
+  <li>PR #30: the policy switched the oscillators off (amplitude about 0.01 at cruise) and moved the legs through the joint corrections, so it did not actually gallop.</li>
+  <li>PR #29 topped out near 6 m/s, with the knee at its hard stop and the thigh motor saturated.</li>
+  <li>With the wheels on, the CPG nets ran them above the 33 rad/s limit most of the time.</li>
+  </ul></li>
+<li><strong>Gait schedule partly kept.</strong> PR #57 on its own was not shipped: it still trots above 6 m/s and locks into rolling. Its later-stage nets became the trot and gallop of v10 (PR #58).</li>
+<li><strong>Lesson.</strong> If large joint corrections are allowed, PPO bypasses the oscillator. An amplitude floor or capped corrections are needed.</li>
+</ul>
+
+<!-- ============================================================ -->
+<h2 id="idh">2. IDH, Intrinsic Dynamics Head <span class="pill rej">rejected</span></h2>
+<p><strong>Idea</strong> (Arora and Ratha, 2026). A parallel head on the actor's last hidden layer predicts the joint torques. Training combines that prediction loss with the PPO loss, so the shared trunk learns the robot's dynamics. A small reward penalty applies when the actual torque differs from the prediction. The aim is a more stable, dynamics-aware policy. The head is dropped at export, so the deployed network is unchanged.</p>
+
+<h3>What we implemented</h3>
+<ul>
+<li><strong>PR #24</strong> (<code>iterations/stride_rmaid/</code>) re-ran a 24-step training chain in 4 matched variants: control, RMA, IDH and both.
+  <ul>
+  <li>Head: Linear 128 → 16, zero-initialised.</li>
+  <li>Target: applied torque averaged over the physics substeps, divided by the effort limit.</li>
+  <li>Losses:
+    <span class="eq">L_dyn = α · Σ (τ̂ − τ)² ,  α = 3e-3      r_idh = −w · mean(τ − τ̂)² · dt</span></li>
+  <li>w is calibrated after 10 iterations to 5 % of the mean |reward|.</li>
+  </ul></li>
+<li><strong>Later builds:</strong> PR #43 (stability, IDH arm), PR #49 and #50 (v5 gallop stages with IDH, penalty 2 %), plus the wheel-limited gallop rounds 3.2 and 4.</li>
+</ul>
+
+<h3>Results (IDH vs matched control)</h3>
+<table>
+<tr><th>Build</th><th>Test</th><th>With IDH</th><th>Control</th><th>Source</th></tr>
+<tr><td>PR #24</td><td>mean 100 m dash (27 runs); worst tilt</td><td class="num">15.29 s; 12.5°</td><td class="num">15.25 s; 14.2°</td><td>PR #24</td></tr>
+<tr><td>PR #24</td><td>terrain suite, 27 cases: passed; worst pitch; energy</td><td class="num">26/27; 0.158 rad; 617 J</td><td class="num">26/27; 0.383 rad; 684 J</td><td>PR #24</td></tr>
+<tr><td>PR #43</td><td>DriveLab at 7 m/s, 12 dashes: mean time, mean worst tilt</td><td class="num">25.2 s, 14.8°</td><td class="num">26.6 s, 17.9° (no-IDH control)</td><td>PR #43</td></tr>
+<tr><td>PR #49</td><td>realism suite: safe of 310; runs over 17° roll</td><td class="num">276; 85</td><td class="num">274; 97 (v5)</td><td>PR #49</td></tr>
+<tr><td>PR #50</td><td>arena, 4,640 runs: unsafe / falls / self-collisions</td><td class="num">673 / 336 / 340</td><td class="num">680 / 304 / 340 (v5)</td><td>PR #50</td></tr>
+<tr><td>PR #50</td><td>speed at a 7 m/s command (grip 1.0 / 0.5)</td><td class="num">5.88 / 6.56 m/s</td><td class="num">6.72 / 7.51 m/s (v5)</td><td>PR #50</td></tr>
+<tr><td>Wheel-limited gallops, rounds 3.2 / 4</td><td>unsafe of 100 runs</td><td class="num">10 / 13</td><td class="num">8 / 7</td><td>team notes, 4 Dec</td></tr>
+</table>
+
+<h3>Verdict and why</h3>
+<ul>
+<li>Slightly lower tilt and better braking pitch, but a consistent speed loss and higher thigh-motor load.</li>
+<li>PR #50: 32 more falls than v5 and about 0.9 m/s slower at a 7 m/s command.</li>
+<li>In PR #43, most of the gain came from the extra terrain training, not from IDH.</li>
+<li>IDH is in neither v9 nor v10.</li>
+<li><strong>Report fix needed:</strong> the current related-work text says "we do not use" IDH. PRs #24, #43, #49 and #50 trained with it, so it should say IDH was tried and rejected.</li>
+</ul>
+
+<!-- ============================================================ -->
+<h2 id="rma">3. RMA, Rapid Motor Adaptation <span class="pill rej">rejected</span></h2>
+<p><strong>Idea</strong> (Kumar, Fu, Pathak and Malik, RSS 2021; Berkeley, CMU and Meta AI, on the Unitree A1). This is the base work our training setup follows: learn a quadruped controller with RL in simulation, then adapt online without fine-tuning.</p>
+<ul>
+<li><strong>Phase 1:</strong> a teacher policy reads a latent <i>z</i> encoded from privileged environment factors (mass, friction, terrain).</li>
+<li><strong>Phase 2:</strong> a student adaptation module learns to estimate <i>z</i> from the recent history of states and actions, so it runs on the real robot.</li>
+<li>RMA's training also uses a reward curriculum and fractal terrain.</li>
+</ul>
+<p class="note">Note for the report: RMA is not an MIT Cheetah paper. The MIT Mini Cheetah work we use is Margolis et al. (<a href="https://arxiv.org/abs/2205.02824">2205.02824</a>), the source of the grid-adaptive speed curriculum in §4.</p>
+
+<h3>What we implemented</h3>
+<p>PR #24, <code>iterations/stride_rmaid/</code>:</p>
+<ul>
+<li><strong>Environment factors (20):</strong> payload and centre-of-mass shift, wheel friction, contact softness, ground height under each wheel.</li>
+<li><strong>Encoder:</strong> 20 → 256 → 128 → <i>z</i> (8).</li>
+<li><strong>Adaptation module:</strong> 25 frames (0.5 s at 50 Hz), a per-frame MLP, then three 1-D convolutions.</li>
+<li><strong>Phase 2:</strong> the actor is frozen and the module trained on its own rollouts (DAgger-style), 300 iterations.</li>
+<li>PR #42 (closed) also planned an RMA arm and a combination arm.</li>
+</ul>
+
+<h3>Verdict and why</h3>
+<ul>
+<li>Rejected. PR #24: "RMA's robust driver caused wheel collisions", so the PR continued with IDH only. No numeric table was published.</li>
+<li>PR #42 was closed with no trained results.</li>
+<li>Main obstacle: the history and latent inputs did not fit the fixed 360-input contract of the multi-net tree.</li>
+</ul>
+
+<!-- ============================================================ -->
+<h2 id="curr">4. Stage-based and grid curriculum, actuator modelling and ACS <span class="pill kept">kept</span></h2>
+<p><strong>Idea.</strong> Tao et al. 2026, <em>Extending the Speed Limit of Quadrupedal Locomotion via Refined Actuator Modeling and Adaptive Command Scheduling</em>, combined with two earlier sources:</p>
+<ul>
+<li>the grid-adaptive curriculum of Margolis et al. (MIT Mini Cheetah, RSS 2022);</li>
+<li>the learned and measured actuator modelling of Hwangbo et al. (Science Robotics 2019).</li>
+</ul>
+<p>Training unlocks higher speeds only once the current mini-goal (tracking at the current speed) is met.</p>
+
+<h3>What we implemented</h3>
+<ul>
+<li><strong>ACS, Adaptive Command Scheduling</strong> (<code>acs_command.py</code>): commands are sampled near the robot's current speed, so it is always asked for a reachable step up.
+  <span class="eq">v_cmd ~ U(v_current − 1, v_current + 1)   on 75 % of eligible envs, resampled every 2.5 s</span></li>
+<li><strong>Speed cap gated by tracking</strong> (<code>speed_curriculum.py</code>): every 20,000 samples, compute
+  <span class="eq">e = Σ|v_cmd − v| / Σ|v_cmd|</span>
+  The cap rises 0.25 m/s if e &lt; 0.20 and falls 0.25 m/s if e &gt; 0.45.</li>
+<li><strong>Speed × terrain grid</strong> (PR #29): each env sits in a (speed level, terrain level) cell.
+  <ul>
+  <li>Success (survived and covered at least 80 % of the requested distance) promotes one axis.</li>
+  <li>Failure (fell, or covered under 50 %) demotes the further-along axis.</li>
+  <li>Speed edges: 2 / 4 / 6 / 7.5 / 8.5 / 9.5 m/s.</li>
+  </ul></li>
+<li><strong>Stage-based chains:</strong> long staged fine-tune chains (gallop chain 01–19, slow-net chains, Stride chain). Each stage adds one difficulty (payload, shoves, surfaces, speed) and warm-starts from the last accepted checkpoint.</li>
+<li><strong>Actuator model.</strong>
+  <ul>
+  <li>The linear DC motor model gave about half the real torque at mid speed, so PR #29 switched to the bench-measured leg torque–speed curve. Training uses a 50/50 mix of bench and DC worlds.</li>
+  <li>Since 3 Dec its braking side mirrors the driving side:
+    <span class="eq">τ_max(ω) = clamp(53.34 − 0.9759·ω − 0.04997·ω², 0, 38.71)</span></li>
+  </ul></li>
+<li><strong>Wheel limit</strong> (PRs #54–#56): wheel targets are clipped to ±33 rad/s. The limit was reached by stepping it 45 → 40 → 35 rad/s over successive stages.</li>
+</ul>
+
+<h3>Results</h3>
+<table>
+<tr><th>Item</th><th>Result</th><th>Source</th></tr>
+<tr><td>Legs-only + ACS + speed cap, v4 → v5lim</td><td class="num">5.85 m/s peak with knees past the hard stop → 4.89 m/s with no knee past the stop</td><td>legs_only VERSIONS</td></tr>
+<tr><td>Arena v5, simulator motor vs bench curve</td><td class="num">659 vs 642 unsafe; best 2 s 7.40 vs 8.18 m/s</td><td>PR #44</td></tr>
+<tr><td>v6 → v7 (35 rad/s fine-tunes), full protocol</td><td class="num">tipped 878 → 716; any fall 1,831 → 1,504; self-collision 1,217 → 765; time above 35 rad/s 8.46 → 0.11 %</td><td>PR #54</td></tr>
+<tr><td>v8, limit stepped 45 → 40 → 35</td><td class="num">84-run suite 76 → 84 of 84 safe; dash 6.71 → 5.62 m/s</td><td>PR #55</td></tr>
+<tr><td>Hard wheel-limit penalties (rounds 1–2)</td><td class="num">gait collapsed to 2.3 m/s</td><td>PR #51 comment 7388233297</td></tr>
+</table>
+
+<h3>Verdict and why</h3>
+<ul>
+<li><strong>Kept</strong> in every final build:
+  <ul>
+  <li>the staged chains and curricula;</li>
+  <li>the bench leg curve with mirrored braking;</li>
+  <li>the ±33 rad/s wheel clip;</li>
+  <li>ACS in the early lineage.</li>
+  </ul></li>
+<li><strong>Rejected:</strong> hard wheel-limit penalties, and fine-tuning in place under the limit (v7 stalls near 3 m/s).</li>
+<li><strong>Lesson:</strong> at 35 rad/s the 0.086 m wheel rolls only about 3 m/s, so above that speed has to come from the legs. Much of the safety gain came from moving more slowly.</li>
+</ul>
+
+<!-- ============================================================ -->
+<h2 id="hrl">5. Hierarchical RL (stride-hrl) <span class="pill rej">rejected</span></h2>
+<p><strong>Idea</strong> (Issa et al. 2026, <em>Energy-Efficient Gait Adaptation via Hierarchical RL</em>). A low-frequency high-level policy chooses gait parameters, and a high-frequency low-level policy executes robust joint-level motion in that gait. Here the high level runs at 2 Hz and the low level at 50 Hz.</p>
+
+<h3>What we implemented</h3>
+<p>Local branch only, never a PR: <code>hrl-tree</code>.</p>
+<ul>
+<li><strong>High level</strong> (<code>hl.py</code>): acts every 25 control steps (0.5 s).
+  <ul>
+  <li>24 inputs: command, gyro, gravity, wheel and leg speeds, current gait, pose.</li>
+  <li>8 outputs: 3 phase offsets, stepping frequency (below 0.6 Hz means rolling only), duty 0.35–0.65, swing height 4–12 cm, stance width, and a gallop weight <i>w</i>.</li>
+  </ul></li>
+<li><strong>Low level:</strong> a gait-conditioned joint-space policy in the Walk-These-Ways style, warm-started from a sideways expert. A frozen gallop skill covers high speed.</li>
+<li><strong>Transition equation,</strong> against abrupt changes: a rate-limited blend, where <i>w</i> may change by at most 0.1 per 20 ms (a 0.2 s full fade).
+  <span class="eq">a_out = (1 − w)·a_LL + w·a_gallop ,   |Δw| ≤ 0.1 per 20 ms</span>
+  and a gait-change penalty in the high-level reward:
+  <span class="eq">r_HL = 1.0·track_v + 0.5·track_yaw − 0.4·CoT + 0.002·Σr_LL − 0.1·|Δg|² − 10·fall + gallop_prior</span></li>
+</ul>
+
+<h3>Results</h3>
+<table>
+<tr><th>Candidate</th><th>Result</th></tr>
+<tr><td>T2 low level + gallop scheduled from 2.5 m/s</td><td>83 of 84 safe on the PR #38 pattern. The best HRL build, but it rolls at low speed instead of trotting.</td></tr>
+<tr><td>T6 low level + learned high level</td><td>about 3.5 m/s: the high level settled on w ≈ 0.75 instead of 1, so a quarter of every action came from the trot net</td></tr>
+<tr><td>T6 low level + fixed schedule</td><td>5.2–5.8 m/s, but appears to fall after a hard stop from top speed</td></tr>
+<tr><td>Trot quality</td><td>diagonal pairs in sync only 50–85 % of the time; 4–15 lift-offs per second against 2–3 scheduled</td></tr>
+</table>
+
+<h3>Verdict and why</h3>
+<ul>
+<li>Rejected, never shipped. The learned high level is what killed the speed, and neither real-trot candidate was safe.</li>
+<li>The team moved to fixed-rule speed bands (§6).</li>
+<li><strong>Lessons:</strong>
+  <ul>
+  <li>Pin w to 1 above the gallop band.</li>
+  <li>Train the low level on hand-backs from gallop speed.</li>
+  <li>Don't train the high level while the low-level gait is still weak.</li>
+  </ul></li>
+</ul>
+<p class="note">Source: local run folders and session notes only; there is no GitHub PR for this work.</p>
+
+<!-- ============================================================ -->
+<h2 id="bands">6. Multi-expert speed bands, the final policy family <span class="pill kept">kept</span></h2>
+<p><strong>Idea.</strong> One specialist network per speed range or role, inside a single TorchScript tree. The tree switches on commanded speed, with hysteresis, a 0.2 s crossfade and a torque clamp. It is a gated mixture of experts with fixed rules instead of a learned gate (the lesson from §5).</p>
+
+<h3>Lineage</h3>
+<ul>
+<li>v1–v5: PRs #25, #28, #37, #40, #44.</li>
+<li>v6, PR #52: recovery net.</li>
+<li>v7, PR #54: 35 rad/s fine-tunes.</li>
+<li>v8, PR #55: round 4.2 nets.</li>
+<li><strong>v9, PR #56 (submitted):</strong> v7 plus hand-over-trained nets, and the sprint from 6.25 m/s with no cap.</li>
+<li><strong>v10, PR #58 (candidate final):</strong>
+  <ul>
+  <li>slow nets below 2.8 m/s;</li>
+  <li><code>trot_19</code> for 2.8–5.9 m/s;</li>
+  <li>gallop H4h checkpoint 100 for 6.0–6.5 m/s;</li>
+  <li>Stride sprint above 6.5 m/s.</li>
+  </ul></li>
+</ul>
+
+<h3>Results</h3>
+<table>
+<tr><th>Build</th><th>886-case set: tipped / any fall / self-collision</th><th>Speed at commands 3 / 4 / 5 / 6 / 7 m/s</th></tr>
+<tr><td>v7 (PR #54)</td><td class="num">38 / 80 / 38</td><td class="num">2.71 / 3.07 / 2.39 / 3.12 / 3.62</td></tr>
+<tr><td>Round 4.2 tree</td><td class="num">30 / 55 / 33 (safest)</td><td class="num">2.98 at 7</td></tr>
+<tr><td><strong>v9, submitted (PR #56)</strong></td><td class="num">44 / 79 / 43</td><td class="num">2.72 / 3.08 / 2.32 / 3.26 / <strong>5.86</strong></td></tr>
+<tr><td><code>trot_19</code> alone</td><td class="num">21 / 31 / 30</td><td class="num">1.97 / 2.90 / 2.62 / 4.50 / 5.28</td></tr>
+<tr><td>Trot + gallop v3 (<code>speedbands_66</code>)</td><td class="num">46 / 66 / 39</td><td class="num">2.05 / 2.23 / 2.21 / 3.21 / 5.19</td></tr>
+<tr><td><strong>v10 (PR #58)</strong></td><td>not measured yet (run paused at 42 of 886)</td><td class="num">flat floor, 0 kg: 5.15 / 6.34 / 6.44 at commands 5 / 6 / 7; no falls</td></tr>
+</table>
+<p class="note">886-case numbers are on mixed ground, so they read lower than flat-floor speeds.</p>
+
+<h3>Open problems</h3>
+<ul>
+<li>The trot locks into rolling at about 2.4 m/s.</li>
+<li>Top speed is about 6.3–6.5 m/s.</li>
+<li>The gallop's leg saturation and hip tuck-in are above the limits.</li>
+<li>The nose-dive when braking from high speed is under test by pc-c.</li>
+<li>Most falls happen at the switches between bands.</li>
+</ul>
+
+<!-- ============================================================ -->
+<h2 id="other">7. Other methods</h2>
+<table>
+<tr><th>Method</th><th>Where</th><th>Result</th><th>Verdict</th></tr>
+<tr><td>CaT, constraints as terminations (<a href="https://arxiv.org/abs/2403.18765">2403.18765</a>)</td><td>it15, wheel-limit trees</td><td>replaced penalties that lost 2.4–5.2 s on the dash</td><td><span class="pill part">partly kept</span></td></tr>
+<tr><td>Actuator-constrained RL (KAIST Hound, <a href="https://arxiv.org/abs/2312.17507">2312.17507</a>)</td><td>it15/it16 sprint</td><td>torque–speed constraints feeding CaT and the sprint commands</td><td><span class="pill part">partly kept</span></td></tr>
+<tr><td>Symmetry / mirror loss (<a href="https://arxiv.org/abs/2403.17320">2403.17320</a>)</td><td>it3, CPG regulariser</td><td>low weight; switched off for the gallop CPG</td><td><span class="pill part">partly kept</span></td></tr>
+<tr><td>Tilt estimator trained with DAgger</td><td>v5 onward</td><td>removing it costs 5.6 s and 12 more unsafe runs</td><td><span class="pill kept">kept</span></td></tr>
+<tr><td>ARS sprint residual</td><td>PR #26</td><td>best 2 s 8.72 → 8.86 m/s, only at a command of 8.49 or more</td><td><span class="pill rej">rejected</span></td></tr>
+<tr><td>Stride ensemble with a rule router</td><td>PR #36</td><td>35 of 144 unsafe vs 5</td><td><span class="pill rej">rejected</span></td></tr>
+<tr><td>Hand-over training (round 5.1)</td><td>PR #56</td><td>no measurable safety gain</td><td><span class="pill rej">rejected</span></td></tr>
+<tr><td>Trot blended inside the r51 tree</td><td>trot blend loop, 5 Dec</td><td>rolling lock at about 2.3–2.4 m/s whenever r51 drives first</td><td><span class="pill rej">rejected</span></td></tr>
+<tr><td>Impedance sprint</td><td>PR #48</td><td>+0.1 m/s; low-grip lateral error 0.163 → 0.385 m/s</td><td><span class="pill rej">rejected</span></td></tr>
+<tr><td>Stability arms (CAPS, LCP, log-barrier, DreamWaQ, …)</td><td>PR #42</td><td>no results published</td><td><span class="pill rej">abandoned</span></td></tr>
+</table>
+
+<!-- ============================================================ -->
+<h2 id="refs">8. Paper list with links</h2>
+<p>All IDs checked against the arXiv API on 6 Dec.</p>
+<table>
+<tr><th>Used for</th><th>Paper</th><th>Link</th></tr>
+<tr><td>Base: RL locomotion + adaptation</td><td>Kumar, Fu, Pathak, Malik. <em>RMA: Rapid Motor Adaptation for Legged Robots.</em> RSS 2021.</td><td><a href="https://arxiv.org/abs/2107.04034">arXiv 2107.04034</a></td></tr>
+<tr><td>Gaits / CPG</td><td>Bellegarda, Shafiee, Ijspeert. <em>AllGaits: Learning All Quadruped Gaits and Transitions.</em> 2024.</td><td><a href="https://arxiv.org/abs/2411.04787">arXiv 2411.04787</a></td></tr>
+<tr><td>Gait schedule (trot → bound → gallop)</td><td>Zhang, Chen, Zhong, Xu, Zheng. <em>A Novel Multi-Gait Strategy for Stable and Efficient Quadruped Robot Locomotion.</em> 2024.</td><td><a href="https://arxiv.org/abs/2410.09336">arXiv 2410.09336</a></td></tr>
+<tr><td>IDH</td><td>Arora, Ratha. <em>Dynamics Aware Quadrupedal Locomotion via Intrinsic Dynamics Head.</em> 2026.</td><td><a href="https://arxiv.org/abs/2605.01227">arXiv 2605.01227</a></td></tr>
+<tr><td>Speed: actuator model + ACS</td><td>Tao, Cheng, Lan, Yuan, Jin, et al. <em>Extending the Speed Limit of Quadrupedal Locomotion via Refined Actuator Modeling and Adaptive Command Scheduling.</em> 2026.</td><td><a href="https://arxiv.org/abs/2609.13289">arXiv 2609.13289</a></td></tr>
+<tr><td>Grid-adaptive speed curriculum (MIT Mini Cheetah)</td><td>Margolis, Yang, Paigwar, Chen, Agrawal. <em>Rapid Locomotion via Reinforcement Learning.</em> RSS 2022.</td><td><a href="https://arxiv.org/abs/2205.02824">arXiv 2205.02824</a></td></tr>
+<tr><td>Actuator modelling</td><td>Hwangbo, Lee, Dosovitskiy, Bellicoso, Tsounis, et al. <em>Learning agile and dynamic motor skills for legged robots.</em> Science Robotics 2019.</td><td><a href="https://arxiv.org/abs/1901.08652">arXiv 1901.08652</a></td></tr>
+<tr><td>Hierarchical RL (2 Hz / 50 Hz)</td><td>Issa, Singh, Tsaritsin, Kolyubin. <em>Energy-Efficient Gait Adaptation via Hierarchical Reinforcement Learning for Quadrupedal Locomotion Across Diverse Terrains.</em> 2026.</td><td><a href="https://arxiv.org/abs/2610.10297">arXiv 2610.10297</a></td></tr>
+<tr><td>Actuator-constrained high speed</td><td>Shin, Song, Ji, Park. <em>Actuator-Constrained Reinforcement Learning for High-Speed Quadrupedal Locomotion.</em> 2023.</td><td><a href="https://arxiv.org/abs/2312.17507">arXiv 2312.17507</a></td></tr>
+<tr><td>Constraints as terminations</td><td>Chane-Sane, Leziart, Flayols, Stasse, Souères. <em>CaT: Constraints as Terminations for Legged Locomotion RL.</em> 2024.</td><td><a href="https://arxiv.org/abs/2403.18765">arXiv 2403.18765</a></td></tr>
+<tr><td>Symmetry</td><td>Su, Huang, Ordoñez-Apraez, Li, Li, et al. <em>Leveraging Symmetry in RL-based Legged Locomotion Control.</em> 2024.</td><td><a href="https://arxiv.org/abs/2403.17320">arXiv 2403.17320</a></td></tr>
+</table>
+<p class="note">The full licence-tagged list (46 papers, 33 codebases, 11 models, 12 datasets) is in pc-e's <code>resource_map_2026-12-06.csv</code>, posted on PR #51 (comment 7444859374).</p>
+
+<!-- ============================================================ -->
+<h2 id="protocols">9. Test protocols and source notes</h2>
+<ul>
+<li><strong>886-case set:</strong> pc-f's DriveLab v7 minimised set (1 in 12 cases by crc32), with mirrored motor braking. Counts are tipped / any fall (E1/E2) / self-collision (E3).</li>
+<li><strong>84-run suite:</strong> 21 cases × 2 sensing levels × 2 seeds, on the PR #32 back-tester (PR #38).</li>
+<li><strong>Arena:</strong> 28 suites × 2 seeds, 4,640 runs (PR #44).</li>
+<li><strong>Organisers' floor:</strong> friction 0.8 / 0.02 / 0.01, condim 6. DriveLab's flat floor is 1 / 0.005 / 0.0001, so speeds there differ.</li>
+<li><strong>Sources not on GitHub:</strong> the hierarchical-RL results, the CPG wheel-speed rows and the wheel-limited IDH rows come from local team run folders and notes. Check them before citing in the report.</li>
+<li><strong>Not measured:</strong>
+  <ul>
+  <li>RMA numbers;</li>
+  <li>PR #42 arm results;</li>
+  <li>gallop-CPG v2;</li>
+  <li>886-case results for the CPG, HRL and v10 builds;</li>
+  <li>any real-robot run.</li>
+  </ul></li>
+</ul>
+
+</main>
+</body>
+</html>

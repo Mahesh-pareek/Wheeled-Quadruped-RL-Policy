@@ -1,0 +1,81 @@
+--- a/blocks.py
++++ b/blocks.py
+@@ -711,7 +711,7 @@
+ 
+     @torch.jit.export
+     def reset(self):
+-        self.started.fill_(0.0); self.u.fill_(0.0); self.cnt.fill_(0.0); self.lat.fill_(0.0)
++        self.started.fill_(0.0); self.u.fill_(0.0); self.cnt.fill_(0.0); self.lat.fill_(0.0); self.need.fill_(1.0)
+         self.calm.reset(); self.shove.reset()
+ 
+ 
+@@ -763,7 +763,7 @@
+     @torch.jit.export
+     def reset(self):
+         self.baseline.reset(); self.robust.reset(); self.sprint.reset(); self.recovery.reset()
+-        self.st.zero_(); self.gcnt.zero_()
++        self.st.zero_(); self.gcnt.zero_(); self.need.fill_(1.0)
+ 
+     def forward(self, obs):
+         backfill = True
+@@ -921,7 +921,7 @@
+     @torch.jit.export
+     def reset(self):
+         self.m.reset()
+-        self.prev_cmd.zero_(); self.supp.zero_(); self.calm_lock.zero_(); self.retries.zero_()
++        self.prev_cmd.zero_(); self.supp.zero_(); self.calm_lock.zero_(); self.retries.zero_(); self.need.fill_(1.0)
+ 
+ 
+ class SlowOrFast(nn.Module):
+@@ -984,6 +984,7 @@
+     def reset(self):
+         self.started.fill_(0.0)
+         self.w_last.fill_(-1.0)
++        self.smem.zero_(); self.need.fill_(1.0); self.sel.zero_()   # 6 Dec: reset == fresh load
+         self.slow.reset(); self.fast.reset()
+ 
+ 
+@@ -1015,7 +1016,7 @@
+ 
+     @torch.jit.export
+     def reset(self):
+-        self.m.reset()
++        self.m.reset(); self.need.fill_(1.0)
+ 
+ 
+ def input_clip_ranges(d: Dict) -> Dict:
+@@ -1086,7 +1087,7 @@
+ 
+     @torch.jit.export
+     def reset(self):
+-        self.started.fill_(0.0); self.rampon.fill_(1.0)
++        self.started.fill_(0.0); self.rampon.fill_(1.0); self.need.fill_(1.0); self.hist.zero_()
+         self.inner.reset()
+ 
+ 
+@@ -1708,6 +1709,8 @@
+         self.lgflag.fill_(0.0); self.lgn.fill_(0.0); self.lgi.fill_(0.0); self.lgc.fill_(0.0); self.lgs.fill_(0.0); self.lgb.fill_(0.0); self.lg2n.fill_(0.0); self.lg2i.fill_(0.0); self.lg2c.fill_(0.0); self.shist.zero_()
+         self.hu.zero_(); self.hucnt.zero_(); self.huv.zero_(); self.huc.zero_(); self.hus1.zero_(); self.mbl.zero_()
+         self.gk.zero_(); self.gkcnt.zero_(); self.gkv.zero_(); self.gkva.zero_(); self.gkc.zero_()
++        self.spf.zero_(); self.lgbuf.zero_(); self.lg2buf.zero_()   # 6 Dec: reset == fresh load
++        self.s.zero_(); self.sel.zero_(); self.w.zero_(); self.turn.zero_(); self.ti.zero_(); self.tcnt.zero_(); self.dnv.zero_()
+         self.outer.reset(); self.mid.reset()
+ 
+ 
+@@ -2087,6 +2090,7 @@
+ 
+     @torch.jit.export
+     def reset(self):
++        self.bias.zero_(); self.n.zero_(); self.tilt_e.zero_()   # 6 Dec: reset == fresh load
+         self.inner.reset()
+ 
+ 
+@@ -2312,7 +2316,7 @@
+ 
+     @torch.jit.export
+     def reset(self):
+-        self.started.fill_(0.0); self.held.zero_()
++        self.started.fill_(0.0); self.held.zero_(); self.hist.zero_()
+         self.inner.reset()
+ 
+ 

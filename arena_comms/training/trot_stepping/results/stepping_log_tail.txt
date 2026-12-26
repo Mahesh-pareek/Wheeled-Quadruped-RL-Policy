@@ -1,0 +1,200 @@
+------------------------------------- PPO --------------------------------------
+                              mean value loss: 3.9906
+                          mean surrogate loss: -0.0170
+                            mean entropy loss: 16.9230
+                           mean symmetry loss: 0.0074
+                                learning rate: 8.89e-05
+                              mean action std: 0.70
+                       action std min/med/max: 0.60 / 0.70 / 0.77
+                                  mean reward: 163.26
+                          mean episode length: 718.81
+-------------------------------- Episode Reward --------------------------------
+                                  action_rate: -0.1693
+                                   ang_vel_xy: -0.0227
+                                  base_height: -0.0147
+                         directional_progress: 3.8355
+                                feet_air_time: 0.0285
+                             flat_orientation: -0.0190
+                               gate_body_roll: -0.1372
+                             gate_front_reach: -0.1332
+                           gate_hip_joint_acc: -0.1034
+                           gate_hip_joint_vel: -0.1636
+                           gate_leg_joint_acc: -0.3260
+                                gate_self_gap: -0.0013
+                 ground_reaction_force_moving: -0.1394
+                                heading_error: -0.2404
+                          joint_deviation_hip: -0.1378
+                        joint_position_limits: -0.1931
+                           joint_speed_margin: -0.0001
+                                joint_torques: -0.0353
+                              launch_progress: 0.0244
+                                    lin_vel_z: -0.1040
+                            no_command_motion: -0.0137
+                                off_direction: 0.0000
+                         self_contact_penalty: -0.0418
+                                   smoothness: -0.1821
+                                 soft_landing: -0.2323
+                                  stand_still: -0.0024
+                               torque_over_90: -0.1499
+                              track_ang_vel_z: 0.4668
+                         track_avg_lin_vel_xy: 0.1693
+                              track_lin_vel_x: 1.8062
+                          track_lin_vel_x_lin: 0.1729
+                              track_lin_vel_y: 1.3859
+                          track_lin_vel_y_lin: 2.5150
+                            wheel_action_rate: -0.0525
+                      wheel_action_smoothness: -0.0400
+                         wheel_contact_cycles: -0.1196
+                               wheel_near_cap: -0.0135
+                             wheel_over_limit: -0.0216
+                                    yaw_error: -0.0549
+                                  zero_stance: -0.0165
+----------------------------- Episode Termination ------------------------------
+                               bad_root_state: 0.0000
+                                 base_contact: 0.0000
+                        nonfinite_observation: 0.0000
+                              nonfinite_state: 0.0000
+                                stride_self_0: 0.3500
+                                stride_self_1: 0.2500
+                                stride_self_2: 0.1000
+                                stride_self_3: 0.0500
+                                     time_out: 1.9000
+                                  unsafe_tilt: 0.9000
+------------------------------- Episode Metrics --------------------------------
+                              mean_action_acc: 1.6057
+----------------------------------- Metrics ------------------------------------
+                       base_pose/error_height: 0.0690
+                  base_pose/error_orientation: 0.3035
+                             twist/band_x_cnt: 123.1282
+                             twist/band_x_err: 358.6249
+                             twist/band_x_mag: 813.0283
+                             twist/band_y_cnt: 141.3822
+                             twist/band_y_err: 27.2580
+                             twist/band_y_mag: 69.9903
+                           twist/band_yaw_cnt: 161.5748
+                           twist/band_yaw_err: 44.4415
+                           twist/band_yaw_mag: 148.8882
+                           twist/error_vel_xy: 3.2268
+                          twist/error_vel_yaw: 0.8386
+                        twist/expected_net_dx: 4.2321
+                        twist/expected_net_dy: -3.3769
+                               twist/lo_x_cnt: 46.4000
+                               twist/lo_x_err: 15.8134
+                               twist/lo_x_mag: 16.4672
+                               twist/lo_y_cnt: 219.9751
+                               twist/lo_y_err: 67.3537
+                               twist/lo_y_mag: 69.1928
+                             twist/lo_yaw_cnt: 113.7354
+                             twist/lo_yaw_err: 32.2355
+                             twist/lo_yaw_mag: 35.4962
+                             twist/moving_cnt: 676.2381
+                         twist/moving_err_sum: 783.8593
+--------------------------------------------------------------------------------
+                               Iteration time: 3.25s
+                                 Time elapsed: 0:02:45
+                                          ETA: 0:00:03
+
+################################################################################
+[1m                           Learning iteration 399/400                           [0m
+
+                                     Run name: stepping_ft
+                                  Total steps: 2,457,600
+                             Steps per second: 14,519
+                   Collection / learning time: 3.228s / 0.158s
+------------------------------------- PPO --------------------------------------
+                              mean value loss: 3.9549
+                          mean surrogate loss: -0.0166
+                            mean entropy loss: 16.9358
+                           mean symmetry loss: 0.0074
+                                learning rate: 1.33e-04
+                              mean action std: 0.70
+                       action std min/med/max: 0.60 / 0.70 / 0.77
+                                  mean reward: 151.95
+                          mean episode length: 704.87
+-------------------------------- Episode Reward --------------------------------
+                                  action_rate: -0.1557
+                                   ang_vel_xy: -0.0197
+                                  base_height: -0.0157
+                         directional_progress: 3.2357
+                                feet_air_time: 0.0211
+                             flat_orientation: -0.0211
+                               gate_body_roll: -0.1710
+                             gate_front_reach: -0.1832
+                           gate_hip_joint_acc: -0.0930
+                           gate_hip_joint_vel: -0.1471
+                           gate_leg_joint_acc: -0.3172
+                                gate_self_gap: -0.0030
+                 ground_reaction_force_moving: -0.1402
+                                heading_error: -0.1474
+                          joint_deviation_hip: -0.1320
+                        joint_position_limits: -0.1569
+                           joint_speed_margin: -0.0001
+                                joint_torques: -0.0336
+                              launch_progress: 0.0370
+                                    lin_vel_z: -0.1287
+                            no_command_motion: -0.0028
+                                off_direction: 0.0000
+                         self_contact_penalty: -0.0511
+                                   smoothness: -0.1678
+                                 soft_landing: -0.2696
+                                  stand_still: 0.0000
+                               torque_over_90: -0.1452
+                              track_ang_vel_z: 0.4542
+                         track_avg_lin_vel_xy: 0.1681
+                              track_lin_vel_x: 1.6834
+                          track_lin_vel_x_lin: 0.1590
+                              track_lin_vel_y: 1.3157
+                          track_lin_vel_y_lin: 2.3323
+                            wheel_action_rate: -0.0473
+                      wheel_action_smoothness: -0.0367
+                         wheel_contact_cycles: -0.1340
+                               wheel_near_cap: -0.0198
+                             wheel_over_limit: -0.0451
+                                    yaw_error: -0.0509
+                                  zero_stance: -0.0025
+----------------------------- Episode Termination ------------------------------
+                               bad_root_state: 0.0000
+                                 base_contact: 0.0000
+                        nonfinite_observation: 0.0000
+                              nonfinite_state: 0.0000
+                                stride_self_0: 0.3043
+                                stride_self_1: 0.3043
+                                stride_self_2: 0.0435
+                                stride_self_3: 0.0435
+                                     time_out: 1.6087
+                                  unsafe_tilt: 0.6957
+------------------------------- Episode Metrics --------------------------------
+                              mean_action_acc: 1.6026
+----------------------------------- Metrics ------------------------------------
+                       base_pose/error_height: 0.1195
+                  base_pose/error_orientation: 0.3193
+                             twist/band_x_cnt: 126.9917
+                             twist/band_x_err: 323.3253
+                             twist/band_x_mag: 821.2955
+                             twist/band_y_cnt: 92.3465
+                             twist/band_y_err: 36.2859
+                             twist/band_y_mag: 45.7197
+                           twist/band_yaw_cnt: 217.9236
+                           twist/band_yaw_err: 63.8455
+                           twist/band_yaw_mag: 211.5173
+                           twist/error_vel_xy: 2.8848
+                          twist/error_vel_yaw: 0.7853
+                        twist/expected_net_dx: 9.3481
+                        twist/expected_net_dy: -3.5622
+                               twist/lo_x_cnt: 33.4593
+                               twist/lo_x_err: 9.9225
+                               twist/lo_x_mag: 11.5638
+                               twist/lo_y_cnt: 170.7897
+                               twist/lo_y_err: 43.9222
+                               twist/lo_y_mag: 57.0189
+                             twist/lo_yaw_cnt: 114.3773
+                             twist/lo_yaw_err: 28.3516
+                             twist/lo_yaw_mag: 37.2123
+                             twist/moving_cnt: 544.5986
+                         twist/moving_err_sum: 679.2917
+--------------------------------------------------------------------------------
+                               Iteration time: 3.39s
+                                 Time elapsed: 0:02:49
+                                          ETA: 0:00:00
+
+[gate] DONE ft -> logs/him_rsl_rl/mjlab/stride_control/2026-12-05_01-39-31_stepping_ft

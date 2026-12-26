@@ -1,0 +1,4 @@
+logs/
+__pycache__/
+*.pyc
+MUJOCO_LOG.TXT

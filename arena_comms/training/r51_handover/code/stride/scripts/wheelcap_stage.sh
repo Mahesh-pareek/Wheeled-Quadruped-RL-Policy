@@ -1,0 +1,58 @@
+#!/bin/bash
+# Stage 20 for Stride's robust and sprint nets: their recorded recipes with the wheel-speed cap added.
+#   bash scripts/wheelcap_stage.sh <robust|sprint> <num_envs> <device> [iters]
+# robust: warm/pr40_robust_model_599.pt (outer_policy_training/gallop_robust, RB_gal_warm recipe)
+# sprint: warm/sprint_model_1999.pt     (outer_policy_training/gallop_sprint stage 02, AT_sprint2 recipe, calf free)
+# The cap: wheel velocity targets clipped to +-33 rad/s, a shoulder penalty from 32 rad/s (weight -2) to the 34 rad/s limit.
+set -euo pipefail
+NET=$1 ENVS=$2 DEV=$3 ITERS=${4:-601}
+export PYTHONPATH=$PWD
+case "$NET" in
+  robust) WARM=warm/pr40_robust_model_599.pt
+    export STRIDE_DECIMATION=8 STRIDE_HEADING_TAU=20 STRIDE_LR=0.0001 STRIDE_NOMINAL_FRACTION=0.65 STRIDE_PROGRESS=3.0 STRIDE_SIM_DT=0.0025 \
+      STRIDE_SURFACES=mixed STRIDE_SYMMETRY=0.1 STRIDE_TRAIN_DELAY=8 STRIDE_YAW_RATE=1 STRIDE_ANCHOR=0.02 STRIDE_SAVE_INTERVAL=25 \
+      STRIDE_BENCH_MOTOR=mix:0.5 STRIDE_SPEED_CAP=8.5 GATE_HIPBAND_DEG=20 GATE_HEADING_VMIN=6 GATE_W_HIPBAND=-1.0 GATE_W_HEADING_HI=-40 \
+      GATE_W_HFLOOR=-2.0 STRIDE_PROFILE=fast GATE_VY_SCALE=1.0:7.0:0.1 ;;
+  sprint) WARM=warm/sprint_model_1999.pt
+    export STRIDE_CLEARANCE_WEIGHT=200 STRIDE_DECIMATION=8 STRIDE_DEFAULT_POSE=1 STRIDE_ENTROPY=0.0005 STRIDE_FAST_BAND=0.5 STRIDE_HEADING_TAU=20 \
+      STRIDE_IMPRATIO=100 STRIDE_LEG_STD=0.15 STRIDE_LR=0.00008 STRIDE_NOMINAL_FRACTION=1.0 STRIDE_PAYLOAD=rigid STRIDE_PROGRESS=10.0 \
+      STRIDE_SIM_DT=0.0025 STRIDE_STRAIGHT_LANES=18 STRIDE_SURFACES=none STRIDE_SYMMETRY=0.1 STRIDE_TRAIN_DELAY=0 STRIDE_WHEEL_STD=0.15 \
+      STRIDE_YAW_RATE=1 STRIDE_ANCHOR=0.02 STRIDE_SAVE_INTERVAL=25 STRIDE_BENCH_MOTOR=mix:0.5 STRIDE_SPEED_CAP=9.5 STRIDE_FREE_CALF=1 \
+      GATE_HIPBAND_DEG=20 GATE_W_HIPBAND=-1.0 GATE_W_HFLOOR=-2.0 STRIDE_PROFILE=fast GATE_VY_SCALE=1.0:7.0:0.1 ;;
+  *) echo "unknown net $NET"; exit 1 ;;
+esac
+export XTWC_MOTOR_MAX=34 XTWC_TARGET=33 XTWC_MAX=34 XTWC_START=32 XTWC_W=-2.0
+RUN=wc34m_$NET
+if [ "${WC_ROUND:-1}" = 12 ]; then   # round 1.2: round-1 recipe on the corrected motor (no-load 45), limit 35, original parents
+  RUN=wc34r12_$NET
+  export XTWC_MOTOR_MAX=0 XTWC_TARGET=34 XTWC_MAX=35 XTWC_START=32 XTWC_W=-2.0
+fi
+if [ "${WC_ROUND:-1}" = 22 ]; then   # round 2.2: from round 1.2, harder penalty, failed-terrain surfaces
+  RUN=wc34r22_$NET
+  WARM=$(ls -1v logs/him_rsl_rl/mjlab/stride_control/*_wc34r12_$NET/model_[0-9]*.pt | tail -1)   # newest run dir, highest iteration
+  [ -n "$WARM" ] || { echo "no round 1.2 checkpoint for $NET"; exit 1; }
+  export XTWC_MOTOR_MAX=0 XTWC_TARGET=34 XTWC_MAX=35 XTWC_START=31 XTWC_W=-6.0 XTWC_W2=-20.0 XTWC_SURFACES=failed
+fi
+if [ "${WC_ROUND:-1}" = 32 ] || [ "${WC_ROUND:-1}" = 40 ] || [ "${WC_ROUND:-1}" = 41 ]; then   # round 3.2 (from 2.2) / round 4 (from 3): failed environments
+  FROM=r22; [ "${WC_ROUND}" = 40 ] && FROM=r3
+  [ "${WC_ROUND}" = 41 ] && FROM=r40 && export XTWC_SELF_SCALE=1.5   # round 4.1 from 4
+  RUN=wc34r${WC_ROUND}_$NET
+  WARM=$(ls -1v logs/him_rsl_rl/mjlab/stride_control/*_wc34${FROM}_$NET/model_[0-9]*.pt | tail -1)
+  [ -n "$WARM" ] || { echo "no $FROM checkpoint for $NET"; exit 1; }
+  export XTWC_MOTOR_MAX=0 XTWC_TARGET=33 XTWC_MAX=35 XTWC_START=31 XTWC_W=-6.0 XTWC_W2=-20.0 XTWC_SLIP_W=-1.5 XTWC_SURFACES=failed2 XTWC_TERRAIN=failed XTWC_MANEUVER=1
+  export STRIDE_BENCH_MOTOR=1 STRIDE_W_TRQ90=-1.0 STRIDE_W_NOSE_DOWN=-3.0 STRIDE_W_NOSE_RATE=-0.5     # mirrored braking on every world, anti-dive
+fi
+if [ "${WC_ROUND:-1}" = 3 ]; then   # round 3: original motor model, clip 34, shoulder 31 -> 35, limit 35, failed-terrain surfaces, original parents
+  RUN=wc34r3_$NET
+  export XTWC_MOTOR_MAX=0 XTWC_TARGET=34 XTWC_MAX=35 XTWC_START=31 XTWC_W=-6.0 XTWC_W2=-20.0 XTWC_SURFACES=failed
+fi
+if [ "${WC_ROUND:-1}" = 2 ]; then   # round 2: continue from round 1, harder penalty, clip 30, failed-terrain surfaces
+  WARM=warm/r1_$NET.pt; RUN=wc34r2m_$NET
+  export XTWC_TARGET=30 XTWC_START=30 XTWC_W=-6.0 XTWC_W2=-20.0 XTWC_SURFACES=failed
+fi
+[ "${SMOKE:-0}" = 1 ] && export STRIDE_SAVE_INTERVAL=2
+echo "[stage] $NET warm=$WARM sha256 $(sha256sum "$WARM" | cut -c1-16) envs=$ENVS iters=$ITERS"
+python -u scripts/stride_control/train.py --task xTerra-StrideControl-Dhav1w-v1 --warm_start "$WARM" \
+  --num_envs "$ENVS" --max_iterations "$ITERS" --run_name "$RUN" --sim_dt 0.0025 --decimation 8 \
+  --headless --logger tensorboard --device "$DEV"
+echo "[stage] DONE $NET -> $(ls -1d logs/him_rsl_rl/mjlab/stride_control/*_$RUN | tail -1)"

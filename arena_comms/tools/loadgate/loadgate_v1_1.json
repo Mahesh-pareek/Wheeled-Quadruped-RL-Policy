@@ -1,0 +1,196 @@
+{
+ "window_steps": 100,
+ "min_cmd_vx": 4.0,
+ "require_constant_cmd_over_window": true,
+ "latch": "stay flagged until controller reset",
+ "threshold": 5.9069,
+ "threshold_note": "v1 threshold 5.4069 + 0.5; chosen with per-step evaluation and the 50-step settle on seeds 42+43 (0/304 unloaded runs flagged, closest margins -0.20 / -0.45); confirm on independent data",
+ "obs_layout": {
+  "cmd": [
+   0,
+   1,
+   2
+  ],
+  "gyro_x0.25": [
+   3,
+   4,
+   5
+  ],
+  "gravity": [
+   6,
+   7,
+   8
+  ],
+  "joint_pos_rel(FL,FR,RL,RR x hip,thigh,calf,wheel)": "9..24",
+  "joint_vel_x0.05": "25..40",
+  "last_action": "41..56"
+ },
+ "features": {
+  "thigh_pos_share": "mean over window and 4 legs of [obs[26,30,34,38] > 0]",
+  "calf_mean": "mean over window and 4 legs of obs[11,15,19,23]",
+  "calf_ext_share": "mean over window and 4 legs of [obs[11,15,19,23] > 0]",
+  "wheel_ripple": "mean over 4 wheels of std over window of 20*obs[28,32,36,40]",
+  "thigh_rms": "sqrt(mean over window and legs of (20*obs[26,30,34,38])^2)",
+  "calf_rms": "sqrt(mean over window and legs of (20*obs[27,31,35,39])^2)",
+  "grav_x": "mean over window of obs[6]",
+  "gyro_y_rms": "sqrt(mean over window of (4*obs[4])^2)"
+ },
+ "z": "z_j = (f_j - base_j(cmd)) / sd_j(cmd), base/sd linearly interpolated in cmd over the table (clamped at ends)",
+ "score": "sum_j w_j z_j + bias; flag if score > threshold",
+ "cmd_table": [
+  4.0,
+  5.0,
+  6.0,
+  7.0,
+  8.5
+ ],
+ "base": {
+  "thigh_pos_share": [
+   0.630632,
+   0.568667,
+   0.526347,
+   0.510194,
+   0.522326
+  ],
+  "calf_mean": [
+   -0.165379,
+   -0.040502,
+   0.013707,
+   0.037467,
+   0.035276
+  ],
+  "calf_ext_share": [
+   0.357868,
+   0.40575,
+   0.564021,
+   0.593153,
+   0.52134
+  ],
+  "wheel_ripple": [
+   2.764854,
+   3.088416,
+   2.721806,
+   2.922095,
+   3.162333
+  ],
+  "thigh_rms": [
+   3.722797,
+   4.950511,
+   5.637094,
+   5.695381,
+   7.584181
+  ],
+  "calf_rms": [
+   3.271682,
+   4.252749,
+   4.581227,
+   4.855415,
+   6.22764
+  ],
+  "grav_x": [
+   0.052774,
+   0.044964,
+   0.039729,
+   0.038841,
+   -0.009146
+  ],
+  "gyro_y_rms": [
+   1.552179,
+   1.13619,
+   0.949014,
+   0.81946,
+   2.144071
+  ]
+ },
+ "sd": {
+  "thigh_pos_share": [
+   0.029923,
+   0.025415,
+   0.017221,
+   0.015646,
+   0.029441
+  ],
+  "calf_mean": [
+   0.021078,
+   0.028041,
+   0.027082,
+   0.034827,
+   0.020666
+  ],
+  "calf_ext_share": [
+   0.049169,
+   0.060174,
+   0.03223,
+   0.03997,
+   0.040042
+  ],
+  "wheel_ripple": [
+   0.323234,
+   0.524727,
+   0.882995,
+   0.960501,
+   0.709574
+  ],
+  "thigh_rms": [
+   1.125075,
+   0.96761,
+   1.19014,
+   1.390596,
+   0.949162
+  ],
+  "calf_rms": [
+   0.782042,
+   0.588383,
+   0.652902,
+   0.857089,
+   0.754721
+  ],
+  "grav_x": [
+   0.0086,
+   0.013779,
+   0.008906,
+   0.007586,
+   0.008663
+  ],
+  "gyro_y_rms": [
+   0.471289,
+   0.128595,
+   0.091056,
+   0.154249,
+   0.580936
+  ]
+ },
+ "weights": {
+  "thigh_pos_share": 1.005346,
+  "calf_mean": -0.764214,
+  "calf_ext_share": -0.66963,
+  "wheel_ripple": 0.180134,
+  "thigh_rms": 2.825029,
+  "calf_rms": -1.525278,
+  "grav_x": -0.42258,
+  "gyro_y_rms": -1.441256
+ },
+ "bias": -3.269134,
+ "fit": "logistic regression, train seed 42 (A: 10 kg positive vs unloaded; B: unloaded traps negative), policy v6 09bd70db, LG_loadgate",
+ "settle_steps_after_cmd_change": 50,
+ "evaluate": "every control step; the 100-step window may only include steps at least 50 steps (1 s) after the last command change, including the start of the run (reset counts as a change)",
+ "v1_bug": "v1 did not state the settle rule: the fit skipped t < 3 s, but a per-step gate without it flags ~30 % of unloaded runs at t = 2.0 s (acceleration from rest)",
+ "validation_per_step": {
+  "seed42": {
+   "unloaded_flagged": "0/152",
+   "10kg_flagged": "113/160",
+   "5kg_flagged": "2/40"
+  },
+  "seed43": {
+   "unloaded_flagged": "0/152",
+   "10kg_flagged": "114/160",
+   "5kg_flagged": "3/40"
+  },
+  "10kg_by_cmd_seed43": {
+   "4.0": "6/32", "8.5": "26/32",
+   "5.0": "18/32",
+   "6.0": "32/32",
+   "7.0": "32/32"
+  }
+ }
+}
